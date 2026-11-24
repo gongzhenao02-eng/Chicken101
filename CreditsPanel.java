@@ -16,7 +16,7 @@ import java.net.URI;
 public class CreditsPanel extends JPanel {
     private static final String AUTHORS_CONTENT = """
             <html><head><style>
-              body { font-family: sans-serif; color: #e6ebed; margin: 0; }
+              body { font-family: sans-serif; color: #243443; margin: 0; }
               p { text-align: center; font-size: 26px; margin-top: 65px; margin-bottom: 32px; }
             </style></head><body>
               <p>Zhen&#39;Ao Gong</p>
@@ -26,12 +26,12 @@ public class CreditsPanel extends JPanel {
 
     private static final String SOURCES_CONTENT = """
             <html><head><style>
-              body { font-family: sans-serif; font-size: 14px; color: #e6ebed; margin: 0; }
-              h2 { font-size: 18px; color: #f3e6b3; margin-top: 14px; margin-bottom: 5px; }
-              h3 { font-size: 16px; color: #f3e6b3; margin-top: 10px; margin-bottom: 5px; }
+              body { font-family: sans-serif; font-size: 14px; color: #243443; margin: 0; }
+              h2 { font-size: 18px; color: #003A70; margin-top: 14px; margin-bottom: 5px; }
+              h3 { font-size: 16px; color: #003A70; margin-top: 10px; margin-bottom: 5px; }
               p { margin-top: 5px; margin-bottom: 8px; }
               .music { margin-left: 24px; }
-              a { color: #9ce3e3; }
+              a { color: #246B52; }
             </style></head><body>
               <h2>Campus Information and Images</h2>
               <p>School information and images are sourced from the<br>
@@ -70,6 +70,7 @@ public class CreditsPanel extends JPanel {
     private int cardHeight;
 
     public CreditsPanel(Runnable closeAction) {
+        CampusTheme.plant(this, BotanicalArt.Plant.MAPLE);
         setOpaque(false);
         setLayout(null);
         setFocusCycleRoot(true);
@@ -87,6 +88,7 @@ public class CreditsPanel extends JPanel {
                 openLink(URI.create(event.getDescription()));
             }
         });
+        CampusTheme.styleScroll(scroll);
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
         scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -95,12 +97,7 @@ public class CreditsPanel extends JPanel {
         add(scroll);
 
         for (JButton button : new JButton[]{previousButton, nextButton, closeButton}) {
-            button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
-            button.setForeground(new Color(243, 230, 179));
-            button.setBackground(new Color(35, 60, 72));
-            button.setOpaque(true);
-            button.setFocusPainted(false);
-            button.setBorder(BorderFactory.createLineBorder(new Color(134, 169, 177)));
+            CampusTheme.button(button, button == closeButton ? CampusTheme.Action.PRIMARY : CampusTheme.Action.SECONDARY);
             add(button);
         }
         previousButton.setToolTipText("Previous credits page (Left arrow)");
@@ -108,7 +105,7 @@ public class CreditsPanel extends JPanel {
         previousButton.addActionListener(event -> showPage(currentPage - 1));
         nextButton.addActionListener(event -> showPage(currentPage + 1));
         pageIndicator.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-        pageIndicator.setForeground(new Color(176, 196, 205));
+        pageIndicator.setForeground(CampusTheme.QUIET);
         add(pageIndicator);
         closeButton.setToolTipText("Close credits (Esc)");
         closeButton.addActionListener(event -> closeAction.run());
@@ -178,21 +175,14 @@ public class CreditsPanel extends JPanel {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g.setColor(new Color(8, 18, 26, 170));
-        g.fillRect(0, 0, getWidth(), getHeight());
-        g.setColor(new Color(7, 14, 21, 95));
-        g.fillRoundRect(cardX + 8, cardY + 10, cardWidth, cardHeight, 24, 24);
-        g.setColor(new Color(20, 35, 46));
-        g.fillRoundRect(cardX, cardY, cardWidth, cardHeight, 24, 24);
-        g.setColor(new Color(134, 169, 177, 150));
-        g.drawRoundRect(cardX, cardY, cardWidth, cardHeight, 24, 24);
+        CampusTheme.overlay(g, getWidth(), getHeight(), cardX, cardY, cardWidth, cardHeight, BotanicalArt.Plant.MAPLE);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 28));
-        g.setColor(new Color(243, 230, 179));
+        g.setColor(CampusTheme.NAVY);
         g.drawString("Credits", cardX + 36, cardY + 48);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
-        g.setColor(new Color(176, 196, 205));
+        g.setColor(CampusTheme.QUIET);
         g.drawString(PAGE_TITLES[currentPage], cardX + 36, cardY + 75);
-        g.setColor(new Color(134, 169, 177, 75));
+        g.setColor(CampusTheme.LINE);
         g.drawLine(cardX + 36, cardY + 90, cardX + cardWidth - 36, cardY + 90);
         g.dispose();
     }
@@ -211,8 +201,8 @@ public class CreditsPanel extends JPanel {
                 try {
                     get();
                 } catch (Exception exception) {
-                    JOptionPane.showMessageDialog(CreditsPanel.this,
-                            "Unable to open this link:\n" + uri, "Credits", JOptionPane.ERROR_MESSAGE);
+                    CampusDialogs.message(CreditsPanel.this, "Credits",
+                            "Unable to open this link:\n" + uri, CampusDialogs.Tone.ERROR);
                 }
             }
         }.execute();

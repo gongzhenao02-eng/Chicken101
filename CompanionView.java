@@ -5,13 +5,12 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
 final class CompanionView extends JPanel {
-    static final Color INK = new Color(24,50,74);
-    static final Color TEAL = new Color(43,117,113);
-    static final Color PAPER = new Color(245,240,230);
-    static final Color GOLD = new Color(196,155,80);
-    private final JPanel card = new JPanel(new BorderLayout(0,12));
-    private final JLabel heading = new JLabel();
-    private final JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT,8,0));
+    static final Color INK = CampusTheme.INK;
+    static final Color PAPER = CampusTheme.CREAM;
+    static final Color GOLD = CampusTheme.GOLD;
+    private final JPanel card = CampusTheme.panel(new BorderLayout(0, 10), PAPER);
+    private final CampusTheme.Header heading = new CampusTheme.Header("", "", BotanicalArt.Plant.LOTUS, true);
+    private final JPanel footer = CampusTheme.flow(FlowLayout.TRAILING);
     private JScrollPane scroll;
     private Runnable closeAction = () -> {};
     private int scale = 100;
@@ -37,19 +36,18 @@ final class CompanionView extends JPanel {
 
     void show(String title, JComponent body, Runnable close, JButton... actions) {
         closeAction = close;
-        heading.setText(title);
+        var plant = specimen(title);
+        CampusTheme.plant(this, plant);
+        heading.update(title, "", plant);
         footer.removeAll();
         for (JButton action : actions) footer.add(action);
         footer.add(button("返回", close));
         if (scroll != null) card.remove(scroll);
-        scroll = new JScrollPane(body);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll = CampusTheme.scroll(body);
         scroll.getVerticalScrollBar().setUnitIncrement(20);
         scroll.getViewport().setBackground(PAPER);
         card.add(scroll,BorderLayout.CENTER);
         scaleFonts(card);
-        heading.setFont(new Font(Font.SANS_SERIF,Font.BOLD, Math.round(23*scale/100f)));
-        heading.setForeground(INK);
         footer.getComponent(footer.getComponentCount()-1).setPreferredSize(new Dimension(90,37));
         setVisible(true);
         revalidate();
@@ -82,21 +80,26 @@ final class CompanionView extends JPanel {
     }
 
     @Override protected void paintComponent(Graphics g) {
-        g.setColor(new Color(13,29,43,178));
+        g.setColor(CampusTheme.OVERLAY);
         g.fillRect(0,0,getWidth(),getHeight());
     }
 
     static JButton button(String text, Runnable action) {
-        var button = new JButton(text);
-        button.setFont(new Font(Font.SANS_SERIF,Font.BOLD,14));
-        button.setForeground(Color.WHITE);
-        button.setBackground(TEAL);
-        button.setMargin(new Insets(7,16,7,16));
-        button.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(INK),
-                BorderFactory.createEmptyBorder(9,12,9,12)));
-        button.setMinimumSize(new Dimension(68,36));
-        button.addActionListener(event -> action.run());
-        return button;
+        var style = text.startsWith("清空") || text.startsWith("删除") ? CampusTheme.Action.DANGER
+                : text.startsWith("保存") || text.startsWith("开始") ? CampusTheme.Action.PRIMARY : CampusTheme.Action.SECONDARY;
+        return CampusTheme.button(text, style, action);
+    }
+
+    private static BotanicalArt.Plant specimen(String title) {
+        if (title.contains("收藏")) return BotanicalArt.Plant.OSMANTHUS;
+        if (title.contains("计划")) return title.contains("编辑") ? BotanicalArt.Plant.PLUM : BotanicalArt.Plant.ORCHID;
+        if (title.contains("全图") || title.contains("地点")) return BotanicalArt.Plant.MAPLE;
+        if (title.contains("明信片")) return BotanicalArt.Plant.MAGNOLIA;
+        if (title.contains("任务") || title.contains("学习角落")) return BotanicalArt.Plant.CLOVER;
+        if (title.contains("数据") || title.contains("确认")) return BotanicalArt.Plant.FERN;
+        if (title.contains("护照") || title.contains("我的校园") || title.contains("Footsteps")) return BotanicalArt.Plant.LOTUS;
+        if (title.contains("观察") || title.contains("湖")) return BotanicalArt.Plant.WILLOW;
+        return BotanicalArt.Plant.IVY;
     }
 
     static JPanel stack() {
@@ -107,9 +110,9 @@ final class CompanionView extends JPanel {
     }
 
     static JPanel row() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT,8,5)) {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 5)) {
             @Override public Dimension getMaximumSize() {
-                return new Dimension(Integer.MAX_VALUE,getPreferredSize().height);
+                return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
             }
         };
         panel.setOpaque(false);

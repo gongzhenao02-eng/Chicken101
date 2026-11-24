@@ -23,22 +23,24 @@ final class CampusDiary {
         tab = requestedTab;
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,15));
-        tabs.addTab("计划", wrap(plans()));
-        tabs.addTab("收藏", wrap(favorites()));
-        tabs.addTab("护照", wrap(passport()));
-        tabs.addTab("设置", wrap(settings()));
+        tabs.setUI(new CampusTheme.NotebookTabsUI());
+        tabs.addTab("计划", BotanicalArt.icon(BotanicalArt.Plant.ORCHID, 23), wrap(plans(), "个人计划", BotanicalArt.Plant.ORCHID));
+        tabs.addTab("收藏", BotanicalArt.icon(BotanicalArt.Plant.OSMANTHUS, 23), wrap(favorites(), "我的收藏", BotanicalArt.Plant.OSMANTHUS));
+        tabs.addTab("护照", BotanicalArt.icon(BotanicalArt.Plant.LOTUS, 23), wrap(passport(), "校园护照", BotanicalArt.Plant.LOTUS));
+        tabs.addTab("设置", BotanicalArt.icon(BotanicalArt.Plant.FERN, 23), wrap(settings(), "我的设置", BotanicalArt.Plant.FERN));
         tabs.setSelectedIndex(tab);
         tabs.addChangeListener(e -> tab = tabs.getSelectedIndex());
         companion.openView("我的校园 · Campus Companion",tabs,companion::closeView);
     }
 
-    private JScrollPane wrap(JPanel panel) {
-        panel.setBorder(new EmptyBorder(14,10,8,10));
-        var pane = new JScrollPane(panel);
-        pane.setBorder(null);
-        pane.getVerticalScrollBar().setUnitIncrement(20);
-        pane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        return pane;
+    private JComponent wrap(JPanel panel, String title, BotanicalArt.Plant plant) {
+        panel.setBorder(new EmptyBorder(10, 10, 8, 10));
+        var outer = CampusTheme.panel(new BorderLayout(0, 6), CampusTheme.SURFACE);
+        CampusTheme.plant(outer, plant);
+        CampusTheme.inset(outer, 7);
+        outer.add(new CampusTheme.Header(title, "", plant, true), BorderLayout.NORTH);
+        outer.add(CampusTheme.scroll(panel), BorderLayout.CENTER);
+        return outer;
     }
 
     private JPanel plans() {
@@ -160,9 +162,9 @@ final class CampusDiary {
                             CompanionView.button("查看计划",() -> show(0)));
                 } else show(0);
             } catch (java.time.DateTimeException ex) {
-                error.setText("日期或时间无效，请使用 YYYY-MM-DD 和 HH:mm。"); error.setForeground(new Color(147,48,38));
+                error.setText("日期或时间无效，请使用 YYYY-MM-DD 和 HH:mm。"); error.setForeground(CampusTheme.RED);
             } catch (IllegalArgumentException ex) {
-                error.setText(ex.getMessage()); error.setForeground(new Color(147,48,38));
+                error.setText(ex.getMessage()); error.setForeground(CampusTheme.RED);
             }
         });
         save.setName("plan-save");
@@ -177,6 +179,7 @@ final class CampusDiary {
     private JPanel favorites() {
         JPanel body=CompanionView.stack();
         body.add(CompanionView.text("这里保存你留意过的地点、官方资料和社团。社团收藏只表示个人兴趣。"));
+        if (journal.favorites.isEmpty()) body.add(CampusTheme.empty("暂无收藏", "可以在校园资源或地点介绍中收藏。", BotanicalArt.Plant.OSMANTHUS));
         for(var favorite:journal.favorites.values()) {
             var t=companion.targets.get(favorite.target());
             var resource=t==null?null:CampusTargets.resource(t.id());
@@ -282,7 +285,7 @@ final class CampusDiary {
         value.setLineWrap(true); value.setWrapStyleWord(true);
         formField(body,"个人备注 · 最多 "+limit+" 字符",new JScrollPane(value));
         JLabel error=new JLabel(" ");
-        error.setForeground(new Color(147,48,38));
+        error.setForeground(CampusTheme.RED);
         body.add(error);
         companion.openView(heading,body,()->show(returnTab),CompanionView.button("保存备注",() -> {
             if(value.getText().length()>limit){ error.setText("备注最多 "+limit+" 个字符。"); return; }

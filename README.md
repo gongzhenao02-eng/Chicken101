@@ -126,6 +126,12 @@ cats, a map, day/night soundtracks and automatic saving.
 
 数据保存在 `~/.dku-explorer/campus-community.properties`，游客和开发者在同一系统用户下共用这份本机数据。原有「我的校园」计划仍在原入口管理。遇到文件损坏时，应用保留该文件并在日历与论坛窗口显示读取错误。
 
+## DKU 校园植物手记
+
+登录封面用山茶，校园入口用花园，公告用柳枝，资源用蕨，地图用枫叶。日历用竹，新建用兰，编辑和详情用梅。论坛用菊，帖子和留言用银杏，写帖子用玉兰，收藏用桂花。个人校园手记用荷花，开发者工作台用常春藤、蕨和柳枝区分内容。
+
+插画由应用用 Java2D 本地绘制，配色取自 DKU 校园灵感。所有插画随 JAR 打包。界面沿用系统可用的中文字体。想减少原有动态效果，可打开「我的校园 → 设置 → 减少动态效果」。进入校园后可点「音乐」或按 **B** 开启音乐。
+
 ## 快速开始 / Play
 
 需要 **Java 17 或更新版本**。你已有的 JDK 21、25 等均可使用。
@@ -184,6 +190,7 @@ java tools/Build.java
 
 - Move: **WASD / arrow keys**; run: **Shift**.
 - Interact with a nearby place, character or cat: **Q**.
+- **F6** focuses the campus menu. Use **Tab** to move between controls. On the map, **Tab** opens the full map.
 - **N**: day/night; **B**: music; **F11**: fullscreen; **H**: help.
 - The on-screen help lists the remaining map controls. **Esc** closes overlays.
 

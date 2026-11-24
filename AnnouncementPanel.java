@@ -5,10 +5,8 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import java.awt.AlphaComposite;
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -21,7 +19,7 @@ import java.io.IOException;
 /** Startup announcement and a reusable, keyboard-accessible notice overlay. */
 public class AnnouncementPanel extends JPanel {
     public static final String EMBLEM_PATH = "images/dku-emblem.png";
-    private static final Color BLUE = new Color(0, 58, 105);
+    private static final Color BLUE = CampusTheme.NAVY;
     private final BufferedImage emblem;
     private final JButton closeButton = new JButton("×");
     private final JButton enterButton = new JButton("Enter Campus");
@@ -37,6 +35,7 @@ public class AnnouncementPanel extends JPanel {
         } catch (IOException exception) {
             throw new IllegalStateException("Unable to load the DKU announcement emblem", exception);
         }
+        CampusTheme.plant(this, BotanicalArt.Plant.WILLOW);
         setName("announcement-panel");
         getAccessibleContext().setAccessibleName("公告 · Announcements");
         getAccessibleContext().setAccessibleDescription("Hello DKU");
@@ -54,7 +53,7 @@ public class AnnouncementPanel extends JPanel {
         closeButton.setForeground(BLUE);
         closeButton.setBackground(new Color(235, 241, 244));
         closeButton.setBorder(BorderFactory.createEmptyBorder());
-        closeButton.setOpaque(true);
+        CampusTheme.button(closeButton, CampusTheme.Action.SECONDARY);
         closeButton.addActionListener(event -> closeAction.run());
         add(closeButton);
 
@@ -63,7 +62,7 @@ public class AnnouncementPanel extends JPanel {
         enterButton.setForeground(Color.WHITE);
         enterButton.setBackground(BLUE);
         enterButton.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        enterButton.setOpaque(true);
+        CampusTheme.button(enterButton, CampusTheme.Action.PRIMARY);
         enterButton.addActionListener(event -> closeAction.run());
         add(enterButton);
         bodyView.setEditable(false);
@@ -71,8 +70,9 @@ public class AnnouncementPanel extends JPanel {
         bodyView.setOpaque(false);
         bodyView.setLineWrap(true);
         bodyView.setWrapStyleWord(true);
-        bodyView.setForeground(new Color(21, 63, 74));
+        bodyView.setForeground(CampusTheme.INK);
         bodyView.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 17));
+        CampusTheme.styleScroll(bodyScroll);
         bodyScroll.setOpaque(false);
         bodyScroll.getViewport().setOpaque(false);
         bodyScroll.setBorder(BorderFactory.createEmptyBorder());
@@ -124,19 +124,11 @@ public class AnnouncementPanel extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        g.setColor(new Color(5, 20, 32, 185));
-        g.fillRect(0, 0, getWidth(), getHeight());
-        g.setColor(new Color(0, 10, 26, 65));
-        g.fillRoundRect(cardX + 10, cardY + 14, cardWidth, cardHeight, 20, 20);
-        g.setPaint(new GradientPaint(cardX, cardY, new Color(253, 254, 249),
-                cardX + cardWidth, cardY + cardHeight, new Color(234, 243, 241)));
-        g.fillRoundRect(cardX, cardY, cardWidth, cardHeight, 20, 20);
-        g.setColor(new Color(160, 184, 187));
-        g.setStroke(new BasicStroke(1));
-        g.drawRoundRect(cardX, cardY, cardWidth, cardHeight, 20, 20);
+        CampusTheme.overlay(g, getWidth(), getHeight(), cardX, cardY, cardWidth, cardHeight, BotanicalArt.Plant.WILLOW);
+        BotanicalArt.draw(g, BotanicalArt.Plant.WILLOW, cardX + 56, cardY + cardHeight - 96, 106, 88);
 
         int size = Math.min(cardHeight - 100, cardWidth - 90);
-        g.setComposite(AlphaComposite.SrcOver.derive(0.20f));
+        g.setComposite(AlphaComposite.SrcOver.derive(0.10f));
         g.drawImage(emblem, cardX + (cardWidth - size) / 2,
                 cardY + (cardHeight - size) / 2 - 5, size, size, null);
         g.setComposite(AlphaComposite.SrcOver);
@@ -144,9 +136,9 @@ public class AnnouncementPanel extends JPanel {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 19));
         g.drawString("公告", cardX + 34, cardY + 46);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 10));
-        g.setColor(new Color(80, 111, 123));
+        g.setColor(CampusTheme.QUIET);
         g.drawString("ANNOUNCEMENTS", cardX + 34, cardY + 65);
-        g.setColor(new Color(0, 113, 78));
+        g.setColor(CampusTheme.GREEN);
         g.fillRect(cardX + 34, cardY + 82, 36, 3);
 
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, cardWidth < 500 ? 38 : 54));

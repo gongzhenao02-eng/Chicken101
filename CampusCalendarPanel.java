@@ -14,15 +14,20 @@ import java.util.stream.Collectors;
 final class CampusCalendarPanel extends JPanel {
     private final CampusCommunityService service;
     private final Consumer<UUID> openPost;
-    private final JPanel days = new JPanel(new GridLayout(7, 7, 4, 4));
+    private final JPanel days = new JPanel(new GridLayout(6, 7, 5, 5));
+    private final JLabel monthTitle = CampusTheme.label("", 23, CampusTheme.NAVY, true);
+    private final CampusTheme.ListPage dayEntries;
     private final JTextField monthInput = new JTextField(8);
     private final JTextField search = new JTextField(15);
     private final JLabel listTitle = new JLabel();
     private final JList<CampusCommunityData.Schedule> schedules = CampusCommunityPanel.list(
-            schedule -> schedule.date() + "  " + schedule.timeRange() + "  " + schedule.title(), 6);
+            schedule -> new CampusCommunityPanel.Row(schedule.title(), "",
+                    schedule.date() + "  " + schedule.timeRange(), schedule.category().toString(),
+                    CampusCommunityPanel.categoryTone(schedule.category()), null), 4, 66);
     private final JTextArea details = CampusCommunityPanel.text();
     private final JList<CampusCommunityData.Post> linkedPosts = CampusCommunityPanel.list(
-            CampusCommunityData.Post::title, 2);
+            post -> new CampusCommunityPanel.Row(post.title(), "", "", "", CampusTheme.GOLD_WASH,
+                    BotanicalArt.Plant.CHRYSANTHEMUM), 1, 33);
     private final JButton edit = new JButton("编辑");
     private final JButton delete = new JButton("删除");
     private final JButton openLinked = new JButton("查看活动帖子");
@@ -35,34 +40,73 @@ final class CampusCalendarPanel extends JPanel {
         this.service = service;
         this.openPost = openPost;
 
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        days.setPreferredSize(new Dimension(400, 360));
+        CampusTheme.plant(this, BotanicalArt.Plant.BAMBOO);
+        setOpaque(false);
+        CampusTheme.inset(this, 5);
+        days.setOpaque(false);
+        days.setPreferredSize(new Dimension(480, 360));
+        CampusTheme.field(monthInput);
+        CampusTheme.field(search);
+        listTitle.setFont(CampusTheme.font(Font.BOLD, 15));
+        listTitle.setForeground(CampusTheme.NAVY);
+        edit.setToolTipText("编辑日程");
+        delete.setToolTipText("删除日程");
+        edit.getAccessibleContext().setAccessibleName("编辑日程");
+        delete.getAccessibleContext().setAccessibleName("删除日程");
+        CampusTheme.button(edit, CampusTheme.Action.SECONDARY);
+        CampusTheme.button(delete, CampusTheme.Action.DANGER);
+        CampusTheme.button(openLinked, CampusTheme.Action.SECONDARY);
+        CampusTheme.button(goToDate, CampusTheme.Action.SECONDARY);
         monthInput.setName("calendar-month");
         search.setName("calendar-search");
         schedules.setName("calendar-schedules");
         linkedPosts.setName("calendar-linked-posts");
         details.setName("calendar-details");
 
-        var monthView = new JPanel(new BorderLayout(0, 8));
-        monthView.add(CampusCommunityPanel.row(
-                button("上个月", () -> moveMonth(-1)), button("下个月", () -> moveMonth(1)),
-                button("返回今天", () -> selectDate(LocalDate.now(), null)),
-                monthInput, button("跳转", this::jumpMonth)), BorderLayout.NORTH);
+        var monthView = CampusTheme.panel(new BorderLayout(0, 6), CampusTheme.SURFACE);
+        CampusTheme.inset(monthView, 11);
+        var calendarTop = CampusTheme.stack();
+        var nav = new JPanel(new BorderLayout());
+        nav.setOpaque(false);
+        nav.add(monthTitle, BorderLayout.WEST);
+        nav.add(CampusTheme.flow(FlowLayout.TRAILING, button("上个月", () -> moveMonth(-1)),
+                button("下个月", () -> moveMonth(1))), BorderLayout.CENTER);
+        calendarTop.add(nav);
+        calendarTop.add(CampusCommunityPanel.row(button("返回今天", () -> selectDate(LocalDate.now(), null)),
+                monthInput, button("跳转", this::jumpMonth)));
         monthInput.setToolTipText("输入月份，如 2026-11");
         monthInput.getAccessibleContext().setAccessibleName("月份，格式 YYYY-MM");
         monthInput.addActionListener(event -> jumpMonth());
+        var weekday = new JPanel(new GridLayout(1, 7, 5, 0));
+        weekday.setOpaque(false);
+        for (String day : List.of("周一", "周二", "周三", "周四", "周五", "周六", "周日")) {
+            var label = CampusTheme.label(day, 12, CampusTheme.QUIET, true);
+            label.setHorizontalAlignment(SwingConstants.CENTER);
+            weekday.add(label);
+        }
+        calendarTop.add(weekday);
+        monthView.add(calendarTop, BorderLayout.NORTH);
         monthView.add(days, BorderLayout.CENTER);
+        monthView.setMinimumSize(new Dimension(390, 330));
 
-        var searchLabel = new JLabel("日程标题");
+        var searchLabel = CampusTheme.label("日程标题", 13, CampusTheme.NAVY, true);
         searchLabel.setLabelFor(search);
-        var add = button("新增日程", () -> editSchedule(null));
+        var add = CampusTheme.button("新增日程", CampusTheme.Action.PRIMARY, () -> editSchedule(null));
         add.setEnabled(service.writable());
-        add(CampusCommunityPanel.row(searchLabel, search, button("清除搜索", () -> search.setText("")), add),
-                BorderLayout.NORTH);
+        var header = new JPanel(new BorderLayout(0, 4));
+        header.setOpaque(false);
+        header.add(new CampusTheme.Header("校园日程", "竹语手账  ·  选择日期查看当日手记", BotanicalArt.Plant.BAMBOO, false));
+        header.add(CampusCommunityPanel.row(searchLabel, search, button("清除搜索", () -> search.setText("")), add),
+                BorderLayout.SOUTH);
+        add(header, BorderLayout.NORTH);
 
-        var entries = new JPanel(new BorderLayout(0, 4));
+        var entries = CampusTheme.panel(new BorderLayout(0, 5), CampusTheme.SURFACE);
+        CampusTheme.inset(entries, 10);
+        listTitle.setIcon(BotanicalArt.icon(BotanicalArt.Plant.BAMBOO, 24));
         entries.add(listTitle, BorderLayout.NORTH);
-        entries.add(new JScrollPane(schedules), BorderLayout.CENTER);
+        dayEntries = new CampusTheme.ListPage(CampusTheme.scroll(schedules),
+                CampusTheme.empty("这里还没有日程", "可以从上方新增日程或清除搜索。", BotanicalArt.Plant.SPROUT));
+        entries.add(dayEntries, BorderLayout.CENTER);
         edit.addActionListener(event -> editSchedule(schedules.getSelectedValue()));
         delete.addActionListener(event -> deleteSchedule());
         goToDate.addActionListener(event -> {
@@ -70,25 +114,30 @@ final class CampusCalendarPanel extends JPanel {
             if (schedule != null) selectDate(schedule.date(), schedule.id());
         });
         entries.add(CampusCommunityPanel.row(edit, delete, goToDate), BorderLayout.SOUTH);
+        entries.setPreferredSize(new Dimension(394, 212));
 
-        var scheduleDetails = new JPanel(new BorderLayout(0, 4));
-        scheduleDetails.setBorder(BorderFactory.createTitledBorder("日程详情"));
-        var description = new JScrollPane(details);
-        description.setMinimumSize(new Dimension(120, 94));
+        var scheduleDetails = CampusTheme.panel(new BorderLayout(0, 3), CampusTheme.SURFACE);
+        CampusTheme.plant(scheduleDetails, BotanicalArt.Plant.PLUM);
+        CampusTheme.inset(scheduleDetails, 10);
+        scheduleDetails.add(CampusTheme.section("日程详情", BotanicalArt.Plant.PLUM), BorderLayout.NORTH);
+        var description = CampusTheme.scroll(details);
+        description.setMinimumSize(new Dimension(120, 55));
         scheduleDetails.add(description, BorderLayout.CENTER);
-        var links = new JPanel(new BorderLayout(0, 3));
-        links.add(new JLabel("关联的活动帖子"), BorderLayout.NORTH);
-        links.add(new JScrollPane(linkedPosts), BorderLayout.CENTER);
+        var links = new JPanel(new BorderLayout(0, 2));
+        links.setOpaque(false);
+        links.add(CampusTheme.label("关联的活动帖子", 12, CampusTheme.QUIET, true), BorderLayout.NORTH);
+        links.add(CampusTheme.scroll(linkedPosts), BorderLayout.CENTER);
         openLinked.addActionListener(event -> {
             var post = linkedPosts.getSelectedValue();
             if (post != null) openPost.accept(post.id());
         });
         links.add(CampusCommunityPanel.row(openLinked), BorderLayout.SOUTH);
         scheduleDetails.add(links, BorderLayout.SOUTH);
-
-        var right = CampusCommunityPanel.split(JSplitPane.VERTICAL_SPLIT, entries, scheduleDetails, 0.40);
-        right.setPreferredSize(new Dimension(440, 440));
-        add(CampusCommunityPanel.split(JSplitPane.HORIZONTAL_SPLIT, monthView, right, 0.49), BorderLayout.CENTER);
+        scheduleDetails.setPreferredSize(new Dimension(390, 235));
+        var right = CampusCommunityPanel.split(JSplitPane.VERTICAL_SPLIT, entries, scheduleDetails, 0.48);
+        right.setMinimumSize(new Dimension(320, 315));
+        right.setPreferredSize(new Dimension(430, 445));
+        add(CampusCommunityPanel.split(JSplitPane.HORIZONTAL_SPLIT, monthView, right, 0.55), BorderLayout.CENTER);
 
         schedules.addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting()) showDetails(schedules.getSelectedValue());
@@ -137,36 +186,93 @@ final class CampusCalendarPanel extends JPanel {
     }
 
     private void drawMonth() {
+        boolean restoreFocus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner() instanceof DateTile;
         monthInput.setText(month.toString());
+        monthTitle.setText(month.getYear() + " 年 " + month.getMonthValue() + " 月");
         days.removeAll();
-        for (String day : List.of("周一", "周二", "周三", "周四", "周五", "周六", "周日")) {
-            days.add(new JLabel(day, SwingConstants.CENTER));
-        }
-        var counts = service.scheduleCounts(month);
-        int offset = month.atDay(1).getDayOfWeek().getValue() - 1;
+        var grouped = service.schedules().stream().filter(item -> YearMonth.from(item.date()).equals(month))
+                .collect(Collectors.groupingBy(CampusCommunityData.Schedule::date));
+        LocalDate first = month.atDay(1);
+        int offset = first.getDayOfWeek().getValue() - 1;
         var today = LocalDate.now();
+        DateTile selectedTile = null;
         for (int cell = 0; cell < 42; cell++) {
-            int number = cell - offset + 1;
-            if (!month.isValidDay(number)) {
-                days.add(new JLabel());
-                continue;
-            }
-            var date = month.atDay(number);
-            long count = counts.getOrDefault(date, 0L);
-            var day = button(number + (count == 0 ? "" : " · " + count), () -> selectDate(date, null));
-            day.setName(date.toString());
-            day.setMargin(new Insets(1, 1, 1, 1));
-            day.setToolTipText(date + "，" + count + " 个日程" + (date.equals(today) ? "（今天）" : ""));
-            day.getAccessibleContext().setAccessibleName(day.getToolTipText());
-            if (date.equals(today)) day.setForeground(CampusCommunityPanel.ACCENT);
-            if (date.equals(selected)) {
-                day.setBackground(CampusCommunityPanel.SELECTED_DAY);
-                day.setBorder(BorderFactory.createLineBorder(CampusCommunityPanel.ACCENT, 2));
-            }
-            days.add(day);
+            LocalDate date;
+            try { date = first.plusDays(cell - offset); }
+            catch (DateTimeException beyondRange) { days.add(new JLabel()); continue; }
+            boolean inMonth = YearMonth.from(date).equals(month);
+            var list = grouped.getOrDefault(date, List.of());
+            var tile = new DateTile(date, list, inMonth, today.equals(date), selected.equals(date));
+            if (inMonth) tile.addActionListener(event -> selectDate(date, null));
+            days.add(tile);
+            if (selected.equals(date)) selectedTile = tile;
         }
         days.revalidate();
         days.repaint();
+        if (restoreFocus && selectedTile != null) selectedTile.requestFocusInWindow();
+    }
+
+    private static final class DateTile extends JButton {
+        private final LocalDate day;
+        private final List<CampusCommunityData.Schedule> entries;
+        private final boolean currentMonth, today, selected;
+
+        DateTile(LocalDate day, List<CampusCommunityData.Schedule> entries, boolean currentMonth, boolean today, boolean selected) {
+            super(day.getDayOfMonth() + (entries.isEmpty() ? "" : " · " + entries.size()));
+            this.day = day;
+            this.entries = entries;
+            this.currentMonth = currentMonth;
+            this.today = today;
+            this.selected = selected;
+            if (currentMonth) setName(day.toString());
+            setEnabled(currentMonth);
+            setFocusable(currentMonth);
+            setBorder(BorderFactory.createEmptyBorder());
+            setOpaque(false);
+            setRolloverEnabled(true);
+            setToolTipText(day + "，" + entries.size() + " 个日程" + (today ? "（今天）" : "")
+                    + (selected ? "（已选中）" : "") + (!currentMonth ? "（非本月）" : ""));
+            getAccessibleContext().setAccessibleName(getToolTipText());
+        }
+
+        @Override protected void paintComponent(Graphics graphics) {
+            var g = CampusTheme.graphics(graphics);
+            int w = getWidth(), h = getHeight();
+            Color base = selected ? CampusTheme.LEAF : today ? CampusTheme.SKY : CampusTheme.SURFACE;
+            if (!currentMonth) base = CampusTheme.mix(CampusTheme.CREAM, CampusTheme.LINE, .18);
+            else if (getModel().isPressed()) base = CampusTheme.mix(base, CampusTheme.GREEN, .16);
+            else if (getModel().isRollover()) base = CampusTheme.mix(base, CampusTheme.LEAF, .6);
+            CampusTheme.card(g, 0, 0, w - 1, h - 1, base);
+            if (selected || today || hasFocus()) {
+                g.setColor(selected ? CampusTheme.GREEN : CampusTheme.NAVY);
+                g.setStroke(new BasicStroke(hasFocus() ? 2f : 1.4f));
+                g.drawRoundRect(1, 1, w - 3, h - 3, CampusTheme.RADIUS, CampusTheme.RADIUS);
+            }
+            g.setFont(CampusTheme.font(Font.BOLD, 14));
+            g.setColor(currentMonth ? CampusTheme.NAVY : CampusTheme.QUIET);
+            g.drawString(Integer.toString(day.getDayOfMonth()), 7, 17);
+            if (today && w > 45) {
+                g.setFont(CampusTheme.font(Font.BOLD, 10));
+                g.drawString("今", w - 18, 16);
+            }
+            if (!entries.isEmpty() && h >= 33) {
+                int rows = h >= 77 ? 2 : 1;
+                int shown = Math.min(entries.size(), h < 54 && entries.size() > 1 ? 0 : rows);
+                for (int i = 0; i < shown; i++) {
+                    var schedule = entries.get(i);
+                    String category = schedule.category().toString().substring(0, 1);
+                    CampusTheme.chip(g, category + " " + schedule.title(), 4, 21 + i * 17, w - 8,
+                            CampusCommunityPanel.categoryTone(schedule.category()), CampusTheme.INK);
+                }
+                if (shown < entries.size()) {
+                    g.setFont(CampusTheme.font(Font.BOLD, 10));
+                    g.setColor(CampusTheme.QUIET);
+                    String more = "还有 " + (entries.size() - shown) + " 项";
+                    g.drawString(CampusTheme.fit(more, g.getFontMetrics(), w - 9), 5, h - 5);
+                }
+            }
+            g.dispose();
+        }
     }
 
     private UUID selectedId() {
@@ -178,7 +284,8 @@ final class CampusCalendarPanel extends JPanel {
         String query = search.getText();
         boolean searching = !query.isBlank();
         var entries = searching ? service.searchSchedules(query) : service.schedulesOn(selected);
-        listTitle.setText((searching ? "全部日期的搜索结果" : selected + " 的日程") + "（" + entries.size() + "）");
+        listTitle.setText((searching ? "全部日期的搜索结果" : "当日手记  " + selected) + "（" + entries.size() + "）");
+        dayEntries.showEntries(!entries.isEmpty());
         CampusCommunityPanel.replaceRows(schedules, entries);
         int index = 0;
         for (int i = 0; i < entries.size(); i++) {
@@ -216,14 +323,18 @@ final class CampusCalendarPanel extends JPanel {
         var location = new JTextField(existing == null ? "" : existing.location(), 24);
         var category = new JComboBox<>(CampusCommunityData.Category.values());
         if (existing != null) category.setSelectedItem(existing.category());
-        var form = new CampusCommunityPanel.Form();
+        var plant = existing == null ? BotanicalArt.Plant.ORCHID : BotanicalArt.Plant.PLUM;
+        var form = new CampusCommunityPanel.Form(plant);
+        form.section("基本信息");
         form.field("标题", title);
-        form.field("描述", new JScrollPane(description));
+        form.field("类别", category);
+        form.section("时间与地点");
         form.field("日期（YYYY-MM-DD）", date);
         form.field("开始时间（HH:mm）", start);
         form.field("结束时间（HH:mm）", end);
         form.field("地点", location);
-        form.field("类别", category);
+        form.section("补充信息");
+        form.field("描述", new JScrollPane(description));
         var id = existing == null ? UUID.randomUUID() : existing.id();
         while (form.submit(this, existing == null ? "新增日程" : "编辑日程")) {
             final CampusCommunityData.Schedule schedule;
@@ -233,13 +344,14 @@ final class CampusCalendarPanel extends JPanel {
                         LocalTime.parse(end.getText().strip()), location.getText().strip(),
                         (CampusCommunityData.Category) category.getSelectedItem());
             } catch (DateTimeParseException invalid) {
-                CampusCommunityPanel.error(this, "请输入有效日期和时间，例如 2026-11-23、09:30。");
+                CampusCommunityPanel.error(this, "请输入有效日期和时间，例如 2026-11-23、09:30。", plant);
                 continue;
             } catch (IllegalArgumentException invalid) {
-                CampusCommunityPanel.error(this, invalid.getMessage());
+                CampusCommunityPanel.error(this, invalid.getMessage(), plant);
                 continue;
             }
             if (persistSchedule(schedule)) {
+                CampusCommunityPanel.saved(this, "日程已保存。", plant);
                 selectDate(schedule.date(), schedule.id());
                 return;
             }
@@ -248,7 +360,7 @@ final class CampusCalendarPanel extends JPanel {
 
     private boolean persistSchedule(CampusCommunityData.Schedule schedule) {
         try {
-            service.saveSchedule(schedule, false);
+            CampusDialogs.saving(this, () -> { service.saveSchedule(schedule, false); return null; });
             return true;
         } catch (CampusCommunityService.ScheduleConflict conflict) {
             String list = conflict.schedules.stream().limit(6)
@@ -275,8 +387,6 @@ final class CampusCalendarPanel extends JPanel {
     }
 
     private static JButton button(String text, Runnable action) {
-        var button = new JButton(text);
-        button.addActionListener(event -> action.run());
-        return button;
+        return CampusTheme.button(text, CampusTheme.Action.SECONDARY, action);
     }
 }

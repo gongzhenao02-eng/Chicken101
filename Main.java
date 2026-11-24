@@ -5,7 +5,10 @@ import java.awt.event.WindowEvent;
 
 public class Main {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new Desktop().open());
+        SwingUtilities.invokeLater(() -> {
+            CampusTheme.install();
+            new Desktop().open();
+        });
     }
 
     private static final class Desktop {
@@ -14,9 +17,8 @@ public class Main {
 
         void open() {
             frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-            frame.setMinimumSize(new Dimension(1000, 700));
-            frame.setSize(1500, 950);
-            frame.setLocationRelativeTo(null);
+            frame.setMinimumSize(new Dimension(940, 660));
+            sizeForDisplay();
             frame.addWindowListener(new WindowAdapter() {
                 @Override public void windowClosing(WindowEvent event) {
                     if (finishGame()) frame.dispose();
@@ -57,12 +59,17 @@ public class Main {
 
         private boolean finishGame() {
             if (game == null) return true;
-            if (!game.saveGame() && JOptionPane.showConfirmDialog(frame,
-                    "最新进度保存失败。仍要退出当前档案吗？", "DKU Online", JOptionPane.YES_NO_OPTION)
-                    != JOptionPane.YES_OPTION) return false;
+            if (!game.saveGame() && !CampusDialogs.confirm(game, "DKU Online",
+                    "最新进度保存失败。仍要退出当前档案吗？", "仍然退出", BotanicalArt.Plant.GARDEN)) return false;
             game.stop();
             game = null;
             return true;
+        }
+
+        private void sizeForDisplay() {
+            Rectangle bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+            frame.setSize(Math.min(1500, bounds.width), Math.min(950, bounds.height));
+            frame.setLocationRelativeTo(null);
         }
 
         private void toggleFullscreen() {
@@ -73,8 +80,7 @@ public class Main {
             if (entering) frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
             else {
                 frame.setExtendedState(JFrame.NORMAL);
-                frame.setSize(1500, 950);
-                frame.setLocationRelativeTo(null);
+                sizeForDisplay();
             }
             frame.setVisible(true);
             if (game != null) game.requestFocusInWindow();

@@ -1,66 +1,79 @@
 import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.function.Consumer;
-import javax.imageio.ImageIO;
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 
 final class LoginPanel extends JPanel {
-    private static final Color INK = new Color(23, 54, 70);
-    private static final Color SAND = new Color(253, 249, 235);
     private final JPanel form = new JPanel(new GridBagLayout());
     private final JTextField username = new JTextField(18);
     private final JPasswordField password = new JPasswordField(18);
     private final JButton signIn = new JButton("Sign in");
     private final JButton visit = new JButton("Visit as a visitor");
-    private final JLabel error = new JLabel(" ");
-    private final BufferedImage emblem;
+    private final JLabel error = CampusTheme.label(" ", 12, CampusTheme.RED, false);
 
     LoginPanel(Consumer<DeveloperAccess.Role> open) {
-        setLayout(null);
-        setBackground(INK);
-        try (var stream = GameAssets.open(AnnouncementPanel.EMBLEM_PATH)) {
-            emblem = ImageIO.read(stream);
-        } catch (IOException e) {
-            throw new IllegalStateException("Missing campus emblem", e);
-        }
+        super(new GridBagLayout());
+        CampusTheme.plant(this, BotanicalArt.Plant.CAMELLIA);
+        setBackground(CampusTheme.CREAM);
+        CampusTheme.inset(this, 30);
 
+        var book = new JPanel(new GridLayout(1, 2, 11, 0));
+        book.setOpaque(false);
+        book.setPreferredSize(new Dimension(842, 470));
+        var cover = CampusTheme.panel(new BorderLayout(), CampusTheme.LEAF);
+        CampusTheme.inset(cover, 26);
+        var coverText = CampusTheme.stack();
+        var title = CampusTheme.label("DKU Online", 44, CampusTheme.NAVY, true);
+        title.setFont(CampusTheme.titleFont(44));
+        coverText.add(title);
+        coverText.add(Box.createVerticalStrut(5));
+        coverText.add(CampusTheme.label("DKU 校园植物手记", 17, CampusTheme.GREEN, true));
+        cover.add(coverText, BorderLayout.NORTH);
+        var illustration = new JPanel() {
+            @Override protected void paintComponent(Graphics graphics) {
+                var g = CampusTheme.graphics(graphics);
+                BotanicalArt.draw(g, BotanicalArt.Plant.GARDEN, 0, 0, getWidth(), getHeight());
+                BotanicalArt.draw(g, BotanicalArt.Plant.CAMELLIA, getWidth() - 108, getHeight() - 78, 106, 78);
+                g.dispose();
+            }
+        };
+        illustration.setOpaque(false);
+        cover.add(illustration, BorderLayout.CENTER);
+        cover.add(CampusTheme.label("昆山杜克大学 · Campus Explorer", 13, CampusTheme.QUIET, false), BorderLayout.SOUTH);
+        book.add(cover);
+
+        var signInPage = CampusTheme.panel(new BorderLayout(), CampusTheme.SURFACE);
+        CampusTheme.inset(signInPage, 24);
+        signInPage.add(new CampusTheme.Header("Developer sign in", "开发者工作台", BotanicalArt.Plant.CAMELLIA, true), BorderLayout.NORTH);
         form.setOpaque(false);
-        form.setBorder(new EmptyBorder(30, 34, 28, 34));
-        GridBagConstraints c = new GridBagConstraints();
+        var c = new GridBagConstraints();
         c.gridx = 0;
         c.gridy = 0;
         c.weightx = 1;
         c.anchor = GridBagConstraints.WEST;
         c.fill = GridBagConstraints.HORIZONTAL;
-        JLabel heading = new JLabel("Developer sign in");
-        heading.setFont(new Font(Font.SERIF, Font.BOLD, 32));
-        heading.setForeground(INK);
-        row(form, heading, c, 21);
-        JLabel accountLabel = new JLabel("Username");
-        accountLabel.setLabelFor(username);
-        row(form, accountLabel, c, 4);
+        var userLabel = CampusTheme.label("Username", 13, CampusTheme.INK, true);
+        userLabel.setLabelFor(username);
+        row(form, userLabel, c, 4);
         username.setName("developer-username");
-        username.setPreferredSize(new Dimension(266, 37));
-        row(form, username, c, 12);
-        JLabel passwordLabel = new JLabel("Password");
+        CampusTheme.field(username);
+        row(form, username, c, 13);
+        var passwordLabel = CampusTheme.label("Password", 13, CampusTheme.INK, true);
         passwordLabel.setLabelFor(password);
         row(form, passwordLabel, c, 4);
         password.setName("developer-password");
-        password.setPreferredSize(new Dimension(266, 37));
-        row(form, password, c, 3);
-        error.setForeground(new Color(148, 57, 49));
-        error.setFont(error.getFont().deriveFont(12f));
-        row(form, error, c, 10);
-        style(signIn, new Color(35, 88, 88), SAND);
+        CampusTheme.field(password);
+        row(form, password, c, 4);
+        row(form, error, c, 9);
+        CampusTheme.button(signIn, CampusTheme.Action.PRIMARY);
         signIn.setName("developer-login");
-        row(form, signIn, c, 0);
-        add(form);
-
-        style(visit, new Color(236, 227, 196), INK);
+        row(form, signIn, c, 8);
+        signInPage.add(form, BorderLayout.CENTER);
+        CampusTheme.button(visit, CampusTheme.Action.SECONDARY);
         visit.setName("visit-as-visitor");
-        add(visit);
+        visit.setIcon(BotanicalArt.icon(BotanicalArt.Plant.CAMELLIA, 23));
+        signInPage.add(visit, BorderLayout.SOUTH);
+        book.add(signInPage);
+        add(book);
 
         signIn.addActionListener(event -> {
             boolean ok = DeveloperAccess.accepts(username.getText(), password.getPassword());
@@ -68,7 +81,7 @@ final class LoginPanel extends JPanel {
             if (ok) open.accept(DeveloperAccess.Role.DEVELOPER);
             else {
                 error.setText(DeveloperAccess.configured() ? "Incorrect username or password."
-                        : "Set DKU_DEVELOPER_PASSWORD to enable developer sign-in.");
+                        : "请设置 DKU_DEVELOPER_PASSWORD。");
                 password.requestFocusInWindow();
             }
         });
@@ -86,56 +99,16 @@ final class LoginPanel extends JPanel {
         c.gridy++;
     }
 
-    static void style(JButton button, Color background, Color foreground) {
-        button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
-        button.setForeground(foreground);
-        button.setBackground(background);
-        button.setOpaque(true);
-        button.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(127, 154, 148)),
-                new EmptyBorder(10, 16, 10, 16)));
-    }
-
     void focusForm() { username.requestFocusInWindow(); }
-
-    @Override public void doLayout() {
-        int half = 392, x = (getWidth() - half * 2) / 2, y = (getHeight() - 388) / 2;
-        form.setBounds(x + half, y, half, 388);
-        visit.setBounds(getWidth() - 238, getHeight() - 72, 205, 44);
-    }
 
     @Override protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
-        Graphics2D g = (Graphics2D) graphics.create();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g.setPaint(new GradientPaint(0, 0, new Color(16, 48, 65), getWidth(), getHeight(), new Color(48, 92, 91)));
-        g.fillRect(0, 0, getWidth(), getHeight());
-        g.setStroke(new BasicStroke(1));
-        g.setColor(new Color(231, 222, 182, 39));
-        for (int i = 0; i < 7; i++) {
-            int inset = 55 + 32 * i;
-            g.drawRoundRect(-inset, getHeight() - 250 - inset, getWidth() / 2 + inset,
-                    440 + inset, 145, 145);
-        }
-        int half = 392, x = (getWidth() - half * 2) / 2, y = (getHeight() - 388) / 2;
-        g.setColor(new Color(5, 24, 35, 87));
-        g.fillRoundRect(x + 8, y + 12, half * 2, 388, 25, 25);
-        g.setColor(SAND);
-        g.fillRoundRect(x, y, half * 2, 388, 25, 25);
-        g.setColor(new Color(229, 235, 214));
-        g.fillRoundRect(x, y, half + 14, 388, 25, 25);
-        g.fillRect(x + half - 12, y, 12, 388);
-        if (emblem != null) {
-            g.setComposite(AlphaComposite.SrcOver.derive(.86f));
-            g.drawImage(emblem, x + 48, y + 42, 85, 85, null);
-            g.setComposite(AlphaComposite.SrcOver);
-        }
-        g.setFont(new Font(Font.SERIF, Font.BOLD, 55));
-        g.setColor(INK);
-        g.drawString("DKU Online", x + 43, y + 216);
-        g.setColor(new Color(57, 104, 95));
-        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 17));
-        g.drawString("昆山杜克大学 · Campus Explorer", x + 47, y + 260);
+        var g = CampusTheme.graphics(graphics);
+        CampusTheme.paper(g, 0, 0, getWidth(), getHeight(), CampusTheme.CREAM);
+        g.setColor(CampusTheme.NAVY);
+        g.fillRect(0, 0, getWidth(), 8);
+        g.setColor(CampusTheme.GOLD);
+        g.fillRect(0, getHeight() - 3, getWidth(), 3);
         g.dispose();
     }
 }

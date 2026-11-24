@@ -48,6 +48,7 @@ public class PlaceInfoPanel extends JPanel {
     private List<String> titleLines = List.of();
 
     public PlaceInfoPanel(Runnable closeAction) {
+        CampusTheme.plant(this, BotanicalArt.Plant.IVY);
         setOpaque(false);
         setLayout(null);
         setFocusCycleRoot(true);
@@ -70,8 +71,7 @@ public class PlaceInfoPanel extends JPanel {
                 try {
                     openLink(URI.create(event.getDescription()));
                 } catch (IllegalArgumentException exception) {
-                    JOptionPane.showMessageDialog(this, "Unable to open this link.",
-                            "Campus Information", JOptionPane.ERROR_MESSAGE);
+                    CampusDialogs.message(this, "Campus Information", "Unable to open this link.", CampusDialogs.Tone.ERROR);
                 }
             }
         });
@@ -80,6 +80,7 @@ public class PlaceInfoPanel extends JPanel {
         content.add(photo);
         content.add(description);
         photo.setVisible(false);
+        CampusTheme.styleScroll(scroll);
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
         scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -89,18 +90,10 @@ public class PlaceInfoPanel extends JPanel {
         scroll.getAccessibleContext().setAccessibleName("Scroll building photograph and information");
         add(scroll);
 
-        closeButton.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
-        closeButton.setForeground(new Color(243, 230, 179));
-        closeButton.setBackground(new Color(35, 60, 72));
-        closeButton.setOpaque(true);
-        closeButton.setBorder(BorderFactory.createLineBorder(new Color(134, 169, 177)));
+        CampusTheme.button(closeButton, CampusTheme.Action.SECONDARY);
         closeButton.addActionListener(event -> closeAction.run());
         add(closeButton);
-        resourceButton.setFont(closeButton.getFont());
-        resourceButton.setForeground(new Color(243,230,179));
-        resourceButton.setBackground(new Color(35,89,97));
-        resourceButton.setOpaque(true);
-        resourceButton.setBorder(closeButton.getBorder());
+        CampusTheme.button(resourceButton, CampusTheme.Action.PRIMARY);
         resourceButton.addActionListener(event -> { if(place!=null) resourceAction.accept(place); });
         resourceButton.setVisible(false);
         add(resourceButton);
@@ -129,6 +122,7 @@ public class PlaceInfoPanel extends JPanel {
 
     public void showPlace(CampusWorld.Place place) {
         this.place = place;
+        CampusTheme.plant(this, place.promotionalImages ? BotanicalArt.Plant.OSMANTHUS : BotanicalArt.Plant.IVY);
         campusRoute.setVisible(companionEnabled);
         campusSave.setVisible(companionEnabled);
         boolean club = place.promotionalImages;
@@ -201,7 +195,7 @@ public class PlaceInfoPanel extends JPanel {
         if (place == null) return;
         cardWidth = Math.min(960, Math.max(280, getWidth() - 64));
         cardHeight = Math.min(720, Math.max(260, getHeight() - 64));
-        titleLines = wrapTitle(cardWidth - 64);
+        titleLines = wrapTitle(cardWidth - 130);
         headerHeight = 50 + titleLines.size() * 30;
         cardX = (getWidth() - cardWidth) / 2;
         cardY = (getHeight() - cardHeight) / 2;
@@ -250,26 +244,19 @@ public class PlaceInfoPanel extends JPanel {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g.setColor(new Color(8, 18, 26, 170));
-        g.fillRect(0, 0, getWidth(), getHeight());
-        g.setColor(new Color(7, 14, 21, 95));
-        g.fillRoundRect(cardX + 8, cardY + 10, cardWidth, cardHeight, 20, 20);
-        g.setColor(new Color(20, 35, 46));
-        g.fillRoundRect(cardX, cardY, cardWidth, cardHeight, 20, 20);
-        g.setColor(new Color(134, 169, 177, 150));
-        g.drawRoundRect(cardX, cardY, cardWidth, cardHeight, 20, 20);
+        CampusTheme.overlay(g, getWidth(), getHeight(), cardX, cardY, cardWidth, cardHeight, CampusTheme.plantOf(this));
         g.setFont(TITLE_FONT);
-        g.setColor(new Color(243, 230, 179));
+        g.setColor(CampusTheme.NAVY);
         for (int i = 0; i < titleLines.size(); i++) {
             g.drawString(titleLines.get(i), cardX + 32, cardY + 42 + i * 30);
         }
-        g.setColor(new Color(134, 169, 177, 75));
+        g.setColor(CampusTheme.LINE);
         g.drawLine(cardX + 28, cardY + headerHeight - 14,
                 cardX + cardWidth - 28, cardY + headerHeight - 14);
         g.drawLine(cardX + 28, cardY + cardHeight - FOOTER_HEIGHT + 2,
                 cardX + cardWidth - 28, cardY + cardHeight - FOOTER_HEIGHT + 2);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
-        g.setColor(new Color(176, 196, 205));
+        g.setColor(CampusTheme.QUIET);
         g.drawString("Scroll to read · PgUp / PgDn · Esc: close", cardX + 32, cardY + cardHeight - 30);
         g.dispose();
     }
@@ -282,10 +269,10 @@ public class PlaceInfoPanel extends JPanel {
     private static String formatDescription(String text) {
         StringBuilder html = new StringBuilder("""
                 <html><head><style>
-                  body { font-family: sans-serif; font-size: 17px; color: #e6ebed; margin: 0; }
+                  body { font-family: sans-serif; font-size: 17px; color: #243443; margin: 0; }
                   p { margin-top: 0; margin-bottom: 18px; }
-                  strong { color: #f3e6b3; }
-                  a { color: #9ce3e3; text-decoration: underline; }
+                  strong { color: #003A70; }
+                  a { color: #246B52; text-decoration: underline; }
                 </style></head><body>
                 """);
         for (String paragraph : text.strip().split("\\n\\s*\\n")) {
@@ -345,8 +332,8 @@ public class PlaceInfoPanel extends JPanel {
             @Override protected void done() {
                 try { get(); }
                 catch (Exception exception) {
-                    JOptionPane.showMessageDialog(PlaceInfoPanel.this,
-                            "Unable to open this link:\n" + uri, "Campus Information", JOptionPane.ERROR_MESSAGE);
+                    CampusDialogs.message(PlaceInfoPanel.this, "Campus Information",
+                            "Unable to open this link:\n" + uri, CampusDialogs.Tone.ERROR);
                 }
             }
         }.execute();
