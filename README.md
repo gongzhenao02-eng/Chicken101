@@ -1,2 +1,227 @@
-# DKU-Online-Local
+# DKU Online · 本地版
+
 Hello dku local
+
+A Java Swing campus exploration game with building photographs, NPC conversations,
+cats, a map, day/night soundtracks and automatic saving.
+
+此仓库提供可离线运行的 Java Swing 桌面版。校方网站链接需要网络。联网版在 [DKU-Online 的 web-cloud 分支](https://github.com/gongzhenao02-eng/DKU-Online/tree/web-cloud)维护。
+
+主角为 **Agnes Demille**，栗色短发搭配青绿色发带、米白衬衣、深蓝裙装与斜挎包。
+室外的 19 位 NPC（含三位校门保安）各有独立的发型、服饰、配色和随身物件；聊天窗口与消息气泡使用对应人物头像。
+人物支持方向变化、行走摆动、跑步与轻微待机动作，保留滑板、跑步和草地阅读等特殊姿态。
+造型由本地矢量代码绘制，离线可用，不需要下载人物图片；移动速度、碰撞和存档兼容性保留。
+
+每次进入游戏会自动显示公告，背景为 DKU 校徽，内容为 **Hello DKU**。
+点击 **Enter Campus**、右上角关闭按钮，或按 **Enter / Esc** 即可返回校园。
+右上角小地图下方的长条按钮包括 **公告、校园资源、音乐、Credits、新游戏、日历与论坛**；
+随时点击 **公告 · Announcements** 可以重新打开公告。公告显示时暂停人物移动和校园互动。
+
+靠近建筑轮廓 **20 个地图单位**内即可按 **Q** 查看介绍，无需走到问号处。
+人物也可在 20 单位内按 Q 对话，附近人物和猫优先于建筑，避免墙边无法对话。
+建筑介绍页的照片和文字可以一起上下滚动，标题与关闭按钮固定；
+支持鼠标滚轮、方向键、Page Up / Page Down、Home / End。
+网页链接和邮箱显示为可点击的超链接，点击后由系统浏览器或邮件应用打开。
+
+## 登录与本机编辑 / Sign-in and Local Editing
+
+启动后先显示登录页。右下角 **Visit as a visitor** 可直接进入，开发者账号为 **Worthy**。需要开发者工作台时，可在启动 Java 的本机环境中设置 `DKU_DEVELOPER_PASSWORD` 来启用开发者登录。两个身份各有一份游戏进度，游客继续沿用原来的保存记录。开发者可在游戏内点 **开发者工作台**。
+
+公告可自定义标题和正文，并在发布前预览。人物页覆盖主角出生点、室内外 NPC、校门保安与社团代表，可改名称和站位。在同一场景走到目标位置后点 **使用我的站位**，或直接填 X、Y。改位置的巡游 NPC 会改为驻留。可以恢复某个角色或公告的内置内容。点 **加入本次修改** 暂存当前角色，再编辑下一位，用 **保存并生效** 发布全部更改。
+
+公告和人物配置保存在当前用户的本机资料夹，游客可看到保存结果。角色权限用于离线桌面版，发布联网版本时须改为服务端身份验证和权限检查。
+
+## 午后校园 / Afternoon Campus
+
+新游戏从南门步道出发，镜头先向北取景，将地标塔、塔前铺装和玩家一起放进第一屏。沿广场东侧向北，在 Academic Avenue 往东可到 CCTE。靠近人物或建筑时出现一条 **Q** 提示，按 **F2** 可隐藏界面拍照，按 **F2** 或 **Esc** 恢复。
+
+社区中心东楼按官方照片画出大挑檐、嵌套入口和横向玻璃，近处才显示门框、石缝和玻璃反光。共用的西北来光、地面纸纹、屋顶明暗与树影应用于其他已开放区域。树冠会轻摆，树干碰撞保持固定。主场景保留清晰的建筑图像，全图仍显示探索进度。
+
+- [DKU 官方校园相册](https://www.dukekunshan.edu.cn/photo-gallery/)的 Community Center 栏目（尤其 cct-2、cct-3）提供东楼体块、入口与玻璃参考。
+- [Perkins&Will 的二期项目页](https://perkinswill.com/project/duke-kunshan-university-phase-ii-campus/)和[刊载的建成摄影及一层平面图](https://www.gooood.cn/en/the-duke-kunshan-university-s-phase-ii-campus-china-by-perkins-will.htm)提供东楼、广场铺装及建筑之间的空间关系。
+- [DKU 官方校园地图](https://newstatic.dukekunshan.edu.cn/dkumain/wp-content/uploads/2023/05/24114644/DKU-campus-map-PDF.pdf)和[南入口实景](https://news.dukekunshan.edu.cn/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/)提供地标塔、广场及轴线依据。塔前铺装和东楼门框为适应俯视角的转绘；屋顶设备、逐棵树和单盏广场灯在参考资料中缺少定位精度。
+
+## 校园总图细节 / Campus Map Details
+
+地标塔位于图书馆与行政楼之间的昆杜广场南端，新档从广场南侧步道开始。广场西侧补入景观小径，创新楼西侧补入可探访的室外篮球场，北侧校园环路衔接至西侧转弯处。主要建筑维持原有轮廓。布局参照用户提供的标注图与 [DKU 官方校园地图](https://gsi-static.dukekunshan.edu.cn/wp-content/uploads/2025/01/21144607/DKU-Campus-Map-2023.pdf)。
+
+按 **Tab** 查看全图，图例包含停车点、单车停放点、救护车停靠位和集合区。按 **G** 开关参考图的标注层。红虚线描出图中绕行线，蓝虚线暂示南门北向标注。标注层用于游戏内对照。取景、球场配色和西广场小径为游戏绘制，设施图标按所在区域定位。
+
+## 建筑出入口 / Building Entrances
+
+走近带有「建筑名＋方位门」标牌的门，两侧门扇会自动滑开。继续用 **WASD** 或方向键走过门槛即可进楼或回到对应室外入口，远离后门会关上。**Q** 用于建筑介绍和人物互动。
+
+可进入的 24 个建筑场景（含宿舍组团、天文台和湖心亭）共设 72 个出入口，每个场景至少两个。屋内可以从能走到的另一扇门离开，断开的楼翼仍通过室外或院落往来。每个场景设一到两位可对话的 NPC，共 36 位，靠近后按 **Q**。旧存档继续记录室外坐标和探索进度。
+
+| 核对区域 | 一层游戏布局 |
+| --- | --- |
+| 图书馆 | 东门附近设 IT 服务台，安静一侧设自习室和预约小组空间。参考[校方图书馆平面图](https://library.dukekunshan.edu.cn/floor-plan/)与[校方 IT 服务台说明](https://it.dukekunshan.edu.cn/news-and-maintenance/)。 |
+| 学术楼、创新楼、研究院 | 学术楼西门有[会务指南](https://newstatic.dukekunshan.edu.cn/wp-content/uploads/lcc/2025/02/17201815/LCC-2025-Conference-Program-2.pdf)支持。创新楼一层设教室、项目交流和西侧打印区，校方列出的 [IB 2049 设计空间](https://ine.dukekunshan.edu.cn/innovation-lab/appointment/)位于二层。研究院以会客和研究会议为主。 |
+| 社区中心 | 西楼为取餐、用餐和邮件领取，东楼以活动接待为主。参考[校方餐饮指南](https://gsi.dukekunshan.edu.cn/campus-life/)及[校园资源目录](https://campus-life.dukekunshan.edu.cn/international-student/life-and-community-overview-and-campus-resources/)。 |
+| 本科宿舍、学生公寓、研究生中心、教职住区 | 学生住宿区展示公共客厅、厨房、洗衣等公区，教职区域展示会客门厅。参考[校方宿舍指引](https://newstatic.dukekunshan.edu.cn/mainsite/2026/01/22160640/26.01.16-Phase-2-UG-Residence-Hall.pdf)。 |
+| 会议中心、综合体育馆、行政楼、服务楼、访客中心、天文台和湖心亭 | 依次侧重会务、场馆服务和热身、行政接待、后勤接洽、校园导览、观测准备和湖景休息。楼体和用途参考[校方校园总图](https://gsi-static.dukekunshan.edu.cn/wp-content/uploads/2025/01/21144607/DKU-Campus-Map-2023.pdf)。 |
+
+校方资料确认了图书馆东门和学术楼西门的方位。其他新增门、湖心亭西侧回廊、房间隔墙与室内人物是基于建筑用途和动线的游戏布置，实际位置仍待平面图或现场照片核对。
+
+## 校园边界与四条街 / Campus Perimeter
+
+按 **Tab** 查看扩大后的校园地图。街道成闭环，可由公开的北门、南门、西门步行到达。校园边界沿已有的一、二期地块绘制，北边是传是路，南边是杜克大道，西边是武汉大学路，虹祺路在扩展地图的东侧，现有校园与东侧道路之间保留三期规划地块。游戏地图的街宽、围栏和路口是简化绘制。
+
+校门方位参考 [DKU 校区总览图](https://gsi-static.dukekunshan.edu.cn/wp-content/uploads/2025/01/21144607/DKU-Campus-Map-2023.pdf) 和 [校方访校指南](https://newstatic.dukekunshan.edu.cn/admissions/sites/3/2024/10/09093818/Parents-Campus-Visit-Guide-2024.pdf)。虹祺路的位置结合 [昆山市二期批复](https://www.ks.gov.cn/kss/zdxmss/201612/540a56785a0e4a9e9b702fd240e426db.shtml) 和 [DKU 二期校园说明](https://news.dukekunshan.edu.cn/zh-hans/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/) 处理。岗亭与保安 NPC 贴着三处校门布置，具体站位和岗亭在门的哪一侧需要现场照片确认。
+
+## 校园建筑与比例 / Campus Architecture
+
+第一批实景更新覆盖图书馆、行政楼、访客中心、社区中心东西楼，以及 Academic Avenue 图书馆旁的一段步道。
+建筑外观参考 [DKU 二期校园实景照片](https://news.dukekunshan.edu.cn/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/)和 [Perkins&Will 项目照片](https://perkinswill.com/project/duke-kunshan-university-phase-ii-campus/)绘制。行道树按[学术大道实景](https://news.dukekunshan.edu.cn/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/)与[校园景观总图和航拍](https://s3-ap-southeast-1.amazonaws.com/uploads.judgify.me/uploads/262629/11912_8ea829693d000b1d3a34f9da89e587f0_1716776534360.pdf)中可辨认的种植带布置。步道的位置参考 [DKU 校园地图](https://newstatic.dukekunshan.edu.cn/dkumain/wp-content/uploads/2023/05/24114644/DKU-campus-map-PDF.pdf)，路面还原了草带和两侧石板步道。沿途通用灯位在此版本中按参考资料重新筛查。
+人物以官方公布的地标塔高度 **28.24 米**为基准，按 **1.70 米**参考人高的 **1.5 倍相对比例**绘制。默认镜头比上一版拉近 50%，方便看清接近现实比例的人物。
+
+## 校园资源 / Campus Resources
+
+46 位社团代表分布在校园步道两侧，靠近时显示社团的互动提示。按 **Tab** 打开全图，绿点标出社团站位。走到代表附近按 **Q**，即可阅读根据原表整理的简介。GitHub 构建提供全部 46 个社团的文字介绍和原表链接。另行提供的完整离线包包含 26 个社团的 34 张原表宣传图，多图可在卡片里翻页。
+主题明确的社团仍分布在相关地标附近，其他代表在 **CCTE 附近**的步道边。最新招募与联络请查看[学生整理的原始社团名单](https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2)。在 `data/clubs.tsv` 中可以维护数据和宣传图的对应关系。
+
+按 **R** 或点击右侧 **校园资源 · Resources** 打开资源目录，支持中英文搜索与类别筛选。
+建筑介绍页和人物聊天页的资源按钮会按当前建筑或人物筛选，关闭后回到原来的介绍或对话。
+
+目录覆盖 **55 项**资源，分为学习与教务、图书馆与创作、IT 与校园系统、住宿与生活、
+生涯与活动、健康与运动、餐饮与校园服务、出行与访客八类。可直接查找图书馆楼层图、
+开放时间、空间和设备预约，也可查询邮件和包裹、宿舍报修、体育场馆、班车及访校安排。
+
+简介随游戏打包，离线可搜索阅读；官网、预约与登录在系统浏览器中打开，需要网络。
+每项记录校方来源和核对日期。`data/campus-resources.tsv` 保存目录、网址与地点关联。
+`data/campus-places.tsv` 为 26 个地图地点补充校园指南和校方链接。其中 17 个地点展示本地实景照片，
+另 9 个地点展示标有方位的游戏地图示意。学校开放、预约、到访与接驳安排以对应的校方页面为准。
+
+## Campus Companion · 我的校园一天
+
+游客可以在首条公告关闭后选「开始第一天」或「自由探索」。右侧「任务」随时可打开，
+可同时接受三条故事线，并任选一条追踪。**Tab** 开全图并搜索 Library、图书馆、AB、IB 或 CCTE。
+点击地图地点或选择「导航至此」后，沿青绿色路线走，穿过自动门即可进楼或离开。室内目标会继续给出下一段路线。
+**Q** 在交谈、座椅、设施及观察点之间选择；在任务角色的对话中点故事话题。
+**R** 保留资源目录，其详情可收藏、加入计划或导航；纯线上入口提供官网和收藏。
+
+- **我的校园**包含计划、收藏、护照和设置。可让事项无日期，或设日期和起止时间；默认时区是 Asia/Shanghai，
+  修改时区保留当地钟点。可选提前 5、15 或 30 分钟提醒，只在游戏运行时提示，关闭应用期间无推送。
+  个人计划不会提交到学校预约系统。可在设置中单独清空当前身份的个人数据。
+- **校园护照**共六枚印章，从本版起按游戏中的实际行为记录。**N** 切换游戏中的昼夜。
+  **F2** 拍照模式中可预览并导出世界视口 PNG，可附个人短标题、日期和获得过的一枚印章。
+- **开发者工作台**的「校园伴侣」页可维护地图互动点、任务文字、兼容目标和印章说明，导入或导出本机配置 ZIP。
+  用 **F4** 切换开发者专用导航调试。工作台的更改先暂存，保存验证通过后应用于本机两种身份；
+  调试获得的印章只写入开发者档案并显示测试标记。
+
+旧版 `~/.dku-explorer/save.properties` 与开发者地图档继续使用原来的迁移逻辑。
+任务、计划、收藏、印章、设置、室内安全坐标和导航目标分别保存在 `companion.properties`
+及 `developer-companion.properties`。每类个人档保留最近一次有效备份；遇到更新的个人档版本时会保护原文件。
+关闭窗口前检查保存结果。离线可使用全部核心功能；访问官方网页仍依赖网络。
+
+[开发内容和资料边界](docs/campus-companion-content.md) · [验证结果](docs/campus-companion-test-report.md)
+
+## 日历与本地论坛
+
+关闭入场公告后，在室外校园右侧点击 **日历与论坛**。
+
+- **日历**支持切换月份、返回今天和跳转至指定月份（如 `2026-11`）。日期格中的数字表示当天日程数。点击日期查看列表，可新增、编辑、删除日程，也可按标题跨月份搜索。开始与结束时间须在同一天，重叠时可选择是否继续保存。
+- **本地论坛**支持按分区与标题查找帖子、只看收藏、发帖、编辑、删除以及管理评论。昵称仅用于本机展示。内容仅保存在当前电脑，不会发送给其他用户。
+- 在「活动发布」分区发帖时可关联一条已有日程。帖子与日程详情可以互相跳转，修改日程后帖子展示最新信息。删除日程会保留帖子并解除关联。
+
+数据保存在 `~/.dku-explorer/campus-community.properties`，游客和开发者在同一系统用户下共用这份本机数据。原有「我的校园」计划仍在原入口管理。遇到文件损坏时，应用保留该文件并在日历与论坛窗口显示读取错误。
+
+## 快速开始 / Play
+
+需要 **Java 17 或更新版本**。你已有的 JDK 21、25 等均可使用。
+这是桌面 Java 游戏，请先下载并解压文件，再在电脑上运行。
+
+### 下载已经打包的版本（无需编译）
+
+1. 打开仓库的 **Actions → Build playable game**，选择最近一次成功的运行。
+2. 在页面底部 **Artifacts** 下载 **DKU-Online-playable** 并解压。
+3. 可以直接运行其中的 `DKU-Online.jar`：
+
+   ```sh
+   java -jar DKU-Online.jar
+   ```
+
+   也可以解压 `DKU-Online.tar.gz` 使用启动脚本：
+   - **macOS：**双击 `ClickMeToStart.command`。
+   - **Windows：**双击 `Start-DKU.bat`。
+   - **Linux：**在该文件夹中运行 `bash run.sh`。
+
+JAR 已包含所有建筑图片和昼夜音乐，单独移动 JAR 也能运行。
+如果系统没有关联 JAR 文件，请使用上面的终端命令或启动脚本。
+
+### 从源码启动（需要 JDK 17 或更新版本）
+
+下载整个仓库（Code → Download ZIP）并解压，保留 `images/`、`music/`、`data/` 等文件夹。
+
+- **macOS：**双击根目录中的 `ClickMeToStart.command`。
+  如果提示没有执行权限，在项目文件夹的终端执行：
+
+  ```sh
+  chmod +x ClickMeToStart.command run.sh
+  bash run.sh
+  ```
+
+- **Windows：**双击 `Start-DKU.bat`。
+- **Linux：**运行 `bash run.sh`。
+
+首次启动会自动编译并生成 `dist/DKU-Online.jar`；之后启动脚本直接打开该 JAR。
+**修改源码后**，用以下命令重新编译并启动，避免打开旧的打包版本：
+
+```sh
+java tools/Build.java --run
+```
+
+只编译和打包：
+
+```sh
+java tools/Build.java
+```
+
+无需 Maven、Gradle 或额外 Java 库。构建会检查图片和音乐是否齐全；
+缺少资源或编译失败时会停止并显示原因。
+
+## Controls
+
+- Move: **WASD / arrow keys**; run: **Shift**.
+- Interact with a nearby place, character or cat: **Q**.
+- **N**: day/night; **B**: music; **F11**: fullscreen; **H**: help.
+- The on-screen help lists the remaining map controls. **Esc** closes overlays.
+
+Progress is automatically saved in `~/.dku-explorer/save.properties`, independently
+of the installation folder. Closing the game saves progress as well.
+
+## Project layout
+
+```text
+Main.java, GamePanel.java, ...   Game source files (at the repository root)
+images/                        17 campus photographs
+                               DKU emblem for the announcement background
+music/                         Daytime and nighttime WAV soundtracks
+data/campus-resources.tsv       Offline campus resource directory and official sources
+tools/Build.java                Dependency-free compiler and JAR packager
+tests/StartupSmokeTest.java     Resource, rendering, save and window startup checks
+dist/                          Generated playable package (not committed)
+```
+
+Resource loading works from the packaged JAR and from compiled classes beside
+the source checkout. The older `assets/images/` and `assets/music/` layout is
+also accepted by the resource loader.
+
+## Verification
+
+GitHub Actions builds and checks the packaged game on Java 17 on macOS, Windows
+and Linux. The check runs from an unrelated folder to catch missing resources,
+decodes every building photo and both soundtracks, renders the game and place
+panels, and checks saving using a temporary profile. Linux additionally opens
+and closes the real `Main` window under a virtual display.
+
+## Credits
+
+Game authors: Zhen'Ao Gong and Xueyao Jiang.
+Campus information and photographs: Duke Kunshan University official website.
+Music: *Carefree* and *Dream Culture* by Kevin MacLeod (incompetech.com),
+licensed under Creative Commons Attribution 4.0. See the in-game **Credits**
+panel for original track links and attribution details.
+
+Announcement emblem source: [DKU official website](https://www.dukekunshan.edu.cn/favicon-192x192.png).
+

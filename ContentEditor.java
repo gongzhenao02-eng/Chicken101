@@ -1,0 +1,282 @@
+import java.awt.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
+/** A private draft is only published after validation and an atomic save. */
+final class ContentEditor extends JPanel {
+    private final CampusContent draft;
+    private final List<CampusContent.Actor> actors;
+    private final Function<CampusContent.Actor, CampusContent.Position> currentPosition;
+    private final JTextField title = new JTextField();
+    private final JTextArea body = new JTextArea();
+    private final JTextField search = new JTextField();
+    private final DefaultListModel<CampusContent.Actor> matches = new DefaultListModel<>();
+    private final JList<CampusContent.Actor> list = new JList<>(matches);
+    private final JTextField name = new JTextField();
+    private final JTextField x = new JTextField();
+    private final JTextField y = new JTextField();
+    private final JLabel location = new JLabel(" ");
+    private final JLabel status = new JLabel(" ");
+    private final JButton atPlayer = new JButton("使用我的站位");
+    private CampusContent.Actor selected;
+    private CampusContent.Position displayedPosition;
+
+    ContentEditor(CampusContent source, List<CampusContent.Actor> catalog,
+                  Function<CampusContent.Actor, CampusContent.Position> currentPosition,
+                  Function<CampusContent, String> save, Runnable applied, Runnable cancel) {
+        this(source,catalog,currentPosition,save,applied,cancel,null);
+    }
+
+    ContentEditor(CampusContent source, List<CampusContent.Actor> catalog,
+                  Function<CampusContent.Actor, CampusContent.Position> currentPosition,
+                  Function<CampusContent, String> save, Runnable applied, Runnable cancel,
+                  Function<CampusContent, JComponent> companionTab) {
+        draft = source.copy();
+        actors = catalog.stream().sorted(Comparator.<CampusContent.Actor>comparingInt(actor ->
+                        actor.id().equals(CampusContent.PLAYER_ID) ? 0 : actor.scene().equals(CampusContent.OUTDOOR) ? 1 : 2)
+                .thenComparing(CampusContent.Actor::scene).thenComparing(CampusContent.Actor::name)).toList();
+        this.currentPosition = currentPosition;
+        setLayout(new BorderLayout(0, 14));
+        setBorder(new EmptyBorder(18, 19, 18, 19));
+        setBackground(new Color(248, 244, 226));
+        JLabel heading = new JLabel("开发者工作台");
+        heading.setFont(new Font(Font.SERIF, Font.BOLD, 26));
+        heading.setForeground(new Color(28, 69, 74));
+        add(heading, BorderLayout.NORTH);
+
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("公告", notice());
+        tabs.addTab("人物", characters());
+        if (companionTab != null) tabs.addTab("校园伴侣", companionTab.apply(draft));
+        add(tabs, BorderLayout.CENTER);
+
+        JPanel footer = new JPanel(new BorderLayout(12, 0));
+        footer.setOpaque(false);
+        status.setForeground(new Color(42, 88, 85));
+        footer.add(status, BorderLayout.CENTER);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 0));
+        actions.setOpaque(false);
+        JButton cancelButton = new JButton("取消");
+        JButton saveButton = new JButton("保存并生效");
+        saveButton.setName("publish-campus-content");
+        LoginPanel.style(saveButton, new Color(37, 89, 88), new Color(253, 249, 235));
+        cancelButton.addActionListener(e -> cancel.run());
+        saveButton.addActionListener(e -> {
+            try {
+                stageNotice();
+                if (selected != null) stageActor();
+                var snapshot = draft.copy();
+                saveButton.setEnabled(false);
+                cancelButton.setEnabled(false);
+                status.setText("正在验证并保存…");
+                new SwingWorker<String,Void>() {
+                    @Override protected String doInBackground() { return save.apply(snapshot); }
+                    @Override protected void done() {
+                        saveButton.setEnabled(true); cancelButton.setEnabled(true);
+                        try {
+                            String problem = get();
+                            if (problem == null) applied.run();
+                            else status.setText(problem);
+                        } catch (Exception error) { status.setText("保存失败，原配置已保留。"); }
+                    }
+                }.execute();
+            } catch (IllegalArgumentException ex) {
+                status.setText(ex.getMessage());
+            }
+        });
+        actions.add(cancelButton);
+        actions.add(saveButton);
+        footer.add(actions, BorderLayout.EAST);
+        add(footer, BorderLayout.SOUTH);
+        updateSearch();
+    }
+
+    private JComponent notice() {
+        JPanel panel = new JPanel(new BorderLayout(0, 10));
+        panel.setBorder(new EmptyBorder(14, 14, 14, 14));
+        JPanel header = new JPanel(new BorderLayout(0, 5));
+        header.add(new JLabel("公告标题"), BorderLayout.NORTH);
+        title.setText(draft.title());
+        header.add(title);
+        panel.add(header, BorderLayout.NORTH);
+        body.setText(draft.body());
+        body.setLineWrap(true);
+        body.setWrapStyleWord(true);
+        body.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
+        var scroll = new JScrollPane(body);
+        scroll.setBorder(BorderFactory.createTitledBorder("公告正文"));
+        panel.add(scroll, BorderLayout.CENTER);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        JButton preview = new JButton("预览公告");
+        preview.addActionListener(event -> {
+            try {
+                stageNotice();
+                var dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "公告预览", Dialog.ModalityType.APPLICATION_MODAL);
+                dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                var announcement = new AnnouncementPanel(dialog::dispose);
+                announcement.updateNotice(draft.title(), draft.body());
+                dialog.setContentPane(announcement);
+                dialog.setSize(850, 620);
+                dialog.setLocationRelativeTo(this);
+                dialog.setVisible(true);
+            } catch (IllegalArgumentException ex) {
+                status.setText(ex.getMessage());
+            }
+        });
+        JButton reset = new JButton("恢复默认公告");
+        reset.addActionListener(event -> { title.setText(CampusContent.DEFAULT_TITLE); body.setText(""); });
+        actions.add(preview);
+        actions.add(reset);
+        panel.add(actions, BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private JComponent characters() {
+        JPanel left = new JPanel(new BorderLayout(0, 7));
+        left.setBorder(new EmptyBorder(13, 10, 13, 7));
+        search.setToolTipText("搜索人物或场景");
+        JPanel filter = new JPanel(new BorderLayout(5, 0));
+        filter.add(new JLabel("搜索"), BorderLayout.WEST);
+        filter.add(search, BorderLayout.CENTER);
+        left.add(filter, BorderLayout.NORTH);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        left.add(new JScrollPane(list));
+        search.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { updateSearch(); }
+            public void removeUpdate(DocumentEvent e) { updateSearch(); }
+            public void changedUpdate(DocumentEvent e) { updateSearch(); }
+        });
+        list.addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) select(list.getSelectedValue()); });
+
+        JPanel fields = new JPanel(new GridBagLayout());
+        fields.setBorder(new EmptyBorder(14, 12, 14, 12));
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.gridy = 0;
+        c.gridwidth = 2;
+        c.weightx = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.anchor = GridBagConstraints.NORTHWEST;
+        c.insets = new Insets(4, 4, 6, 4);
+        fields.add(location, c);
+        c.gridy++;
+        fields.add(new JLabel("显示名称"), c);
+        c.gridy++;
+        fields.add(name, c);
+        c.gridy++;
+        fields.add(new JLabel("场景坐标  X / Y"), c);
+        c.gridy++;
+        c.gridwidth = 1;
+        x.setColumns(7);
+        y.setColumns(7);
+        fields.add(x, c);
+        c.gridx = 1;
+        fields.add(y, c);
+        c.gridy++;
+        c.gridx = 0;
+        c.gridwidth = 2;
+        atPlayer.addActionListener(event -> {
+            var pos = selected == null ? null : currentPosition.apply(selected);
+            if (pos != null) fillPosition(pos);
+        });
+        fields.add(atPlayer, c);
+        c.gridy++;
+        JButton stage = new JButton("加入本次修改");
+        stage.addActionListener(event -> {
+            try {
+                if (selected == null) return;
+                stageActor();
+                status.setText("已加入本次修改。可继续编辑其他人物。");
+            } catch (IllegalArgumentException ex) { status.setText(ex.getMessage()); }
+        });
+        fields.add(stage, c);
+        c.gridy++;
+        JButton restore = new JButton("恢复此人物默认设置");
+        restore.addActionListener(event -> {
+            if (selected == null) return;
+            draft.setEdit(selected.id(), null);
+            select(selected);
+            status.setText("默认设置已加入本次修改。");
+        });
+        fields.add(restore, c);
+        c.gridy++;
+        c.weighty = 1;
+        var instructions = new JTextArea("主角坐标决定新档出生点。\n修改 NPC 位置后，该角色在新位置驻留。\n可以先走到同一场景的目标点，再打开工作台。", 4, 24);
+        instructions.setEditable(false);
+        instructions.setOpaque(false);
+        instructions.setLineWrap(true);
+        instructions.setWrapStyleWord(true);
+        fields.add(instructions, c);
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, fields);
+        split.setResizeWeight(.52);
+        split.setDividerLocation(370);
+        return split;
+    }
+
+    private void updateSearch() {
+        String term = search.getText().strip().toLowerCase(Locale.ROOT);
+        matches.clear();
+        for (var actor : actors) {
+            CampusContent.Edit edit = draft.edit(actor.id());
+            String current = edit == null || edit.name() == null ? "" : edit.name();
+            if ((actor + " " + current).toLowerCase(Locale.ROOT).contains(term)) matches.addElement(actor);
+        }
+        if (!matches.isEmpty()) list.setSelectedIndex(0);
+    }
+
+    private void select(CampusContent.Actor actor) {
+        selected = actor;
+        location.setText(actor == null ? "选择一位人物" : actor.scene());
+        name.setEnabled(actor != null);
+        x.setEnabled(actor != null);
+        y.setEnabled(actor != null);
+        atPlayer.setEnabled(actor != null && currentPosition.apply(actor) != null);
+        if (actor == null) {
+            name.setText(""); x.setText(""); y.setText("");
+            displayedPosition = null;
+            return;
+        }
+        CampusContent.Edit edit = draft.edit(actor.id());
+        name.setText(edit == null || edit.name() == null ? actor.name() : edit.name());
+        fillPosition(edit == null || edit.position() == null ? actor.position() : edit.position());
+    }
+
+    private void fillPosition(CampusContent.Position pos) {
+        displayedPosition = pos;
+        x.setText(formatCoordinate(pos.x()));
+        y.setText(formatCoordinate(pos.y()));
+    }
+
+    private static String formatCoordinate(double value) {
+        String rounded = String.format(Locale.ROOT, "%.2f", value);
+        int end = rounded.length();
+        while (rounded.charAt(end - 1) == '0') end--;
+        if (rounded.charAt(end - 1) == '.') end--;
+        return rounded.substring(0, end);
+    }
+
+    private void stageNotice() { draft.setNotice(title.getText(), body.getText()); }
+
+    private void stageActor() {
+        String display = name.getText().strip();
+        CampusContent.Position position;
+        try {
+            String horizontal = x.getText().strip(), vertical = y.getText().strip();
+            if (horizontal.equals(formatCoordinate(displayedPosition.x())) && vertical.equals(formatCoordinate(displayedPosition.y()))) {
+                position = displayedPosition;
+            } else {
+                position = new CampusContent.Position(Double.parseDouble(horizontal), Double.parseDouble(vertical));
+            }
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("请输入有效的 X 和 Y 坐标。");
+        }
+        draft.setEdit(selected.id(), new CampusContent.Edit(display.equals(selected.name()) ? null : display,
+                position.equals(selected.position()) ? null : position));
+    }
+}

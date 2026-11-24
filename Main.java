@@ -1,0 +1,83 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
+public class Main {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new Desktop().open());
+    }
+
+    private static final class Desktop {
+        private final JFrame frame = new JFrame("DKU Campus Explorer");
+        private GamePanel game;
+
+        void open() {
+            frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+            frame.setMinimumSize(new Dimension(1000, 700));
+            frame.setSize(1500, 950);
+            frame.setLocationRelativeTo(null);
+            frame.addWindowListener(new WindowAdapter() {
+                @Override public void windowClosing(WindowEvent event) {
+                    if (finishGame()) frame.dispose();
+                }
+            });
+            frame.addWindowFocusListener(new WindowAdapter() {
+                @Override public void windowLostFocus(WindowEvent event) {
+                    if (game != null) game.clearInput();
+                }
+            });
+            login();
+            frame.setVisible(true);
+        }
+
+        private void login() {
+            if (!finishGame()) return;
+            var page = new LoginPanel(role -> play(role, true, null));
+            frame.setContentPane(page);
+            frame.revalidate();
+            frame.repaint();
+            SwingUtilities.invokeLater(page::focusForm);
+        }
+
+        private void play(DeveloperAccess.Role role, boolean announce, GamePanel.IndoorVisit visit) {
+            game = new GamePanel(role, announce);
+            game.setFullscreenAction(this::toggleFullscreen);
+            game.setSessionActions(() -> {
+                var location = game.indoorVisit();
+                if (finishGame()) play(role, false, location);
+            }, this::login);
+            frame.setContentPane(game);
+            game.restoreIndoorVisit(visit);
+            frame.revalidate();
+            frame.repaint();
+            game.requestFocusInWindow();
+            game.start();
+        }
+
+        private boolean finishGame() {
+            if (game == null) return true;
+            if (!game.saveGame() && JOptionPane.showConfirmDialog(frame,
+                    "最新进度保存失败。仍要退出当前档案吗？", "DKU Online", JOptionPane.YES_NO_OPTION)
+                    != JOptionPane.YES_OPTION) return false;
+            game.stop();
+            game = null;
+            return true;
+        }
+
+        private void toggleFullscreen() {
+            if (game != null) game.clearInput();
+            boolean entering = !frame.isUndecorated();
+            frame.dispose();
+            frame.setUndecorated(entering);
+            if (entering) frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+            else {
+                frame.setExtendedState(JFrame.NORMAL);
+                frame.setSize(1500, 950);
+                frame.setLocationRelativeTo(null);
+            }
+            frame.setVisible(true);
+            if (game != null) game.requestFocusInWindow();
+        }
+    }
+}

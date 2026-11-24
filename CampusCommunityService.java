@@ -1,0 +1,164 @@
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.Instant;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+final class CampusCommunityService {
+    private static final Comparator<CampusCommunityData.Schedule> SCHEDULE_ORDER =
+            Comparator.comparing(CampusCommunityData.Schedule::date)
+                    .thenComparing(CampusCommunityData.Schedule::start)
+                    .thenComparing(CampusCommunityData.Schedule::title);
+    private static final Comparator<CampusCommunityData.Post> POST_ORDER =
+            Comparator.comparing(CampusCommunityData.Post::publishedAt).reversed();
+
+    static final class ScheduleConflict extends IllegalArgumentException {
+        final List<CampusCommunityData.Schedule> schedules;
+
+        ScheduleConflict(List<CampusCommunityData.Schedule> schedules) {
+            super("该时间段与已有日程重叠。");
+            this.schedules = schedules;
+        }
+    }
+
+    private final CampusCommunityRepository repository;
+    private final String loadError;
+    private volatile CampusCommunityRepository.Snapshot state;
+
+    CampusCommunityService(CampusCommunityRepository repository) {
+        this.repository = repository;
+        String error = null;
+        try {
+            state = repository.load();
+        } catch (IOException | SecurityException failure) {
+            state = CampusCommunityRepository.Snapshot.EMPTY;
+            error = "无法读取日历和论坛数据。已保留原文件，本次仅可查看。\n" + repository.file();
+        }
+        loadError = error;
+    }
+
+    String loadError() { return loadError; }
+
+    boolean writable() { return loadError == null; }
+
+    List<CampusCommunityData.Schedule> schedules() {
+        return state.schedules().stream().sorted(SCHEDULE_ORDER).toList();
+    }
+
+    List<CampusCommunityData.Schedule> schedulesOn(LocalDate date) {
+        return state.schedules().stream().filter(schedule -> schedule.date().equals(date))
+                .sorted(SCHEDULE_ORDER).toList();
+    }
+
+    Map<LocalDate, Long> scheduleCounts(YearMonth month) {
+        return state.schedules().stream().filter(schedule -> YearMonth.from(schedule.date()).equals(month))
+                .collect(Collectors.groupingBy(CampusCommunityData.Schedule::date, Collectors.counting()));
+    }
+
+    List<CampusCommunityData.Schedule> searchSchedules(String query) {
+        String term = searchTerm(query);
+        return state.schedules().stream().filter(schedule -> matches(schedule.title(), term))
+                .sorted(SCHEDULE_ORDER).toList();
+    }
+
+    CampusCommunityData.Schedule schedule(UUID id) {
+        return state.schedules().stream().filter(schedule -> schedule.id().equals(id)).findFirst().orElse(null);
+    }
+
+    List<CampusCommunityData.Post> posts(CampusCommunityData.Section section, String query, boolean favoritesOnly) {
+        String term = searchTerm(query);
+        return state.posts().stream()
+                .filter(post -> (section == null || post.section() == section) && (!favoritesOnly || post.favorite()))
+                .filter(post -> matches(post.title(), term)).sorted(POST_ORDER).toList();
+    }
+
+    List<CampusCommunityData.Post> linkedPosts(UUID scheduleId) {
+        return state.posts().stream().filter(post -> scheduleId.equals(post.scheduleId())).sorted(POST_ORDER).toList();
+    }
+
+    synchronized void saveSchedule(CampusCommunityData.Schedule schedule, boolean allowConflict) throws IOException {
+        if (!allowConflict) {
+            var conflicts = state.schedules().stream()
+                    .filter(other -> !other.id().equals(schedule.id()) && other.date().equals(schedule.date()))
+                    .filter(other -> other.start().isBefore(schedule.end()) && schedule.start().isBefore(other.end()))
+                    .sorted(SCHEDULE_ORDER).toList();
+            if (!conflicts.isEmpty()) throw new ScheduleConflict(conflicts);
+        }
+        var schedules = new ArrayList<>(state.schedules());
+        schedules.removeIf(other -> other.id().equals(schedule.id()));
+        schedules.add(schedule);
+        commit(new CampusCommunityRepository.Snapshot(schedules, state.posts()));
+    }
+
+    synchronized void deleteSchedule(UUID id) throws IOException {
+        var schedules = state.schedules().stream().filter(schedule -> !schedule.id().equals(id)).toList();
+        var posts = state.posts().stream().map(post -> id.equals(post.scheduleId()) ? post.withSchedule(null) : post).toList();
+        commit(new CampusCommunityRepository.Snapshot(schedules, posts));
+    }
+
+    synchronized CampusCommunityData.Post savePost(UUID id, String title, String body,
+            CampusCommunityData.Section section, String nickname, UUID scheduleId) throws IOException {
+        if (scheduleId != null && schedule(scheduleId) == null) {
+            throw new IllegalArgumentException("关联日程已不存在，请重新选择。");
+        }
+        var previous = id == null ? null : requirePost(id);
+        var post = new CampusCommunityData.Post(previous == null ? UUID.randomUUID() : id, title, body, section,
+                nickname, previous == null ? Instant.now() : previous.publishedAt(), scheduleId,
+                previous != null && previous.favorite(), previous == null ? List.of() : previous.comments());
+        savePost(post);
+        return post;
+    }
+
+    synchronized void deletePost(UUID id) throws IOException {
+        var posts = state.posts().stream().filter(post -> !post.id().equals(id)).toList();
+        commit(new CampusCommunityRepository.Snapshot(state.schedules(), posts));
+    }
+
+    synchronized void toggleFavorite(UUID id) throws IOException {
+        var post = requirePost(id);
+        savePost(post.withFavorite(!post.favorite()));
+    }
+
+    synchronized void addComment(UUID postId, String nickname, String body) throws IOException {
+        var post = requirePost(postId);
+        var comments = new ArrayList<>(post.comments());
+        comments.add(new CampusCommunityData.Comment(UUID.randomUUID(), nickname, body, Instant.now()));
+        savePost(post.withComments(comments));
+    }
+
+    synchronized void deleteComment(UUID postId, UUID commentId) throws IOException {
+        var post = requirePost(postId);
+        var comments = post.comments().stream().filter(comment -> !comment.id().equals(commentId)).toList();
+        savePost(post.withComments(comments));
+    }
+
+    private CampusCommunityData.Post requirePost(UUID id) {
+        return state.posts().stream().filter(post -> post.id().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("帖子已不存在。"));
+    }
+
+    private void savePost(CampusCommunityData.Post post) throws IOException {
+        var posts = new ArrayList<>(state.posts());
+        posts.removeIf(other -> other.id().equals(post.id()));
+        posts.add(0, post);
+        commit(new CampusCommunityRepository.Snapshot(state.schedules(), posts));
+    }
+
+    private void commit(CampusCommunityRepository.Snapshot next) throws IOException {
+        if (!writable()) throw new IOException(loadError);
+        repository.save(state, next);
+        state = next;
+    }
+
+    private static String searchTerm(String query) { return query.strip().toLowerCase(Locale.ROOT); }
+
+    private static boolean matches(String title, String normalizedTerm) {
+        return title.toLowerCase(Locale.ROOT).contains(normalizedTerm);
+    }
+}

@@ -1,0 +1,151 @@
+import java.awt.*;
+import java.awt.event.KeyEvent;
+import java.awt.geom.*;
+
+public class Player {
+
+    public static final String NAME = "Agnes Demille";
+
+    private String name = NAME;
+
+    public static final double SPAWN_X = 1293;
+    public static final double SPAWN_Y = 1015;
+
+    public double x = SPAWN_X;
+    public double y = SPAWN_Y;
+
+    // Radius at the player’s feet, in map units.
+    public static final double RADIUS = 1.65;
+
+    private static final double WALK_SPEED = 90.0;
+    private static final double RUN_SPEED = 135;
+
+    private double facingX = 0;
+    private double facingY = -1;
+
+    private double animation;
+    private double idleAnimation;
+    private boolean moving;
+    private boolean running;
+
+    String name() { return name; }
+
+    void setName(String name) { this.name = name == null ? NAME : name; }
+
+    public void reset() {
+        x = SPAWN_X;
+        y = SPAWN_Y;
+        facingX = 0;
+        facingY = -1;
+        animation = 0;
+        idleAnimation = 0;
+        moving = false;
+        running = false;
+    }
+
+    public void update(double dt, Input input, CampusWorld world) {
+        update(dt, input, world::blocked);
+    }
+
+    @FunctionalInterface
+    interface Collision {
+        boolean blocked(double x, double y, double radius);
+    }
+
+    void face(double x, double y) {
+        facingX = x;
+        facingY = y;
+        moving = false;
+        running = false;
+    }
+
+    void update(double dt, Input input, Collision collision) {
+        if (!Double.isFinite(dt) || dt <= 0) { moving = false; return; }
+        idleAnimation += dt * 2.0;
+        double dx = 0;
+        double dy = 0;
+
+        if (input.down(KeyEvent.VK_A) || input.down(KeyEvent.VK_LEFT)) dx--;
+        if (input.down(KeyEvent.VK_D) || input.down(KeyEvent.VK_RIGHT)) dx++;
+        if (input.down(KeyEvent.VK_W) || input.down(KeyEvent.VK_UP)) dy--;
+        if (input.down(KeyEvent.VK_S) || input.down(KeyEvent.VK_DOWN)) dy++;
+
+        moving = dx != 0 || dy != 0;
+
+        if (!moving) {
+            running = false;
+            return;
+        }
+
+        double length = Math.hypot(dx, dy);
+        dx /= length;
+        dy /= length;
+
+        facingX = dx;
+        facingY = dy;
+
+        running = input.down(KeyEvent.VK_SHIFT);
+        double speed = running ? RUN_SPEED : WALK_SPEED;
+
+        double moveX = dx * speed * dt;
+        double moveY = dy * speed * dt;
+
+        int steps = Math.max(
+                1,
+                (int) Math.ceil(Math.hypot(moveX, moveY) / 0.7)
+        );
+
+        for (int i = 0; i < steps; i++) {
+            double nx = x + moveX / steps;
+
+            if (!collision.blocked(nx, y, RADIUS)) {
+                x = nx;
+            }
+
+            double ny = y + moveY / steps;
+
+            if (!collision.blocked(x, ny, RADIUS)) {
+                y = ny;
+            }
+        }
+
+        animation += dt * speed * CharacterArt.WALK_PHASE_PER_UNIT;
+    }
+
+    public Rectangle2D bodyBounds() {
+        Rectangle2D local = CharacterArt.bounds();
+        double scale = CampusWorld.CHARACTER_SCALE;
+        return new Rectangle2D.Double(x + local.getX() * scale, y + local.getY() * scale,
+                local.getWidth() * scale, local.getHeight() * scale);
+    }
+
+    void drawSeated(Graphics2D graphics) {
+        var g = (Graphics2D) graphics.create();
+        g.translate(x,y);
+        g.scale(1,.73);
+        g.translate(-x,-y);
+        draw(g);
+        g.dispose();
+    }
+
+    public void draw(Graphics2D graphics) {
+        Graphics2D g = (Graphics2D) graphics.create();
+        g.translate(x, y);
+        g.scale(CampusWorld.CHARACTER_SCALE, CampusWorld.CHARACTER_SCALE);
+        CharacterArt.draw(g, CharacterDesign.AGNES, facingX, facingY,
+                moving ? animation : idleAnimation, moving, running, false);
+        g.dispose();
+    }
+
+    public void drawName(Graphics2D graphics) {
+        Graphics2D g = (Graphics2D) graphics.create();
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 3));
+        double width = g.getFontMetrics().stringWidth(name) + 4;
+        double top = y - 10 * CampusWorld.CHARACTER_SCALE - 7;
+        g.setColor(new Color(17, 63, 82, 235));
+        g.fill(new RoundRectangle2D.Double(x - width / 2, top, width, 5.5, 1.6, 1.6));
+        g.setColor(new Color(249, 228, 170));
+        g.drawString(name, (float) (x - (width - 4) / 2), (float) (top + 4));
+        g.dispose();
+    }
+}

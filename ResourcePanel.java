@@ -1,0 +1,256 @@
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.event.HyperlinkEvent;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.net.URI;
+
+/** Searchable offline campus directory, with contextual entry points from places and people. */
+public class ResourcePanel extends JPanel {
+    private final JTextField search = new JTextField();
+    private final JComboBox<String> category = new JComboBox<>();
+    private final DefaultListModel<SchoolResources.Entry> model = new DefaultListModel<>();
+    private final JList<SchoolResources.Entry> results = new JList<>(model);
+    private final JScrollPane resultScroll = new JScrollPane(results);
+    private final JEditorPane detail = new JEditorPane();
+    private final JScrollPane detailScroll = new JScrollPane(detail);
+    private final JLabel scopeLabel = new JLabel("全部校园资源");
+    private final JLabel countLabel = new JLabel();
+    private final JButton clearScope = new JButton("查看全部");
+    private final JButton addPlan = new JButton("加入计划");
+    private final JButton navigate = new JButton("导航至此");
+    private final JButton save = new JButton("收藏");
+    private java.util.function.Predicate<SchoolResources.Entry> favorite = entry -> false;
+    private java.util.function.Predicate<SchoolResources.Entry> canNavigate = entry -> false;
+    private java.util.function.Consumer<SchoolResources.Entry> viewed = entry -> {};
+    private final JButton openButton = new JButton("打开官网");
+    private final JButton closeButton = new JButton("Close");
+    private String placeScope = "", npcScope = "";
+    private int cardX, cardY, cardWidth, cardHeight;
+
+    public ResourcePanel(Runnable closeAction) {
+        setName("campus-resources");
+        getAccessibleContext().setAccessibleName("校园资源 · Campus Resources");
+        setOpaque(false); setLayout(null); setFocusCycleRoot(true);
+        addMouseListener(new MouseAdapter() { });
+        addMouseWheelListener(event -> event.consume());
+        search.setName("resource-search");
+        search.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,15));
+        search.getAccessibleContext().setAccessibleName("搜索资源、服务或关键词");
+        search.setToolTipText("搜索：选课、写作、打印、报修、Canvas、WLS…");
+        search.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent event) { refresh(); }
+            public void removeUpdate(DocumentEvent event) { refresh(); }
+            public void changedUpdate(DocumentEvent event) { refresh(); }
+        });
+        category.addItem("全部类别");
+        SchoolResources.categories().forEach(category::addItem);
+        category.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,13));
+        category.getAccessibleContext().setAccessibleName("资源类别");
+        category.addActionListener(event -> refresh());
+        add(search); add(category);
+        scopeLabel.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,13));
+        scopeLabel.setForeground(new Color(179,207,206)); add(scopeLabel);
+        clearScope.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12));
+        clearScope.addActionListener(event -> {
+            placeScope = npcScope = ""; scopeLabel.setText("全部校园资源");
+            clearScope.setEnabled(false); refresh();
+        });
+        add(clearScope);
+
+        results.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        results.setBackground(new Color(28,48,61));
+        results.setFixedCellHeight(78);
+        results.setCellRenderer(new DefaultListCellRenderer() {
+            @Override public Component getListCellRendererComponent(JList<?> list,Object value,int index,
+                                                                     boolean selected,boolean focus) {
+                JLabel label = (JLabel)super.getListCellRendererComponent(list,value,index,selected,focus);
+                var entry = (SchoolResources.Entry)value;
+                label.setText("<html><div style='width:200px'><b>"+escape(entry.title())
+                        +"</b><br><span style='font-size:10px'>"+escape(entry.category())+"</span></div></html>");
+                label.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,13));
+                label.setBorder(BorderFactory.createEmptyBorder(8,12,8,12));
+                label.setBackground(selected?new Color(42,96,111):new Color(28,48,61));
+                label.setForeground(selected?Color.WHITE:new Color(217,229,229));
+                label.setToolTipText(entry.summary());
+                return label;
+            }
+        });
+        results.addListSelectionListener(event -> { if(!event.getValueIsAdjusting()) showSelected(); });
+        resultScroll.setBorder(BorderFactory.createEmptyBorder());
+        resultScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        add(resultScroll);
+
+        detail.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES,Boolean.TRUE);
+        detail.putClientProperty(JEditorPane.W3C_LENGTH_UNITS,Boolean.TRUE);
+        detail.setContentType("text/html"); detail.setEditable(false); detail.setOpaque(false);
+        detail.setBorder(BorderFactory.createEmptyBorder(12,20,12,14));
+        detail.getAccessibleContext().setAccessibleName("资源简介、联系方式和官方来源");
+        detail.addHyperlinkListener(event -> {
+            if(event.getEventType()==HyperlinkEvent.EventType.ACTIVATED) openLink(URI.create(event.getDescription()));
+            else if(event.getEventType()==HyperlinkEvent.EventType.ENTERED)
+                detail.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            else detail.setCursor(Cursor.getDefaultCursor());
+        });
+        detailScroll.setOpaque(false); detailScroll.getViewport().setOpaque(false);
+        detailScroll.setBorder(BorderFactory.createEmptyBorder());
+        detailScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        detailScroll.getVerticalScrollBar().setUnitIncrement(24);
+        add(detailScroll);
+        style(openButton,true); style(closeButton,false);
+        openButton.addActionListener(event -> {
+            var entry=results.getSelectedValue(); if(entry!=null) openLink(entry.website());
+        });
+        closeButton.addActionListener(event -> closeAction.run());
+        add(openButton); add(closeButton);
+        style(navigate,true); style(save,false);
+        navigate.setVisible(false); save.setVisible(false); addPlan.setVisible(false);
+        style(addPlan,false); add(addPlan);
+        navigate.setName("resource-navigate"); save.setName("resource-favorite");
+        add(navigate); add(save);
+        countLabel.setForeground(new Color(168,193,198));
+        countLabel.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12)); add(countLabel);
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE,0),"close");
+        getActionMap().put("close",new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent event) { closeAction.run(); }
+        });
+        setVisible(false);
+        refresh();
+    }
+
+    public void showResources(String place,String npc,String context) {
+        placeScope=place; npcScope=npc;
+        search.setText(""); category.setSelectedIndex(0);
+        scopeLabel.setText(context.isEmpty()?"全部校园资源":context+" · 相关资源");
+        clearScope.setEnabled(!place.isEmpty()||!npc.isEmpty());
+        refresh(); setVisible(true); revalidate(); repaint();
+        SwingUtilities.invokeLater(this::focusSearch);
+    }
+    public void focusSearch() { search.requestFocusInWindow(); }
+
+    private void refresh() {
+        String chosen=category.getSelectedIndex()>0?(String)category.getSelectedItem():"";
+        model.clear();
+        SchoolResources.search(search.getText(),chosen,placeScope,npcScope).forEach(model::addElement);
+        countLabel.setText(model.size()+" 个资源 · 简介离线可读 · Esc: 返回");
+        if(!model.isEmpty()) results.setSelectedIndex(0);
+        else showSelected();
+    }
+
+    private void showSelected() {
+        var entry=results.getSelectedValue();
+        openButton.setEnabled(entry!=null);
+        navigate.setEnabled(entry!=null && canNavigate.test(entry));
+        navigate.setVisible(entry!=null && canNavigate.test(entry));
+        save.setEnabled(entry!=null); addPlan.setEnabled(entry!=null);
+        if (entry != null) save.setText(favorite.test(entry) ? "取消收藏" : "收藏");
+        String body;
+        if(entry==null) body="<h2>没有匹配的资源</h2><p>试试：选课、写作、打印、报修、Canvas、WLS。</p>";
+        else body="<p class='category'>"+escape(entry.category())+"</p><h2>"+escape(entry.title())
+                +"</h2><p>"+escape(entry.summary())+"</p><h3>相关地点</h3><p>"
+                +escape(String.join(" · ",entry.places()))+"</p>"
+                +(entry.email().isEmpty()?"":"<h3>联系部门</h3><p><a href='mailto:"+escape(entry.email())+"'>"
+                    +escape(entry.email())+"</a></p>")
+                +"<h3>官方入口</h3><p><a href='"+escape(entry.website().toString())+"'>"
+                +"打开官方页面</a><br><span class='note'>"+escape(entry.website().getHost())+"</span></p>"
+                +"<p class='note'>官方网站、预约和账户登录将在系统浏览器中打开。</p>"
+                +"<p class='note'>核对日期："+entry.reviewed()+" · <a href='"+escape(entry.source().toString())
+                +"'>查看官方来源</a></p>";
+        detail.setText("<html><head><style>body{font-family:sans-serif;font-size:16px;color:#e0e9e9;}"
+                +"h2{font-size:23px;color:#f2e3b3;margin-top:8px;margin-bottom:16px;}"
+                +"h3{font-size:15px;color:#b3cecb;margin-top:18px;margin-bottom:6px;}"
+                +"p{margin-top:0;margin-bottom:12px;}a{color:#a1dfda;}.category{color:#a1dfda;font-size:13px;}"
+                +".note{color:#9fb5bc;font-size:12px;}</style></head><body>"+body+"</body></html>");
+        detail.setCaretPosition(0);
+        if (entry != null && isVisible()) viewed.accept(entry);
+    }
+
+    void companionActions(java.util.function.Consumer<SchoolResources.Entry> route,
+                          java.util.function.Consumer<SchoolResources.Entry> saveAction,
+                          java.util.function.Predicate<SchoolResources.Entry> state,
+                          java.util.function.Predicate<SchoolResources.Entry> location,
+                          java.util.function.Consumer<SchoolResources.Entry> detailViewed, java.util.function.Consumer<SchoolResources.Entry> plan) {
+        favorite = state; canNavigate = location; viewed = detailViewed;
+        navigate.addActionListener(e -> { if (results.getSelectedValue() != null) route.accept(results.getSelectedValue()); });
+        save.addActionListener(e -> {
+            if (results.getSelectedValue() != null) { saveAction.accept(results.getSelectedValue()); showSelected(); }
+        });
+        save.setVisible(true); addPlan.setVisible(true);
+        addPlan.addActionListener(e -> { if (results.getSelectedValue() != null) plan.accept(results.getSelectedValue()); });
+    }
+
+    void selectEntry(SchoolResources.Entry wanted) {
+        if (wanted == null) return;
+        for (int i = 0; i < model.size(); i++) {
+            if (!model.get(i).id().equals(wanted.id())) continue;
+            results.setSelectedIndex(i);
+            results.ensureIndexIsVisible(i);
+            showSelected();
+            return;
+        }
+    }
+
+    @Override public void doLayout() {
+        cardWidth=Math.min(1120,Math.max(400,getWidth()-64));
+        cardHeight=Math.min(740,Math.max(320,getHeight()-64));
+        cardX=(getWidth()-cardWidth)/2; cardY=(getHeight()-cardHeight)/2;
+        search.setBounds(cardX+28,cardY+76,cardWidth-240,34);
+        category.setBounds(cardX+cardWidth-196,cardY+76,168,34);
+        scopeLabel.setBounds(cardX+30,cardY+116,cardWidth-180,20);
+        clearScope.setBounds(cardX+cardWidth-128,cardY+115,100,24);
+        int left=Math.min(300,cardWidth/3), top=cardY+148, height=cardHeight-220;
+        resultScroll.setBounds(cardX+28,top,left,height);
+        detailScroll.setBounds(cardX+left+40,top,cardWidth-left-68,height);
+        countLabel.setBounds(cardX+30,cardY+cardHeight-48,cardWidth-340,30);
+        openButton.setBounds(cardX+cardWidth-288,cardY+cardHeight-54,150,36);
+        navigate.setBounds(cardX+cardWidth-405,cardY+cardHeight-54,105,36);
+        save.setBounds(cardX+cardWidth-520,cardY+cardHeight-54,105,36);
+        addPlan.setBounds(cardX+cardWidth-621,cardY+cardHeight-54,91,36);
+        if (save.isVisible()) countLabel.setBounds(cardX+30,cardY+cardHeight-48,Math.max(1,cardWidth-670),30);
+        closeButton.setBounds(cardX+cardWidth-128,cardY+cardHeight-54,100,36);
+    }
+
+    @Override protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics); Graphics2D g=(Graphics2D)graphics.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(new Color(7,20,30,190));g.fillRect(0,0,getWidth(),getHeight());
+        g.setColor(new Color(17,35,47));g.fillRoundRect(cardX,cardY,cardWidth,cardHeight,20,20);
+        g.setColor(new Color(120,158,167));g.drawRoundRect(cardX,cardY,cardWidth,cardHeight,20,20);
+        g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,25));g.setColor(new Color(241,227,183));
+        g.drawString("校园资源 · Campus Resources",cardX+28,cardY+42);
+        g.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12));g.setColor(new Color(167,195,196));
+        g.drawString("搜索学校服务、学习支持和常用入口",cardX+30,cardY+62);
+        g.dispose();
+    }
+
+    protected void openLink(URI uri) {
+        if(!java.util.List.of("https","mailto").contains(uri.getScheme())) return;
+        Desktop.Action action="mailto".equals(uri.getScheme())?Desktop.Action.MAIL:Desktop.Action.BROWSE;
+        new SwingWorker<Void,Void>() {
+            @Override protected Void doInBackground() throws Exception {
+                if(!Desktop.isDesktopSupported()||!Desktop.getDesktop().isSupported(action))
+                    throw new UnsupportedOperationException("System browser is unavailable");
+                if(action==Desktop.Action.MAIL) Desktop.getDesktop().mail(uri); else Desktop.getDesktop().browse(uri);
+                return null;
+            }
+            @Override protected void done() {
+                try { get(); } catch(Exception exception) {
+                    JOptionPane.showMessageDialog(ResourcePanel.this,"Unable to open this link:\n"+uri,
+                            "Campus Resources",JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+    private static void style(JButton button,boolean primary) {
+        button.setFont(new Font(Font.SANS_SERIF,Font.BOLD,13));button.setOpaque(true);
+        button.setBackground(primary?new Color(35,111,116):new Color(37,59,72));button.setForeground(Color.WHITE);
+        button.setBorder(BorderFactory.createLineBorder(new Color(129,164,170)));
+    }
+    private static String escape(String text) {
+        return text.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+                .replace("'","&#39;").replace("\"","&quot;");
+    }
+}
