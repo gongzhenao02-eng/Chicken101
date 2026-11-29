@@ -44,6 +44,11 @@ final class CampusArchitecture {
             return true;
         }
         Facade facade = switch (building) {
+            case "Innovation Building" -> FieldArchitecture::innovation;
+            case "Academic Building" -> FieldArchitecture::academic;
+            case "Conference Center" -> FieldArchitecture::conference;
+            case "Service Building I", "Service Building II" -> FieldArchitecture::service;
+            case "Residence Hall" -> FieldArchitecture::residence;
             case "Library" -> CampusArchitecture::drawLibrary;
             case "Administration Building" -> CampusArchitecture::drawAdministration;
             case "Visitor Center" -> CampusArchitecture::drawVisitorCenter;

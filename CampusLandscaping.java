@@ -5,6 +5,15 @@ final class CampusLandscaping {
     private CampusLandscaping() { }
 
     static void placeTrees(BiConsumer<Double, Double> plant) {
+        row(plant, 285, 383, 795, 383, 24);
+        row(plant, 300, 353, 790, 353, 22);
+        row(plant, 824, 284, 982, 235, 10);
+        row(plant, 184, 677, 295, 649, 8);
+        row(plant, 188, 701, 296, 680, 7);
+        row(plant, 441, 431, 440, 489, 5);
+        row(plant, 476, 428, 475, 488, 5);
+        row(plant, 649, 685, 649, 767, 5);
+        row(plant, 530, 881, 416, 882, 6);
         // Academic Avenue: narrow planting beds against CCTW and the Library, with open lawn between.
         row(plant, 1020, 673, 1170, 673, 9);
         row(plant, 1010, 721, 1155, 721, 9);

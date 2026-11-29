@@ -62,16 +62,16 @@ final class CampusPerimeter {
         g.setColor(new Color(177, 195, 160));
         g.fill(EAST_BUFFER);
         strokeStreets(g, 73, new Color(164, 182, 148));
-        strokeStreets(g, 61, new Color(220, 215, 187));
+        strokeStreets(g, 61, CampusSurfaces.GRANITE);
         strokeStreets(g, 42, new Color(131, 151, 148));
-        strokeStreets(g, 37, new Color(151, 169, 166));
+        strokeStreets(g, 37, CampusSurfaces.ASPHALT);
         g.setColor(new Color(224, 219, 178, 210));
         g.setStroke(new BasicStroke(.82f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[]{9, 7}, 0));
         for (Street street : STREETS) g.draw(street.line);
     }
 
     static void drawApproaches(Graphics2D g) {
-        g.setColor(new Color(220, 215, 190));
+        g.setPaint(CampusSurfaces.GRANITE);
         g.setStroke(stroke(17));
         for (Gate gate : GATES) g.draw(gate.approach);
         for (Gate gate : GATES) {
@@ -104,9 +104,9 @@ final class CampusPerimeter {
         }
     }
 
-    private static void strokeStreets(Graphics2D g, float width, Color color) {
+    private static void strokeStreets(Graphics2D g, float width, java.awt.Paint surface) {
         g.setStroke(stroke(width));
-        g.setColor(color);
+        g.setPaint(surface);
         for (Street street : STREETS) g.draw(street.line);
     }
 
