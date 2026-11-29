@@ -89,6 +89,18 @@ const specific={
 };
 let server='campus', current='general', draft={}, replying=null, voiceRoom=null, muted=true, noticeTimer;
 const url=new URLSearchParams(location.search);
+if(url.get('embed')==='space' && window.parent!==window){
+ document.body.classList.add('from-space');
+ const group=[...window.DKUSpace.groups,...window.DKUSpace.projects].find(g=>g.id===url.get('group') && !g.room);
+ if(group){
+  server='orbit'; current='orbit-'+group.id;
+  const topic=group.layer==='circle'?'Private circle chat':group.layer==='club'?'Club chat':'Project chat';
+  communities.orbit={name:group.name,tag:'SPACE / DKU ONLINE',icon:'chat',members:[],groups:[['Chat',ch(current,group.name,topic)]]};
+ }else{
+  const entry=[...window.DKUSpace.projects,...window.DKUSpace.official,...window.DKUSpace.groups].find(g=>g.room && g.server===url.get('server') && g.room===url.get('room'));
+  if(entry){server=entry.server;current=entry.room}
+ }
+}
 const groupChannels=id=>communities[id].groups.flatMap(g=>g.slice(1));
 const who=id=>students[id]||students.host;
 const isDM=id=>id.startsWith('dm-');

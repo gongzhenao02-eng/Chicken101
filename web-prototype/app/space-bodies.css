@@ -1,0 +1,125 @@
+/* The parent control sizes the artwork; labels sit beside these decorative faces. */
+.orb-face[data-skin],
+.project-star {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.orb-face[data-skin] {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cfilter id='gr'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.17' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23gr)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
+  --clouds: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cfilter id='cl' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.038 .072' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 2.8 0 0 -1.34'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23cl)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
+  --surface-texture: var(--grain);
+  --texture-opacity: .23;
+  --texture-blend: soft-light;
+  --aura: #8caacc;
+  --rim-light: #ebf7fe;
+  --inner-shade: radial-gradient(ellipse at 32% 27%, transparent 26%, #08131b12 44%, #07132270 76%, #041126bd 95%);
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow:
+    0 0 1px var(--rim-light),
+    0 0 11px color-mix(in srgb, var(--aura) 33%, transparent),
+    0 0 26px color-mix(in srgb, var(--aura) 13%, transparent);
+}
+
+.orb-face[data-skin]::before,
+.orb-face[data-skin]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.orb-face[data-skin]::before {
+  background: var(--surface-texture) center / 100% 100%;
+  opacity: var(--texture-opacity);
+  mix-blend-mode: var(--texture-blend);
+}
+
+.orb-face[data-skin]::after {
+  background: var(--inner-shade);
+  box-shadow: inset 1px 1px 2px color-mix(in srgb, var(--rim-light) 60%, transparent),
+              inset -1px -1px 3px #0a122777;
+}
+
+.orb-face[data-skin="sol"] {
+  --surface-texture: var(--clouds), var(--grain);
+  --texture-opacity: .87;
+  --texture-blend: overlay;
+  --rim-light: #fff8cd;
+  --inner-shade: radial-gradient(circle at 43% 40%, transparent 30%, #feac2115 53%, #db66166e 80%, #fff4aa 99%);
+  background:
+    radial-gradient(ellipse at 48% 32%, #f499356e 0 4%, transparent 9%),
+    radial-gradient(ellipse at 66% 40%, #e78b2b60 0 6%, transparent 12%),
+    radial-gradient(ellipse at 35% 62%, #fff6acb3 0 3%, transparent 9%),
+    radial-gradient(ellipse at 59% 67%, #f4a53f 0 3%, transparent 10%),
+    radial-gradient(circle at 35% 29%, #fff5ae 0, #ffe48b 23%, #ffc358 55%, #f8a13a 79%, #ec842e 94%);
+  box-shadow:
+    0 0 2px 1px #fff8bd, 0 0 8px 2px #ffdc89b0,
+    0 0 24px 5px #ffbc624f, 0 0 54px 14px #ff9f5130, 0 0 100px 16px #ffb56018;
+}
+.orb-face[data-skin="sol"]::after {
+  box-shadow: inset 0 0 4px 1px #fff7b780;
+}
+
+/* Seven shaded sphere portraits share a single offline texture atlas. */
+.orb-face[data-skin]:not([data-skin="sol"]) {
+  background-color: #284957;
+  background-image: url('./assets/orbit-surfaces.jpg');
+  background-size: 400% 200%;
+  background-position: var(--tile-x, 0%) var(--tile-y, 0%);
+}
+.orb-face[data-skin]:not([data-skin="sol"])::before {display:none}
+.orb-face[data-skin]:not([data-skin="sol"])::after {
+  background: none;
+  box-shadow: inset 1px 1px 2px #def9ff6b, inset -1px -1px 3px #070e3059;
+}
+.orb-face[data-skin="water"] {--aura:#58dbf8}
+.orb-face[data-skin="jade"] {--tile-x:33.333333%;--aura:#65d7bb}
+.orb-face[data-skin="amber"] {--tile-x:66.666667%;--aura:#e9ba73}
+.orb-face[data-skin="violet"] {--tile-x:100%;--aura:#b995ea}
+.orb-face[data-skin="ice"] {--tile-y:100%;--aura:#94d2e5}
+.orb-face[data-skin="rose"] {--tile-x:33.333333%;--tile-y:100%;--aura:#e58c87}
+.orb-face[data-skin="slate"] {--tile-x:66.666667%;--tile-y:100%;--aura:#9babc8}
+
+/* The far semicircle is occluded by the sphere. The near semicircle transits its face. */
+.planet.ringed {isolation:isolate;--ring-angle:-19deg;--ring-width:1.63;--ring-height:.39;--ring-hole:62%;--band-light:#eee2d5;--band-dark:#8e7a80}
+.planet.rings-violet {--ring-angle:18deg;--band-light:#edcfee;--band-dark:#88749c}
+.planet.rings-water {--ring-angle:-33deg;--ring-width:1.43;--ring-height:.37;--ring-hole:84%;--band-light:#b6fff5;--band-dark:#5ba5bc}
+.planet.rings-slate {--ring-angle:28deg;--ring-width:1.53;--band-light:#d1dae5;--band-dark:#74859d}
+.planet.ringed::before, .planet.ringed::after {
+  content:""; position:absolute; pointer-events:none;
+  left:50%; top:50%; width:calc(var(--diam) * var(--ring-width));height:calc(var(--diam) * var(--ring-height));
+  transform:translate(-50%,-50%) rotate(var(--ring-angle));
+  border-radius:50%;
+  background:radial-gradient(ellipse closest-side,var(--band-dark) 56%,var(--band-light) 68%,var(--band-dark) 74%,var(--band-light) 80%,var(--band-dark) 86%,var(--band-light) 97%);
+  mask-image:radial-gradient(ellipse closest-side,transparent var(--ring-hole),#000 calc(var(--ring-hole) + 1%) 89%,transparent 90% 92%,#000 93% 98%,transparent 100%);
+}
+.planet.ringed::before {z-index:0;clip-path:inset(0 0 49.9% 0);filter:brightness(.76)}
+.planet.ringed .orb-face {z-index:1}
+.planet.ringed::after {z-index:2;clip-path:inset(50% 0 0 0)}
+.planet.ringed .planet-name {z-index:3}
+
+.project-star {
+  --star-edge: #acd8ff;
+  --star-core: #fffbe6;
+  filter: drop-shadow(0 0 2px var(--star-edge)) drop-shadow(0 0 8px #81c4fd80);
+}
+.project-star::before,
+.project-star::after {
+  content: "";
+  position: absolute;
+}
+.project-star::before {
+  inset: 0;
+  background: conic-gradient(from 0deg, var(--star-core), #b7e2ff 19%, #fdfdff 20%, #d6efff 39%, #7aa9d6 40%, #d2eaff 59%, #afd4ec 60%, #f6fffd 79%, #a6cce9 80%, var(--star-core));
+  clip-path: polygon(50% 0, 62% 34%, 99% 36%, 70% 59%, 79% 96%, 50% 75%, 20% 96%, 29% 59%, 1% 36%, 38% 34%);
+}
+.project-star::after {
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffff6 0%, #fdfdf777 33%, transparent 72%);
+}

@@ -67,6 +67,9 @@
 .quad-workspace[data-workspace=chat] .intro .sigil{background:#d4eaff;color:#194665}
 .quad-workspace[data-workspace=chat] #notice{color:#e3f3ff}
 .quad-workspace[data-workspace=chat] #composer form:focus-within{outline:2px solid #196e9f}
+.quad-workspace.from-space[data-workspace]{--workspace-head:0px;--layout-switch:0px}
+.quad-workspace.from-space .shell{height:100dvh;margin:0}
+.quad-workspace.from-space :is(.workspace-top,.workspace-switch,.chat-picker,#tools){display:none}
 @media(max-width:690px){
  .quad-workspace[data-workspace=chat]{--workspace-head:52px;--layout-switch:66px}
  .quad-workspace[data-workspace=chat] .workspace-switch{top:var(--workspace-head)}
