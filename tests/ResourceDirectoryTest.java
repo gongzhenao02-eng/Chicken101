@@ -16,7 +16,7 @@ public class ResourceDirectoryTest {
         System.setProperty("java.awt.headless","true");
         System.setProperty("user.home",Files.createTempDirectory("dku-resources-").toString());
         var world=new CampusWorld();
-        check(SchoolResources.all().size()==55,"The offline catalog should contain 55 resources");
+        check(SchoolResources.all().size()==56,"The offline catalog should contain 56 resources");
         check(SchoolResources.categories().size()==8,"Resources should cover eight categories");
         var ids=new HashSet<String>();
         for(var entry:SchoolResources.all()) {
@@ -42,7 +42,7 @@ public class ResourceDirectoryTest {
             try { testInterface(args.length==0?null:Path.of(args[0])); }
             catch(Exception exception) {throw new RuntimeException(exception);}
         });
-        System.out.println("PASS: 55 bundled resources, official source metadata, eight categories, bilingual search, "
+        System.out.println("PASS: 56 bundled resources, official source metadata, eight categories, bilingual search, "
                 + "all NPC/place associations, browser dispatch, building/chat return, search typing and modal pause");
     }
 
@@ -115,7 +115,7 @@ public class ResourceDirectoryTest {
         check(panel.isVisible()&&!chat.isVisible()&&field(panel,"npcScope").equals(maya.id),
                 "Character resource buttons must show related resources and pause chat");
         ((JButton)field(panel,"clearScope")).doClick(0);
-        check(((JList<?>)field(panel,"results")).getModel().getSize()==55,"Clear scope must expose the full directory");
+        check(((JList<?>)field(panel,"results")).getModel().getSize()==56,"Clear scope must expose the full directory");
         panel.getActionMap().get("close").actionPerformed(null);
         check(chat.isVisible()&&(Integer)field(chat,"selectedIndex")==selected,
                 "Closing resources must restore the same conversation");

@@ -91,6 +91,7 @@ final class CompanionView extends JPanel {
     }
 
     private static BotanicalArt.Plant specimen(String title) {
+        if (title.contains("自习空间")) return BotanicalArt.Plant.BAMBOO;
         if (title.contains("收藏")) return BotanicalArt.Plant.OSMANTHUS;
         if (title.contains("计划")) return title.contains("编辑") ? BotanicalArt.Plant.PLUM : BotanicalArt.Plant.ORCHID;
         if (title.contains("全图") || title.contains("地点")) return BotanicalArt.Plant.MAPLE;

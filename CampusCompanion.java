@@ -582,6 +582,10 @@ final class CampusCompanion {
 
     void showDiary(int tab) { diary.show(tab); }
 
+    void recordStudyReservation(StudySpaces.Space space) {
+        diary.studyReservation(view, space, null);
+    }
+
     void addPlan(CampusTargets.Target target) {
         if (target == null) return;
         diary.edit(null,target.point()!=null && target.kind()!=CampusTargets.Kind.CLUB ? target : null,

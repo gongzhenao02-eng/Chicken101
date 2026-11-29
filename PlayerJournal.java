@@ -15,7 +15,13 @@ final class PlayerJournal {
     record Favorite(String target, String note) { }
     record Plan(String id, String title, LocalDate date, LocalTime start, LocalTime end, ZoneId zone,
                 String location, String resource, String note, boolean done, int minutes,
-                Instant created, Instant updated, boolean notified) {
+                Instant created, Instant updated, boolean notified, String studySpace) {
+        Plan(String id, String title, LocalDate date, LocalTime start, LocalTime end, ZoneId zone,
+             String location, String resource, String note, boolean done, int minutes,
+             Instant created, Instant updated, boolean notified) {
+            this(id, title, date, start, end, zone, location, resource, note, done, minutes, created, updated, notified, "");
+        }
+
         Plan {
             title = title.strip();
             if (title.isEmpty() || title.codePointCount(0,title.length()) > 80) throw new IllegalArgumentException("标题须为 1–80 个字符。");
@@ -24,11 +30,15 @@ final class PlayerJournal {
             if (note.length() > 1000) throw new IllegalArgumentException("备注最多 1000 个字符。");
             if (minutes != 0 && minutes != 5 && minutes != 15 && minutes != 30) throw new IllegalArgumentException("提醒可选提前 5、15 或 30 分钟。");
             if (minutes != 0 && start == null) throw new IllegalArgumentException("设置提醒需要开始日期和时间。");
+            if (!studySpace.isEmpty() && (date == null || start == null || end == null || !end.isAfter(start))) {
+                throw new IllegalArgumentException("预约记录需要有效的日期和起止时间。");
+            }
         }
         Plan updateStatus(boolean done, boolean notified) {
-            return new Plan(id,title,date,start,end,zone,location,resource,note,done,minutes,created,Instant.now(),notified);
+            return new Plan(id,title,date,start,end,zone,location,resource,note,done,minutes,created,Instant.now(),notified,studySpace);
         }
         Plan rezone(ZoneId zone) {
+            if (!studySpace.isEmpty()) return this;
             return new Plan(id,title,date,start,end,zone,location,resource,note,done,minutes,created,Instant.now(),notified);
         }
         Instant startInstant() { return date == null || start == null ? null : date.atTime(start).atZone(zone).toInstant(); }
@@ -99,6 +109,7 @@ final class PlayerJournal {
             put(p,key+"resource",plan.resource); put(p,key+"note",plan.note); put(p,key+"done",plan.done);
             put(p,key+"minutes",plan.minutes); put(p,key+"created",plan.created); put(p,key+"updated",plan.updated);
             put(p,key+"notified",plan.notified);
+            if (!plan.studySpace.isEmpty()) put(p,key+"studySpace",plan.studySpace);
         });
         return p;
     }
@@ -161,7 +172,7 @@ final class PlayerJournal {
                             optional(get(p,k+"start"),LocalTime::parse),optional(get(p,k+"end"),LocalTime::parse),
                             ZoneId.of(p.getProperty(k+"zone",journal.zone.toString())),get(p,k+"location"),get(p,k+"resource"),
                             get(p,k+"note"),bool(p,k+"done"),Integer.parseInt(p.getProperty(k+"minutes","0")),
-                            Instant.parse(get(p,k+"created")),Instant.parse(get(p,k+"updated")),bool(p,k+"notified"));
+                            Instant.parse(get(p,k+"created")),Instant.parse(get(p,k+"updated")),bool(p,k+"notified"),get(p,k+"studySpace"));
                     journal.plans.put(id,plan);
                 });
             }

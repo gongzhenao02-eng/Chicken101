@@ -28,6 +28,7 @@ public class ResourcePanel extends JPanel {
     private java.util.function.Consumer<SchoolResources.Entry> viewed = entry -> {};
     private final JButton openButton = new JButton("打开官网");
     private final JButton closeButton = new JButton("Close");
+    private Runnable studySpacesAction;
     private String placeScope = "", npcScope = "";
     private int cardX, cardY, cardWidth, cardHeight;
 
@@ -105,8 +106,12 @@ public class ResourcePanel extends JPanel {
         add(detailScroll);
         style(openButton,true); style(closeButton,false);
         openButton.addActionListener(event -> {
-            var entry=results.getSelectedValue(); if(entry!=null) openLink(entry.website());
+            var entry = results.getSelectedValue();
+            if (entry == null) return;
+            if (studySpacesAction != null && entry.id().equals(StudySpaces.RESOURCE_ID)) studySpacesAction.run();
+            else openLink(entry.website());
         });
+        openButton.setName("resource-open");
         closeButton.addActionListener(event -> closeAction.run());
         add(openButton); add(closeButton);
         style(navigate,true); style(save,false);
@@ -145,6 +150,8 @@ public class ResourcePanel extends JPanel {
 
     private void showSelected() {
         var entry=results.getSelectedValue();
+        openButton.setText(entry != null && studySpacesAction != null && entry.id().equals(StudySpaces.RESOURCE_ID)
+                ? "查看自习空间" : "打开官网");
         openButton.setEnabled(entry!=null);
         navigate.setEnabled(entry!=null && canNavigate.test(entry));
         navigate.setVisible(entry!=null && canNavigate.test(entry));
@@ -170,6 +177,8 @@ public class ResourcePanel extends JPanel {
         detail.setCaretPosition(0);
         if (entry != null && isVisible()) viewed.accept(entry);
     }
+
+    void setStudySpacesAction(Runnable action) { studySpacesAction = action; }
 
     void companionActions(java.util.function.Consumer<SchoolResources.Entry> route,
                           java.util.function.Consumer<SchoolResources.Entry> saveAction,
@@ -228,6 +237,10 @@ public class ResourcePanel extends JPanel {
     }
 
     protected void openLink(URI uri) {
+        openLink(uri, this);
+    }
+
+    void openLink(URI uri, Component owner) {
         if(!java.util.List.of("https","mailto").contains(uri.getScheme())) return;
         Desktop.Action action="mailto".equals(uri.getScheme())?Desktop.Action.MAIL:Desktop.Action.BROWSE;
         new SwingWorker<Void,Void>() {
@@ -239,8 +252,8 @@ public class ResourcePanel extends JPanel {
             }
             @Override protected void done() {
                 try { get(); } catch(Exception exception) {
-                    CampusDialogs.message(ResourcePanel.this, "Campus Resources",
-                            "Unable to open this link:\n"+uri, CampusDialogs.Tone.ERROR);
+                    CampusDialogs.message(owner, "打开官方网页",
+                            "无法启动系统浏览器。可复制此地址后重试。\n"+uri, CampusDialogs.Tone.ERROR);
                 }
             }
         }.execute();

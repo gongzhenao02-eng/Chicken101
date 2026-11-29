@@ -87,9 +87,13 @@ public class GamePanel extends JPanel {
     private final JButton creditsButton = new JButton("Credits");
     private final JButton announcementButton = new JButton("公告 · Announcements");
     private final JButton resourcesButton = new JButton("校园资源 · Resources");
+    private final JButton studySpacesButton = new JButton("自习空间 · Study Spaces");
     private final JButton communityButton = new JButton("日历与论坛");
     private final CampusCommunityService community;
     private final ResourcePanel resourcesPanel;
+    private final StudySpacesPanel studySpaces;
+    private Runnable studyMapBack;
+    private Runnable studySpacesBack;
     private final AnnouncementPanel announcementPanel;
     private final CreditsPanel creditsPanel;
     private final PlaceInfoPanel placeInfoPanel;
@@ -256,6 +260,8 @@ public class GamePanel extends JPanel {
         configureSessionButton(communityButton, this::openCommunity);
         communityButton.setName("campus-community");
         communityButton.setToolTipText("查看日程和本地论坛");
+        configureSessionButton(studySpacesButton, this::openStudyShortcut);
+        studySpacesButton.setName("campus-study-spaces");
 
         creditsPanel = new CreditsPanel(this::closeCredits);
         creditsPanel.setVisible(false);
@@ -335,6 +341,18 @@ public class GamePanel extends JPanel {
         placeInfoPanel.setLocationIllustration(this::locationIllustration);
 
         companion = new CampusCompanion(this, world, content, savePath, role);
+        studySpaces = new StudySpacesPanel(uri -> resourcesPanel.openLink(uri, this),
+                space -> companion.recordStudyReservation(space), this::openStudyMap);
+        resourcesPanel.setStudySpacesAction(() -> {
+            resourcesPanel.setVisible(false);
+            showStudySpaces(() -> {
+                companion.closeView();
+                resourcesPanel.setVisible(true);
+                resourcesPanel.focusSearch();
+                companion.updateControls();
+                repaint();
+            });
+        });
         for (var component : List.of(companion.view, companion.mapSearch, companion.tasksButton,
                 companion.diaryButton, companion.tracker, companion.routeCard, companion.postcard)) add(component);
         setComponentZOrder(companion.view, 0);
@@ -363,14 +381,15 @@ public class GamePanel extends JPanel {
     }
 
     private void installNavigationTheme() {
-        var controls = new JButton[]{announcementButton, resourcesButton, communityButton, musicButton, creditsButton,
+        var controls = new JButton[]{announcementButton, resourcesButton, studySpacesButton, communityButton, musicButton, creditsButton,
                 newGameButton, developerButton, signOutButton, companion.tasksButton, companion.diaryButton};
-        var plants = new BotanicalArt.Plant[]{BotanicalArt.Plant.WILLOW, BotanicalArt.Plant.FERN, BotanicalArt.Plant.BAMBOO,
+        var plants = new BotanicalArt.Plant[]{BotanicalArt.Plant.WILLOW, BotanicalArt.Plant.FERN, BotanicalArt.Plant.ORCHID, BotanicalArt.Plant.BAMBOO,
                 BotanicalArt.Plant.CLOVER, BotanicalArt.Plant.MAPLE, BotanicalArt.Plant.SPROUT,
                 BotanicalArt.Plant.IVY, BotanicalArt.Plant.CAMELLIA, BotanicalArt.Plant.CLOVER, BotanicalArt.Plant.LOTUS};
         for (int i = 0; i < controls.length; i++) {
             var button = controls[i];
-            CampusTheme.button(button, button == communityButton ? CampusTheme.Action.PRIMARY : CampusTheme.Action.SECONDARY);
+            CampusTheme.button(button, button == studySpacesButton || button == communityButton
+                    ? CampusTheme.Action.PRIMARY : CampusTheme.Action.SECONDARY);
             button.setIcon(BotanicalArt.icon(plants[i], 20));
             button.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
             button.setFocusable(true);
@@ -605,7 +624,7 @@ public class GamePanel extends JPanel {
         // One compact column, aligned with the minimap at every supported window size.
         int controlsX = getWidth() - MINIMAP_WIDTH - MINIMAP_MARGIN;
         int controlsY = MINIMAP_MARGIN + miniMapHeight() + 43;
-        JButton[] controls = {announcementButton, resourcesButton, musicButton, creditsButton, newGameButton, communityButton};
+        JButton[] controls = {announcementButton, studySpacesButton, resourcesButton, musicButton, creditsButton, newGameButton, communityButton};
         for (int index = 0; index < controls.length; index++) {
             controls[index].setBounds(controlsX, controlsY + index * 33, MINIMAP_WIDTH, 28);
         }
@@ -1004,6 +1023,29 @@ public class GamePanel extends JPanel {
     }
 
     void openCompanionWebsite(SchoolResources.Entry entry) { resourcesPanel.openLink(entry.website()); }
+
+    private void openStudyShortcut() {
+        if (companionHud()) showStudySpaces(companion::closeView);
+    }
+
+    private void showStudySpaces(Runnable back) {
+        studySpacesBack = back;
+        companion.openView("自习空间 · Study Spaces", studySpaces, back);
+        javax.swing.SwingUtilities.invokeLater(studySpaces::focusSearch);
+    }
+
+    private void openStudyMap() {
+        var target = companion.targets.get(CampusTargets.LIBRARY);
+        if (target == null || !prepareForNavigation()) return;
+        if (interior != null) {
+            companion.beginAndReturn(target);
+            return;
+        }
+        companion.closeView();
+        studyMapBack = studySpacesBack;
+        companion.begin(target);
+        openCompanionMap();
+    }
 
     void showCompanionResource(String id) {
         openResources("","","");
@@ -2004,12 +2046,18 @@ public class GamePanel extends JPanel {
     private void setMapOpen(boolean open) {
         mapOpen = open;
         updateCampusControls();
+        if (!open && studyMapBack != null) {
+            var back = studyMapBack;
+            studyMapBack = null;
+            showStudySpaces(back);
+        }
     }
 
     private void updateCampusControls() {
         boolean visible = interior == null && !mapOpen && !photoMode;
         announcementButton.setVisible(visible);
         resourcesButton.setVisible(visible);
+        studySpacesButton.setVisible(visible);
         communityButton.setVisible(visible);
         musicButton.setVisible(visible);
         creditsButton.setVisible(visible);
