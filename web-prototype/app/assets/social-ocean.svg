@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Underwater light from the ocean surface above a rocky seabed">
+<defs>
+<linearGradient id="sea" x2=".2" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#39bdd1"/><stop offset=".17" stop-color="#137b9c"/><stop offset=".52" stop-color="#0a486e"/><stop offset="1" stop-color="#061b34"/></linearGradient>
+<linearGradient id="surf" x2="0" y2="1"><stop stop-color="#63cad7"/><stop offset="1" stop-color="#207ca2"/></linearGradient>
+<linearGradient id="ray" x2=".3" y2="1"><stop stop-color="#e0fbff" stop-opacity=".48"/><stop offset="1" stop-color="#78d7ef" stop-opacity="0"/></linearGradient>
+<linearGradient id="front" x2="0" y2="1"><stop stop-color="#123750"/><stop offset="1" stop-color="#051220"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#c8ffff" stop-opacity=".7"/><stop offset="1" stop-color="#8eefff" stop-opacity="0"/></radialGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="diffuse"><feTurbulence baseFrequency=".012 .058" numOctaves="2" seed="12"/><feColorMatrix type="matrix" values="0 0 0 0 .45 0 0 0 0 .77 0 0 0 0 .93 .3 .4 .4 0 -.37"/></filter>
+<pattern id="sediment" width="191" height="206" patternUnits="userSpaceOnUse"><g fill="#a7eff6"><circle cx="12" cy="88" r="1.3" opacity=".38"/><circle cx="26" cy="136" r=".7" opacity=".49"/><circle cx="57" cy="181" r=".75" opacity=".3"/><circle cx="113" cy="125" r="1.1" opacity=".35"/><circle cx="79" cy="34" r=".9" opacity=".23"/><circle cx="167" cy="65" r=".8" opacity=".42"/><circle cx="148" cy="169" r="1.6" opacity=".23"/><circle cx="104" cy="199" r=".7" opacity=".4"/></g></pattern>
+<g id="frond" fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="7" d="M0 110 C-5 84 21 68 13 47 C7 33 2 22 11 1"/><path stroke-width="4" d="M9 81Q-20 63-17 41M16 54Q29 41 28 25M8 30Q-6 23-9 14M3 96Q-20 83-28 65"/></g>
+</defs>
+<path fill="url(#sea)" d="M0 0h1200v720H0z"/>
+<ellipse fill="url(#sun)" cx="755" cy="47" rx="480" ry="320"/>
+<path opacity=".64" fill="url(#surf)" d="M0 0h1200v81c-154-31-187 24-338 4S635 65 530 78 369 77 248 52 99 89 0 67Z"/>
+<g fill="none" stroke-linecap="round">
+<path stroke="#54c5de" stroke-width="12" opacity=".48" d="M-30 45C120 18 157 82 330 45s196 19 355 4 201 13 312-18 159 14 235 1"/>
+<path stroke="#a5eff5" stroke-width="3" opacity=".65" d="M-30 47C120 20 157 84 330 47s196 19 355 4 201 13 312-18 159 14 235 1"/>
+<path stroke="#c6f6f5" stroke-width="2" opacity=".54" d="M-19 62C139 41 166 92 333 61s226 18 370 1 179 14 272-7 176-2 242 0"/>
+<path stroke="#8eddec" stroke-width="1.5" opacity=".6" d="M-40 27C78 1 217 58 299 25s226 32 404 10 139 18 247-10 193 15 308-4"/>
+<path stroke="#74bed5" stroke-width="2" opacity=".4" d="M5 94c145-29 298 22 395-16s219 41 359 1 244 20 436-3"/>
+</g>
+<g fill="url(#ray)" filter="url(#soft)" opacity=".76"><path d="m510 39 25-2-165 541-129 1Z"/><path d="m621 44 38 2-49 532-194 26Z"/><path d="m718 53 40-3 99 554-134 8Z"/><path d="m789 55 58-5 306 542-141 8Z"/><path d="m873 55 23-2 303 358 1 132Z"/></g>
+<rect width="1200" height="720" fill="url(#sediment)" opacity=".64"/>
+<rect x="0" y="100" width="1200" height="410" filter="url(#diffuse)" opacity=".23"/>
+<path fill="#073653" opacity=".72" d="M0 493Q47 473 91 509L159 510 251 562l52-15 74 16 106 49 71-23 113-13 65 16 121-61 57 1 57-51 81-10 80 62 72-25v212H0Z"/>
+<path fill="#0b3049" d="M0 555l41-32 81 15 66 52 55-3 79 46 88-3 79-10 97 14 135-27 56 2 64-40 71 8 82-46 72 10 92 19 42-14v174H0Z"/>
+<path fill="url(#front)" d="m0 622 42-34 67 12 31 33 83 10 58-16 70 31 152 3 132-4 107-20 57 12 50-23 88 4 90-34 76 15 97-10v119H0Z"/>
+<g color="#0a2637"><use href="#frond" transform="translate(56 486) scale(1.43 1.33) rotate(-8)"/><use href="#frond" transform="translate(126 540) scale(.8 1) rotate(15)"/><use href="#frond" transform="translate(246 567) scale(.62 .69)"/><use href="#frond" transform="translate(1112 477) scale(1.36 1.41) rotate(12)"/><use href="#frond" transform="translate(1140 538) scale(.75 1.12) rotate(-8)"/><use href="#frond" transform="translate(1002 567) scale(.69 .76) rotate(14)"/></g>
+<g color="#10354a" opacity=".85"><use href="#frond" transform="translate(21 525) scale(.82 1.28) rotate(14)"/><use href="#frond" transform="translate(175 584) scale(.58 .82) rotate(8)"/><use href="#frond" transform="translate(1179 534) scale(1.09 1.17) rotate(-12)"/><use href="#frond" transform="translate(1078 581) scale(.62 .65) rotate(8)"/></g>
+<g fill="#082e46" opacity=".38"><path d="M167 301q11-10 26-3l9-6-1 14-9-3q-17 6-25-2Zm38 16q8-6 18-1l7-5-1 10-6-2q-10 3-18-2Zm-67 6q8-7 18-2l7-4v9l-7-2q-10 4-18-1Zm777 23q11-9 22-4l8-6v12l-8-3q-13 7-22 1Zm-29 13q9-6 16-1l6-5v10l-6-2q-9 3-16-2Z"/></g></svg>

@@ -1,0 +1,1290 @@
+{
+  "textured_building_groups": 29,
+  "architecture_and_structures": {
+    "01 Academic Building": {
+      "brushed-metal": 7674,
+      "honed-limestone": 120,
+      "thermal-granite": 1374,
+      "powder-coat": 959,
+      "cast-concrete": 280,
+      "roof-membrane": 10
+    },
+    "02 Conference Center": {
+      "honed-limestone": 14386,
+      "cast-concrete": 24,
+      "brushed-metal": 4043
+    },
+    "03 Innovation Building": {
+      "cast-concrete": 28,
+      "roof-membrane": 2,
+      "bedded-limestone": 736,
+      "warm-timber": 566,
+      "brushed-metal": 3488
+    },
+    "04 Faculty Residence Courtyard": {
+      "cast-concrete": 16,
+      "honed-limestone": 3634,
+      "brushed-metal": 2116
+    },
+    "05 Residence Hall": {
+      "honed-limestone": 2528,
+      "brushed-metal": 2736,
+      "cast-concrete": 18
+    },
+    "06 Service Building I": {
+      "powder-coat": 143,
+      "cast-concrete": 8,
+      "brushed-metal": 2878,
+      "honed-limestone": 210
+    },
+    "07A Employee Center": {
+      "honed-limestone": 8708,
+      "cast-concrete": 122,
+      "brushed-metal": 3269,
+      "powder-coat": 137
+    },
+    "07B Employee Center": {
+      "honed-limestone": 6490,
+      "cast-concrete": 90,
+      "brushed-metal": 2355,
+      "powder-coat": 97
+    },
+    "07C Employee Center": {
+      "honed-limestone": 3593,
+      "cast-concrete": 42,
+      "brushed-metal": 1248,
+      "powder-coat": 41
+    },
+    "07D Employee Center": {
+      "honed-limestone": 6636,
+      "cast-concrete": 94,
+      "brushed-metal": 2321,
+      "powder-coat": 93
+    },
+    "07E Employee Center": {
+      "honed-limestone": 3700,
+      "cast-concrete": 46,
+      "brushed-metal": 1274,
+      "powder-coat": 46
+    },
+    "07F Employee Center": {
+      "honed-limestone": 9673,
+      "cast-concrete": 126,
+      "brushed-metal": 3546,
+      "powder-coat": 139
+    },
+    "08 Visitor Center": {
+      "brushed-metal": 3580,
+      "powder-coat": 158,
+      "honed-limestone": 4884,
+      "thermal-granite": 36,
+      "warm-timber": 18
+    },
+    "09 WHU-Duke Research Institute": {
+      "powder-coat": 40,
+      "cast-concrete": 336,
+      "bedded-limestone": 1152,
+      "brushed-metal": 126
+    },
+    "10 Administration Building": {
+      "brushed-metal": 3804,
+      "honed-limestone": 4576,
+      "thermal-granite": 1230,
+      "warm-timber": 12,
+      "cast-concrete": 28,
+      "powder-coat": 10
+    },
+    "11 Library": {
+      "brushed-metal": 5992,
+      "thermal-granite": 691,
+      "roof-membrane": 22,
+      "honed-limestone": 54,
+      "warm-timber": 24,
+      "cast-concrete": 6
+    },
+    "12 Sports Complex": {
+      "powder-coat": 40,
+      "cast-concrete": 706,
+      "honed-limestone": 1638,
+      "brushed-metal": 4298,
+      "thermal-granite": 1122
+    },
+    "13 Community Center": {
+      "thermal-granite": 342,
+      "brushed-metal": 8202,
+      "honed-limestone": 15024,
+      "cast-concrete": 18,
+      "powder-coat": 70
+    },
+    "14 Graduate Student Center": {
+      "honed-limestone": 4370,
+      "powder-coat": 198,
+      "brushed-metal": 1535,
+      "cast-concrete": 12
+    },
+    "15A Undergraduate Residence": {
+      "honed-limestone": 6384,
+      "brushed-metal": 3997,
+      "powder-coat": 214,
+      "cast-concrete": 97
+    },
+    "15B Undergraduate Residence": {
+      "honed-limestone": 5301,
+      "brushed-metal": 3747,
+      "powder-coat": 492,
+      "cast-concrete": 116
+    },
+    "15C Undergraduate Residence": {
+      "honed-limestone": 4788,
+      "brushed-metal": 3610,
+      "powder-coat": 230,
+      "cast-concrete": 107
+    },
+    "15D Undergraduate Residence": {
+      "honed-limestone": 6460,
+      "brushed-metal": 4051,
+      "powder-coat": 226,
+      "cast-concrete": 103
+    },
+    "15E Undergraduate Residence": {
+      "honed-limestone": 6384,
+      "brushed-metal": 3892,
+      "powder-coat": 226,
+      "cast-concrete": 91
+    },
+    "15F Undergraduate Residence": {
+      "honed-limestone": 4617,
+      "brushed-metal": 3026,
+      "powder-coat": 581,
+      "cast-concrete": 83
+    },
+    "15G Undergraduate Residence": {
+      "honed-limestone": 4617,
+      "brushed-metal": 3305,
+      "powder-coat": 505,
+      "cast-concrete": 101
+    },
+    "15H Undergraduate Residence": {
+      "honed-limestone": 6536,
+      "brushed-metal": 4110,
+      "powder-coat": 250,
+      "cast-concrete": 107
+    },
+    "16 Service Building II": {
+      "brushed-metal": 2244,
+      "cast-concrete": 5,
+      "honed-limestone": 141,
+      "powder-coat": 118
+    },
+    "Athletics field": {
+      "powder-coat": 336
+    },
+    "Athletics grandstand": {
+      "cast-concrete": 156
+    },
+    "South entrance monument": {
+      "brushed-metal": 13816,
+      "cast-concrete": 4
+    },
+    "Southwest basketball court": {
+      "powder-coat": 260,
+      "brushed-metal": 392,
+      "roof-membrane": 24,
+      "cast-concrete": 12
+    },
+    "Tennis courts": {
+      "powder-coat": 512
+    },
+    "Water Pavilion": {
+      "powder-coat": 3232,
+      "cast-concrete": 408,
+      "brushed-metal": 132,
+      "thermal-granite": 396
+    }
+  },
+  "images_packed": 24,
+  "materials": {
+    "DKU Residence | warm Phase 1 stone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.550000011920929,
+        0.5049999952316284,
+        0.42399999499320984,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "DKU Residence | stone endgrain \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.49000000953674316,
+        0.47999998927116394,
+        0.4350000023841858,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "DKU Residence | light gray limesto \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6499999761581421,
+        0.6399999856948853,
+        0.6000000238418579,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "DKU Residence | ivory limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6899999976158142,
+        0.6650000214576721,
+        0.6100000143051147,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "DKU Residence | deep graphite extr \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.06700000166893005,
+        0.07900000363588333,
+        0.0860000029206276,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "DKU Residence | satin anodized sil \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.38999998569488525,
+        0.42500001192092896,
+        0.43799999356269836,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "DKU Residence | stone and aluminum \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6200000047683716,
+        0.6100000143051147,
+        0.5640000104904175,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "DKU Residence | courtyard bay red  \u2022 powder-coat": {
+      "finish": "powder-coat",
+      "color": [
+        0.6000000238418579,
+        0.027000000700354576,
+        0.035999998450279236,
+        1.0
+      ],
+      "normal_strength": 0.36
+    },
+    "DKU Residence | courtyard bay fold \u2022 powder-coat": {
+      "finish": "powder-coat",
+      "color": [
+        0.38999998569488525,
+        0.01600000075995922,
+        0.02199999988079071,
+        1.0
+      ],
+      "normal_strength": 0.36
+    },
+    "DKU Residence | plant screen gray  \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.2980000078678131,
+        0.3100000023841858,
+        0.31299999356269836,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "AB | graphite anodized aluminum \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.0820000022649765,
+        0.09600000083446503,
+        0.10400000214576721,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "AB | slightly honed gray limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.47999998927116394,
+        0.46000000834465027,
+        0.41999998688697815,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "AB | stainless steel handrail \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.3400000035762787,
+        0.3700000047683716,
+        0.4000000059604645,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "AB | honed steps \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.3499999940395355,
+        0.36000001430511475,
+        0.3499999940395355,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "AB | cool limestone courses \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.38999998569488525,
+        0.41999998688697815,
+        0.4300000071525574,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "AB | thermal-cut stone variation \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.30000001192092896,
+        0.3199999928474426,
+        0.33000001311302185,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "AB | thermal-cut plaza stone \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.3400000035762787,
+        0.3400000035762787,
+        0.3199999928474426,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "AB | warm paving variation \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.3799999952316284,
+        0.36000001430511475,
+        0.33000001311302185,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "AB | cool satin canopy fascia \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.33000001311302185,
+        0.4000000059604645,
+        0.44999998807907104,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "AB | brushed aluminum caps \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.4300000071525574,
+        0.49000000953674316,
+        0.5299999713897705,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "AB | ivory powder-coated roof ribs \u2022 powder-coat": {
+      "finish": "powder-coat",
+      "color": [
+        0.6899999976158142,
+        0.6499999761581421,
+        0.5400000214576721,
+        1.0
+      ],
+      "normal_strength": 0.36
+    },
+    "AD | graphite extrusions \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.041999999433755875,
+        0.06599999964237213,
+        0.08799999952316284,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "AD | cream limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.7099999785423279,
+        0.6899999976158142,
+        0.6399999856948853,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "AD | warm stone profile \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6800000071525574,
+        0.6399999856948853,
+        0.5699999928474426,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "AD | honed limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6200000047683716,
+        0.6100000143051147,
+        0.5600000023841858,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "AD | brush silver \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.41999998688697815,
+        0.46000000834465027,
+        0.5,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "AD | light paver \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.4699999988079071,
+        0.45500001311302185,
+        0.4300000071525574,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "AD | stone paving \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.4099999964237213,
+        0.41999998688697815,
+        0.4099999964237213,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "AD | oak bench \u2022 warm-timber": {
+      "finish": "warm-timber",
+      "color": [
+        0.4300000071525574,
+        0.25,
+        0.11500000208616257,
+        1.0
+      ],
+      "normal_strength": 0.57
+    },
+    "AD | slab edge \u2022 cast-concrete": {
+      "finish": "cast-concrete",
+      "color": [
+        0.6000000238418579,
+        0.5799999833106995,
+        0.5299999713897705,
+        1.0
+      ],
+      "normal_strength": 0.66
+    },
+    "AD | anodized sunshade \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.09000000357627869,
+        0.12999999523162842,
+        0.15000000596046448,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "OC | pale buff \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6100000143051147,
+        0.550000011920929,
+        0.46000000834465027,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "Concrete \u2022 cast-concrete": {
+      "finish": "cast-concrete",
+      "color": [
+        0.3931231200695038,
+        0.4064483046531677,
+        0.3546920716762543,
+        1.0
+      ],
+      "normal_strength": 0.66
+    },
+    "OC | white concrete \u2022 powder-coat": {
+      "finish": "powder-coat",
+      "color": [
+        0.7300000190734863,
+        0.7300000190734863,
+        0.6899999976158142,
+        1.0
+      ],
+      "normal_strength": 0.36
+    },
+    "CC | paver \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.4099999964237213,
+        0.4000000059604645,
+        0.36000001430511475,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "CC | middle silver \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.3499999940395355,
+        0.4000000059604645,
+        0.4399999976158142,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "CC | graphite framing \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.04399999976158142,
+        0.06300000101327896,
+        0.07500000298023224,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "CC | roof parapet zinc \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.27000001072883606,
+        0.28999999165534973,
+        0.30000001192092896,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "CC | limestone pale \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6899999976158142,
+        0.6600000262260437,
+        0.5899999737739563,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "CC | limestone honed \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.5600000023841858,
+        0.5299999713897705,
+        0.4699999988079071,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "CC | limestone warm \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6200000047683716,
+        0.5600000023841858,
+        0.47999998927116394,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "CC | bronze edge metal \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.20999999344348907,
+        0.1599999964237213,
+        0.10999999940395355,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "OC | limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.550000011920929,
+        0.5299999713897705,
+        0.4699999988079071,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "VC metal arcade \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.28999999165534973,
+        0.3100000023841858,
+        0.3100000023841858,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "Metal \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.4200332760810852,
+        0.4623613655567169,
+        0.47699978947639465,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "Roof \u2022 roof-membrane": {
+      "finish": "roof-membrane",
+      "color": [
+        0.36724647879600525,
+        0.4200332760810852,
+        0.4064483046531677,
+        1.0
+      ],
+      "normal_strength": 0.63
+    },
+    "OC | service paint \u2022 powder-coat": {
+      "finish": "powder-coat",
+      "color": [
+        0.4099999964237213,
+        0.4300000071525574,
+        0.41999998688697815,
+        1.0
+      ],
+      "normal_strength": 0.36
+    },
+    "FD2 | powder coat shadow \u2022 powder-coat": {
+      "finish": "powder-coat",
+      "color": [
+        0.1599999964237213,
+        0.17000000178813934,
+        0.17000000178813934,
+        1.0
+      ],
+      "normal_strength": 0.36
+    },
+    "VC roof zinc \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.20000000298023224,
+        0.23000000417232513,
+        0.25,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "VC trim aluminum \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.3499999940395355,
+        0.4000000059604645,
+        0.41999998688697815,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "OC | limestone return \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.49000000953674316,
+        0.46000000834465027,
+        0.4000000059604645,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "IB | dry pale limestone 3 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.7360000014305115,
+        0.7200000286102295,
+        0.6899999976158142,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "IB | dry pale limestone 1 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.7599999904632568,
+        0.7400000095367432,
+        0.7049999833106995,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "IB | dry pale limestone 2 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.675000011920929,
+        0.6650000214576721,
+        0.6399999856948853,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "IB | dry pale limestone 4 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.7200000286102295,
+        0.7020000219345093,
+        0.6600000262260437,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "IB | dry pale limestone 0 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.7099999785423279,
+        0.6949999928474426,
+        0.6600000262260437,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "IB | copper oak liner 0 \u2022 warm-timber": {
+      "finish": "warm-timber",
+      "color": [
+        0.38999998569488525,
+        0.1850000023841858,
+        0.09799999743700027,
+        1.0
+      ],
+      "normal_strength": 0.57
+    },
+    "IB | copper oak liner 1 \u2022 warm-timber": {
+      "finish": "warm-timber",
+      "color": [
+        0.36000001430511475,
+        0.16300000250339508,
+        0.07800000160932541,
+        1.0
+      ],
+      "normal_strength": 0.57
+    },
+    "IB | copper oak liner 2 \u2022 warm-timber": {
+      "finish": "warm-timber",
+      "color": [
+        0.41999998688697815,
+        0.2029999941587448,
+        0.10999999940395355,
+        1.0
+      ],
+      "normal_strength": 0.57
+    },
+    "IB | grey mullion aluminum \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.11500000208616257,
+        0.1459999978542328,
+        0.1599999964237213,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "IB | cylindrical bronze supports \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.2800000011920929,
+        0.23000000417232513,
+        0.17599999904632568,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "IB | roof louver charcoal \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.14000000059604645,
+        0.1550000011920929,
+        0.15700000524520874,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "LIB | silver fins light \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.6800000071525574,
+        0.6899999976158142,
+        0.6600000262260437,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "LIB | satin silver \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.5600000023841858,
+        0.6100000143051147,
+        0.6399999856948853,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "LIB | soffit metal \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.07000000029802322,
+        0.08799999952316284,
+        0.09300000220537186,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "LIB | paving cool \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.38999998569488525,
+        0.4000000059604645,
+        0.3799999952316284,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "LIB | paving warm \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.44999998807907104,
+        0.4300000071525574,
+        0.3799999952316284,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "LIB | lower graphite fins \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.09700000286102295,
+        0.11500000208616257,
+        0.11699999868869781,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "LIB | champagne fins \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.3869999945163727,
+        0.3630000054836273,
+        0.30000001192092896,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "LIB | weathered bronze fins \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.2540000081062317,
+        0.23000000417232513,
+        0.17399999499320984,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "LIB | roof membrane \u2022 roof-membrane": {
+      "finish": "roof-membrane",
+      "color": [
+        0.29499998688697815,
+        0.328000009059906,
+        0.328000009059906,
+        1.0
+      ],
+      "normal_strength": 0.63
+    },
+    "LIB | bronze brand letters \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.6700000166893005,
+        0.5199999809265137,
+        0.28999999165534973,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "LIB | limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.5799999833106995,
+        0.5699999928474426,
+        0.5099999904632568,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "LIB | oak veneer \u2022 warm-timber": {
+      "finish": "warm-timber",
+      "color": [
+        0.4300000071525574,
+        0.27000001072883606,
+        0.1120000034570694,
+        1.0
+      ],
+      "normal_strength": 0.57
+    },
+    "White \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.848088264465332,
+        0.8900054097175598,
+        0.868899405002594,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "White \u2022 powder-coat": {
+      "finish": "powder-coat",
+      "color": [
+        0.848088264465332,
+        0.8900054097175598,
+        0.868899405002594,
+        1.0
+      ],
+      "normal_strength": 0.36
+    },
+    "OC | limestone light \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.7200000286102295,
+        0.6899999976158142,
+        0.6200000047683716,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "OC | dark frame \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.0430000014603138,
+        0.05900000035762787,
+        0.07100000232458115,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "OC | link frame \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.25,
+        0.30000001192092896,
+        0.3100000023841858,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "OC | roof coping \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.38999998569488525,
+        0.4050000011920929,
+        0.4020000100135803,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "OC | aluminum louver \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.33000001311302185,
+        0.36000001430511475,
+        0.36000001430511475,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "OC | warm terracotta \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.5199999809265137,
+        0.3400000035762787,
+        0.23000000417232513,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "OC | white concrete \u2022 cast-concrete": {
+      "finish": "cast-concrete",
+      "color": [
+        0.7300000190734863,
+        0.7300000190734863,
+        0.6899999976158142,
+        1.0
+      ],
+      "normal_strength": 0.66
+    },
+    "OC | paver warm \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.5049999952316284,
+        0.4869999885559082,
+        0.4440000057220459,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "OC | paver \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.46000000834465027,
+        0.44699999690055847,
+        0.4050000011920929,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "SC | pale limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6700000166893005,
+        0.6600000262260437,
+        0.6100000143051147,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "SC | charcoal aluminum \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.05000000074505806,
+        0.07800000160932541,
+        0.09300000220537186,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "SC | ivory limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.75,
+        0.7300000190734863,
+        0.6700000166893005,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "SC | slab and columns \u2022 cast-concrete": {
+      "finish": "cast-concrete",
+      "color": [
+        0.6000000238418579,
+        0.5899999737739563,
+        0.550000011920929,
+        1.0
+      ],
+      "normal_strength": 0.66
+    },
+    "SC | cool limestone \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.5199999809265137,
+        0.550000011920929,
+        0.550000011920929,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "SC | metal soffit \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.44999998807907104,
+        0.4699999988079071,
+        0.44999998807907104,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "SC | tinted louver blades \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.09399999678134918,
+        0.13899999856948853,
+        0.15800000727176666,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "SC | silver caps \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.4300000071525574,
+        0.47999998927116394,
+        0.5099999904632568,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "SC | dark basin coping \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.07500000298023224,
+        0.09099999815225601,
+        0.09000000357627869,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "SC | gray granite pavers \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.4000000059604645,
+        0.41999998688697815,
+        0.4099999964237213,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "VC frame graphite \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.050999999046325684,
+        0.06400000303983688,
+        0.07199999690055847,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "VC stone pale \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.7099999785423279,
+        0.6899999976158142,
+        0.6299999952316284,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "VC pavement \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.41999998688697815,
+        0.40700000524520874,
+        0.3700000047683716,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "VC stone ivory \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.6600000262260437,
+        0.6200000047683716,
+        0.5400000214576721,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "VC stone cool \u2022 honed-limestone": {
+      "finish": "honed-limestone",
+      "color": [
+        0.5600000023841858,
+        0.550000011920929,
+        0.5,
+        1.0
+      ],
+      "normal_strength": 0.67
+    },
+    "VC oak \u2022 warm-timber": {
+      "finish": "warm-timber",
+      "color": [
+        0.33000001311302185,
+        0.1899999976158142,
+        0.09399999678134918,
+        1.0
+      ],
+      "normal_strength": 0.57
+    },
+    "VC lobby floor \u2022 thermal-granite": {
+      "finish": "thermal-granite",
+      "color": [
+        0.4699999988079071,
+        0.4449999928474426,
+        0.39500001072883606,
+        1.0
+      ],
+      "normal_strength": 0.77
+    },
+    "WDR | pale limestone 2 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.6800000071525574,
+        0.6779999732971191,
+        0.6449999809265137,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "WDR | pale limestone 0 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.7200000286102295,
+        0.718999981880188,
+        0.6769999861717224,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "WDR | pale limestone 3 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.7400000095367432,
+        0.7239999771118164,
+        0.6840000152587891,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "WDR | pale limestone 1 \u2022 bedded-limestone": {
+      "finish": "bedded-limestone",
+      "color": [
+        0.7599999904632568,
+        0.7480000257492065,
+        0.7099999785423279,
+        1.0
+      ],
+      "normal_strength": 0.59
+    },
+    "WDR | deep louver extrusion \u2022 brushed-metal": {
+      "finish": "brushed-metal",
+      "color": [
+        0.15000000596046448,
+        0.16500000655651093,
+        0.17599999904632568,
+        1.0
+      ],
+      "normal_strength": 0.38
+    },
+    "Wood \u2022 warm-timber": {
+      "finish": "warm-timber",
+      "color": [
+        0.17886750400066376,
+        0.08353512734174728,
+        0.036306485533714294,
+        1.0
+      ],
+      "normal_strength": 0.57
+    }
+  },
+  "objects": 630,
+  "polygon_faces": 266759
+}

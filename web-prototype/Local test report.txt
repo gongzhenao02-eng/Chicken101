@@ -1,0 +1,64 @@
+DKU Online | The Quad
+Local integration report · 29 November 2026
+
+Run locally
+From this project’s app directory, run “node server.mjs” and open
+http://127.0.0.1:4173/. On macOS, use “PORT=4174 node server.mjs” if needed.
+Use the same browser and origin to access previously saved local data.
+
+Changed files (relative to app/)
+• index.html, mobile.html, runway.css — made the existing South Gate edge hint
+  a visible Social link. The original swipe and arrow-key handlers still serve
+  all four campus destinations.
+• social.html, channels.js — reduced the half-wheel to Chats and People,
+  removed the retired panels, room definitions and event handlers, and kept
+  the existing Rooms drawer, inbox and local storage keys. Social opens to
+  DKU Campus / #general. Returning from a People DM focuses its sender.
+• workspace.css, reef.css, current.css, tides.css, sky.css — fitted both wheel
+  stops, kept the wheel in the ocean, and reserved space for each portrait,
+  name, shell and unread badge. The newest sender has the shallowest position.
+• server.mjs — answers the browser’s implicit favicon request with HTTP 204.
+• README.md — updated the startup and Social navigation instructions.
+
+Browser verification
+Microsoft Edge 158 (Chromium) on macOS, served from 127.0.0.1. Tests used
+isolated browser profiles. Phone input used touch emulation.
+
+• At 320×640, 390×844, 768×1024 and 1440×900, completed Campus Home → Chats
+  → People → Mei’s profile → DM → People → Campus Home. Each size showed two
+  wheel stops and passed the document-width overflow check in all three views.
+• From the actual entrance, verified the visible Social link, touch and mouse
+  swipes, a horizontal wheel gesture, and Left Arrow. Tested the half-wheel by
+  touch, mouse, track drag, Tab/Enter and arrow keys.
+• Switched to Study Hall / #math-help, replied to a sample message, reacted
+  and reloaded. The message, reply reference and reaction persisted. Markup
+  typed into the composer displayed literally. Conversation search jumped
+  back to the saved message.
+• People search matched Lin, and both Close and Escape restored all 100
+  friends. A scrolled search returned to its previous depth. All 100 local
+  portraits decoded. Reduced motion disabled portrait and unread animations.
+• At each width, the test-mode messages from Alex (close friend) and then Lin
+  put Lin first. Both badges survived reload. Reading Lin’s DM removed hers
+  and brought Alex back to the top. Measured all 100 button bounds and
+  portrait sizes in normal and unread states. No overlaps or shrinkage.
+  The normal People route had no simulation button.
+• Removed and unknown tab links opened #general. Profile’s activity-room and
+  inbox links worked. Seeded pre-update data retained its profile, campus
+  history, chat logs (including a retired Forum room), reactions and shell
+  preferences on the original keys.
+• Up, Down and Right worked from the entrance with touch and arrow keys,
+  reaching World, Profile and Camp Market. The 2D map decoded. The bundled
+  GLB rendered on Apple M5 / Metal with WebGL 2. Reset and switching back to
+  the map worked. With WebGL disabled, the map stayed visible and selected,
+  and World displayed its existing fallback notice.
+• Normal routes recorded zero missing resources, external HTTP requests,
+  console warnings/errors or uncaught exceptions in the acceptance run.
+  The cold-entry favicon check also passed after restarting the server.
+
+The six original-size browser captures are in Screenshots/. An archive comparison
+confirmed that all 203 input files are present and only the 12 files above
+differ. The entrance artwork, map, GLB, editable Blender source, bundled
+dependencies, Profile and Camp Market matched the ZIP byte-for-byte.
+
+All requested checks ran. Physical phones and physical trackpad hardware were
+not tested. The touch and horizontal wheel checks used browser input events.

@@ -1,0 +1,74 @@
+/* Daylight surfaces for the Quad. The People ocean keeps its depth palette. */
+.quad-workspace{--ink:#173651;--blue-ink:#235c85;--sky-wash:#e5f4ff;--sky-line:#c4dced;--white:#fbfdff}
+.quad-workspace .workspace-top{color:var(--ink);background:linear-gradient(105deg,#edf8ff,#d8edff);border-color:#bcd6ea}
+.quad-workspace .workspace-home small{color:#245e88}
+.quad-workspace .brand-icon{background:#146493;color:white;box-shadow:0 3px 10px #437fa53b}
+.quad-workspace .campus-return{color:#245573;background:#ffffff9e;border:1px solid #a7cbe5}
+.quad-workspace .campus-return:hover{background:white}
+.quad-workspace:not([data-workspace=people]){
+ color-scheme:light;--base:#eff8ff;--rail:#dfedf8;--panel:#f5fbff;--tile:#e0effa;--line:#c9deed;--txt:#173651;--muted:#456781;--sky:#216594;--glow:#234f6e;color:var(--txt);background:#eef7ff
+}
+.quad-workspace:not([data-workspace=people]) .workspace-switch .switch-text strong{color:#1c4a6b;text-shadow:0 1px #fff}
+.quad-workspace:not([data-workspace=people]) .workspace-switch .switch-icon{background:linear-gradient(145deg,#f7fcff,#cde6fa);border-color:#7eacca;color:#245b80;box-shadow:0 3px 8px #5985a52b}
+.quad-workspace:not([data-workspace=people]) .workspace-switch button:is([aria-pressed=true],.wheel-preview) .switch-icon{background:#186b9e;color:#fff;border-color:#e5f8ff;box-shadow:0 0 0 3px #9cdaff,0 0 17px #5eb5e77d}
+.quad-workspace:not([data-workspace=people]) .workspace-switch .wheel-face{opacity:.67}
+.quad-workspace:not([data-workspace=people]) .area-title{background:#eaf5fd;border-color:var(--line)}
+.quad-workspace:not([data-workspace=people]) .area-title span:not(.rooms-launch span){color:#2d658d}
+.quad-workspace:not([data-workspace=people]) :is(.cta,.rooms-launch){background:#e4f2fd;color:#245579;border-color:#a7c9e3}
+.quad-workspace:not([data-workspace=people]) :is(.cta,.rooms-launch):hover{background:#d0e9fa}
+.quad-workspace:not([data-workspace=people]) .cta.primary{background:#196e9f;border-color:#196e9f;color:#fff}
+.quad-workspace:not([data-workspace=people]) :focus-visible{outline-color:#196e9f}
+.quad-workspace[data-workspace=chat] .conversation{background:#f4faff}
+.quad-workspace[data-workspace=chat] :is(.toolbar,.quick-groups){background:#eaf5fd;border-color:var(--line)}
+.quad-workspace[data-workspace=chat] .quick-groups button{color:#315a76;background:#f8fcff;border-color:#c2daeb}
+.quad-workspace[data-workspace=chat] .quick-groups button:is(:hover,[aria-current=true]){color:#12466a;background:#d5ecff;border-color:#92bedc}
+.quad-workspace[data-workspace=chat] .hero{color:#fff;border-color:#77a7c7;background-image:linear-gradient(90deg,#153b58 7%,#164767db 38%,#1c50752e 100%),url('./assets/stop-community.jpg')}
+.quad-workspace[data-workspace=chat] .hero small{color:#cff0ff}
+.quad-workspace[data-workspace=chat] .message p{color:#25445f}
+.quad-workspace[data-workspace=chat] .message strong{color:#225f8a}
+.quad-workspace[data-workspace=chat] .message:is(:hover,:focus-within){background:#e6f3fe}
+.quad-workspace[data-workspace=chat] :is(.reaction,.event-card){color:#254e6a;background:#e5f2fc;border-color:#bed7e9}
+.quad-workspace[data-workspace=chat] .reaction[aria-pressed=true]{background:#c7e7fb;border-color:#659bbd}
+.quad-workspace[data-workspace=chat] #composer form{background:white;border-color:#a9c9df}
+.quad-workspace[data-workspace=chat] #composer .send{background:#176d9f;color:white}
+.quad-workspace[data-workspace=chat] input::placeholder{color:#4a6e89}
+.quad-workspace[data-workspace=chat] :is(.navigation,.rail,.channel-link){border-color:var(--line)}
+.quad-workspace[data-workspace=chat] .rail .railbtn:not([aria-current=true]),.quad-workspace[data-workspace=chat] :is(.rail-heading,.channels summary,.room-caption small,.room-icon){color:#385e7b}
+.quad-workspace[data-workspace=chat] .rail .railbtn:is(:hover,[aria-current=true]),.quad-workspace[data-workspace=chat] .channel-link:is(:hover,[aria-current=true]){background:#d4eaff;color:#194665;border-color:#9abed9}
+.quad-workspace[data-workspace=chat] .channel-link :is(.room-title,.room-icon){color:#204e71}
+.quad-workspace[data-workspace=chat] .channels footer{background:#eaf5fd}
+.quad-workspace:not([data-workspace=people]) dialog{color:var(--ink);background:#f7fcff;border-color:#a7c8e2;box-shadow:0 24px 70px #0e37563b}
+.quad-workspace:not([data-workspace=people]) dialog :is(header,#dialog-body){border-color:var(--line)}
+.quad-workspace:not([data-workspace=people]) dialog :is(.search,.card,.search-hit){background:white;color:var(--ink);border-color:var(--sky-line)}
+
+
+/* The same two-stop wheel sits in the chat masthead or at the waterline. */
+.quad-workspace .workspace-switch{
+ width:228px;height:64px;
+}
+.quad-workspace .workspace-switch button[data-workspace-select]{
+ width:64px;height:49px;top:10px;left:24%;transform:translateX(-50%);
+ gap:4px;border-radius:10px;
+}
+.quad-workspace .workspace-switch button[data-workspace-select=people]{left:76%}
+.quad-workspace .workspace-switch .switch-text strong{font-size:12px;line-height:1.1}
+.quad-workspace .workspace-switch button:focus-visible{outline-offset:2px}
+.quad-workspace .workspace-count{right:5px}
+.quad-workspace[data-workspace=chat]{--workspace-head:70px;--layout-switch:0px}
+.quad-workspace[data-workspace=chat] .workspace-switch{top:2px}
+.chat-picker{
+ display:flex;align-items:center;gap:12px;flex:none;padding:8px clamp(10px,2.1vw,30px);
+ background:#eaf5fd;
+}
+.chat-picker .rooms-launch{flex:none}
+.quad-workspace .chat-picker .quick-groups{padding:3px;min-width:0}
+.quad-workspace .chat-picker .quick-groups button{min-height:32px;font-size:12px}
+.quad-workspace[data-workspace=chat] :is(.server-label small,.room-icon,.rail-heading){color:#385e7b}
+.quad-workspace[data-workspace=chat] .intro .sigil{background:#d4eaff;color:#194665}
+.quad-workspace[data-workspace=chat] #notice{color:#e3f3ff}
+.quad-workspace[data-workspace=chat] #composer form:focus-within{outline:2px solid #196e9f}
+@media(max-width:690px){
+ .quad-workspace[data-workspace=chat]{--workspace-head:52px;--layout-switch:66px}
+ .quad-workspace[data-workspace=chat] .workspace-switch{top:var(--workspace-head)}
+ .chat-picker{gap:6px}
+}

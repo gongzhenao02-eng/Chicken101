@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eef9ff"><title>DKU World · DKU Online</title>
+<link rel="stylesheet" href="./campus.css"><link rel="stylesheet" href="./world.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body><main class="world-page">
+<header class="world-head"><a href="./" class="back">← <span>DKU Online</span></a><div class="world-title"><small>DKU Online</small><h1>DKU World</h1></div></header>
+<div class="world-pull" id="world-pull"><div class="pull-grip" aria-hidden="true"></div><a href="./profile.html?from=world" aria-label="Open Profile and tools">↓ <span>Pull down for Profile &amp; tools</span></a></div>
+<div class="world-actions"><div class="switch" role="group" aria-label="Campus preview view"><button data-mode="map" aria-pressed="true">2D map</button><button data-mode="3d" aria-pressed="false">3D preview</button></div><button id="reset" hidden>Reset view</button></div>
+<div id="world-mount" class="world-mount"><img id="map" src="./assets/campus-map.jpg" alt="Overhead map rendered from the latest DKU campus model" width="1120" height="700">
+<canvas id="scene" aria-label="Interactive 3D campus preview. Drag to orbit, scroll or pinch to zoom." tabindex="0" hidden></canvas><p id="status" class="status" role="status" hidden></p></div>
+<p class="world-foot">Campus preview · 3D navigation is not the full campus experience.</p>
+</main><script src="./gestures.js"></script><script type="module" src="./world.js"></script></body></html>
