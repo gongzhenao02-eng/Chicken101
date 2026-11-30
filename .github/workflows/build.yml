@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      upload_playable:
+        description: Upload the playable desktop package for download
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -76,13 +81,14 @@ jobs:
           xvfb-run -a java -cp 'DKU-Online.jar:tests' CompanionWindowTest
           xvfb-run -a java -cp 'DKU-Online.jar:tests' CampusCommunityTest --window
       - name: Preserve launcher permissions in download
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && inputs.upload_playable
         run: tar -czf DKU-Online.tar.gz -C dist .
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && inputs.upload_playable
         with:
           name: DKU-Online-playable
           path: |
             dist/DKU-Online.jar
             DKU-Online.tar.gz
           if-no-files-found: error
+          retention-days: 7

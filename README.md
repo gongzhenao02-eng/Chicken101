@@ -133,8 +133,8 @@ cats, a map, day/night soundtracks and automatic saving.
 
 ### 下载已经打包的版本（无需编译）
 
-1. 打开仓库的 **Actions → Build playable game**，选择最近一次成功的运行。
-2. 在页面底部 **Artifacts** 下载 **DKU-Online-playable** 并解压。
+1. 打开仓库的 **Actions → Build playable game**，选择有 **DKU-Online-playable** 产物的成功运行。
+2. 在页面底部 **Artifacts** 下载并解压。需要生成新包时，有仓库写权限的成员可点 **Run workflow**，勾选 **Upload the playable desktop package for download**，等这次运行完成后再下载。新包保留 7 天，日常自动构建只运行编译和测试。
 3. 可以直接运行其中的 `DKU-Online.jar`：
 
    ```sh
