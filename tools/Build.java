@@ -57,7 +57,7 @@ public class Build {
             Path asset = root.resolve("music").resolve(track);
             if (!Files.isRegularFile(asset)) throw new IOException("Missing music: " + asset);
         }
-        for (String folder : List.of("images", "music", "data")) {
+        for (String folder : List.of("images", "music", "data", "dku-online")) {
             try (var paths = Files.walk(root.resolve(folder))) {
                 resources.addAll(paths.filter(Files::isRegularFile).sorted().toList());
             }

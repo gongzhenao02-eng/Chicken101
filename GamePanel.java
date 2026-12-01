@@ -40,6 +40,7 @@ import java.util.Properties;
 import java.util.Set;
 
 public class GamePanel extends JPanel {
+    private final OrbitPortal orbitPortal = new OrbitPortal();
 
     private static final double BASE_SCALE = 6.0;
     private static final int MAP_RASTER_WIDTH = 1000;
@@ -702,7 +703,13 @@ public class GamePanel extends JPanel {
         world.updateCats(dt, player.x, player.y, outdoorCharactersPaused);
         if (catInteraction != null) petCatButton.setEnabled(!catInteraction.isBeingPetted());
 
-        if (!movementPaused && seated == null) advancePlayer(dt);
+        if (!movementPaused && seated == null) {
+            advancePlayer(dt);
+            if (interior == null && orbitPortal.entered(player.x, player.y)) {
+                input.clear();
+                orbitPortal.open(message -> showToast(message, 10));
+            }
+        }
 
         world.updateResidenceCourtyardColors(dt);
 
@@ -1613,6 +1620,7 @@ public class GamePanel extends JPanel {
                 g.draw(new Ellipse2D.Double(point.x()-2.5,point.y()-2.5,5,5));
             }
         }
+        orbitPortal.draw(g, view, time);
         world.drawCharacters(g, view, player, time);
         if (routedRendering && !Player.NAME.equals(player.name())) player.drawName(g);
 
