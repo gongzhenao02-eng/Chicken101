@@ -1,0 +1,175 @@
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Path2D;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import javax.imageio.ImageIO;
+
+/** North-up ground material and measured site fittings. All assets share the model's texture transform. */
+final class CampusTerrain {
+    private static final double U_SCALE = .001234506955370307, V_SCALE = .0015713040484115481;
+    private static final double U_OFFSET = .5, V_OFFSET = .4999639391899109;
+    private static final BufferedImage GROUND = image("ground.jpg");
+    private static final BufferedImage COVER = image("landcover.png");
+    private static final BufferedImage EDGES = image("road-edges.png");
+    private static final BufferedImage POND_PLANTS = image("pond-plants.png");
+    record Fixture(String type, Point2D.Double point) {}
+    private record Piece(String type, Shape shape, Rectangle2D bounds) {}
+    private static final List<Fixture> FIXTURES = new ArrayList<>();
+    private static final List<Piece> PIECES = new ArrayList<>();
+    private static final List<Point2D.Double> DECK_LIGHTS = new ArrayList<>();
+
+    static {
+        try (var in = GameAssets.open("data/campus-model/furniture.tsv");
+             var reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\t");
+                String[] vertices = fields[1].split(" ");
+                Path2D shape = new Path2D.Double();
+                for (int i=0; i<vertices.length; i++) {
+                    String[] pair = vertices[i].split(",");
+                    var p = ModelCoordinateMapper.point(Double.parseDouble(pair[0]),Double.parseDouble(pair[1]));
+                    if (vertices.length == 1) FIXTURES.add(new Fixture(fields[0],p));
+                    if (i == 0) shape.moveTo(p.x,p.y);
+                    else shape.lineTo(p.x,p.y);
+                }
+                if (vertices.length>1) {
+                    shape.closePath();
+                    var bounds=shape.getBounds2D();
+                    if (fields[0].equals("deckLight")) {
+                        DECK_LIGHTS.add(new Point2D.Double(bounds.getCenterX(),bounds.getCenterY()));
+                    } else {
+                        PIECES.add(new Piece(fields[0],shape,bounds));
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+        // The photographs show a timber rail on the water side. Use each measured
+        // landing's outer edge, leaving the two independent bank approaches open.
+        for (String name : List.of("West | timber landing and two linked approaches",
+                "East | timber landing and two linked approaches")) {
+            var edge=CampusGeometryData.ground(name).getBounds2D();
+            var rail=new Rectangle2D.Double(edge.getMinX(),edge.getMaxY()-.38,edge.getWidth(),.38);
+            PIECES.add(new Piece("woodRail",rail,rail));
+        }
+    }
+
+    private CampusTerrain() {}
+
+    private static BufferedImage image(String name) {
+        try (var in=GameAssets.open("data/campus-model/"+name)) {
+            var result = ImageIO.read(in);
+            if (result == null) throw new IOException("Unreadable campus terrain: "+name);
+            return result;
+        } catch (IOException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    static List<Fixture> fixtures() { return FIXTURES; }
+    static List<Point2D.Double> deckLights() { return DECK_LIGHTS; }
+
+    // The model's orthophoto and two north-front photos show this pair, without a separate water mesh.
+    static List<Shape> innovationPools() {
+        var toWorld=ModelCoordinateMapper.modelToWorld();
+        return List.of(toWorld.createTransformedShape(new Rectangle2D.Double(-190.2,-109.5,38.0,16.5)),
+                toWorld.createTransformedShape(new Rectangle2D.Double(-144.6,-109.5,70.6,16.5)));
+    }
+
+    static Shape modelPath(double width, double... xy) {
+        var path=new Path2D.Double();
+        path.moveTo(xy[0],xy[1]);
+        for (int i=2; i<xy.length; i+=2) path.lineTo(xy[i],xy[i+1]);
+        Shape surface=new BasicStroke((float)width,BasicStroke.CAP_BUTT,BasicStroke.JOIN_ROUND).createStrokedShape(path);
+        return ModelCoordinateMapper.modelToWorld().createTransformedShape(surface);
+    }
+
+    private static void drawImage(Graphics2D g, BufferedImage image) {
+        var tx=ModelCoordinateMapper.modelToWorld();
+        tx.concatenate(new AffineTransform(1/(U_SCALE*image.getWidth()),0,0,-1/(V_SCALE*image.getHeight()),
+                -U_OFFSET/U_SCALE,(1-V_OFFSET)/V_SCALE));
+        g.drawImage(image,tx,null);
+    }
+
+    static void draw(Graphics2D g, Shape campus) {
+        var ground=(Graphics2D)g.create();
+        // The registered image has a fixed world rectangle. Java2D clips it to the visible region.
+        ground.clip(campus);
+        ground.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        drawImage(ground,GROUND);
+        ground.dispose();
+    }
+
+    static void drawRouteStudy(Graphics2D g) { drawImage(g,EDGES); }
+
+    static void drawPondPlants(Graphics2D g,Rectangle2D view) {
+        var nw=ModelCoordinateMapper.point(-276,87);
+        var se=ModelCoordinateMapper.point(-130,-85);
+        var bounds=new Rectangle2D.Double(nw.x,nw.y,se.x-nw.x,se.y-nw.y);
+        if (!bounds.intersects(view)) return;
+        var tx=AffineTransform.getTranslateInstance(nw.x,nw.y);
+        tx.scale(bounds.width/POND_PLANTS.getWidth(),bounds.height/POND_PLANTS.getHeight());
+        g.drawImage(POND_PLANTS,tx,null);
+    }
+
+    static boolean isPaved(Point2D p) {
+        var m=ModelCoordinateMapper.metres(p.getX(),p.getY());
+        // A real tree root outside the south court falls within one step of its gate.
+        // Keep the approach and both sidelines free of gameplay trunk collisions.
+        if ((m.x>249 && m.x<268 && m.y>61 && m.y<98) ||
+                (m.x>248 && m.x<268 && m.y>183 && m.y<225)) return true;
+        int x=(int)Math.floor((m.x*U_SCALE+U_OFFSET)*COVER.getWidth());
+        int y=(int)Math.floor((1-m.y*V_SCALE-V_OFFSET)*COVER.getHeight());
+        if (x<0 || y<0 || x>=COVER.getWidth() || y>=COVER.getHeight()) return true;
+        int rgb=COVER.getRGB(x,y)&0xffffff;
+        return rgb==0 || rgb==0x00ff00;
+    }
+
+    static void label(Graphics2D g,String text,String object) {
+        var shape=CampusGeometryData.ground(object);
+        if (shape==null) return;
+        var bounds=shape.getBounds2D();
+        g.drawString(text,(float)(bounds.getCenterX()-g.getFontMetrics().stringWidth(text)*.5),
+                (float)bounds.getCenterY());
+    }
+
+    static void addFurnitureSolids(List<Shape> solids) {
+        for (var piece : PIECES) solids.add(piece.shape);
+    }
+
+    static void drawFurnitureFront(Graphics2D g,double feetY,Rectangle2D view) {
+        for (var piece : PIECES) {
+            if (piece.bounds.getCenterY() < feetY || !piece.bounds.intersects(view)) continue;
+            if (piece.type.equals("woodRail")) {
+                var b=piece.bounds;
+                g.setColor(new Color(110,84,64));
+                for (double x=b.getMinX();x<b.getMaxX();x+=6.7)
+                    g.fill(new Rectangle2D.Double(x,b.getY()-2.15,.57,2.5));
+                g.fill(new Rectangle2D.Double(b.getX(),b.getY()-1.94,b.getWidth(),.53));
+                g.fill(new Rectangle2D.Double(b.getX(),b.getY()-.88,b.getWidth(),.34));
+                continue;
+            }
+            boolean net=piece.type.equals("net");
+            boolean fence=piece.type.equals("fence");
+            g.setColor(net || fence ? new Color(65,85,80) : new Color(121,96,75));
+            g.fill(piece.shape);
+            g.setColor(net ? new Color(228,231,214) : fence ? new Color(111,135,126) : new Color(173,152,124));
+            g.setStroke(new BasicStroke(net || fence ? .35f : .48f));
+            g.draw(piece.shape);
+        }
+    }
+}

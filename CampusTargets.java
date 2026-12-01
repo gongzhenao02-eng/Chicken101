@@ -156,7 +156,7 @@ final class CampusTargets {
 
     static String sceneId(CampusWorld.Building building) {
         return slug(building.name) + (building.name.equals("Faculty Residence Quad")
-                ? building.shape.getBounds2D().getMinX() < 180 ? "-west" : "-north" : "");
+                ? building.legacyShape.getBounds2D().getMinX() < 180 ? "-west" : "-north" : "");
     }
 
     static String doorId(CampusDoors.Door door) {

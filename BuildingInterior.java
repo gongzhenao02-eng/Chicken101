@@ -36,15 +36,15 @@ final class BuildingInterior {
 
     BuildingInterior(CampusDoors.Door entry, List<CampusDoors.Door> doors) {
         this.entry = entry;
-        Rectangle2D footprint = entry.building().shape.getBounds2D();
+        Rectangle2D footprint = entry.building().legacyShape.getBounds2D();
         floorTransform = AffineTransform.getScaleInstance(FLOOR_SCALE, FLOOR_SCALE);
         floorTransform.translate(-footprint.getMinX(), -footprint.getMinY());
-        floor = new Area(floorTransform.createTransformedShape(entry.building().shape));
+        floor = new Area(floorTransform.createTransformedShape(entry.building().legacyShape));
         exits = doors.stream().filter(door -> door.building() == entry.building())
                 .map(door -> new Exit(door, landing(door))).toList();
         doorways = exits.stream().map(exit -> {
             var door = exit.door();
-            var center = floorTransform.transform(new Point2D.Double(door.x(), door.y()), null);
+            var center = floorTransform.transform(new Point2D.Double(door.planX(), door.planY()), null);
             return AutomaticDoors.Doorway.inside(door, center, exit.pad());
         }).toList();
         plan = BuildingUse.forBuilding(entry.building().name);
@@ -134,7 +134,7 @@ final class BuildingInterior {
     private List<NPC> placePeople() {
         List<NPC> assigned = new ArrayList<>();
         List<Point2D> pads = exits.stream().map(Exit::pad).toList();
-        Rectangle2D b = entry.building().shape.getBounds2D();
+        Rectangle2D b = entry.building().legacyShape.getBounds2D();
         for (var role : plan.people()) {
             int ordinal = assigned.size();
             Point2D point = staffPosition(role, assigned, pads);

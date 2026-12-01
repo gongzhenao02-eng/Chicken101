@@ -4,7 +4,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
 public class Main {
-    static final String TITLE = "走进昆杜的一天 · DKU Campus Explorer";
+    static final String TITLE = "走进昆杜的一天 · DKU Online V3.0";
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             CampusTheme.install();

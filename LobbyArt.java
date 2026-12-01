@@ -25,9 +25,9 @@ final class LobbyArt {
         };
     }
 
-    private static Graphics2D local(Graphics2D target, CampusDoors.Door door) {
+    private static Graphics2D local(Graphics2D target, CampusDoors.Door door, boolean inside) {
         Graphics2D g=(Graphics2D)target.create();
-        g.translate(door.x(),door.y());
+        g.translate(inside ? door.planX() : door.x(), inside ? door.planY() : door.y());
         var side=door.side();
         g.transform(new AffineTransform(side.dy,-side.dx,side.dx,side.dy,0,0));
         return g;
@@ -38,7 +38,7 @@ final class LobbyArt {
     }
 
     static void approach(Graphics2D target, CampusDoors.Door door, Kind kind) {
-        Graphics2D g=local(target,door);
+        Graphics2D g=local(target,door,false);
         double w=halfWidth(kind), depth=kind==Kind.RESIDENTIAL ? 6.8 : 9.2;
         box(g,PAVER,-w-.8,-.1,2*w+1.6,depth+.7);
         box(g,CampusSurfaces.GRANITE,-w-.65,0,2*w+1.30,depth+.2);
@@ -55,10 +55,15 @@ final class LobbyArt {
     }
 
     static void exterior(Graphics2D target, CampusDoors.Door door, Kind kind) {
+        exterior(target,door,kind,1);
+    }
+
+    static void exterior(Graphics2D target, CampusDoors.Door door, Kind kind, double elevation) {
         Graphics2D clipped=(Graphics2D)target.create();
         clipped.clip(door.building().shape);
-        Graphics2D pane=local(clipped,door);
+        Graphics2D pane=local(clipped,door,false);
         clipped.dispose();
+        pane.scale(1,elevation);
         double w=halfWidth(kind);
         boolean red=kind==Kind.RED_FRAME;
         double h=switch(kind) { case RED_FRAME -> 16; case LIBRARY -> 10.6; case ACADEMIC -> 8.1; case RESIDENTIAL -> 6.6; };
@@ -88,7 +93,7 @@ final class LobbyArt {
     }
 
     static void glow(Graphics2D target, CampusDoors.Door door, Kind kind) {
-        Graphics2D g=local(target,door);
+        Graphics2D g=local(target,door,false);
         double w=halfWidth(kind);
         g.clip(CampusInk.path(-w+.8,-2.1,w-.8,-2.1,w-.45,5.5,w-2.2,8.2,-w*.57,8.2,-w+1,4.1));
         g.setPaint(new GradientPaint(0,-1.5f,new Color(249,192,116,151),0,8.4f,new Color(249,188,110,0)));
@@ -98,7 +103,7 @@ final class LobbyArt {
     }
 
     static void interior(Graphics2D target,CampusDoors.Door door,Kind kind) {
-        Graphics2D g=local(target,door);
+        Graphics2D g=local(target,door,true);
         double w=halfWidth(kind), depth=kind==Kind.RESIDENTIAL ? 8.3 : 12;
         // Light rakes in through the two side panes. Each jamb breaks its own reflection.
         for(int side:new int[]{-1,1}) {

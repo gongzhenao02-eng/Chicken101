@@ -12,8 +12,9 @@ public class CampusCalibrationTest {
         Files.createDirectories(save.getParent());
         var before = new Properties();
         before.setProperty("mapVersion", "dku-perimeter-and-rooms-v35");
-        before.setProperty("x", "313");
-        before.setProperty("y", "932");
+        var bench = ModelCoordinateMapper.point(-21.15,-22.22);
+        before.setProperty("x", Double.toString(bench.x));
+        before.setProperty("y", Double.toString(bench.y));
         before.setProperty("night", "true");
         before.setProperty("zoom", "1.4");
         try (var stream = Files.newOutputStream(save)) { before.store(stream, null); }
@@ -21,14 +22,16 @@ public class CampusCalibrationTest {
             var game = new GamePanel(DeveloperAccess.Role.VISITOR, false);
             try {
                 var world = new CampusWorld();
-                var old = new CampusTargets.Point(313, 932);
-                check(world.blocked(old.x(), old.y(), Player.RADIUS), "West court seat has a physical base");
+                var old = new CampusTargets.Point(bench.x,bench.y);
+                check(world.blocked(old.x(), old.y(), Player.RADIUS), "Academic quad bench has a physical base");
                 var repaired = game.companionPoint();
                 check(old.distance(repaired) < 5 && !world.blocked(repaired.x(), repaired.y(), Player.RADIUS),
-                        "Load the old west court position on adjacent walkable paving");
+                        "Load the old occupied position on adjacent walkable paving");
                 check(game.companionNight(), "Keep saved night mode");
-                check(world.blocked(326, 907, Player.RADIUS) && !world.blocked(326, 918, Player.RADIUS),
-                        "West court mesh has a solid footline and an accessible middle entrance");
+                var mesh = ModelCoordinateMapper.point(254,186.45);
+                var gate = ModelCoordinateMapper.point(263,186.45);
+                check(world.blocked(mesh.x,mesh.y,Player.RADIUS) && !world.blocked(gate.x,gate.y,Player.RADIUS),
+                        "Surveyed tennis fence has a solid footline and accessible opening");
                 check(!world.blocked(OrbitPortal.X, OrbitPortal.Y, Player.RADIUS), "Orbital threshold is reachable");
                 var targets = new CampusTargets(world, CampusContent.load());
                 var orbit = targets.get(CampusTargets.SPACE);
@@ -55,7 +58,7 @@ public class CampusCalibrationTest {
             var again = new GamePanel(DeveloperAccess.Role.VISITOR, false);
             try {
                 var point = again.companionPoint();
-                check(Math.hypot(point.x() - 313, point.y() - 932) < 5 && again.companionNight(),
+                check(Math.hypot(point.x()-bench.x,point.y()-bench.y) < 5 && again.companionNight(),
                         "Reload the repaired copy");
             } finally { again.stop(); }
         });

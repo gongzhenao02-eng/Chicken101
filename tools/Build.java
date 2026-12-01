@@ -106,19 +106,24 @@ public class Build {
                     StandardCopyOption.COPY_ATTRIBUTES);
         }
         if (Files.isDirectory(root.resolve("docs"))) {
+            Path surveyData = Path.of("data","campus-model","plans.tsv");
+            Files.createDirectories(dist.resolve(surveyData).getParent());
+            Files.copy(root.resolve(surveyData),dist.resolve(surveyData),StandardCopyOption.REPLACE_EXISTING);
             Files.createDirectories(dist.resolve("docs"));
             for (String file : List.of("campus-companion-plan.md","campus-companion-content.md","campus-companion-test-report.md",
                     "campus-survey.md", "campus-survey.jpg")) {
                 Path doc = root.resolve("docs").resolve(file);
                 if (Files.isRegularFile(doc)) Files.copy(doc,dist.resolve("docs").resolve(file),StandardCopyOption.REPLACE_EXISTING);
             }
-            Path calibration = root.resolve("docs/campus-calibration");
-            if (Files.isDirectory(calibration)) {
-                try (var paths = Files.walk(calibration)) {
-                    for (Path source : paths.filter(Files::isRegularFile).toList()) {
-                        Path target = dist.resolve(root.relativize(source));
-                        Files.createDirectories(target.getParent());
-                        Files.copy(source,target,StandardCopyOption.REPLACE_EXISTING);
+            for (String directory : List.of("campus-calibration","model-calibration")) {
+                Path calibration = root.resolve("docs").resolve(directory);
+                if (Files.isDirectory(calibration)) {
+                    try (var paths = Files.walk(calibration)) {
+                        for (Path source : paths.filter(Files::isRegularFile).toList()) {
+                            Path target = dist.resolve(root.relativize(source));
+                            Files.createDirectories(target.getParent());
+                            Files.copy(source,target,StandardCopyOption.REPLACE_EXISTING);
+                        }
                     }
                 }
             }

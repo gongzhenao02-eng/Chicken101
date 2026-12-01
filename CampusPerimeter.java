@@ -19,12 +19,13 @@ final class CampusPerimeter {
                 double boothX, double boothY, double rotation, double guardX, double guardY,
                 String guardId, Shape approach) { }
 
-    static final Gate NORTH = new Gate("North Gate", "北门", 1693, 164, 1693, 164,
-            1727, 196, 0, 1717, 199, "security_1", path(1693, 224, 1693, 116));
-    static final Gate SOUTH = new Gate("South Gate", "南门", 1269, 1044, 1269, 1044,
-            1234, 1040, 0, 1244, 1037, "security_south", path(1269, 1013, 1269, 1165));
-    static final Gate WEST = new Gate("West Gate", "西门", 137, 699, 137, 699,
-            165, 674, Math.PI / 2, 159, 681, "security_west", path(183, 690, 137, 699, 108, 708));
+    // The model gives the site edge and southern forecourt. Gatehouse positions are game anchors.
+    static final Gate NORTH = new Gate("North Gate", "北门", 1693,146.0,1693,146.0,
+            1727,178,0,1717,181,"security_1",path(1693,225,1693,112));
+    static final Gate SOUTH = new Gate("South Gate", "南门",1269.5,1163.73,1269.5,1163.73,
+            1234.5,1159.73,0,1244.5,1156.73,"security_south",path(1269.5,1068,1269.5,1227));
+    static final Gate WEST = new Gate("West Gate", "西门",138.75,694.47,138.75,694.47,
+            166.75,669.47,Math.PI/2,160.75,676.47,"security_west",path(183,686,138.75,694.47,108,704));
     static final List<Gate> GATES = List.of(NORTH, SOUTH, WEST);
 
     private record Street(String chinese, String english, Shape line, double labelX, double labelY, double angle) { }
@@ -32,8 +33,8 @@ final class CampusPerimeter {
     private static final List<Street> STREETS = List.of(
             new Street("传是路", "Chuanshi Road", path(66, 350, 565, 242, 850, 196, 1280, 127, 1595, 112, 1835, 118, 2052, 127), 1185, 142, -.15),
             new Street("虹祺路", "Hongqi Road", path(2052, 127, 2052, 425, 2050, 755, 2047, 1096), 2050, 660, -Math.PI / 2),
-            new Street("杜克大道", "Duke Avenue", path(2047, 1096, 1840, 1116, 1625, 1140, 1200, 1142, 665, 1184, 191, 1228), 1100, 1150, -.08),
-            new Street("武汉大学路", "Wuhan University Road", path(191, 1228, 154, 1000, 109, 704, 66, 350), 141, 910, 1.42));
+            new Street("杜克大道", "Duke Avenue", path(2047,1096,1840,1178,1625,1203,1200,1222,665,1252,191,1280),1100,1228,-.06),
+            new Street("武汉大学路", "Wuhan University Road", path(191,1280,154,1000,109,704,66,350),141,910,1.42));
     private static final Area GATE_CLEARANCE = gateClearance();
     private static final Shape EAST_BUFFER = path(1768, 245, 1961, 209, 1990, 987, 1928, 1073,
             1743, 1060, 1767, 708);
@@ -112,15 +113,22 @@ final class CampusPerimeter {
     static void drawApproaches(Graphics2D g) {
         g.setPaint(CampusSurfaces.GRANITE);
         g.setStroke(stroke(17));
-        for (Gate gate : GATES) g.draw(gate.approach);
+        for (Gate gate : GATES) {
+            if (gate == SOUTH) {
+                double lip=ModelCoordinateMapper.point(166,-208.8).y;
+                g.draw(path(gate.x,lip,gate.x,1227));
+            } else {
+                g.draw(gate.approach);
+            }
+        }
         // A paved shoulder links the booth and the orbital bay; the granite through walk stays clear.
         double x=SOUTH.x(), y=SOUTH.y();
         g.setPaint(CampusSurfaces.GRANITE);
         g.fill(new Rectangle2D.Double(SOUTH.boothX()-7,y-13, x-SOUTH.boothX()+7,10));
-        g.fill(new Rectangle2D.Double(x+7,y-14,13,9.5));
+        g.fill(new Rectangle2D.Double(x+7,OrbitPortal.Y-5,13,12));
         g.setStroke(new BasicStroke(.32f));
         g.setColor(new Color(226,220,195));
-        g.draw(new Line2D.Double(x+7,y-14,x+20,y-14));
+        g.draw(new Line2D.Double(x+7,OrbitPortal.Y-5,x+20,OrbitPortal.Y-5));
         for (Gate gate : GATES) {
             for (Shape base : postBases(gate)) {
                 Rectangle2D b=base.getBounds2D();

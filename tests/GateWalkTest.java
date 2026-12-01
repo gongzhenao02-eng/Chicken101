@@ -18,7 +18,7 @@ public class GateWalkTest {
             check(!world.blocked(entry.pinX(),entry.pinY(),Player.RADIUS),"Unreachable gate marker");
         }
         for (int side : new int[]{-1,1})
-            check(world.blocked(CampusMapDetails.TOWER_X+12*side,CampusMapDetails.TOWER_Y,Player.RADIUS),
+            check(world.blocked(CampusMapDetails.TOWER_X+8*side,CampusMapDetails.TOWER_Y,Player.RADIUS),
                     "Tower foot has no collision");
         for (var from : new Point2D.Double[]{new Point2D.Double(-7,0),new Point2D.Double(7,0),new Point2D.Double(0,6)}) {
             int entries=0;

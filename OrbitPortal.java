@@ -11,7 +11,7 @@ import javax.swing.SwingUtilities;
 /** South Gate doorway to the bundled orbital Space. Coordinates use campus map units. */
 final class OrbitPortal {
     // The side bay is inside the south fence, east of the through walk.
-    static final double X = CampusPerimeter.SOUTH.x() + 14, Y = CampusPerimeter.SOUTH.y() - 9;
+    static final double X = CampusPerimeter.SOUTH.x() + 14, Y = CampusPerimeter.SOUTH.y() - 13;
     private static final double RX = 4.4, RY = 2.3;
     private static final Shape THRESHOLD = new Ellipse2D.Double(X-RX,Y-RY,2*RX,2*RY);
     private static final Shape FACE = new Ellipse2D.Double(X-4.1,Y-11.8,8.2,11.9);
