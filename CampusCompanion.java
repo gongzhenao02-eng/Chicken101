@@ -131,11 +131,9 @@ final class CampusCompanion {
 
     boolean hasView() { return view.isVisible(); }
 
-    void layout(int w, int h, int controlX, int controlY) {
+    void layout(int w, int h) {
         view.setBounds(0,0,w,h);
         mapSearch.setBounds(w-232,22,200,38);
-        tasksButton.setBounds(controlX,controlY,211,36);
-        diaryButton.setBounds(controlX,controlY+40,211,36);
         tracker.setBounds(21,92,284,160);
         routeCard.setBounds(21,tracker.isVisible()?260:92,284,117);
         postcard.setBounds(w-255,h-60,224,36);

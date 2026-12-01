@@ -10,7 +10,25 @@ import java.net.URI;
 
 /** Searchable offline campus directory, with contextual entry points from places and people. */
 public class ResourcePanel extends JPanel {
-    private final JTextField search = new JTextField();
+    private final JTextField search = new JTextField() {
+        @Override protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            Graphics2D g=(Graphics2D)graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(CampusTheme.GREEN);
+            g.setStroke(new BasicStroke(1.8f));
+            int y=getHeight()/2;
+            g.drawOval(11,y-7,10,10);
+            g.drawLine(20,y+2,25,y+7);
+            if (getText().isEmpty() && !isFocusOwner()) {
+                g.setColor(CampusTheme.QUIET);
+                g.setFont(getFont());
+                g.drawString("搜索服务、地点或关键词",34,y+5);
+            }
+            g.dispose();
+        }
+    };
+    private final JLabel detailCategory = new JLabel();
     private final JComboBox<String> category = new JComboBox<>();
     private final DefaultListModel<SchoolResources.Entry> model = new DefaultListModel<>();
     private final JList<SchoolResources.Entry> results = new JList<>(model);
@@ -27,7 +45,7 @@ public class ResourcePanel extends JPanel {
     private java.util.function.Predicate<SchoolResources.Entry> canNavigate = entry -> false;
     private java.util.function.Consumer<SchoolResources.Entry> viewed = entry -> {};
     private final JButton openButton = new JButton("打开官网");
-    private final JButton closeButton = new JButton("Close");
+    private final JButton closeButton = new JButton("返回");
     private Runnable studySpacesAction;
     private String placeScope = "", npcScope = "";
     private int cardX, cardY, cardWidth, cardHeight;
@@ -41,6 +59,11 @@ public class ResourcePanel extends JPanel {
         addMouseWheelListener(event -> event.consume());
         search.setName("resource-search");
         CampusTheme.field(search);
+        search.setBorder(BorderFactory.createCompoundBorder(search.getBorder(),BorderFactory.createEmptyBorder(0,26,0,0)));
+        detailCategory.setFont(CampusTheme.font(Font.BOLD,14));
+        detailCategory.setForeground(CampusTheme.GREEN);
+        detailCategory.setIconTextGap(9);
+        add(detailCategory);
         search.getAccessibleContext().setAccessibleName("搜索资源、服务或关键词");
         search.setToolTipText("搜索：选课、写作、打印、报修、Canvas、WLS…");
         search.getDocument().addDocumentListener(new DocumentListener() {
@@ -66,15 +89,21 @@ public class ResourcePanel extends JPanel {
         results.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         results.setBackground(CampusTheme.SURFACE);
         results.setFixedCellHeight(78);
+        results.setVisibleRowCount(6);
         results.setCellRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list,Object value,int index,
                                                                      boolean selected,boolean focus) {
                 JLabel label = (JLabel)super.getListCellRendererComponent(list,value,index,selected,focus);
                 var entry = (SchoolResources.Entry)value;
-                label.setText("<html><div style='width:200px'><b>"+escape(entry.title())
+                label.setIcon(FieldBadge.category(entry.category()));
+                label.setIconTextGap(9);
+                int textWidth = Math.max(72,(list.getWidth()-68)*3/4);
+                label.setText("<html><div style='width:"+textWidth+"pt'><b>"+escape(entry.title())
                         +"</b><br><span style='font-size:10px'>"+escape(entry.category())+"</span></div></html>");
                 label.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,13));
-                label.setBorder(BorderFactory.createEmptyBorder(8,12,8,12));
+                label.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0,selected ? 4 : 0,1,0,selected ? CampusTheme.GREEN : CampusTheme.LINE),
+                        BorderFactory.createEmptyBorder(5,selected ? 6 : 10,5,5)));
                 label.setBackground(selected?CampusTheme.SKY:CampusTheme.SURFACE);
                 label.setForeground(selected?CampusTheme.NAVY:CampusTheme.INK);
                 label.setToolTipText(entry.summary());
@@ -119,6 +148,12 @@ public class ResourcePanel extends JPanel {
         style(addPlan,false); add(addPlan);
         navigate.setName("resource-navigate"); save.setName("resource-favorite");
         add(navigate); add(save);
+        FieldBadge.ALL.install(clearScope);
+        FieldBadge.WEB.install(openButton);
+        FieldBadge.PIN.install(navigate);
+        FieldBadge.STAR.install(save);
+        FieldBadge.PLAN.install(addPlan);
+        FieldBadge.CLOSE.install(closeButton);
         countLabel.setForeground(CampusTheme.QUIET);
         countLabel.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12)); add(countLabel);
         getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE,0),"close");
@@ -157,9 +192,11 @@ public class ResourcePanel extends JPanel {
         navigate.setVisible(entry!=null && canNavigate.test(entry));
         save.setEnabled(entry!=null); addPlan.setEnabled(entry!=null);
         if (entry != null) save.setText(favorite.test(entry) ? "取消收藏" : "收藏");
+        detailCategory.setIcon(entry == null ? FieldBadge.GUIDE : FieldBadge.category(entry.category()));
+        detailCategory.setText(entry == null ? "资源检索" : entry.category());
         String body;
         if(entry==null) body="<h2>没有匹配的资源</h2><p>试试：选课、写作、打印、报修、Canvas、WLS。</p>";
-        else body="<p class='category'>"+escape(entry.category())+"</p><h2>"+escape(entry.title())
+        else body="<h2>"+escape(entry.title())
                 +"</h2><p>"+escape(entry.summary())+"</p><h3>相关地点</h3><p>"
                 +escape(String.join(" · ",entry.places()))+"</p>"
                 +(entry.email().isEmpty()?"":"<h3>联系部门</h3><p><a href='mailto:"+escape(entry.email())+"'>"
@@ -175,6 +212,7 @@ public class ResourcePanel extends JPanel {
                 +"p{margin-top:0;margin-bottom:12px;}a{color:#246B52;}.category{color:#246B52;font-size:13px;}"
                 +".note{color:#4D605E;font-size:12px;}</style></head><body>"+body+"</body></html>");
         detail.setCaretPosition(0);
+        revalidate(); repaint();
         if (entry != null && isVisible()) viewed.accept(entry);
     }
 
@@ -212,27 +250,39 @@ public class ResourcePanel extends JPanel {
         search.setBounds(cardX+28,cardY+76,cardWidth-240,34);
         category.setBounds(cardX+cardWidth-196,cardY+76,168,34);
         scopeLabel.setBounds(cardX+30,cardY+116,cardWidth-180,20);
-        clearScope.setBounds(cardX+cardWidth-128,cardY+115,100,24);
-        int left=Math.min(300,cardWidth/3), top=cardY+148, height=cardHeight-220;
+        clearScope.setBounds(cardX+cardWidth-152,cardY+9,64,60);
+        int left=Math.min(320,cardWidth/3), top=cardY+148, height=cardHeight-237;
         resultScroll.setBounds(cardX+28,top,left,height);
-        detailScroll.setBounds(cardX+left+40,top,cardWidth-left-68,height);
-        countLabel.setBounds(cardX+30,cardY+cardHeight-48,cardWidth-340,30);
-        openButton.setBounds(cardX+cardWidth-288,cardY+cardHeight-54,150,36);
-        navigate.setBounds(cardX+cardWidth-405,cardY+cardHeight-54,105,36);
-        save.setBounds(cardX+cardWidth-520,cardY+cardHeight-54,105,36);
-        addPlan.setBounds(cardX+cardWidth-621,cardY+cardHeight-54,91,36);
-        if (save.isVisible()) countLabel.setBounds(cardX+30,cardY+cardHeight-48,Math.max(1,cardWidth-670),30);
-        closeButton.setBounds(cardX+cardWidth-128,cardY+cardHeight-54,100,36);
+        detailCategory.setBounds(cardX+left+55,top+4,cardWidth-left-96,37);
+        detailScroll.setBounds(cardX+left+40,top+45,cardWidth-left-68,height-45);
+        int right = cardX + cardWidth - 24;
+        for (JButton action : new JButton[]{closeButton,openButton,navigate,save,addPlan}) {
+            if (!action.isVisible()) {
+                action.setBounds(cardX+24,cardY+cardHeight-78,68,65);
+                continue;
+            }
+            right -= 68;
+            action.setBounds(right,cardY+cardHeight-78,68,65);
+        }
+        countLabel.setBounds(cardX+28,cardY+cardHeight-51,Math.max(1,right-cardX-38),26);
     }
 
     @Override protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics); Graphics2D g=(Graphics2D)graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
         CampusTheme.overlay(g, getWidth(), getHeight(), cardX, cardY, cardWidth, cardHeight, BotanicalArt.Plant.FERN);
+        FieldBadge.GUIDE.paint(g,cardX+25,cardY+16,46);
+        Rectangle listBox=resultScroll.getBounds(), page=detailScroll.getBounds();
+        page.y-=45; page.height+=45;
+        g.setColor(CampusTheme.SURFACE);
+        g.fillRoundRect(page.x-3,page.y-3,page.width+6,page.height+6,18,18);
+        g.setColor(CampusTheme.LINE);
+        g.drawRoundRect(listBox.x-2,listBox.y-2,listBox.width+4,listBox.height+4,9,9);
+        g.drawRoundRect(page.x-3,page.y-3,page.width+6,page.height+6,18,18);
         g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,25));g.setColor(CampusTheme.NAVY);
-        g.drawString("校园资源 · Campus Resources",cardX+28,cardY+42);
+        g.drawString("校园资源 · Campus Resources",cardX+82,cardY+42);
         g.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12));g.setColor(CampusTheme.QUIET);
-        g.drawString("搜索学校服务、学习支持和常用入口",cardX+30,cardY+62);
+        g.drawString("搜索学校服务、学习支持和常用入口",cardX+83,cardY+62);
         g.dispose();
     }
 

@@ -44,13 +44,14 @@ public class AnnouncementTest {
                     Rectangle window = new Rectangle(0, 0, size[0], size[1]);
                     for (JButton button : buttons) {
                         check(window.contains(button.getBounds()), "Control must remain inside the window");
-                        check(button.getWidth() > button.getHeight() * 5, "Controls must be flat rectangles");
-                        int mapHeight = (int) Math.round(button.getWidth() * CampusWorld.HEIGHT
+                        check(button.getHeight() >= 54 && button.getWidth() >= 54, "Pins must have room for artwork and a caption");
+                        int mapHeight = (int) Math.round(211 * CampusWorld.HEIGHT
                                 / (double) CampusWorld.WIDTH);
                         check(button.getX() > size[0] / 2 && button.getY() >= 24 + mapHeight + 35,
                                 "Controls must be below the right-hand minimap");
-                        check(button.getX() == notice.getX() && button.getWidth() == notice.getWidth(),
-                                "Controls should form one aligned column");
+                        int offset = button.getX() - notice.getX();
+                        check(offset >= 0 && offset <= 2 * button.getWidth() && offset % button.getWidth() == 0,
+                                "Controls must align with the three badge columns");
                         for (JButton other : buttons) {
                             check(button == other || !button.getBounds().intersects(other.getBounds()),
                                     "Controls must not overlap");
@@ -71,6 +72,7 @@ public class AnnouncementTest {
                 enter.doClick(0);
                 check(!page.isVisible(), "Enter Campus should dismiss the notice");
                 check(!((Input) field(game, "input")).down(KeyEvent.VK_D), "Dismissal must clear held keys");
+                layout(game);
                 if (args.length > 0) snapshot(game, Path.of(args[0], "campus-controls.png"));
 
                 notice.doClick(0);

@@ -384,18 +384,10 @@ public class GamePanel extends JPanel {
     private void installNavigationTheme() {
         var controls = new JButton[]{announcementButton, resourcesButton, studySpacesButton, communityButton, musicButton, creditsButton,
                 newGameButton, developerButton, signOutButton, companion.tasksButton, companion.diaryButton};
-        var plants = new BotanicalArt.Plant[]{BotanicalArt.Plant.WILLOW, BotanicalArt.Plant.FERN, BotanicalArt.Plant.ORCHID, BotanicalArt.Plant.BAMBOO,
-                BotanicalArt.Plant.CLOVER, BotanicalArt.Plant.MAPLE, BotanicalArt.Plant.SPROUT,
-                BotanicalArt.Plant.IVY, BotanicalArt.Plant.CAMELLIA, BotanicalArt.Plant.CLOVER, BotanicalArt.Plant.LOTUS};
-        for (int i = 0; i < controls.length; i++) {
-            var button = controls[i];
-            CampusTheme.button(button, button == studySpacesButton || button == communityButton
-                    ? CampusTheme.Action.PRIMARY : CampusTheme.Action.SECONDARY);
-            button.setIcon(BotanicalArt.icon(plants[i], 20));
-            button.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
-            button.setFocusable(true);
-            button.setFocusPainted(true);
-        }
+        FieldBadge[] badges = {FieldBadge.NEWS, FieldBadge.GUIDE, FieldBadge.STUDY, FieldBadge.CALENDAR,
+                FieldBadge.MUSIC, FieldBadge.CREDITS, FieldBadge.RESTART, FieldBadge.TOOLS,
+                FieldBadge.EXIT, FieldBadge.TASKS, FieldBadge.JOURNAL};
+        for (int i = 0; i < controls.length; i++) badges[i].install(controls[i]);
         CampusTheme.button(petCatButton, CampusTheme.Action.PRIMARY);
         CampusTheme.button(leaveCatButton, CampusTheme.Action.SECONDARY);
         getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_F6, 0), "campus-navigation");
@@ -622,17 +614,22 @@ public class GamePanel extends JPanel {
     public void doLayout() {
         super.doLayout();
 
-        // One compact column, aligned with the minimap at every supported window size.
         int controlsX = getWidth() - MINIMAP_WIDTH - MINIMAP_MARGIN;
-        int controlsY = MINIMAP_MARGIN + miniMapHeight() + 43;
-        JButton[] controls = {announcementButton, studySpacesButton, resourcesButton, musicButton, creditsButton, newGameButton, communityButton};
-        for (int index = 0; index < controls.length; index++) {
-            controls[index].setBounds(controlsX, controlsY + index * 33, MINIMAP_WIDTH, 28);
+        int controlsY = MINIMAP_MARGIN + miniMapHeight() + (interior == null ? 43 : 14);
+        if (companion != null) {
+            companion.layout(getWidth(), getHeight());
+            JButton[] pins = {announcementButton, resourcesButton, studySpacesButton, communityButton,
+                    companion.tasksButton, companion.diaryButton, musicButton, creditsButton, newGameButton,
+                    developerButton, signOutButton};
+            int index = 0;
+            for (JButton pin : pins) {
+                if (!pin.isVisible()) continue;
+                int col = index % 3, row = index / 3;
+                pin.setBounds(controlsX + col * (MINIMAP_WIDTH / 3), controlsY + row * 65,
+                        MINIMAP_WIDTH / 3, 63);
+                index++;
+            }
         }
-        int editorY = interior == null ? controlsY + controls.length * 33 : MINIMAP_MARGIN + miniMapHeight() + 14;
-        developerButton.setBounds(controlsX, editorY + 80, MINIMAP_WIDTH, 28);
-        signOutButton.setBounds(controlsX, editorY + 113, MINIMAP_WIDTH, 28);
-        if (companion != null) companion.layout(getWidth(),getHeight(),controlsX,editorY);
         announcementPanel.setBounds(0, 0, getWidth(), getHeight());
         resourcesPanel.setBounds(0, 0, getWidth(), getHeight());
         creditsPanel.setBounds(0, 0, getWidth(), getHeight());
