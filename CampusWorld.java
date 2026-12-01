@@ -41,6 +41,7 @@ public class CampusWorld {
 
     private static final Shape CONFERENCE_CENTER_PASSAGE = rect(320, 641, 96, 10);
     private static final Shape ACADEMIC_PASSAGE_ROUTE = rect(638, 641, 180, 10);
+    private static final Rectangle2D LAKE_VIEWING_DECK = rect(432,535,83,63);
 
     private static final List<Shape> BOARDWALK_ENTRANCES = List.of(
             rect(407, 639, 10, 14),
@@ -55,11 +56,6 @@ public class CampusWorld {
     private static final Shape WATER_PAVILION_ROOF = polygon(
             -27, -12, -17, -18, 17, -18, 27, -12,
             27, 12, 17, 18, -17, 18, -27, 12
-    );
-
-    private static final List<Rectangle2D> TENNIS_COURTS = List.of(
-            rect(1420, 216, 37, 74),
-            rect(1419, 489, 36, 69)
     );
 
     private static final Shape SOCCER_FIELD_GROUND = new RoundRectangle2D.Double(
@@ -137,6 +133,7 @@ public class CampusWorld {
     private final List<Shape> solids = new ArrayList<>();
     private final Area playable;
     private final Area perimeterFence;
+    private final List<CampusRail> perimeterRails;
 
     private final List<Shape> roads = new ArrayList<>();
     private final List<Shape> motorRoads = new ArrayList<>();
@@ -350,6 +347,7 @@ public class CampusWorld {
 
         playable = CampusPerimeter.playable(campus);
         perimeterFence = CampusPerimeter.fence(campus);
+        perimeterRails = CampusPerimeter.rails(campus,perimeterFence);
         solids.add(perimeterFence);
 
         buildTerrain();
@@ -415,7 +413,7 @@ public class CampusWorld {
 
     private List<ClubRepresentative> buildClubRepresentatives() {
         List<ClubRepresentative> representatives = new ArrayList<>();
-        ClubStands stands = new ClubStands(roads);
+        ClubStands stands = new ClubStands(roads, LAKE_VIEWING_DECK);
         for (var profile : ClubRepresentative.loadProfiles()) {
             String anchorName = ClubRepresentative.CCTE_ENTRANCE.equals(profile.location()) ? "Community Center E" : profile.location();
             Place anchor = places.stream().filter(place -> place.name.equals(anchorName)).findFirst()
@@ -431,6 +429,9 @@ public class CampusWorld {
     private Point2D.Double findClubStand(ClubStands stands, Place anchor, List<ClubRepresentative> placed) {
         for (Point2D.Double point : stands.around(anchor.x, anchor.y)) {
             if (blocked(point.x, point.y, 4) || point.distance(Player.SPAWN_X, Player.SPAWN_Y) < 20) continue;
+            // A stand and its visitors fit on the platform, but would pinch the narrow approach bridge.
+            if (bridges.stream().anyMatch(deck -> deck.contains(point))
+                    && water.intersects(point.x-6, point.y-6, 12, 12)) continue;
             if (doors.stream().anyMatch(door -> point.distance(door.outsideX(), door.outsideY()) < 10)) continue;
             if (placed.stream().anyMatch(rep -> point.distance(rep.x, rep.y) < ClubStands.SPACING)) continue;
             if (places.stream().anyMatch(place -> point.distance(place.x, place.y + 9) < 12)) continue;
@@ -508,7 +509,7 @@ public class CampusWorld {
         // Bridges and platforms over the lake
         // Start at the lake edge, leaving the northern white walkway uncovered.
         bridges.add(rect(468, 513, 10, 177));
-        bridges.add(rect(432, 535, 83, 63));
+        bridges.add(LAKE_VIEWING_DECK);
         bridges.add(rect(WATER_PAVILION_X - 27, WATER_PAVILION_Y - 18, 54, 36));
         // A short return deck joins the modeled west threshold to the existing approach.
         Area pavilionReturn = new Area(rect(431, 643, 40, 14));
@@ -524,7 +525,8 @@ public class CampusWorld {
         // Block the pavilion's full footprint while keeping its approach boardwalk open.
         solids.add(AffineTransform.getTranslateInstance(WATER_PAVILION_X, WATER_PAVILION_Y)
                 .createTransformedShape(WATER_PAVILION_ROOF));
-        solids.addAll(TENNIS_COURTS);
+        TennisCourt.addObstacles(solids);
+        SurveyWalks.addDeckRails(solids);
 
         // Western and southwestern roads
         addRoad(
@@ -1886,7 +1888,7 @@ public class CampusWorld {
 
         // Both courts share a marker on the accessible ground below the upper court.
         // Append it to preserve the indices of all existing places in saved progress.
-        Rectangle2D upperTennisCourt = TENNIS_COURTS.get(0);
+        Rectangle2D upperTennisCourt = TennisCourt.FLOORS.get(0);
         places.add(new Place(
                 "Tennis Courts",
                 "These courts host tennis classes and club training, and are also open for recreational use.",
@@ -1926,7 +1928,7 @@ public class CampusWorld {
             }
             switch (place.name) {
                 case "Soccer Field" -> place.addInteractionArea(SOCCER_FIELD_GROUND);
-                case "Tennis Courts" -> TENNIS_COURTS.forEach(place::addInteractionArea);
+                case "Tennis Courts" -> TennisCourt.FLOORS.forEach(place::addInteractionArea);
                 case "Water Pavilion" -> place.addInteractionArea(AffineTransform
                         .getTranslateInstance(WATER_PAVILION_X, WATER_PAVILION_Y)
                         .createTransformedShape(WATER_PAVILION_ROOF));
@@ -2198,6 +2200,9 @@ public class CampusWorld {
             }
             Graphics2D body = characterGraphics(graphics, character.feetY, character.bounds, time);
             character.drawBody.accept(body);
+            body.clip(character.bounds);
+            SurveyWalks.drawRailInFrontOf(body, character.feetY, character.bounds);
+            TennisCourt.drawNetInFrontOf(body, character.feetY, character.bounds);
             body.dispose();
         }
 
@@ -2280,9 +2285,9 @@ public class CampusWorld {
                     visible.subtract(new Area(booth));
                 }
             }
-            // Screen y increases southward. Match the moving crown, but keep its trunk and collision fixed.
+            // Screen y increases southward. The taller tapered crowns extend above the footline.
             if (!"tree".equals(facility.type) || facility.y <= y
-                    || !bounds.intersects(facility.x - 7, facility.y - 12, 14, 14)) continue;
+                    || !bounds.intersects(facility.x - 8, facility.y - 15, 16, 16)) continue;
             double motion = CampusInk.sway(facility.x, facility.y, time);
             Shape canopy = CampusInk.canopyAt(facility.x, facility.y, motion);
             Shape trunk = CampusInk.trunkAt(facility.x, facility.y);
@@ -2832,13 +2837,20 @@ public class CampusWorld {
         SurveyWalks.ground(g,view);
         drawWater(g, view, time);
         CampusCourts.drawBasins(g, view);
-        drawBridges(g);
+        drawBridges(g, view);
+        SurveyWalks.drawWoodWalk(g,view);
         drawWaterPavilion(g);
-        drawSports(g);
+        drawSports(g, view);
         drawParking(g);
+        for (CampusDoors.Door door : doors) {
+            if (!view.intersects(door.x()-14, door.y()-14, 28,28)) continue;
+            var kind=LobbyArt.kind(door);
+            if (kind!=null) LobbyArt.approach(g,door,kind);
+        }
 
-        g.setColor(new Color(132, 93, 73));
+        g.setColor(new Color(112, 126, 119));
         g.fill(perimeterFence);
+        for (CampusRail rail : perimeterRails) rail.paint(g,Double.NEGATIVE_INFINITY,view);
 
         if (viewer == null) drawGroundLabels(g);
     }
@@ -2846,7 +2858,7 @@ public class CampusWorld {
     void drawTreeShadows(Graphics2D graphics, Rectangle2D view, double time) {
         for (Facility facility : facilities) {
             if ("tree".equals(facility.type)
-                    && view.intersects(facility.x - 8, facility.y - 13, 23, 24)) {
+                    && view.intersects(facility.x - 10, facility.y - 15, 36, 32)) {
                 CampusInk.treeShadow(graphics, facility.x, facility.y,
                         CampusInk.sway(facility.x, facility.y, time));
                 CampusPlanting.treeFloor(graphics,facility.x,facility.y);
@@ -2927,64 +2939,66 @@ public class CampusWorld {
             Rectangle2D view,
             double time
     ) {
-        // A single shoreline shape keeps the stone edging and water surface aligned.
-        g.setColor(new Color(174, 186, 178));
-        g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        if (!water.intersects(view)) return;
+        g.setColor(new Color(191,193,177));
+        g.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(lake);
-
-        g.setPaint(new java.awt.GradientPaint(352,550,new Color(100,145,149),
-                600,838,new Color(77,109,104)));
-        g.fill(water);
-
-        Graphics2D waves = (Graphics2D) g.create();
-
-        // Keep water ripples off the shore and bridge decks.
+        Graphics2D waves=(Graphics2D)g.create();
         waves.clip(water);
-
-        waves.setStroke(new BasicStroke(.34f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        waves.setColor(new Color(39,62,63,74));
-        waves.setStroke(new BasicStroke(5.5f));
-        waves.draw(lake);
-        // The pavilion and long stone walks cast reflections only onto open water.
+        waves.setPaint(new LinearGradientPaint(355,504,620,832,
+                new float[]{0,.36f,.64f,1},new Color[]{new Color(108,150,154),new Color(115,159,165),
+                new Color(140,169,157),new Color(76,116,116)}));
+        waves.fill(view);
+        // Skylight near the edge is followed by the narrow dark face of the stone coping.
+        waves.setColor(new Color(193,195,158,73));
+        waves.setStroke(new BasicStroke(11f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+        waves.draw(water);
+        waves.setColor(new Color(53,78,81,117));
+        waves.setStroke(new BasicStroke(2.6f));
+        waves.draw(water);
         for (Shape deck : bridges) {
-            waves.setColor(new Color(54,76,73,68));
-            waves.translate(2,2.8);
+            Rectangle2D bounds=deck.getBounds2D();
+            if(!view.intersects(bounds.getX()-1,bounds.getY()-1,bounds.getWidth()+15,bounds.getHeight()+12)) continue;
+            waves.translate(5.8,6.3);
+            waves.setColor(new Color(55,86,94,69));
             waves.fill(deck);
-            waves.translate(-2,-2.8);
+            waves.translate(-5.8,-6.3);
         }
-        if (view.intersects(WATER_PAVILION_X-30,WATER_PAVILION_Y+14,64,22)) {
-            Graphics2D reflection = (Graphics2D)waves.create();
-            reflection.translate(WATER_PAVILION_X+1.2, WATER_PAVILION_Y+23.1);
-            reflection.scale(1,-.47);
-            reflection.setComposite(java.awt.AlphaComposite.SrcOver.derive(.34f));
-            FieldArchitecture.pavilion(reflection);
-            reflection.dispose();
-        }
-        waves.setStroke(new BasicStroke(.34f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
-        for (int y = 504; y < 1150; y += 6) {
-            for (int column = 150; column < 650; column += 17) {
-                int seed = Math.floorMod(column*13+y*23,79);
-                int x = column + seed%13;
-                if (!view.intersects(x - 4, y - 2, 16, 5)) {
-                    continue;
-                }
-
-                if (water.contains(x, y)) {
-                    double drift =
-                            Math.sin(time * 1.2 + y) * 2;
-
-                    waves.setColor(seed%3 == 0 ? new Color(51,83,82,83) : new Color(215,231,210,94));
-                    waves.draw(new java.awt.geom.QuadCurve2D.Double(x+drift,y,x+drift+2,y-.4,x+drift+2+seed%7,y));
-                }
+        double px=WATER_PAVILION_X, py=WATER_PAVILION_Y;
+        if (view.intersects(px-28,py+17,67,39)) {
+            Graphics2D mirror=(Graphics2D)waves.create();
+            mirror.translate(px+2.2,py+32);
+            mirror.scale(1.02,-.87);
+            mirror.setComposite(java.awt.AlphaComposite.SrcOver.derive(.43f));
+            FieldArchitecture.pavilion(mirror);
+            mirror.dispose();
+            waves.setStroke(new BasicStroke(.45f));
+            for(int i=0;i<13;i++) {
+                double y=py+18+i*2.3, x=px-23+(i*7)%11, drift=Math.sin(time*.55+i)*.65;
+                waves.setColor(i%4==0 ? new Color(222,203,163,135) : new Color(134,171,167,190));
+                waves.draw(new Line2D.Double(x+drift,y,x+10+i%8+drift,y));
+                waves.draw(new Line2D.Double(x+20,y+.21,x+33+i%5,y+.21));
             }
         }
-
+        // Sample only the visible cells. Quiet water has longer gaps than the broken light near a pier.
+        int top=(int)Math.floor(view.getMinY()/9)*9, left=(int)Math.floor(view.getMinX()/28)*28;
+        waves.setStroke(new BasicStroke(.29f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+        for(int y=top;y<view.getMaxY();y+=9) {
+            for(int col=left-28;col<view.getMaxX();col+=28) {
+                int seed=Math.floorMod(Integer.rotateLeft(col*7381+y*1091,11),127);
+                if(seed>48) continue;
+                double x=col+seed*.49, yy=y+seed%5, drift=Math.sin(time*.58+seed)*.72;
+                if (!water.contains(x,yy)) continue;
+                waves.setColor(seed%5==0 ? new Color(227,221,177,106) : new Color(206,224,214,68));
+                waves.draw(new java.awt.geom.QuadCurve2D.Double(x+drift,yy,x+3+drift,yy-.27,x+4+seed%9+drift,yy));
+            }
+        }
         waves.dispose();
     }
 
-    private void drawBridges(Graphics2D g) {
+    private void drawBridges(Graphics2D g, Rectangle2D view) {
         for (Shape bridge : bridges) {
+            if (!bridge.intersects(view)) continue;
             g.setPaint(CampusSurfaces.GRANITE);
             g.fill(bridge);
 
@@ -3049,7 +3063,9 @@ public class CampusWorld {
         g.dispose();
     }
 
-    private void drawSports(Graphics2D g) {
+    private void drawSports(Graphics2D g, Rectangle2D view) {
+        TennisCourt.draw(g,view);
+        if (!SOCCER_FIELD_GROUND.intersects(view)) return;
         // Green space around the athletic field
         g.setColor(new Color(123, 157, 77));
 
@@ -3073,18 +3089,27 @@ public class CampusWorld {
                 109, 109
         ));
 
-        // Track markings
+        Graphics2D pitch=(Graphics2D)g.create();
+        pitch.clip(rect(1514,303,95,180));
+        for(int stripe=0;stripe<10;stripe+=2) {
+            pitch.setColor(new Color(67,111,77,38));
+            pitch.fill(rect(1514,303+stripe*18,95,18));
+        }
+        pitch.dispose();
+
+        // Eight lanes around the existing oval.
         g.setStroke(new BasicStroke(0.65f));
         g.setColor(new Color(245, 230, 204));
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i <= 8; i++) {
+            double inset = i * 2.55;
             g.draw(new RoundRectangle2D.Double(
-                    1488 + i * 5,
-                    233 + i * 5,
-                    147 - i * 10,
-                    318 - i * 10,
-                    147 - i * 10,
-                    147 - i * 10
+                    1486 + inset,
+                    231 + inset,
+                    151 - 2*inset,
+                    322 - 2*inset,
+                    151 - 2*inset,
+                    151 - 2*inset
             ));
         }
 
@@ -3106,64 +3131,11 @@ public class CampusWorld {
         g.draw(rect(1530, 457, 63, 26));
 
         // Goals are drawn only as field markers.
-        g.draw(rect(1542, 300, 39, 6));
-        g.draw(rect(1542, 480, 39, 6));
+        g.draw(rect(1555, 300, 13, 3));
+        g.draw(rect(1546, 303, 31, 9));
+        g.draw(rect(1555, 483, 13, 3));
+        g.draw(rect(1546, 474, 31, 9));
 
-        // Two small courts west of the athletic field
-        for (Rectangle2D court : TENNIS_COURTS) {
-            drawCourt(g, court.getX(), court.getY(), court.getWidth(), court.getHeight());
-        }
-
-        /*
-         * Do not draw a lawn south of the athletic field.
-         * The Sports Complex building occupies that area.
-         */
-    }
-
-    private void drawCourt(
-            Graphics2D g,
-            double x,
-            double y,
-            double width,
-            double height
-    ) {
-        g.setColor(new Color(94, 155, 134));
-        g.fill(rect(x, y, width, height));
-
-        g.setColor(new Color(238, 241, 214));
-        g.setStroke(new BasicStroke(0.65f));
-
-        g.draw(rect(
-                x + 3,
-                y + 3,
-                width - 6,
-                height - 6
-        ));
-
-        g.draw(new Line2D.Double(
-                x + 3,
-                y + height / 2,
-                x + width - 3,
-                y + height / 2
-        ));
-
-        g.draw(new Ellipse2D.Double(
-                x + width / 2 - 5,
-                y + height / 2 - 5,
-                10, 10
-        ));
-
-        g.draw(rect(
-                x + width / 2 - 6,
-                y + 3,
-                12, 10
-        ));
-
-        g.draw(rect(
-                x + width / 2 - 6,
-                y + height - 13,
-                12, 10
-        ));
     }
 
     private void drawParking(Graphics2D g) {
@@ -3246,6 +3218,11 @@ public class CampusWorld {
             if ("Academic Building".equals(building.name)) drawBuildingPassage(g, building, academicPassage);
             if ("Conference Center".equals(building.name)) drawBuildingPassage(g, building, conferencePassage);
             if (labels) drawBuildingLabel(g, building, bounds);
+        }
+        for (CampusDoors.Door door : doors) {
+            if (!view.intersects(door.x()-18,door.y()-18,36,36)) continue;
+            var kind=LobbyArt.kind(door);
+            if(kind!=null) LobbyArt.exterior(g,door,kind);
         }
     }
 
@@ -3587,7 +3564,10 @@ public class CampusWorld {
         Path2D silhouette = new Path2D.Double();
         silhouette.moveTo(-17, 0);
         silhouette.curveTo(-11, -25, -6, -59, -4, -74);
-        silhouette.curveTo(-3.4, -80, 3.4, -80, 4, -74);
+        silhouette.curveTo(-3.8, -77.8, -2.5, -79.3, -.65, -78.35);
+        silhouette.lineTo(-.22,-73.2);
+        silhouette.lineTo(.44,-78.35);
+        silhouette.curveTo(2.35,-79.0,3.75,-77.6,4,-74);
         silhouette.curveTo(6, -59, 11, -25, 17, 0);
         silhouette.closePath();
 
@@ -3738,11 +3718,24 @@ public class CampusWorld {
         drawNight(g, view, 0);
     }
 
+    private static final Color NIGHT_SHADE = new Color(15, 27, 65, 135);
+    private static final Rectangle2D SPACE_LIGHT_POOL =
+            new Rectangle2D.Double(OrbitPortal.X - 13, OrbitPortal.Y - 17, 26, 26);
+    private static final RadialGradientPaint SPACE_AMBIENT = new RadialGradientPaint(
+            (float) OrbitPortal.X, (float)(OrbitPortal.Y - 4), 13,
+            new float[]{0, .45f, 1}, new Color[]{new Color(15,27,65,0), new Color(15,27,65,10), NIGHT_SHADE});
+
     public void drawNight(Graphics2D g, Rectangle2D view, double time) {
         Graphics2D night = (Graphics2D) g.create();
 
-        night.setColor(new Color(15, 27, 65, 135));
-        night.fill(view);
+        night.setColor(NIGHT_SHADE);
+        if (view.intersects(SPACE_LIGHT_POOL)) {
+            Area ambient = new Area(view);
+            ambient.subtract(new Area(SPACE_LIGHT_POOL));
+            night.fill(ambient);
+            night.setPaint(SPACE_AMBIENT);
+            night.fill(SPACE_LIGHT_POOL);
+        } else night.fill(view);
 
         for (Point2D.Double lamp : lamps) {
             if (!view.intersects(
@@ -3786,6 +3779,11 @@ public class CampusWorld {
             ));
         }
 
+        for (CampusDoors.Door door : doors) {
+            if (!view.intersects(door.x()-14,door.y()-14,28,28)) continue;
+            var kind=LobbyArt.kind(door);
+            if(kind!=null) LobbyArt.glow(night,door,kind);
+        }
         drawBoardwalkLighting(night, view);
         drawSoccerFloodlights(night, view);
         drawTowerLighting(night, view, time);
@@ -3890,6 +3888,19 @@ public class CampusWorld {
             glow.fill(new Ellipse2D.Double(light.x - 0.5, light.y - 0.5, 1, 1));
         }
         glow.dispose();
+        Graphics2D reflections=(Graphics2D)graphics.create();
+        reflections.clip(water);
+        // A handful of upright glints below deck fixtures, broken by unlit water.
+        for(int i=0;i<boardwalkLights.size();i+=5) {
+            Point2D.Double lamp=boardwalkLights.get(i);
+            if(!view.intersects(lamp.x-1.5,lamp.y,3,12)) continue;
+            for(int k=0;k<5;k++) {
+                double w=1.15-k*.12;
+                reflections.setColor(new Color(251,206,134,134-k*20));
+                reflections.fill(new Ellipse2D.Double(lamp.x-w/2+Math.sin(i+k)*.34,lamp.y+1.6+k*1.9,w,1.25));
+            }
+        }
+        reflections.dispose();
     }
 
     // =========================================================

@@ -120,7 +120,16 @@ public class CompanionSystemsTest {
             check(callbacks.get()==1&&CampusTargets.TOWER.equals(picked.get()),"Only newest background path result applies");
         }
 
-        onEdt(() -> companion.begin(companion.targets.get(CampusTargets.LIBRARY)));
+        onEdt(() -> {
+            // Deviation needs an open apron. The narrow exterior gate approach does
+            // not support a 21-unit sideways step. Spawn-to-library is checked above.
+            Player avatar = field(game, "player", Player.class);
+            avatar.x = 1293;
+            avatar.y = 1015;
+            check(NavigationService.clear(game.companionPoint(), new CampusTargets.Point(1314, 1015),
+                    collision, Player.RADIUS), "Deviate on continuous walkable paving");
+            companion.begin(companion.targets.get(CampusTargets.LIBRARY));
+        });
         awaitRoute();
         var latest=new AtomicReference<CampusTargets.Point>();
         onEdt(() -> {

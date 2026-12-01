@@ -2,6 +2,7 @@ import java.awt.Shape;
 import java.awt.geom.Line2D;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -14,7 +15,7 @@ final class ClubStands {
 
     private final List<Line2D.Double> segments = new ArrayList<>();
 
-    ClubStands(List<Shape> roads) {
+    ClubStands(List<Shape> roads, Rectangle2D viewingDeck) {
         for (Shape road : roads) {
             PathIterator path = road.getPathIterator(null);
             double[] point = new double[6];
@@ -31,6 +32,9 @@ final class ClubStands {
         }
         // Short verified pedestrian connection on the lakeside deck.
         segments.add(new Line2D.Double(426, 646, 625, 646));
+        // The broad north platform has two shoulders beside the through route to the pavilion.
+        segments.add(new Line2D.Double(viewingDeck.getCenterX(),viewingDeck.getMinY(),
+                viewingDeck.getCenterX(),viewingDeck.getMaxY()));
     }
 
     List<Point2D.Double> around(double anchorX, double anchorY) {

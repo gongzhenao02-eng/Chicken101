@@ -20,8 +20,8 @@ final class CampusInk {
     static final Color PAVING = new Color(241, 235, 217);
     static final Color CURB = new Color(168, 183, 172);
     static final Color INK = new Color(65, 96, 101);
-    static final int LIGHT_X = 8;
-    static final int LIGHT_Y = 6;
+    static final int LIGHT_X = 11;
+    static final int LIGHT_Y = 7;
 
     private static final Color SHADOW_OUTER = new Color(52, 85, 102, 20);
     private static final Color SHADOW_INNER = new Color(49, 78, 98, 36);
@@ -121,28 +121,34 @@ final class CampusInk {
     }
 
     static double sway(double x, double y, double time) {
-        return Math.sin(time * .82 + x * .025 + y * .011) * .52;
+        int seed=(int)Math.round(x*7+y*13);
+        return Math.floorMod(seed,13)==0 ? Math.sin(time*.5+x*.025)*.22 : 0;
     }
 
     static void treeShadow(Graphics2D g, double x, double y, double motion) {
         Graphics2D shadow = (Graphics2D) g.create();
         shadow.setColor(new Color(62,77,69,74));
         shadow.setStroke(new BasicStroke(.54f));
-        shadow.draw(new Line2D.Double(x,y+.7,x+6.8+motion,y+6));
-        shadow.translate(x + 5.8 + motion, y + 3.4);
-        shadow.scale(8.8, 5.2);
+        shadow.draw(new Line2D.Double(x,y+.7,x+11.8+motion,y+7.0));
+        shadow.translate(x + 10.4 + motion, y + 6.1);
+        shadow.rotate(.31);
+        shadow.scale(12.7, 4.2);
         shadow.setPaint(TREE_SHADE);
         shadow.fill(new Ellipse2D.Double(-1, -1, 2, 2));
         shadow.dispose();
     }
 
     static void tree(Graphics2D g, double motion, double x, double y) {
+        g.setColor(new Color(53,70,62,118));
+        g.fill(new Ellipse2D.Double(-1.6,.1,3.8,1.3));
         g.setColor(new Color(106, 92, 72));
         g.fill(TRUNK);
         g.setColor(new Color(231,228,204));
         g.fill(new Rectangle2D.Double(-.67,-1.8,1.35,2.8));
-        int variety = Math.floorMod((int)Math.round(x*19+y*31), CROWNS.length);
-        AffineTransform transform = AffineTransform.getTranslateInstance(motion-7,-12);
+        long specimen=Double.doubleToLongBits(Math.rint(x*2)/2+Math.rint(y*3)*1747);
+        int variety=Math.floorMod(Long.hashCode(specimen^(specimen>>>23))*0x45d9f3b >>> 15,CROWNS.length);
+        AffineTransform transform=crownTransform(x,y,motion);
+        transform.translate(-7,-12);
         transform.scale(1.0/8,1.0/8);
         g.drawImage(CROWNS[variety],transform,null);
     }
@@ -156,8 +162,8 @@ final class CampusInk {
             g.scale(8,8);
             g.translate(7,12);
             g.clip(CANOPY);
-            Color shade = k<5 ? new Color(0x415e52) : new Color(0x7d7052);
-            Color light = k<5 ? new Color(0x9caf76) : new Color(0xd3b16f);
+            Color shade = k<6 ? new Color(k%2==0 ? 0x385647 : 0x475d46) : new Color(0x75664c);
+            Color light = k<6 ? new Color(k%2==0 ? 0x94a874 : 0xa5b181) : new Color(0xc39c66);
             g.setPaint(new GradientPaint(-4,-11,light,4,-1,shade));
             g.fill(CANOPY);
             Random rng = new Random(7793+k);
@@ -189,8 +195,17 @@ final class CampusInk {
         return crowns;
     }
 
+    private static AffineTransform crownTransform(double x,double y,double motion) {
+        int form=Math.floorMod((int)Math.round(x*.65+y*1.33),4);
+        var at=AffineTransform.getTranslateInstance(motion,0);
+        at.scale(form==0 ? .80 : form==1 ? 1.14 : 1, form==0 ? 1.18 : form==2 ? .86 : 1);
+        return at;
+    }
+
     static Shape canopyAt(double x, double y, double motion) {
-        return AffineTransform.getTranslateInstance(x + motion, y).createTransformedShape(CANOPY);
+        AffineTransform at=AffineTransform.getTranslateInstance(x,y);
+        at.concatenate(crownTransform(x,y,motion));
+        return at.createTransformedShape(CANOPY);
     }
 
     static Shape trunkAt(double x, double y) {

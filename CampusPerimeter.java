@@ -7,8 +7,11 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Line2D;
 import java.awt.geom.Area;
 import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
+import java.util.ArrayList;
 
 /** The four streets shown around the playable campus and its three public gate approaches. */
 final class CampusPerimeter {
@@ -48,6 +51,40 @@ final class CampusPerimeter {
         Area edge = new Area(stroke(1.8f).createStrokedShape(campus));
         for (Gate gate : GATES) edge.subtract(new Area(stroke(16).createStrokedShape(gate.approach)));
         return edge;
+    }
+
+    static List<CampusRail> rails(Shape campus, Area solidFence) {
+        var rails = new ArrayList<CampusRail>();
+        var start = new Point2D.Double();
+        var previous = new Point2D.Double();
+        double[] point = new double[6];
+        for (var it=campus.getPathIterator(null,.25); !it.isDone(); it.next()) {
+            int kind=it.currentSegment(point);
+            if (kind==PathIterator.SEG_MOVETO) {
+                start.setLocation(point[0],point[1]);
+                previous.setLocation(start);
+                continue;
+            }
+            double endX=kind==PathIterator.SEG_CLOSE ? start.x : point[0];
+            double endY=kind==PathIterator.SEG_CLOSE ? start.y : point[1];
+            // Sample once at construction to split the straight runs at the actual collision openings.
+            int steps=Math.max(1,(int)Math.ceil(previous.distance(endX,endY)));
+            int begin=-1;
+            for (int i=0;i<=steps;i++) {
+                double t=(i+.5)/steps;
+                boolean solid=i<steps && solidFence.contains(previous.x+(endX-previous.x)*t,
+                        previous.y+(endY-previous.y)*t);
+                if (solid && begin<0) begin=i;
+                if (!solid && begin>=0) {
+                    double a=(double)begin/steps, b=(double)i/steps;
+                    rails.add(new CampusRail(previous.x+(endX-previous.x)*a,previous.y+(endY-previous.y)*a,
+                            previous.x+(endX-previous.x)*b,previous.y+(endY-previous.y)*b,CampusRail.Material.PERIMETER));
+                    begin=-1;
+                }
+            }
+            previous.setLocation(endX,endY);
+        }
+        return List.copyOf(rails);
     }
 
     static boolean nearGateWalk(double x, double y) {

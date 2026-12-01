@@ -51,11 +51,10 @@ final class CampusArchitecture {
             case "Residence Hall" -> FieldArchitecture::residence;
             case "Sports Complex" -> CampusElevations::sports;
             case "WHU-DUKE Research Institute" -> CampusElevations::institute;
-            case "Undergraduate Student Residence Courtyard II", "Undergraduate Student Residence Courtyard IV"
-                    -> (g,w,h) -> CampusElevations.housing(g,w,h,true);
-            case "Undergraduate Student Residence Courtyard I", "Undergraduate Student Residence Courtyard III",
+            case "Undergraduate Student Residence Courtyard II", "Undergraduate Student Residence Courtyard IV",
+                    "Undergraduate Student Residence Courtyard I", "Undergraduate Student Residence Courtyard III",
                     "Faculty Residence Quad", "Graduate Student Center", "Employee Center Courtyard I",
-                    "Employee Center Courtyard II" -> (g,w,h) -> CampusElevations.housing(g,w,h,false);
+                    "Employee Center Courtyard II" -> CampusElevations::housing;
             case "Library" -> CampusArchitecture::drawLibrary;
             case "Administration Building" -> CampusArchitecture::drawAdministration;
             case "Visitor Center" -> CampusArchitecture::drawVisitorCenter;
@@ -74,21 +73,27 @@ final class CampusArchitecture {
     }
 
     private static void drawLibrary(Graphics2D g, double w, double h) {
-        gradient(g, 0, 0, w, h, METAL_LIGHT, new Color(191, 205, 204));
-        // The high glazed volume overhangs a darker, recessed ground floor.
-        panes(g, 1, 3, w - 5, 17, 6, GLASS_LIGHT, GLASS);
-        band(g, 1, 10, w - 5, 0.65, METAL_LIGHT);
-        band(g, 1, 17, w - 5, 2.1, GLASS_SHADE);
-        band(g, 1, 19, w - 5, 2.5, METAL);
-        panes(g, 9, 22, w - 20, 8, 4.5, GLASS, GLASS_SHADE);
-        band(g, 9, 29.5, w - 20, 1.3, STONE);
-        panes(g, 5, h - 15, w - 10, 10, 6, GLASS_LIGHT, GLASS);
-        band(g, 4, h - 17, w - 8, 2.5, METAL_LIGHT);
-        band(g, 1, h - 3, w - 2, 3, METAL_SHADE);
-        FieldArchitecture.glass(g,2,h*.38,w-4,h*.39,6.5,false);
-        CampusElevations.fins(g,2,h*.38,w*.21,h*.39,3);
-        band(g,1,h*.35,w-2,1.4,METAL_LIGHT);
-        band(g,w*.20,h*.72,w*.72,2.1,EAVE_SHADOW);
+        // The projecting glazed bar and lifted silver blade are visible on the north and south views.
+        gradient(g,0,0,w,h,new Color(209,218,212),new Color(141,160,164));
+        double ridge=h*.15, soffit=h*.43;
+        g.setColor(new Color(75,95,107));
+        g.fill(CampusInk.path(0,ridge+3,w*.91,0,w,6,w,soffit,0,soffit+3));
+        g.setColor(new Color(220,224,210));
+        g.fill(CampusInk.path(0,ridge+1,w*.91,0,w,2,0,ridge+3.2));
+        FieldArchitecture.glass(g,1,ridge+4,w-2,soffit-ridge-3,8.5,false);
+        band(g,0,soffit,w,1.15,new Color(236,220,190));
+        band(g,0,soffit+1.15,w,2.7,EAVE_SHADOW);
+        FieldArchitecture.glass(g,5,soffit+4,w-9,h-soffit-10,8.2,false);
+        // Louvres wrap the west face. Most of the long lower ribbon remains visible.
+        CampusElevations.fins(g,2,soffit+3,w*.23,h-soffit-6,2.2);
+        band(g,2,h-5,w-4,2,new Color(74,96,108));
+        band(g,1,h-3,w-2,1.6,METAL_LIGHT);
+        g.setColor(new Color(244,226,192,116));
+        g.setStroke(new BasicStroke(.23f));
+        for(double x=10;x<w;x+=12.2) {
+            double top=ridge*(1-x/w);
+            g.draw(new Line2D.Double(x,top+1.6,x+.75,ridge+3));
+        }
     }
 
     private static void drawAdministration(Graphics2D g, double w, double h) {

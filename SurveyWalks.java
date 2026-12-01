@@ -10,11 +10,6 @@ final class SurveyWalks {
     static void ground(Graphics2D g,Rectangle2D view) {
         CampusPlanting.beds(g,view);
         CampusFurnishings.draw(g,view);
-        if(view.intersects(235,890,58,133)) {
-            // A west-bank promenade distinct from the stone walks to the pavilion.
-            deck(g,249,898,259,946,true,false);
-            deck(g,259,946,279,1009,false,true);
-        }
         if(view.intersects(968,645,253,216)) {
             for(int x:new int[]{1014,1047,1136,1161}) brace(g,x,729);
             for(int x:new int[]{1027,1053,1107,1130,1154}) brace(g,x,848+(x%4)*1.4);
@@ -52,7 +47,24 @@ final class SurveyWalks {
             bikeRacks(g,1638,675);
             drainage(g,1505,670,31);
         }
+        if(view.intersects(1179,847,48,45)) avenueCorner(g);
         if(view.intersects(1229,742,81,269)) towerTerrace(g);
+    }
+
+    private static void avenueCorner(Graphics2D g) {
+        // The east-west granite walk ends at the north-south avenue, beside the civic lawn.
+        rect(g,CampusSurfaces.GRANITE,1180,862,30,14);
+        rect(g,CampusSurfaces.GRANITE,1212,847,14,45);
+        rect(g,CampusSurfaces.LIMESTONE,1207.5,861.7,10.4,14.6);
+        rect(g,PALE,1209.6,862,2.4,14);
+        for(double y=847;y<892;y+=5.5) {
+            line(g,new Color(122,133,132),.21,1212,y,1226,y);
+        }
+        line(g,STEEL,.36,1212,847,1212,860.7);
+        line(g,STEEL,.36,1212,877.3,1212,892);
+        for(double x=1181;x<1210;x+=5.2) {
+            line(g,new Color(135,145,143),.21,x,862,x,876);
+        }
     }
 
     private static void towerTerrace(Graphics2D target) {
@@ -66,14 +78,22 @@ final class SurveyWalks {
             }
         }
         g.clip(new Rectangle2D.Double(1234,957,72,51));
-        double cx=CampusMapDetails.TOWER_X,cy=CampusMapDetails.TOWER_Y;
-        for(int ring=21;ring<=46;ring+=4) {
-            Ellipse2D band=new Ellipse2D.Double(cx-ring,cy-ring*.40,2*ring,.80*ring);
-            g.setColor(new Color(123,139,139,120));g.setStroke(new BasicStroke(.39f));g.draw(band);
+        // Large triangular stone inlays seen in the survey frame looking across the square.
+        // The module is an approximation; leave quiet paving around the tower shoes.
+        for(int row=0; row<4; row++) {
+            double y=956+row*14;
+            for(int col=-1; col<4; col++) {
+                double x=1230+col*28+(row%2)*14;
+                g.setColor(new Color(161,163,152,70));
+                g.fill(CampusInk.path(x,y,x+28,y,x+14,y+14));
+                g.setColor(new Color(252,243,217,115));
+                g.fill(CampusInk.path(x+28,y,x+23.5,y+4.5,x+16,y+12));
+            }
         }
-        for(int joint=0;joint<36;joint++) {
-            double a=joint*Math.PI/18,c=Math.cos(a),s=Math.sin(a)*.4;
-            line(g,new Color(101,121,120,94),.23,cx+21*c,cy+21*s,cx+46*c,cy+46*s);
+        for(int y=957;y<1010;y+=3) {
+            line(g,new Color(108,121,119,50),.17,1234,y,1306,y);
+            for(int x=1233+(y%2)*4;x<1307;x+=9)
+                line(g,new Color(108,121,119,45),.15,x,y,x,y+3);
         }
         g.dispose();
     }
@@ -96,26 +116,50 @@ final class SurveyWalks {
         }
     }
 
-    private static void deck(Graphics2D target,double ax,double ay,double bx,double by,boolean start,boolean end) {
-        Graphics2D g=(Graphics2D)target.create();
-        double len=Point2D.distance(ax,ay,bx,by);
-        g.translate(ax,ay); g.rotate(Math.atan2(by-ay,bx-ax));
-        rect(g,RAIL,0,-3.6,len,7.2);
-        for(double x=.12;x<len;x+=.96) {
-            int grain=(int)(x*37)%16;
-            rect(g,new Color(163+grain,132+grain,108+grain),x,-3.45,Math.min(.85,len-x),6.9);
-        }
-        for(int side:new int[]{-1,1}) {
-            double from=start?1:0,to=end?len-1:len;
-            line(g,new Color(64,66,53,80),.5,from,side*3+1,to,side*3+1);
-            line(g,RAIL,.52,from,side*3.35,to,side*3.35);
-            line(g,SUN,.17,from,side*3.2,to,side*3.2);
-            for(double x=from;x<to;x+=5.2) {
-                rect(g,RAIL,x,side*3.35-.5,.65,1.2);
-                rect(g,SUN,x,side*3.35-.5,.42,.42);
+    // The west walk uses timber. The separate pavilion crossing retains its stone deck.
+    private static final double[][] WEST_WALK = {{249,898},{259,946},{279,1009}};
+    private static final Rectangle2D WALK_VIEW = new Rectangle2D.Double(239,889,49,129);
+    private static final java.util.List<CampusRail> TIMBER_RAILS = timberRails();
+
+    private static java.util.List<CampusRail> timberRails() {
+        var rails = new java.util.ArrayList<CampusRail>();
+        for(int i=1;i<WEST_WALK.length;i++) {
+            double ax=WEST_WALK[i-1][0],ay=WEST_WALK[i-1][1],bx=WEST_WALK[i][0],by=WEST_WALK[i][1];
+            double length=Point2D.distance(ax,ay,bx,by), nx=-(by-ay)/length, ny=(bx-ax)/length;
+            for(int side:new int[]{-1,1}) {
+                rails.add(new CampusRail(ax+side*3.55*nx,ay+side*3.55*ny,
+                        bx+side*3.55*nx,by+side*3.55*ny,CampusRail.Material.TIMBER));
             }
         }
-        g.dispose();
+        return java.util.List.copyOf(rails);
+    }
+
+    static void addDeckRails(java.util.List<Shape> solids) {
+        TIMBER_RAILS.forEach(rail -> solids.add(rail.footprint()));
+    }
+
+    static void drawRailInFrontOf(Graphics2D g,double feetY,Rectangle2D view) {
+        if (!view.intersects(WALK_VIEW)) return;
+        for(CampusRail rail : TIMBER_RAILS) rail.paint(g,feetY,view);
+    }
+
+    static void drawWoodWalk(Graphics2D target, Rectangle2D view) {
+        if (!view.intersects(WALK_VIEW)) return;
+        for (int i=1;i<WEST_WALK.length;i++) {
+            double ax=WEST_WALK[i-1][0],ay=WEST_WALK[i-1][1],bx=WEST_WALK[i][0],by=WEST_WALK[i][1];
+            Graphics2D g=(Graphics2D)target.create();
+            double length=Point2D.distance(ax,ay,bx,by);
+            g.translate(ax,ay); g.rotate(Math.atan2(by-ay,bx-ax));
+            rect(g,RAIL,-.12,-3.8,length+.24,7.6);
+            for(double x=.06;x<length;x+=1.08) {
+                int grain=(int)(x*37)%16;
+                rect(g,new Color(154+grain,124+grain,103+grain),x,-3.55,Math.min(.98,length-x),7.1);
+            }
+            // A flush end board marks the change of material, without a rail across the opening.
+            rect(g,SUN,i==1 ? 0 : length-.75,-3.8,.75,7.6);
+            g.dispose();
+        }
+        drawRailInFrontOf(target,Double.NEGATIVE_INFINITY,view);
     }
 
     private static void bikeRacks(Graphics2D g,double x,double y) {

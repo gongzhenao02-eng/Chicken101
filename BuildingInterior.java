@@ -289,6 +289,15 @@ final class BuildingInterior {
                 (float) b.getMaxX(), (float) b.getMaxY(), tile));
         g.fill(floor);
         drawFloor(g, b, tile);
+        Graphics2D reveal=(Graphics2D)g.create();
+        reveal.clip(floor);
+        reveal.setStroke(new BasicStroke(5.0f));
+        reveal.setColor(new Color(81,98,100,112));
+        reveal.draw(floor);
+        reveal.setStroke(new BasicStroke(2.3f));
+        reveal.setColor(new Color(228,223,201));
+        reveal.draw(floor);
+        reveal.dispose();
         g.setColor(ink);
         g.setStroke(new BasicStroke(1.35f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(floor);
@@ -325,12 +334,31 @@ final class BuildingInterior {
         Graphics2D g = (Graphics2D) graphics.create();
         g.clip(floor);
         g.setComposite(java.awt.AlphaComposite.SrcOver.derive(.38f));
-        g.setPaint(CampusSurfaces.LIMESTONE);
+        var kind=LobbyArt.kind(entry);
+        g.setPaint(kind==null ? CampusSurfaces.LIMESTONE : CampusSurfaces.LOBBY_STONE);
         g.fill(floor);
         g.setComposite(java.awt.AlphaComposite.SrcOver);
         g.setColor(CampusInk.mix(tile, accent, .61));
         if (entry.building().name.equals("Library")) {
-            g.fill(new Rectangle2D.Double(0, bounds.getCenterY() - 4, bounds.getWidth(), 8));
+            // The public hall links the east threshold to existing service and reading rooms.
+            double y=bounds.getCenterY();
+            g.setColor(new Color(126,152,153));
+            g.fill(new Rectangle2D.Double(0,y-4,bounds.getWidth(),8));
+            g.setColor(new Color(205,200,174));
+            g.fill(new Rectangle2D.Double(0,y-4.6,bounds.getWidth(),.6));
+            g.fill(new Rectangle2D.Double(0,y+4,bounds.getWidth(),.6));
+            for(double x=0;x<bounds.getMaxX();x+=12.5) {
+                g.setColor(new Color(87,113,119,100));
+                g.fill(new Rectangle2D.Double(x,y-4,.24,8));
+            }
+            // The reflected ceiling strips share the hall axis and finish before the doors.
+            for(double x=14;x<bounds.getMaxX()-19;x+=26) {
+                g.setPaint(new GradientPaint(0,(float)y-11,new Color(250,239,200,0),
+                        0,(float)y-8,new Color(246,233,189,104)));
+                g.fill(new Rectangle2D.Double(x,y-11,16,3));
+                g.setColor(new Color(244,233,197,156));
+                g.fill(new Rectangle2D.Double(x,y-8.2,16,.24));
+            }
         }
         if (!sharedArea.isEmpty()) {
             boolean sports = entry.building().name.equals("Sports Complex");
@@ -354,7 +382,15 @@ final class BuildingInterior {
             g.setColor(CampusInk.mix(tile, accent, .61));
         }
         for (Exit exit : exits) {
-            g.fill(new Rectangle2D.Double(exit.pad.getX() - 5.5, exit.pad.getY() - 5.5, 11, 11));
+            var exitKind=LobbyArt.kind(exit.door);
+            if (exitKind==null) {
+                g.fill(new Rectangle2D.Double(exit.pad.getX()-5.5,exit.pad.getY()-5.5,11,11));
+            } else {
+                Graphics2D vestibule=(Graphics2D)g.create();
+                vestibule.transform(floorTransform);
+                LobbyArt.interior(vestibule,exit.door,exitKind);
+                vestibule.dispose();
+            }
         }
         g.dispose();
     }

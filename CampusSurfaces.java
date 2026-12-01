@@ -5,6 +5,7 @@ import java.util.Random;
 
 /** World-anchored materials, painted once at close-up resolution. */
 final class CampusSurfaces {
+    static final TexturePaint LOBBY_STONE = masonry(0xb6bbb8, 11, 8, false);
     static final TexturePaint GRANITE = masonry(0xaeb2ae, 8, 4, true);
     static final TexturePaint LIMESTONE = masonry(0xdacdb1, 12, 5, false);
     static final TexturePaint ROOF = masonry(0xc5cac3, 16, 9, false);

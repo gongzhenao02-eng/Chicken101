@@ -34,6 +34,10 @@ final class CampusLandscaping {
         row(plant, 1055, 1044, 1179, 1044, 8);
         row(plant, 1265, 1047, 1387, 1047, 8);
         row(plant, 1475, 1050, 1667, 1050, 12);
+        // The western walk frames the open civic lawn. Leave the cross street and door forecourts open.
+        row(plant,1202,904,1203,946,3);
+        row(plant,1204,813,1204,847,3);
+        row(plant,1204,742,1203,757,2);
         // Phase I aerial coverage shows planting along the perimeter and the north shore.
         row(plant, 234, 740, 298, 1021, 15);
         row(plant, 332, 1091, 403, 1073, 6);

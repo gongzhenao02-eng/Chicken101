@@ -322,10 +322,10 @@ public class GamePanel extends JPanel {
 
             @Override
             public void mouseMoved(MouseEvent event) {
-                CampusWorld.Place place = canUseMap() ? companionMapPlaceAt(event.getX(), event.getY()) : null;
                 boolean orbit = canUseMap() && orbitMapHit(event.getX(), event.getY());
+                CampusWorld.Place place = canUseMap() && !orbit ? companionMapPlaceAt(event.getX(), event.getY()) : null;
                 setCursor(Cursor.getPredefinedCursor(orbit || place != null ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
-                if (hoveredMapPlace != place && !orbit) {
+                if (hoveredMapPlace != place) {
                     hoveredMapPlace = place;
                     repaint();
                 }
@@ -1572,7 +1572,7 @@ public class GamePanel extends JPanel {
 
     CampusProjection outdoorCamera() {
         int left = chatOpen ? chatSidebar.getX() + chatSidebar.getWidth() : 0;
-        int right = !photoMode && !chatOpen ? MINIMAP_MARGIN + MINIMAP_WIDTH : 0;
+        int right = photoMode ? 0 : MINIMAP_MARGIN + MINIMAP_WIDTH;
         return CampusProjection.campus(player.x, player.y, zoom, getWidth(), getHeight(), left, right);
     }
 
@@ -1605,10 +1605,6 @@ public class GamePanel extends JPanel {
             if (view.intersects(door.x() - 6, door.y() - 6, 12, 12)) door.draw(g, false, automaticDoors.openness(door));
         }
 
-        if (night) {
-            world.drawNight(g, view, sceneTime);
-        }
-
         if (routedRendering && (!photoMode || companionDebug)) {
             companion.drawPath(g,CampusTargets.OUTSIDE,.54,(float)(sceneTime*1.4));
             for (String id : List.of(CampusTargets.TOWER,CampusTargets.LAKE)) {
@@ -1622,6 +1618,7 @@ public class GamePanel extends JPanel {
         }
         orbitPortal.draw(g, view, sceneTime, night);
         world.drawCharacters(g, view, player, sceneTime);
+        if (night) world.drawNight(g, view, sceneTime);
         if (routedRendering && !Player.NAME.equals(player.name())) player.drawName(g);
 
         if (companionDebug && routedRendering) {
@@ -1812,6 +1809,10 @@ public class GamePanel extends JPanel {
         String primary = chatOpen ? "Choose a reply  ·  Esc close"
                 : "WASD move  ·  Q interact  ·  Walk through doors  ·  Tab map  ·  R resources  ·  F2 postcard";
         String secondary = "Shift run  ·  Wheel zoom  ·  N night  ·  H hide  ·  F6 菜单焦点"+(companionDeveloper()?"  ·  F4 navigation debug":"");
+        if (!chatOpen && getWidth() < 1200) {
+            primary = "WASD 移动  ·  Q 互动  ·  Tab 地图  ·  R 资源";
+            secondary = "Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  H 帮助";
+        }
         int y = getHeight() - 67;
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         int width = Math.max(g.getFontMetrics().stringWidth(primary),

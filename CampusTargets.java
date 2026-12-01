@@ -133,7 +133,13 @@ final class CampusTargets {
     List<Target> locations(SchoolResources.Entry resource) {
         if (resource == null || ONLINE_ONLY.contains(resource.id())) return List.of();
         if (resource.id().equals("it-help")) return List.of(get(IT));
-        return resource.places().stream().map(this::place).filter(java.util.Objects::nonNull).toList();
+        var locations = new ArrayList<Target>();
+        for (String name : resource.places()) {
+            Target place = place(name);
+            if (place != null) locations.add(place);
+        }
+        if (resource.id().equals("transport")) locations.add(get(SPACE));
+        return List.copyOf(locations);
     }
 
     List<Target> search(String query) {
