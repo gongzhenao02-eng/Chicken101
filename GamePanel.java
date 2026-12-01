@@ -42,7 +42,6 @@ import java.util.Set;
 public class GamePanel extends JPanel {
     private final OrbitPortal orbitPortal = new OrbitPortal();
 
-    private static final double BASE_SCALE = 6.0;
     private static final int MAP_RASTER_WIDTH = 1000;
     private static final double CAT_INTERACTION_DISTANCE = 16;
     private static final double INTERACTION_DISTANCE = 20;
@@ -53,7 +52,8 @@ public class GamePanel extends JPanel {
      * Update this version when landmark identities or map geometry change.
      * Known earlier versions can migrate their progress; unknown versions restore only a safe position.
      */
-    private static final String MAP_VERSION = "dku-perimeter-and-rooms-v35";
+    private static final String MAP_VERSION = "dku-registered-model-v36";
+    private static final String MAP_V35 = "dku-perimeter-and-rooms-v35";
     private static final String MAP_V34 = "dku-campus-map-reference-v34";
     private static final Set<String> PREVIOUS_MAP_VERSIONS = Set.of(
             "dku-shapes-npc-v3", "dku-names-pavilion-v4", "dku-waterfront-offset-v5",
@@ -66,7 +66,7 @@ public class GamePanel extends JPanel {
             "dku-cctw-patrol-v24", "dku-bicycle-marker-removed-v25", "dku-gate-markers-v26",
             "dku-west-gate-crossing-v27", "dku-undergraduate-marker-merged-v28",
             "dku-benches-removed-v29", "dku-observatory-v30", "dku-bicycles-removed-v31",
-            "dku-service-employee-markers-merged-v32", "dku-tennis-courts-marker-v33", MAP_V34
+            "dku-service-employee-markers-merged-v32", "dku-tennis-courts-marker-v33", MAP_V34, MAP_V35
     );
 
     private final CampusWorld world;
@@ -103,7 +103,8 @@ public class GamePanel extends JPanel {
 
     private final Timer timer;
     private final BufferedImage mapImage;
-    private final BufferedImage mapForegroundImage;
+    private final java.util.EnumMap<CampusDepthMode,BufferedImage> mapForeground =
+            new java.util.EnumMap<>(CampusDepthMode.class);
 
     private Runnable fullscreenAction = () -> {
     };
@@ -126,6 +127,7 @@ public class GamePanel extends JPanel {
     private boolean chatOpen;
     private boolean night;
     private boolean debug;
+    private final MapCalibrationTool calibration = new MapCalibrationTool();
     private boolean help = true;
     private boolean photoMode;
     private boolean musicErrorShown;
@@ -185,7 +187,7 @@ public class GamePanel extends JPanel {
 
         /*
          * Position the chat sidebar on the left using absolute layout.
-         * Keep the camera centered on the entire game canvas.
+         * Outdoor camera framing uses the clear space beside the sidebar.
          */
         setLayout(null);
 
@@ -315,16 +317,19 @@ public class GamePanel extends JPanel {
             @Override
             public void mouseClicked(MouseEvent event) {
                 if (event.getButton() == MouseEvent.BUTTON1 && canUseMap()) {
-                    companion.mapClick(companionMapPlaceAt(event.getX(), event.getY()));
+                    if (orbitMapHit(event.getX(), event.getY())) {
+                        companion.beginAndReturn(companion.targets.get(CampusTargets.SPACE));
+                    } else companion.mapClick(companionMapPlaceAt(event.getX(), event.getY()));
                 }
             }
 
             @Override
             public void mouseMoved(MouseEvent event) {
-                CampusWorld.Place place = canUseMap() ? companionMapPlaceAt(event.getX(), event.getY()) : null;
+                boolean orbit = canUseMap() && orbitMapHit(event.getX(), event.getY());
+                CampusWorld.Place place = canUseMap() && !orbit ? companionMapPlaceAt(event.getX(), event.getY()) : null;
+                setCursor(Cursor.getPredefinedCursor(orbit || place != null ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
                 if (hoveredMapPlace != place) {
                     hoveredMapPlace = place;
-                    setCursor(Cursor.getPredefinedCursor(place == null ? Cursor.DEFAULT_CURSOR : Cursor.HAND_CURSOR));
                     repaint();
                 }
             }
@@ -337,8 +342,12 @@ public class GamePanel extends JPanel {
         addMouseListener(mapMouse);
         addMouseMotionListener(mapMouse);
 
-        mapImage = createMapImage(false);
-        mapForegroundImage = createMapImage(true);
+        mapImage = createMapImage(false,CampusDepthMode.FLAT);
+        // Build the small shared map rasters with the scene. F8 can then switch the
+        // minimap and full map together without rasterizing the entire campus on a keypress.
+        for (CampusDepthMode mode : CampusDepthMode.values()) {
+            mapForeground.put(mode,createMapImage(true,mode));
+        }
         placeInfoPanel.setLocationIllustration(this::locationIllustration);
 
         companion = new CampusCompanion(this, world, content, savePath, role);
@@ -366,6 +375,7 @@ public class GamePanel extends JPanel {
                 place -> companion.addPlan(informationTarget(place)),
                 place -> { var target = informationTarget(place); return target != null && companion.isFavorite(target.id()); });
         loadGame();
+        orbitPortal.settleAt(player.x, player.y);
         music.setNight(night);
         updateMusicButton();
 
@@ -581,6 +591,7 @@ public class GamePanel extends JPanel {
         world.resetNPCs();
         world.resetCats();
         setupPlayer();
+        orbitPortal.settleAt(player.x, player.y);
         world.resetExploration();
         closeCatInteraction();
         chatSidebar.setVisible(false);
@@ -853,6 +864,12 @@ public class GamePanel extends JPanel {
         }
 
         if (input.take(KeyEvent.VK_F4)) toggleCompanionDebug();
+        if (input.take(KeyEvent.VK_F7) && companionDeveloper()) showToast(calibration.next(), 5);
+        if (input.take(KeyEvent.VK_F8) && !mapOpen && dialog == null) {
+            companion.journal.depthMode = companion.journal.depthMode.next();
+            if (!companion.journal.readOnly) companion.changed();
+            showToast("建筑投影 · " + companion.journal.depthMode, 2.5);
+        }
         if (input.take(KeyEvent.VK_F3)) {
             debug = !debug;
         }
@@ -1093,10 +1110,11 @@ public class GamePanel extends JPanel {
         if (discovered != null) return discovered;
         var bounds = fullMapBounds();
         if (!bounds.contains(x,y)) return null;
-        return world.places.stream().filter(p -> Point2D.distance(x,y,bounds.x + p.x*bounds.width/CampusWorld.WIDTH,
-                bounds.y+p.y*bounds.height/CampusWorld.HEIGHT) < 15)
-                .min(Comparator.comparingDouble(p -> Point2D.distanceSq(x,y,
-                        bounds.x+p.x*bounds.width/CampusWorld.WIDTH,bounds.y+p.y*bounds.height/CampusWorld.HEIGHT))).orElse(null);
+        var projection = CampusProjection.map(bounds.x, bounds.y, bounds.width, bounds.height);
+        var point = projection.world(x, y);
+        double radius = 15 / projection.scale();
+        return world.places.stream().filter(p -> point.distanceSq(p.x, p.y) < radius * radius)
+                .min(Comparator.comparingDouble(p -> point.distanceSq(p.x, p.y))).orElse(null);
     }
 
     private CampusTargets.Target informationTarget(CampusWorld.Place place) {
@@ -1168,7 +1186,7 @@ public class GamePanel extends JPanel {
         var building = room.entry.building();
         String name = building.name;
         if (name.equals("Faculty Residence Quad")) {
-            name += building.shape.getBounds2D().getMinX() < 180 ? " · 西侧组团" : " · 北翼";
+            name += building.legacyShape.getBounds2D().getMinX() < 180 ? " · 西侧组团" : " · 北翼";
         }
         return "室内 · " + name;
     }
@@ -1510,10 +1528,15 @@ public class GamePanel extends JPanel {
         setupGraphics(g);
 
         if (interior != null) {
-            interior.draw(g, getWidth(), getHeight(), routedRendering ?
+            int left = chatOpen && chatSidebar.isVisible() ? chatSidebar.getX() + chatSidebar.getWidth() : 0;
+            int roomWidth = Math.max(1, getWidth() - left);
+            if (left > 0) BuildingInterior.drawBackdrop(g,left,getHeight());
+            Graphics2D roomView = (Graphics2D)g.create(left,0,roomWidth,getHeight());
+            interior.draw(roomView, roomWidth, getHeight(), routedRendering ?
                     companion.leg(CampusTargets.sceneId(interior.entry.building())) : null,
                     companion.journal.reduceMotion ? 0 : (float)(time*1.4), seated, companionDebug,
                     true, automaticDoors::openness);
+            roomView.dispose();
             if (mapOpen) drawFullMap(g);
             else if (!photoMode) {
                 drawInteriorHud(g);
@@ -1562,28 +1585,23 @@ public class GamePanel extends JPanel {
         );
     }
 
-    private Rectangle2D currentView(double scale) {
-        double width = getWidth() / scale;
-        double height = getHeight() / scale;
+    CampusProjection outdoorCamera() {
+        int left = chatOpen ? chatSidebar.getX() + chatSidebar.getWidth() : 0;
+        int right = photoMode ? 0 : MINIMAP_MARGIN + MINIMAP_WIDTH;
+        return CampusProjection.campus(player.x, player.y, zoom, getWidth(), getHeight(), left, right);
+    }
 
-        // Opening composition looks north from the South Gate promenade.
-        // The offset eases out as the player leaves the starting area.
-        double distance = Point2D.distance(player.x, player.y, Player.SPAWN_X, Player.SPAWN_Y);
-        double t = Math.max(0, 1 - distance / 112.0);
-        double weight = t * t * (3 - 2 * t);
-        double lead = Math.min(68, height * .435) * weight;
-        return new Rectangle2D.Double(player.x - width / 2,
-                player.y - lead - height / 2, width, height);
+    private Rectangle2D cameraView(CampusProjection camera) {
+        return camera.view(new Rectangle(0, 0, getWidth(), getHeight()));
     }
 
     private void drawWorld(Graphics2D screen) {
-        double scale = BASE_SCALE * zoom;
-        Rectangle2D view = currentView(scale);
-
+        CampusProjection camera = outdoorCamera();
+        double scale = camera.scale();
+        Rectangle2D view = cameraView(camera);
         Graphics2D g = (Graphics2D) screen.create();
-
-        g.scale(scale, scale);
-        g.translate(-view.getMinX(), -view.getMinY());
+        camera.apply(g);
+        double sceneTime = companion.journal.reduceMotion ? 0 : time;
 
         g.clip(new Rectangle2D.Double(
                 0,
@@ -1593,21 +1611,17 @@ public class GamePanel extends JPanel {
         ));
 
         Point2D focus = new Point2D.Double(player.x, player.y);
-        world.drawTerrain(g, view, time, focus, scale);
+        world.drawTerrain(g, view, sceneTime, focus, scale);
         world.drawResidenceCourtyardColors(g, view);
-        world.drawTreeShadows(g, view, time);
-        world.drawBuildings(g, view, focus, scale, false);
-        world.drawFacilities(g, view, time, scale);
+        world.drawTreeShadows(g, view, sceneTime);
+        world.drawBuildings(g, view, focus, scale, false, companion.journal.depthMode, night);
+        world.drawFacilities(g, view, sceneTime, scale);
         for (CampusDoors.Door door : world.doors) {
             if (view.intersects(door.x() - 6, door.y() - 6, 12, 12)) door.draw(g, false, automaticDoors.openness(door));
         }
 
-        if (night) {
-            world.drawNight(g, view, time);
-        }
-
         if (routedRendering && (!photoMode || companionDebug)) {
-            companion.drawPath(g,CampusTargets.OUTSIDE,.54,(float)(time*1.4));
+            companion.drawPath(g,CampusTargets.OUTSIDE,.54,(float)(sceneTime*1.4));
             for (String id : List.of(CampusTargets.TOWER,CampusTargets.LAKE)) {
                 var location = companion.targets.get(id);
                 if (location == null) continue;
@@ -1617,8 +1631,10 @@ public class GamePanel extends JPanel {
                 g.draw(new Ellipse2D.Double(point.x()-2.5,point.y()-2.5,5,5));
             }
         }
-        orbitPortal.draw(g, view, time);
-        world.drawCharacters(g, view, player, time);
+        orbitPortal.draw(g, view, sceneTime, night);
+        world.drawCharacters(g, view, player, sceneTime);
+        if (night) world.drawNight(g, view, sceneTime);
+        if (companionDeveloper()) calibration.draw(g,world,view);
         if (routedRendering && !Player.NAME.equals(player.name())) player.drawName(g);
 
         if (companionDebug && routedRendering) {
@@ -1637,7 +1653,19 @@ public class GamePanel extends JPanel {
         if ((debug || companionDebug) && routedRendering) {
             world.drawCollision(g, view);
 
+            g.setStroke(new BasicStroke(.28f));
+            g.setColor(new Color(225,172,90));
+            g.draw(OrbitPortal.threshold());
+            for (var door : outsideDoors) {
+                if (view.contains(door.door().x(), door.door().y())) {
+                    var position = door.door();
+                    g.draw(new java.awt.geom.Line2D.Double(position.x() - 3 * position.side().dy,
+                            position.y() + 3 * position.side().dx, position.x() + 3 * position.side().dy,
+                            position.y() - 3 * position.side().dx));
+                }
+            }
             g.setColor(Color.CYAN);
+            g.fill(new Ellipse2D.Double(player.x - .35, player.y - .35, .7, .7));
 
             g.draw(new Rectangle2D.Double(
                     player.x - Player.RADIUS,
@@ -1662,7 +1690,7 @@ public class GamePanel extends JPanel {
         g.drawString("DKU Online", 35, 48);
         g.setFont(CampusTheme.font(Font.BOLD, 12));
         g.setColor(CampusTheme.GREEN);
-        g.drawString("校园植物手记", 36, 67);
+        g.drawString("走进昆杜的一天", 36, 67);
         g.setFont(CampusTheme.font(Font.PLAIN, 11));
         g.setColor(CampusTheme.QUIET);
         g.drawString(String.format(Locale.ROOT, "地点 %d / %d  ·  探索 %.1f%%",
@@ -1706,7 +1734,7 @@ public class GamePanel extends JPanel {
                             "Map=(%.1f, %.1f) Scale=%.2f NPC=%d",
                             player.x,
                             player.y,
-                            BASE_SCALE * zoom,
+                            outdoorCamera().scale(),
                             world.npcs.size()
                     ),
                     25,
@@ -1718,10 +1746,9 @@ public class GamePanel extends JPanel {
     private void drawInteractionHints(Graphics2D g) {
         InteractionTarget nearby = nearestInteraction();
         if (nearby == null) return;
-        double scale = BASE_SCALE * zoom;
-        Rectangle2D view = currentView(scale);
-        int anchorX = (int) Math.round((nearby.x() - view.getMinX()) * scale);
-        int anchorY = (int) Math.round((nearby.y() - view.getMinY()) * scale);
+        Point2D anchor = outdoorCamera().pixel(nearby.x(), nearby.y());
+        int anchorX = (int) Math.round(anchor.getX());
+        int anchorY = (int) Math.round(anchor.getY());
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         int width = Math.min(getWidth()-40, g.getFontMetrics().stringWidth(nearby.hint())+53);
         boolean atPlayer = nearby.x() == player.x && nearby.y() == player.y;
@@ -1742,13 +1769,13 @@ public class GamePanel extends JPanel {
     }
 
     private void drawDoorSigns(Graphics2D g) {
-        double scale = BASE_SCALE * zoom;
-        Rectangle2D view = currentView(scale);
+        CampusProjection camera = outdoorCamera();
         CampusDoors.Door ready = automaticDoors.nearest();
         for (CampusDoors.Door door : world.doors) {
             if (Math.hypot(door.x() - player.x, door.y() - player.y) > 30) continue;
-            int x = (int) Math.round((door.x() - view.getMinX()) * scale);
-            int y = (int) Math.round((door.y() - view.getMinY()) * scale);
+            Point2D threshold = camera.pixel(door.x(), door.y());
+            int x = (int) Math.round(threshold.getX());
+            int y = (int) Math.round(threshold.getY());
             if (x < 0 || x >= getWidth() || y < 0 || y >= getHeight()) continue;
             String text = door == ready ? door.label() + " · 走过门槛进入" : door.label();
             g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
@@ -1797,7 +1824,11 @@ public class GamePanel extends JPanel {
     private void drawHelp(Graphics2D g) {
         String primary = chatOpen ? "Choose a reply  ·  Esc close"
                 : "WASD move  ·  Q interact  ·  Walk through doors  ·  Tab map  ·  R resources  ·  F2 postcard";
-        String secondary = "Shift run  ·  Wheel zoom  ·  N night  ·  H hide  ·  F6 菜单焦点"+(companionDeveloper()?"  ·  F4 navigation debug":"");
+        String secondary = "Shift run  ·  Wheel zoom  ·  N night  ·  H hide  ·  F6 菜单焦点  ·  F8 建筑投影"+(companionDeveloper()?"  ·  F4 navigation debug":"");
+        if (!chatOpen && getWidth() < 1200) {
+            primary = "WASD 移动  ·  Q 互动  ·  Tab 地图  ·  R 资源";
+            secondary = "Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  H 帮助";
+        }
         int y = getHeight() - 67;
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         int width = Math.max(g.getFontMetrics().stringWidth(primary),
@@ -1852,7 +1883,7 @@ public class GamePanel extends JPanel {
         g.translate(-x, -y);
         g.drawImage(mapImage, 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
         world.drawResidenceCourtyardColors(g, new Rectangle2D.Double(x, y, width, height));
-        g.drawImage(mapForegroundImage, 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
+        g.drawImage(mapForeground(), 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
         g.setTransform(screen);
 
         int markerX = (int) Math.round((place.x - x) * scale);
@@ -1875,7 +1906,11 @@ public class GamePanel extends JPanel {
         return chart;
     }
 
-    private BufferedImage createMapImage(boolean foreground) {
+    private BufferedImage mapForeground() {
+        return mapForeground.get(companion.journal.depthMode);
+    }
+
+    private BufferedImage createMapImage(boolean foreground, CampusDepthMode mode) {
         int height = (int) Math.round(MAP_RASTER_WIDTH * CampusWorld.HEIGHT / (double) CampusWorld.WIDTH);
         BufferedImage image = new BufferedImage(MAP_RASTER_WIDTH, height,
                 foreground ? BufferedImage.TYPE_INT_ARGB_PRE : BufferedImage.TYPE_USHORT_565_RGB);
@@ -1892,7 +1927,7 @@ public class GamePanel extends JPanel {
         );
 
         if (foreground) {
-            world.drawBuildings(g, all);
+            world.drawBuildings(g, all, null, 1, true, mode, false);
             world.drawFacilities(g, all);
         } else {
             world.drawTerrain(g, all, 0);
@@ -1948,12 +1983,9 @@ public class GamePanel extends JPanel {
         Graphics2D g = (Graphics2D) graphics.create();
 
         g.clipRect(x, y, width, height);
-        g.translate(x, y);
-
-        double sx = width / (double) CampusWorld.WIDTH;
-        double sy = height / (double) CampusWorld.HEIGHT;
-
-        g.scale(sx, sy);
+        CampusProjection projection = CampusProjection.map(x, y, width, height);
+        double sx = projection.scale();
+        projection.apply(g);
         g.drawImage(mapImage, 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
 
         Rectangle2D all = new Rectangle2D.Double(
@@ -1964,14 +1996,21 @@ public class GamePanel extends JPanel {
         );
 
         world.drawResidenceCourtyardColors(g, all);
-        g.drawImage(mapForegroundImage, 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
+        g.drawImage(mapForeground(), 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
         world.drawFog(g, all, true);
+        if (full && companionDeveloper()) calibration.draw(g,world,all);
         if (full) {
             if (mapRouteStudy) CampusMapDetails.drawRouteStudy(g, sx);
             CampusMapDetails.drawFacilities(g, sx);
             CampusPerimeter.drawMapLabels(g, sx);
         }
         drawClubMapPins(g, sx, full);
+        if (!full) {
+            g.setColor(new Color(69, 58, 105));
+            g.fill(new Ellipse2D.Double(OrbitPortal.X - 2.5 / sx, OrbitPortal.Y - 2.5 / sx, 5 / sx, 5 / sx));
+            g.setColor(new Color(248, 208, 129));
+            g.fill(new Ellipse2D.Double(OrbitPortal.X - 1 / sx, OrbitPortal.Y - 1 / sx, 2 / sx, 2 / sx));
+        }
 
         for (CampusWorld.Place place : world.places) {
             if (full || !place.discovered) {
@@ -1994,7 +2033,7 @@ public class GamePanel extends JPanel {
         g.setStroke(new BasicStroke((float) (1.0 / sx)));
 
         if (interior == null) {
-            g.draw(currentView(BASE_SCALE * zoom));
+            g.draw(cameraView(outdoorCamera()));
             companion.drawPath(g,CampusTargets.OUTSIDE, (full ? 2.05 : 1.1)/sx, (float)time);
         }
         for (var favorite : companion.journal.favorites.values()) {
@@ -2171,8 +2210,17 @@ public class GamePanel extends JPanel {
         }
 
         // Keep the player's blue position marker above the discovered-place badges.
-        double playerX = player.x * width / CampusWorld.WIDTH;
-        double playerY = player.y * height / CampusWorld.HEIGHT;
+        var projection = CampusProjection.map(0, 0, width, height);
+        Point2D worldPin = projection.pixel(OrbitPortal.X, OrbitPortal.Y);
+        Point2D badge = orbitMapBadge(projection);
+        g.setColor(new Color(70, 56, 98));
+        g.draw(new java.awt.geom.Line2D.Double(worldPin, badge));
+        g.fill(new Ellipse2D.Double(worldPin.getX() - 2, worldPin.getY() - 2, 4, 4));
+        g.fill(new Ellipse2D.Double(badge.getX() - 6, badge.getY() - 6, 12, 12));
+        g.setColor(new Color(248, 207, 128));
+        g.draw(new Ellipse2D.Double(badge.getX() - 7, badge.getY() - 2.5, 14, 5));
+        Point2D playerPin = projection.pixel(player.x, player.y);
+        double playerX = playerPin.getX(), playerY = playerPin.getY();
         g.setColor(new Color(10, 40, 68));
         g.fill(new Ellipse2D.Double(playerX - 8, playerY - 8, 16, 16));
         g.setColor(new Color(113, 235, 255));
@@ -2180,18 +2228,32 @@ public class GamePanel extends JPanel {
         g.dispose();
     }
 
+    private static Point2D orbitMapBadge(CampusProjection projection) {
+        Point2D foot = projection.pixel(OrbitPortal.X, OrbitPortal.Y);
+        // An offset badge keeps both the gate and the adjacent orbital threshold selectable.
+        return new Point2D.Double(foot.getX() + 19, foot.getY() - 12);
+    }
+
+    boolean orbitMapHit(int x, int y) {
+        Rectangle b = fullMapBounds();
+        return b.contains(x, y) && orbitMapBadge(CampusProjection.map(b.x, b.y, b.width, b.height)).distance(x, y) <= 9;
+    }
+
     private List<MapPlaceLabel> layoutMapLabels(Graphics2D g, int width, int height) {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, width >= 1200 ? 11 : width >= 900 ? 10 : 8));
         FontMetrics metrics = g.getFontMetrics();
         List<CampusWorld.Place> discovered = world.places.stream().filter(place -> place.discovered)
                 .toList();
+        var projection = CampusProjection.map(0, 0, width, height);
         List<Rectangle2D> occupied = new ArrayList<>();
         for (CampusWorld.Place place : discovered) {
-            occupied.add(new Rectangle2D.Double(place.x * width / CampusWorld.WIDTH - 8,
-                    place.y * height / CampusWorld.HEIGHT - 8, 16, 16));
+            var pin = projection.pixel(place.x, place.y);
+            occupied.add(new Rectangle2D.Double(pin.x - 8, pin.y - 8, 16, 16));
         }
-        occupied.add(new Rectangle2D.Double(player.x * width / CampusWorld.WIDTH - 9,
-                player.y * height / CampusWorld.HEIGHT - 9, 18, 18));
+        Point2D badge = orbitMapBadge(projection);
+        occupied.add(new Rectangle2D.Double(badge.getX() - 8, badge.getY() - 8, 16, 16));
+        var playerPin = projection.pixel(player.x, player.y);
+        occupied.add(new Rectangle2D.Double(playerPin.x - 9, playerPin.y - 9, 18, 18));
 
         List<MapPlaceLabel> labels = new ArrayList<>();
         for (CampusWorld.Place place : discovered) {
@@ -2221,8 +2283,7 @@ public class GamePanel extends JPanel {
             lines.add(line);
             int labelWidth = lines.stream().mapToInt(metrics::stringWidth).max().orElse(0) + 12;
             int labelHeight = lines.size() * metrics.getHeight() + 8;
-            Point2D marker = new Point2D.Double(place.x * width / CampusWorld.WIDTH,
-                    place.y * height / CampusWorld.HEIGHT);
+            Point2D marker = projection.pixel(place.x, place.y);
             Point2D anchor;
             if (building != null) {
                 Rectangle2D roof = building.shape.getBounds2D();
@@ -2239,8 +2300,7 @@ public class GamePanel extends JPanel {
                     // Use the broad upper roof instead of the narrow wing beside the entrance badge.
                     anchorY = roof.getMinY() + roof.getHeight() * 0.18;
                 }
-                anchor = new Point2D.Double(anchorX * width / CampusWorld.WIDTH,
-                        anchorY * height / CampusWorld.HEIGHT);
+                anchor = projection.pixel(anchorX, anchorY);
             } else {
                 // Landmarks without a building keep their name directly above the actual marker.
                 anchor = new Point2D.Double(marker.getX(), marker.getY() - 14 - labelHeight / 2.0);
@@ -2344,13 +2404,13 @@ public class GamePanel extends JPanel {
         g.drawRect(x, y, width, height);
         g.setColor(CampusTheme.INK);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
-        String legend = "P Parking   ·   B Bike parking   ·   M Ambulance bay   ·   A Assembly area";
+        String legend = "金环  南门 Space    ·    P 停车场    ·    B 自行车    ·    M 急救车位    ·    A 集合点";
         var destination = companion.currentDestination();
         if (destination != null) legend = "当前导航 · "+destination.title()+"   ｜   青绿色虚线为步行路径";
         g.drawString(mapTravelMessage == null ? legend : mapTravelMessage, x, y + height + 22);
         if (mapRouteStudy && mapTravelMessage == null) {
             g.setColor(CampusTheme.QUIET);
-            g.drawString("Route sketch   ·   red: perimeter   ·   blue: northbound annotation (provisional)",
+            g.drawString("G  模型道路边界与步道",
                     x, y + height + 41);
         }
     }
@@ -2576,11 +2636,14 @@ public class GamePanel extends JPanel {
                     player.y
             );
 
-            // Restore positions only when they are inside campus and clear of obstacles.
-            boolean restoredPosition = !world.blocked(x, y, Player.RADIUS);
-            if (restoredPosition) {
-                player.x = x;
-                player.y = y;
+            // A moved trunk or seat may now cover an old footpoint. Keep the rest of
+            // the profile and restore the nearest clear ground before considering spawn.
+            var requested = new CampusTargets.Point(x, y);
+            var landing = NavigationService.closest(requested, world::blocked, 80);
+            boolean restoredPosition = requested.equals(landing);
+            if (landing != null) {
+                player.x = landing.x();
+                player.y = landing.y();
             }
 
             targetZoom = Math.max(
@@ -2600,7 +2663,7 @@ public class GamePanel extends JPanel {
 
             String savedMapVersion = properties.getProperty("mapVersion", "");
             var version = java.util.regex.Pattern.compile("-v([0-9]{1,6})$").matcher(savedMapVersion);
-            if (version.find() && Integer.parseInt(version.group(1)) > 35) {
+            if (version.find() && Integer.parseInt(version.group(1)) > 36) {
                 futureMapSave = true;
                 showToast("地图进度来自更新版本，旧版将保留原文件。",6);
                 return;
@@ -2624,7 +2687,7 @@ public class GamePanel extends JPanel {
                     ""
             );
 
-            int savedColumns = sameMap ? CampusWorld.COLS : CampusWorld.LEGACY_COLS;
+            int savedColumns = sameMap || MAP_V35.equals(savedMapVersion) ? CampusWorld.COLS : CampusWorld.LEGACY_COLS;
             for (int row = 0; row < CampusWorld.ROWS; row++) {
                 for (int col = 0; col < savedColumns; col++) {
                     int index = row * savedColumns + col;
@@ -2671,7 +2734,7 @@ public class GamePanel extends JPanel {
                         "dku-lakeshore-bridge-v21" -> true;
                 default -> false;
             };
-            boolean hadBasketballCourt = sameMap || MAP_V34.equals(savedMapVersion);
+            boolean hadBasketballCourt = sameMap || MAP_V35.equals(savedMapVersion) || MAP_V34.equals(savedMapVersion);
             boolean hadTennisCourts = hadBasketballCourt || "dku-tennis-courts-marker-v33".equals(savedMapVersion);
             boolean hadMergedBuildingMarkers = hadTennisCourts
                     || "dku-service-employee-markers-merged-v32".equals(savedMapVersion);
@@ -2759,7 +2822,7 @@ public class GamePanel extends JPanel {
             }
 
             if (!restoredPosition) {
-                showToast("Saved position was outside the playable area. Returned to campus.", 5);
+                showToast(landing == null ? "存档位置超出校园，已回到南门。" : "原脚点被占用，已移至附近可行走处。", 5);
             } else {
                 showToast(previousMap
                         ? "Map updated. Exploration progress restored."

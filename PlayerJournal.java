@@ -68,6 +68,7 @@ final class PlayerJournal {
     ZoneId zone = ZoneId.of("Asia/Shanghai");
     int ui = 100;
     boolean reduceMotion;
+    CampusDepthMode depthMode = CampusDepthMode.SUBTLE;
     boolean welcomed;
     String tracking = "";
     String destination = "";
@@ -89,6 +90,7 @@ final class PlayerJournal {
         var p = new Properties();
         put(p,"schemaVersion",SCHEMA); put(p,"role",role); put(p,"zone",zone); put(p,"ui",ui);
         put(p,"reduceMotion",reduceMotion); put(p,"welcomed",welcomed); put(p,"tracking",tracking);
+        put(p,"depthMode",depthMode.name());
         put(p,"stampedClubs",String.join(",",stampedClubs)); put(p,"stampedInterest",stampedInterest);
         put(p,"destination",destination); put(p,"door",door); put(p,"x",x); put(p,"y",y);
         favorites.forEach((id,f) -> put(p,"favorite."+id,f.note));
@@ -129,6 +131,7 @@ final class PlayerJournal {
             if (scale == 100 || scale == 125 || scale == 150) journal.ui = scale;
         });
         journal.reduceMotion = bool(p,"reduceMotion");
+        safe(journal, () -> journal.depthMode = CampusDepthMode.valueOf(p.getProperty("depthMode","SUBTLE")));
         journal.welcomed = bool(p,"welcomed");
         journal.tracking = get(p,"tracking");
         journal.destination = get(p,"destination");

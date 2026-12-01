@@ -10,7 +10,13 @@ import javax.swing.SwingUtilities;
 
 /** South Gate doorway to the bundled orbital Space. Coordinates use campus map units. */
 final class OrbitPortal {
-    static final double X = CampusPerimeter.SOUTH.x(), Y = CampusPerimeter.SOUTH.y() - 8;
+    // The side bay is inside the south fence, east of the through walk.
+    static final double X = CampusPerimeter.SOUTH.x() + 14, Y = CampusPerimeter.SOUTH.y() - 13;
+    private static final double RX = 4.4, RY = 2.3;
+    private static final Shape THRESHOLD = new Ellipse2D.Double(X-RX,Y-RY,2*RX,2*RY);
+    private static final Shape FACE = new Ellipse2D.Double(X-4.1,Y-11.8,8.2,11.9);
+    private static final Color INDIGO = new Color(36, 39, 80);
+    private static final Color GOLD = new Color(245, 205, 131);
     private boolean inside, opening;
     private static HttpServer server;
     private static final int PORT = 4174;
@@ -20,38 +26,61 @@ final class OrbitPortal {
         Map.entry("png","image/png"), Map.entry("json","application/json"), Map.entry("glb","model/gltf-binary"),
         Map.entry("wasm","application/wasm"), Map.entry("txt","text/plain"), Map.entry("md","text/plain"));
 
+    static Shape silhouette() { return FACE; }
+    static Shape threshold() { return THRESHOLD; }
+
+    void settleAt(double x, double y) { inside = THRESHOLD.contains(x, y); }
+
     boolean entered(double x, double y) {
-        double distance = Math.hypot(x-X, y-Y);
-        if (distance > 8) inside = false;
-        if (distance > 4 || inside) return false;
+        // An extra shoe-length outside the rim rearms it. Jitter at the rim cannot relaunch.
+        double dx = (x-X)/(RX+1.7), dy = (y-Y)/(RY+1.7);
+        if (dx*dx + dy*dy > 1) inside = false;
+        if (inside || !THRESHOLD.contains(x,y)) return false;
         inside = true;
         return true;
     }
 
     void draw(Graphics2D screen, Rectangle2D view, double time) {
-        if (!view.intersects(X-18,Y-25,36,30)) return;
+        draw(screen, view, time, false);
+    }
+
+    void draw(Graphics2D screen, Rectangle2D view, double time, boolean night) {
+        if (!view.intersects(X-11,Y-14,24,24)) return;
         Graphics2D g = (Graphics2D) screen.create();
         try {
+            g.setColor(new Color(43, 55, 83, 64));
+            g.fill(new Ellipse2D.Double(X-3,Y-1,13,4.2));
+            if (night) {
+                g.setPaint(new RadialGradientPaint(new Point2D.Double(X,Y), 9,
+                        new float[]{0,.45f,1}, new Color[]{new Color(244,203,139,115),
+                        new Color(143,147,207,72),new Color(101,111,171,0)}));
+                g.fill(new Ellipse2D.Double(X-9,Y-4.5,18,9));
+            }
+            g.setColor(new Color(183,174,142));
+            g.fill(THRESHOLD);
+            g.setColor(INDIGO);
+            g.setStroke(new BasicStroke(.55f));
+            g.draw(THRESHOLD);
+            g.setPaint(new GradientPaint((float)X-3,(float)Y-10,INDIGO,
+                    (float)X+2,(float)Y,new Color(93,105,161)));
+            g.fill(FACE);
+            g.setColor(new Color(186,195,226));
+            g.setStroke(new BasicStroke(.38f));
+            g.draw(FACE);
             g.translate(X,Y);
-            g.setColor(new Color(45,45,90,90));
-            g.fill(new Ellipse2D.Double(-7,-2,14,4));
-            var arch = new Ellipse2D.Double(-5,-14,10,14);
-            g.setPaint(new GradientPaint(0,-14,new Color(38,30,83),0,0,new Color(88,109,174)));
-            g.fill(arch);
-            g.setColor(new Color(188,197,255));
-            g.setStroke(new BasicStroke(.65f));
-            g.draw(arch);
-            g.rotate(-.38,0,-7);
-            g.setColor(new Color(223,192,128));
-            g.draw(new Ellipse2D.Double(-8,-9.5,16,5));
-            double phase = time*.7;
-            g.fill(new Ellipse2D.Double(8*Math.cos(phase)-1,-8+2.5*Math.sin(phase),2,2));
-            g.rotate(.38,0,-7);
-            g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,4));
-            String title = "星球讨论区";
-            int w = g.getFontMetrics().stringWidth(title);
-            g.setColor(new Color(38,30,83)); g.fillRoundRect(-w/2-2,-22,w+4,6,3,3);
-            g.setColor(Color.WHITE); g.drawString(title,-w/2,-17);
+            g.setColor(new Color(240,228,193));
+            for (int i=0; i<8; i++) {
+                double px=2.3*Math.sin(4.7*i), py=-5.9+3.6*Math.cos(2.7*i);
+                g.fill(new Ellipse2D.Double(px,py,.23,.23));
+            }
+            g.setColor(GOLD);
+            g.draw(new Arc2D.Double(-RX,-RY,2*RX,2*RY,185,170,Arc2D.OPEN));
+            g.translate(0,-5.9);
+            g.rotate(-.43);
+            g.draw(new Ellipse2D.Double(-6,-1.6,12,3.2));
+            double phase=time*.65;
+            double px=6*Math.cos(phase), py=1.6*Math.sin(phase);
+            g.fill(new Ellipse2D.Double(px-.55,py-.55,1.1,1.1));
         } finally { g.dispose(); }
     }
 

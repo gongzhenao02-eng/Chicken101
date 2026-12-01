@@ -96,24 +96,31 @@ final class FieldArchitecture {
     }
 
     static void pavilion(Graphics2D g) {
-        box(g, CampusSurfaces.GRANITE, -26, -15, 52, 32);
-        box(g, REVEAL, -22, -6, 44, 21);
-        glass(g, -20, -6, 40, 20, 5.5, true);
-        for (int x : new int[]{-22,-8,8,22}) {
-            box(g, METAL, x - .6, 0, 1.6, 16);
-            box(g, IVORY, x - .6, 0, .48, 16);
+        box(g,CampusSurfaces.GRANITE,-26,-15,52,32);
+        box(g,REVEAL,-20,-7,40,21);
+        glass(g,-18.8,-6,37.6,19.4,6.2,false);
+        // Recess the glass behind the low, wide fascia visible from the west approach.
+        box(g,new Color(65,77,76),-19.1,-5.4,38.2,2.3);
+        box(g,new Color(230,207,163),-19,-3.2,38,.32);
+        for(double x:new double[]{-21,-8,8,20}) {
+            box(g,new Color(98,109,109),x+.35,-3.5,1.05,18.4);
+            box(g,new Color(228,219,191),x-.35,-3.5,.7,18.8);
+            box(g,new Color(151,157,146),x-.75,15,2.3,.62);
         }
-        Shape roof = CampusInk.path(-27,-13,-23,-17,24,-17,27,-14,24,3,-23,3);
-        g.setPaint(new GradientPaint(-10,-18,new Color(0x8a9996),12,3,new Color(0x454f51)));
+        var roof=CampusInk.path(-27,-14,-18,-17,18,-17,27,-14,25,-5.4,-24,-5.4);
+        g.setPaint(new GradientPaint(-17,-17,new Color(156,167,159),14,-5,new Color(101,118,123)));
         g.fill(roof);
-        Graphics2D seams = (Graphics2D) g.create();
+        Graphics2D seams=(Graphics2D)g.create();
         seams.clip(roof);
-        seams.setStroke(new BasicStroke(.18f));
-        seams.setColor(new Color(205, 216, 206, 125));
-        for (int x = -30; x < 31; x += 3) seams.draw(new Line2D.Double(x, -18, x-3, 4));
+        seams.setStroke(new BasicStroke(.17f));
+        seams.setColor(new Color(211,214,197,120));
+        for (int x=-30;x<31;x+=4) seams.draw(new Line2D.Double(x,-18,x-1.7,-5));
         seams.dispose();
-        box(g, REVEAL, -23, 2.3, 47, 2.2);
-        box(g, METAL, -23, 2.1, 47, .55);
+        g.setColor(new Color(48,64,73));
+        g.fill(CampusInk.path(-26,-6,26,-6,22,-2.6,-22,-2.6));
+        box(g,new Color(225,219,194),-26,-6.3,52,.55);
+        box(g,new Color(116,132,133),-26,-5.75,52,.55);
+        box(g,IVORY,-22,15.8,44,.75);
     }
 
     private static void stone(Graphics2D g, double x, double y, double w, double h) {

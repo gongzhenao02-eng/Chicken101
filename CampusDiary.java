@@ -339,6 +339,10 @@ final class CampusDiary {
         var scale=new JComboBox<>(new Integer[]{100,125,150});
         scale.setSelectedItem(journal.ui);
         formField(body,"界面字号缩放 (%)",scale);
+        var projection = new JComboBox<>(CampusDepthMode.values());
+        projection.setName("campus-depth-mode");
+        projection.setSelectedItem(journal.depthMode);
+        formField(body,"建筑投影 (F8)",projection);
         var reduce=new JCheckBox("减少动态效果",journal.reduceMotion);
         reduce.setOpaque(false);
         formField(body,"动画",reduce);
@@ -348,6 +352,7 @@ final class CampusDiary {
             journal.zone=ZoneId.of((String)zones.getSelectedItem());
             journal.plans.replaceAll((id,plan)->plan.rezone(journal.zone));
             journal.ui=(Integer)scale.getSelectedItem(); journal.reduceMotion=reduce.isSelected();
+            journal.depthMode=(CampusDepthMode)projection.getSelectedItem();
             companion.view.scale(journal.ui); companion.changed(); show(3);
         }));
         body.add(CompanionView.button("清空个人数据",() -> companion.openView("清空个人数据",CompanionView.text(

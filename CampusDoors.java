@@ -4,9 +4,11 @@ import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Line2D;
+import java.awt.geom.PathIterator;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Entrances indexed by campus building, with a clear approach on both sides. */
@@ -24,12 +26,14 @@ final class CampusDoors {
         }
     }
 
-    record Door(CampusWorld.Building building, String buildingLabel, Side side, double x, double y) {
+    // The outside threshold follows the model. Plan coordinates belong to the authored interior.
+    record Door(CampusWorld.Building building, String buildingLabel, Side side, double x, double y,
+                double planX, double planY) {
         String label() { return buildingLabel + side.label; }
         double outsideX() { return x + 7 * side.dx; }
         double outsideY() { return y + 7 * side.dy; }
-        double insideX() { return x - 6 * side.dx; }
-        double insideY() { return y - 6 * side.dy; }
+        double insideX() { return planX - 6 * side.dx; }
+        double insideY() { return planY - 6 * side.dy; }
 
         Point2D.Double exitLanding(CampusWorld world) {
             // The permanent approach is clear. Use its side if a moving character is on the center.
@@ -43,7 +47,7 @@ final class CampusDoors {
 
         void draw(Graphics2D graphics, boolean inside, double openness) {
             Graphics2D g = (Graphics2D) graphics.create();
-            g.translate(x, y);
+            g.translate(inside ? planX : x, inside ? planY : y);
             g.transform(new AffineTransform(side.dy, -side.dx, side.dx, side.dy, 0, 0));
             double sign = inside ? -1 : 1;
             g.scale(1, sign);
@@ -72,7 +76,7 @@ final class CampusDoors {
         }
     }
 
-    private record Site(String label, Side side, double x, double y) { }
+    private record Site(String label, Side side, double x, double y, Point2D measuredApproach) { }
 
     private CampusDoors() { }
 
@@ -81,7 +85,7 @@ final class CampusDoors {
         buildings.add(pavilion);
         List<Door> result = new ArrayList<>();
         for (var building : buildings) {
-            for (Site site : sites(building)) result.add(place(world, building, site));
+            for (Site site : sites(building)) result.add(place(world, building, site, result));
         }
         return List.copyOf(result);
     }
@@ -93,11 +97,13 @@ final class CampusDoors {
             case "Conference Center" -> List.of(site("会议中心", Side.WEST, 251, 613),
                     site("会议中心", Side.SOUTH, 467, 850), site("会议中心", Side.NORTH, 305, 577),
                     site("会议中心", Side.EAST, 524, 823));
-            case "Academic Building" -> List.of(site("学术楼", Side.WEST, 682, 711),
-                    site("学术楼", Side.EAST, 765, 614), site("学术楼", Side.NORTH, 675, 545),
+            case "Academic Building" -> List.of(site("学术楼", Side.WEST, 681.5, 711),
+                    site("学术楼", Side.EAST, 770, 614), site("学术楼", Side.NORTH, 675, 545),
                     site("学术楼", Side.SOUTH, 723, 803));
             case "Innovation Building" -> List.of(site("创新楼", Side.SOUTH, 596, 987),
-                    site("创新楼", Side.NORTH, 630, 906), site("创新楼", Side.WEST, 424, 951));
+                    // The north lobby looks down the central walk between the two reflecting pools.
+                    new Site("创新楼", Side.NORTH, 630, 906, ModelCoordinateMapper.point(-148.2, -116.246)),
+                    site("创新楼", Side.WEST, 424, 951));
             case "WHU-DUKE Research Institute" -> List.of(site("武大–杜克研究院", Side.SOUTH, 883, 994),
                     site("武大–杜克研究院", Side.EAST, 977, 938), site("武大–杜克研究院", Side.WEST, 859, 877));
             case "Library" -> List.of(site("图书馆", Side.EAST, 1172, 773),
@@ -106,12 +112,12 @@ final class CampusDoors {
                     site("一期服务楼", Side.NORTH, 763, 266));
             case "Service Building II" -> List.of(site("二期服务楼", Side.SOUTH, 920, 354),
                     site("二期服务楼", Side.WEST, 858, 324));
-            case "Faculty Residence Quad" -> building.shape.getBounds2D().getMinX() < 180
+            case "Faculty Residence Quad" -> building.legacyShape.getBounds2D().getMinX() < 180
                     ? List.of(site("教师公寓西翼", Side.SOUTH, 185, 493), site("教师公寓西翼", Side.NORTH, 177, 411),
                     site("教师公寓东翼", Side.EAST, 280, 435), site("教师公寓东翼", Side.NORTH, 257, 411),
                     site("教师公寓南翼", Side.SOUTH, 253, 493), site("教师公寓南翼", Side.EAST, 276, 481))
                     : List.of(site("教师公寓北翼", Side.NORTH, 216, 378), site("教师公寓北翼", Side.EAST, 243, 392));
-            case "Residence Hall" -> List.of(site("学生公寓", Side.NORTH, 466, 391),
+            case "Residence Hall" -> List.of(site("学生公寓", Side.NORTH, 466, 388),
                     site("学生公寓", Side.SOUTH, 561, 493), site("学生公寓", Side.WEST, 315, 474));
             case "Graduate Student Center" -> List.of(site("研究生中心", Side.SOUTH, 918, 552),
                     site("研究生中心", Side.WEST, 860, 531));
@@ -119,18 +125,17 @@ final class CampusDoors {
                     site("本科生宿舍四院", Side.NORTH, 1099, 257), site("本科生宿舍四院", Side.SOUTH, 1112, 399),
                     site("本科生宿舍四院北翼", Side.WEST, 1013, 279), site("本科生宿舍四院南翼", Side.EAST, 1197, 367));
             case "Undergraduate Student Residence Courtyard II" -> List.of(
-                    site("本科生宿舍二院", Side.NORTH, 1315, 241), site("本科生宿舍二院", Side.SOUTH, 1315, 376),
+                    site("本科生宿舍二院", Side.NORTH, 1315, 241), site("本科生宿舍二院", Side.SOUTH, 1315, 370),
                     site("本科生宿舍二院北翼", Side.WEST, 1240, 263), site("本科生宿舍二院南翼", Side.EAST, 1410, 343));
             case "Undergraduate Student Residence Courtyard III" -> List.of(
                     site("本科生宿舍三院", Side.NORTH, 1087, 421), site("本科生宿舍三院", Side.SOUTH, 1104, 553),
                     site("本科生宿舍三院北翼", Side.WEST, 990, 451), site("本科生宿舍三院南翼", Side.EAST, 1197, 523));
             case "Undergraduate Student Residence Courtyard I" -> List.of(
-                    site("本科生宿舍一院", Side.NORTH, 1318, 409), site("本科生宿舍一院", Side.SOUTH, 1322, 544),
+                    site("本科生宿舍一院", Side.NORTH, 1318, 409), site("本科生宿舍一院", Side.SOUTH, 1322, 538),
                     site("本科生宿舍一院北翼", Side.EAST, 1410, 431), site("本科生宿舍一院南翼", Side.WEST, 1246, 519));
             case "Community Center W" -> List.of(site("社区中心西楼", Side.SOUTH, 1088, 660),
                     site("社区中心西楼", Side.NORTH, 1102, 609), site("社区中心西楼", Side.WEST, 1008, 631));
-            case "Community Center E" -> List.of(site("社区中心东楼", Side.SOUTH,
-                    CampusArchitecture.CCTE_ENTRY_X, CampusArchitecture.CCTE_THRESHOLD_Y),
+            case "Community Center E" -> List.of(site("社区中心东楼", Side.SOUTH, 1254, 661),
                     site("社区中心东楼", Side.NORTH, 1232, 587), site("社区中心东楼", Side.EAST, 1319, 633));
             case "Administration Building" -> List.of(site("行政楼", Side.SOUTH, 1376, 846),
                     site("行政楼", Side.WEST, 1336, 793));
@@ -151,33 +156,65 @@ final class CampusDoors {
     }
 
     private static Site site(String label, Side side, double x, double y) {
-        return new Site(label, side, x, y);
+        return new Site(label, side, x, y, null);
     }
 
-    private static Door place(CampusWorld world, CampusWorld.Building building, Site s) {
-        Side side = s.side;
-        Shape shape = building.shape;
-        for (int i = 0; i <= 32; i++) {
-            int shift = (i % 2 == 0 ? -i : i + 1) / 2;
-            double x = s.x + side.dy * shift, y = s.y - side.dx * shift;
-            for (int j = 0; j <= 32; j++) {
-                double gap = (j % 2 == 0 ? -j : j + 1) / 4.0;
-                double bx = x + side.dx * gap, by = y + side.dy * gap;
-                if (!shape.contains(bx - .4 * side.dx, by - .4 * side.dy)
-                        || shape.contains(bx + .4 * side.dx, by + .4 * side.dy)) continue;
-                Door door = new Door(building, s.label, side, bx, by);
-                if (valid(world, door)) return door;
+    private static Door place(CampusWorld world, CampusWorld.Building building, Site site, List<Door> assigned) {
+        Rectangle2D old = building.legacyShape.getBounds2D(), now = building.shape.getBounds2D();
+        Point2D target = site.measuredApproach != null ? site.measuredApproach : new Point2D.Double(
+                now.getMinX() + (site.x - old.getMinX()) * now.getWidth() / old.getWidth(),
+                now.getMinY() + (site.y - old.getMinY()) * now.getHeight() / old.getHeight());
+        double tx = target.getX(), ty = target.getY();
+        Door initial = new Door(building, site.label, site.side, tx, ty, site.x, site.y);
+        if (building.shape == building.legacyShape && valid(world, initial, assigned)) return initial;
+
+        // Project the old wing's relative location onto the surveyed exterior. Include nearby
+        // points along each edge so a column, tree, or adjoining wing cannot seal the landing.
+        var points = new ArrayList<Point2D.Double>();
+        double x = 0, y = 0, startX = 0, startY = 0;
+        double[] coords = new double[6];
+        for (var path = building.shape.getPathIterator(null, .15); !path.isDone(); path.next()) {
+            int type = path.currentSegment(coords);
+            if (type == PathIterator.SEG_MOVETO) {
+                x = startX = coords[0];
+                y = startY = coords[1];
+                continue;
             }
+            double endX = type == PathIterator.SEG_CLOSE ? startX : coords[0];
+            double endY = type == PathIterator.SEG_CLOSE ? startY : coords[1];
+            double dx = endX - x, dy = endY - y, length = Math.hypot(dx, dy);
+            if (length > .01 && Math.abs(dx * site.side.dx + dy * site.side.dy) < length * .8) {
+                double t = Math.max(0, Math.min(1, ((tx - x) * dx + (ty - y) * dy) / (length * length)));
+                points.add(new Point2D.Double(x + t * dx, y + t * dy));
+                int count = (int)Math.ceil(length / 1.5);
+                for (int i = 0; i < count; i++) {
+                    double fraction = (i + .5) / count;
+                    points.add(new Point2D.Double(x + fraction * dx, y + fraction * dy));
+                }
+            }
+            x = endX;
+            y = endY;
         }
-        throw new IllegalStateException("No clear threshold near " + s.label + s.side.label);
+        points.sort(Comparator.comparingDouble(point -> point.distanceSq(tx, ty)));
+        for (var point : points) {
+            Door candidate = new Door(building, site.label, site.side, point.x, point.y, site.x, site.y);
+            if (valid(world, candidate, assigned)) return candidate;
+        }
+        throw new IllegalStateException("No clear threshold near " + site.label + site.side.label);
     }
 
-    private static boolean valid(CampusWorld world, Door door) {
+    private static boolean valid(CampusWorld world, Door door, List<Door> assigned) {
         Shape shape = door.building.shape;
-        if (!inside(shape, door.insideX(), door.insideY(), Player.RADIUS + .75)) return false;
         Side side = door.side;
+        double x = door.x, y = door.y;
+        if (!shape.contains(x - .4 * side.dx, y - .4 * side.dy)
+                || shape.contains(x + .4 * side.dx, y + .4 * side.dy)
+                || !inside(shape, x - 6 * side.dx, y - 6 * side.dy, Player.RADIUS + .75)) return false;
+        for (Door other : assigned) {
+            if (Point2D.distanceSq(x, y, other.x, other.y) < 8 * 8) return false;
+        }
         for (int d = 3; d <= 9; d++) {
-            if (world.blocked(door.x + side.dx * d, door.y + side.dy * d, Player.RADIUS)) return false;
+            if (world.blocked(x + side.dx * d, y + side.dy * d, Player.RADIUS)) return false;
         }
         return true;
     }

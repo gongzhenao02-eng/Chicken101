@@ -210,7 +210,7 @@ final class NavigationService implements AutoCloseable {
         return true;
     }
 
-    private static final class Grid {
+    static final class Grid {
         record Node(int index, double distance, double score) { }
         private static final double CLEARANCE = Player.RADIUS + .36;
         private final int cols, rows, step;

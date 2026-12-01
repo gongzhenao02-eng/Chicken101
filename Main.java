@@ -4,6 +4,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
 public class Main {
+    static final String TITLE = "走进昆杜的一天 · DKU Online V3.0";
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             CampusTheme.install();
@@ -12,7 +13,7 @@ public class Main {
     }
 
     private static final class Desktop {
-        private final JFrame frame = new JFrame("DKU Campus Explorer");
+        private final JFrame frame = new JFrame(TITLE);
         private GamePanel game;
 
         void open() {

@@ -72,7 +72,7 @@ public class StartupSmokeTest {
                 JFrame frame = null;
                 for (var candidate : JFrame.getFrames()) {
                     if (candidate instanceof JFrame found && candidate.isShowing()
-                            && found.getTitle().equals("DKU Campus Explorer")) frame = found;
+                            && found.getTitle().equals(Main.TITLE)) frame = found;
                 }
                 if (frame == null) throw new AssertionError("Main did not open a game window");
                 if (!(frame.getContentPane() instanceof LoginPanel login)) throw new AssertionError("Show sign-in first");

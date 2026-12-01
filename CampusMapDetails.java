@@ -26,14 +26,6 @@ final class CampusMapDetails {
     private static final Shape GARDEN_WALK = gardenWalk();
     private static final Shape WEST_ROUNDABOUT = new Ellipse2D.Double(397, 1023, 40, 40);
 
-    // The coloured strokes on the supplied plan are treated as an optional in-game overlay.
-    private static final Shape LOOP_TRACE = route(145,699, 210,671, 187,579, 153,493, 156,430,
-            178,389, 235,369, 810,368, 810,274, 987,227, 1200,201, 1460,190,
-            1693,190, 1721,211, 1721,547);
-    private static final Shape NORTHBOUND_TRACE = route(1320,1045, 1320,1009, 1320,548);
-    private static final Color LOOP_INK = new Color(163, 58, 76);
-    private static final Color GUIDE_INK = new Color(56, 96, 132);
-
     private enum Kind {
         PARKING("P", 0x445968), BICYCLE("B", 0x326f80),
         AMBULANCE_BAY("M", 0xa94c4e), ASSEMBLY("A", 0x597b4b);
@@ -60,8 +52,9 @@ final class CampusMapDetails {
             new Point(Kind.BICYCLE, 1012, 583),
             new Point(Kind.BICYCLE, 1062, 583),
             new Point(Kind.BICYCLE, 1433, 565),
-            new Point(Kind.BICYCLE, 1487, 811),
-            new Point(Kind.BICYCLE, 1698, 827),
+            // Keep the two employee-courtyard pins on the adjacent registered paving.
+            new Point(Kind.BICYCLE, 1484.9, 813.1),
+            new Point(Kind.BICYCLE, 1700.0, 833.7),
             new Point(Kind.BICYCLE, 1657, 510),
             new Point(Kind.AMBULANCE_BAY, 1210, 562),
             new Point(Kind.ASSEMBLY, 302, 513),
@@ -69,7 +62,7 @@ final class CampusMapDetails {
             new Point(Kind.ASSEMBLY, 808, 401),
             new Point(Kind.ASSEMBLY, 1269, 756),
             new Point(Kind.ASSEMBLY, 1515, 511),
-            new Point(Kind.ASSEMBLY, 1701, 926)
+            new Point(Kind.ASSEMBLY, 1703.2, 929.3)
     );
 
     private CampusMapDetails() { }
@@ -179,26 +172,11 @@ final class CampusMapDetails {
     }
 
     static void drawRouteStudy(Graphics2D g, double scale) {
-        g.setStroke(new BasicStroke((float) (4.0 / scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(new Color(253, 246, 225, 170));
-        g.draw(LOOP_TRACE);
-        g.draw(NORTHBOUND_TRACE);
-        float width = (float) (1.8 / scale);
-        g.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
-                10, new float[]{width * 3, width * 2}, 0));
-        g.setColor(LOOP_INK);
-        g.draw(LOOP_TRACE);
-        g.setColor(GUIDE_INK);
-        g.draw(NORTHBOUND_TRACE);
-        double wing = 5.5 / scale;
-        g.fill(CampusInk.path(1320, 548, 1320 - wing, 548 + 2 * wing, 1320 + wing, 548 + 2 * wing));
-    }
-
-    private static Shape route(double... xy) {
-        Path2D path = new Path2D.Double();
-        path.moveTo(xy[0], xy[1]);
-        for (int i = 2; i < xy.length; i += 2) path.lineTo(xy[i], xy[i + 1]);
-        return path;
+        CampusTerrain.drawRouteStudy(g);
+        g.setStroke(new BasicStroke((float)(.85/scale),BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(57,111,126,180));
+        for (var item : CampusGeometryData.grounds())
+            if (item.kind().equals("boardwalk") || item.kind().equals("path")) g.draw(item.shape());
     }
 
     private static Rectangle2D box(double x, double y, double w, double h) {

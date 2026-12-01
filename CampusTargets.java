@@ -10,6 +10,7 @@ import java.util.Map;
 final class CampusTargets {
     static final String OUTSIDE = "campus";
     static final String LIBRARY = "place:library";
+    static final String SPACE = "point:south-gate-space";
     static final String TOWER = "point:tower";
     static final String LAKE = "point:lake";
     static final String SOUTH_GUARD = "npc:south-guard";
@@ -100,6 +101,8 @@ final class CampusTargets {
         for (SchoolResources.Entry entry : SchoolResources.all()) {
             put(new Target("resource:" + entry.id(), Kind.RESOURCE, entry.title(), "", null, entry.keywords()));
         }
+        put(new Target(SPACE, Kind.POINT, "南门星轨 · Space", OUTSIDE,
+                new Point(OrbitPortal.X, OrbitPortal.Y), "Social Space 传送门 星球讨论区"));
         point(TOWER, "地标塔观察点", 1292, 960);
         point(LAKE, "湖边观察点", 617, 793);
         point(CLUBS, "社团代表步道", 1254, 675);
@@ -130,7 +133,13 @@ final class CampusTargets {
     List<Target> locations(SchoolResources.Entry resource) {
         if (resource == null || ONLINE_ONLY.contains(resource.id())) return List.of();
         if (resource.id().equals("it-help")) return List.of(get(IT));
-        return resource.places().stream().map(this::place).filter(java.util.Objects::nonNull).toList();
+        var locations = new ArrayList<Target>();
+        for (String name : resource.places()) {
+            Target place = place(name);
+            if (place != null) locations.add(place);
+        }
+        if (resource.id().equals("transport")) locations.add(get(SPACE));
+        return List.copyOf(locations);
     }
 
     List<Target> search(String query) {
@@ -147,7 +156,7 @@ final class CampusTargets {
 
     static String sceneId(CampusWorld.Building building) {
         return slug(building.name) + (building.name.equals("Faculty Residence Quad")
-                ? building.shape.getBounds2D().getMinX() < 180 ? "-west" : "-north" : "");
+                ? building.legacyShape.getBounds2D().getMinX() < 180 ? "-west" : "-north" : "");
     }
 
     static String doorId(CampusDoors.Door door) {

@@ -30,14 +30,16 @@ public class CampusExpansionTest {
                 check(!world.blocked(x, y, Player.RADIUS), "Open gate: " + gate.name());
             }
         }
-        check(world.blocked(1760, 500, Player.RADIUS), "East perimeter stays closed");
-        check(world.blocked(1810, 750, Player.RADIUS), "Planned land is outside the public play area");
+        int east = CampusWorld.WIDTH;
+        while (east > 0 && !world.isInsideCampus(east, 500)) east--;
+        check(east > 0 && world.blocked(east, 500, Player.RADIUS), "Surveyed east perimeter stays closed");
+        check(world.blocked(east + 40, 500, Player.RADIUS), "Planned land is outside the public play area");
         boolean[] reached = flood(CampusWorld.WIDTH, CampusWorld.HEIGHT, 4,
                 List.of(new Point2D.Double(Player.SPAWN_X, Player.SPAWN_Y)), world::blocked);
         int columns = CampusWorld.WIDTH / 4 + 1;
         for (Point2D p : List.of(new Point2D.Double(1280,128), new Point2D.Double(2052,200),
-                new Point2D.Double(2052,740), new Point2D.Double(1820,1120), new Point2D.Double(500,1200),
-                new Point2D.Double(120,780), new Point2D.Double(66,352))) {
+                new Point2D.Double(2052,740), new Point2D.Double(1840,1178), new Point2D.Double(665,1252),
+                new Point2D.Double(109,704), new Point2D.Double(66,352))) {
             check(reached[(int) (p.getY() / 4) * columns + (int) (p.getX() / 4)], "Walk to street " + p);
         }
     }
@@ -51,7 +53,7 @@ public class CampusExpansionTest {
             if (!checked.add(door.building())) continue;
             BuildingInterior interior = new BuildingInterior(door, world.doors);
             Rectangle2D b = interior.floor.getBounds2D();
-            check(b.getWidth() >= door.building().shape.getBounds2D().getWidth() * 1.39, "Enlarged indoor scale");
+            check(b.getWidth() >= door.building().legacyShape.getBounds2D().getWidth() * 1.39, "Enlarged indoor plan scale");
             check(!interior.rooms.isEmpty(), "Furnished interior: " + door.building().name);
             check(interior.people.size() >= 1 && interior.people.size() <= 2, "One or two indoor NPCs per building");
             for (NPC npc : interior.people) {

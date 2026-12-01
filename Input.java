@@ -30,6 +30,8 @@ public class Input {
                 KeyEvent.VK_F2,
                 KeyEvent.VK_F3,
                 KeyEvent.VK_F4,
+                KeyEvent.VK_F7,
+                KeyEvent.VK_F8,
                 KeyEvent.VK_F11,
                 KeyEvent.VK_ESCAPE,
                 KeyEvent.VK_Q,

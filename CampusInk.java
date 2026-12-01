@@ -20,8 +20,8 @@ final class CampusInk {
     static final Color PAVING = new Color(241, 235, 217);
     static final Color CURB = new Color(168, 183, 172);
     static final Color INK = new Color(65, 96, 101);
-    static final int LIGHT_X = 8;
-    static final int LIGHT_Y = 6;
+    static final int LIGHT_X = 11;
+    static final int LIGHT_Y = 7;
 
     private static final Color SHADOW_OUTER = new Color(52, 85, 102, 20);
     private static final Color SHADOW_INNER = new Color(49, 78, 98, 36);
@@ -121,34 +121,40 @@ final class CampusInk {
     }
 
     static double sway(double x, double y, double time) {
-        return Math.sin(time * .82 + x * .025 + y * .011) * .52;
+        int seed=(int)Math.round(x*7+y*13);
+        return Math.floorMod(seed,13)==0 ? Math.sin(time*.5+x*.025)*.22 : 0;
     }
 
     static void treeShadow(Graphics2D g, double x, double y, double motion) {
         Graphics2D shadow = (Graphics2D) g.create();
         shadow.setColor(new Color(62,77,69,74));
         shadow.setStroke(new BasicStroke(.54f));
-        shadow.draw(new Line2D.Double(x,y+.7,x+6.8+motion,y+6));
-        shadow.translate(x + 5.8 + motion, y + 3.4);
-        shadow.scale(8.8, 5.2);
+        shadow.draw(new Line2D.Double(x,y+.7,x+11.8+motion,y+7.0));
+        shadow.translate(x + 10.4 + motion, y + 6.1);
+        shadow.rotate(.31);
+        shadow.scale(12.7, 4.2);
         shadow.setPaint(TREE_SHADE);
         shadow.fill(new Ellipse2D.Double(-1, -1, 2, 2));
         shadow.dispose();
     }
 
     static void tree(Graphics2D g, double motion, double x, double y) {
+        g.setColor(new Color(53,70,62,118));
+        g.fill(new Ellipse2D.Double(-1.6,.1,3.8,1.3));
         g.setColor(new Color(106, 92, 72));
         g.fill(TRUNK);
         g.setColor(new Color(231,228,204));
         g.fill(new Rectangle2D.Double(-.67,-1.8,1.35,2.8));
-        int variety = Math.floorMod((int)Math.round(x*19+y*31), CROWNS.length);
-        AffineTransform transform = AffineTransform.getTranslateInstance(motion-7,-12);
+        long specimen=Double.doubleToLongBits(Math.rint(x*2)/2+Math.rint(y*3)*1747);
+        int variety=Math.floorMod(Long.hashCode(specimen^(specimen>>>23))*0x45d9f3b >>> 15,CROWNS.length);
+        AffineTransform transform=crownTransform(x,y,motion);
+        transform.translate(-7,-12);
         transform.scale(1.0/8,1.0/8);
         g.drawImage(CROWNS[variety],transform,null);
     }
 
     private static BufferedImage[] paintedCrowns() {
-        BufferedImage[] crowns = new BufferedImage[8];
+        BufferedImage[] crowns = new BufferedImage[12];
         for (int k=0; k<crowns.length;k++) {
             BufferedImage crown = new BufferedImage(112,104,BufferedImage.TYPE_INT_ARGB_PRE);
             Graphics2D g = crown.createGraphics();
@@ -156,8 +162,10 @@ final class CampusInk {
             g.scale(8,8);
             g.translate(7,12);
             g.clip(CANOPY);
-            Color shade = k<5 ? new Color(0x415e52) : new Color(0x7d7052);
-            Color light = k<5 ? new Color(0x9caf76) : new Color(0xd3b16f);
+            Color shade = k<8 ? new Color(k%3==0 ? 0x345746 : k%3==1 ? 0x475d46 : 0x405f50)
+                    : new Color(k%2==0 ? 0x75664c : 0x596346);
+            Color light = k<8 ? new Color(k%3==0 ? 0x94aa75 : k%3==1 ? 0xa9b783 : 0x89a878)
+                    : new Color(k%2==0 ? 0xc39c66 : 0xaeb177);
             g.setPaint(new GradientPaint(-4,-11,light,4,-1,shade));
             g.fill(CANOPY);
             Random rng = new Random(7793+k);
@@ -170,6 +178,14 @@ final class CampusInk {
                 g.setColor(mix(shade,light,sun));
                 g.fill(new Ellipse2D.Double(x-.09,y-.10,size*1.04,size*.69));
             }
+            // A few translucent openings keep mature crowns from reading as
+            // identical solid blobs while preserving a dense campus canopy.
+            g.setComposite(java.awt.AlphaComposite.Clear);
+            for (int j=0;j<7;j++) {
+                double x=rng.nextDouble()*8-4,y=rng.nextDouble()*6-9;
+                g.fill(new Ellipse2D.Double(x,y,.25+rng.nextDouble()*.45,.18+rng.nextDouble()*.32));
+            }
+            g.setComposite(java.awt.AlphaComposite.SrcOver);
             // Broken twig lines and separate sunlit leaves read at walking scale.
             g.setStroke(new BasicStroke(.10f));
             g.setColor(new Color(70,76,62,113));
@@ -189,8 +205,17 @@ final class CampusInk {
         return crowns;
     }
 
+    private static AffineTransform crownTransform(double x,double y,double motion) {
+        int form=Math.floorMod((int)Math.round(x*.65+y*1.33),4);
+        var at=AffineTransform.getTranslateInstance(motion,0);
+        at.scale(form==0 ? .80 : form==1 ? 1.14 : 1, form==0 ? 1.18 : form==2 ? .86 : 1);
+        return at;
+    }
+
     static Shape canopyAt(double x, double y, double motion) {
-        return AffineTransform.getTranslateInstance(x + motion, y).createTransformedShape(CANOPY);
+        AffineTransform at=AffineTransform.getTranslateInstance(x,y);
+        at.concatenate(crownTransform(x,y,motion));
+        return at.createTransformedShape(CANOPY);
     }
 
     static Shape trunkAt(double x, double y) {

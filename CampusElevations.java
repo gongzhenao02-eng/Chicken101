@@ -4,7 +4,7 @@ import java.awt.geom.*;
 /** Painted elevations for the second campus survey, clipped by the caller to each actual footprint. */
 final class CampusElevations {
     private static final Color CHALK = new Color(0xe8e5da), RECESS = new Color(0x435861);
-    private static final Color METAL = new Color(0x909d9c), RED = new Color(0xa94a43);
+    private static final Color METAL = new Color(0x909d9c);
 
     private CampusElevations() {}
 
@@ -41,7 +41,7 @@ final class CampusElevations {
         FieldArchitecture.box(g,CHALK,left+width,y-1,2.2,31);
     }
 
-    static void housing(Graphics2D g,double w,double h, boolean redLobby) {
+    static void housing(Graphics2D g,double w,double h) {
         FieldArchitecture.box(g,CampusSurfaces.LIMESTONE,0,0,w,h);
         // Separate inset window boxes, each with a deep sill and a reflected upper pane.
         for(double y=3;y<h-3;y+=11.8) {
@@ -52,14 +52,6 @@ final class CampusElevations {
                 FieldArchitecture.box(g,new Color(0x95adb0),x+1.05,y+1.25,5.65,2.9);
                 FieldArchitecture.box(g,METAL,x+4,y+.75,.33,4.3);
             }
-        }
-        if(redLobby) {
-            // An interpretation of the photographed G/H motif, not a letter-to-quad assignment.
-            double x=w*.72, y=h-32;
-            FieldArchitecture.box(g,new Color(0x793f40),x+1,y+2,23,30);
-            FieldArchitecture.box(g,RED,x,y,23,29);
-            FieldArchitecture.glass(g,x+2.2,y+2.4,18.5,23,4.4,false);
-            FieldArchitecture.box(g,new Color(0xdc7864),x,y,23,.7);
         }
     }
 

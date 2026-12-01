@@ -48,6 +48,8 @@ public class BuildingEntranceTest {
 
     private static void verifyApproaches(CampusWorld world) {
         var labels = new HashSet<String>();
+        check(world.doors.size() == 72 && world.doors.stream().map(d -> CampusTargets.sceneId(d.building()))
+                .distinct().count() == 24, "Preserve all published entrances and interior scene keys");
         int step = 3;
         int columns = CampusWorld.WIDTH / step + 1, rows = CampusWorld.HEIGHT / step + 1;
         boolean[] visited = new boolean[columns * rows];
@@ -78,6 +80,10 @@ public class BuildingEntranceTest {
         }
         for (var door : world.doors) {
             check(labels.add(door.label()) && door.label().matches(".+[东南西北]门"), "Door label: " + door.label());
+            int normalX = door.side().dx, normalY = door.side().dy;
+            check(door.building().shape.contains(door.x() - normalX * .4, door.y() - normalY * .4)
+                    && !door.building().shape.contains(door.x() + normalX * .4, door.y() + normalY * .4),
+                    "Exterior threshold crosses the actual facade: " + door.label());
             int x = (int) Math.round(door.outsideX() / step), y = (int) Math.round(door.outsideY() / step);
             boolean walkable = false;
             for (int dy = -2; dy <= 2; dy++) {
@@ -162,7 +168,7 @@ public class BuildingEntranceTest {
         var graphics = image.createGraphics();
         graphics.translate(30, 30);
         graphics.scale(4, 4);
-        graphics.translate(-door.x(), -door.y());
+        graphics.translate(-(inside ? door.planX() : door.x()), -(inside ? door.planY() : door.y()));
         door.draw(graphics, inside, openness);
         graphics.dispose();
         return image.getRGB(30, 30);
@@ -197,6 +203,8 @@ public class BuildingEntranceTest {
         outdoor.y = east.outsideY();
         cross(game, east, true);
         var interior = (BuildingInterior) field(game, "interior");
+        check("library-east-1ujcrvu".equals(CampusTargets.doorId(east))
+                && interior.landing(east).distance(242.2, 53.2) < 1e-6, "Restore the published Library east door save");
         var it = interior.people.stream().filter(npc -> npc.name.contains("IT 服务台")).findFirst().orElseThrow();
         check(it.x > interior.floor.getBounds2D().getWidth() * .72, "The IT desk must be on the east side");
         check(interior.rooms.stream().anyMatch(room -> room.name().equals("IT 服务台")

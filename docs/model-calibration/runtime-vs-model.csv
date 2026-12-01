@@ -1,0 +1,26 @@
+﻿id,building,reference_area_m2,runtime_area_m2,centroid_error_m,dominant_axis_error_deg,abs_area_error_pct,IoU_pct,max_boundary_distance_m,nearest_reference_id,reference_gap_m,runtime_gap_m,abs_gap_error_m,evidence
+01,Academic Building,7320.05249,7322.506702,0.012535,0.0,0.033527,99.966484,0.053989,WP,20.074273,20.074274,0.0,ground-contact mesh or closed section
+02,Conference Center,6003.592524,6003.592522,0.0,0.0,0.0,100.0,0.0,03,32.086,32.086,0.0,ground-contact mesh or closed section
+03,Innovation Building,4479.661116,4479.661115,0.0,0.0,0.0,100.0,0.0,02,32.086,32.086,0.0,ground-contact mesh or closed section
+04,Faculty Residence Quad,1086.506652,1086.506653,0.0,0.0,0.0,100.0,0.0,04N,0.0,0.0,0.0,north wing assigned to persistent second scene
+04N,Faculty Residence Quad,348.61176,348.61176,0.0,0.0,0.0,100.0,0.0,04,0.0,0.0,0.0,north wing assigned to persistent second scene
+05,Residence Hall,3860.956772,3860.956776,0.0,0.0,0.0,100.0,0.0,04,17.884,17.884,0.0,ground-contact mesh or closed section
+06,Service Building I,2672.966836,2672.966838,0.0,0.0,0.0,100.0,0.0,16,16.267239,16.267239,0.0,ground-contact mesh or closed section
+07ABC,Employee Center Courtyard I,2801.592422,2801.62782,0.000483,0.0,0.001264,99.998736,0.01456,07DEF,15.78,15.78,0.0,ground-contact mesh or closed section
+07DEF,Employee Center Courtyard II,2611.68574,2611.595989,0.001512,0.0,0.003437,99.996321,0.042,07ABC,15.78,15.78,0.0,ground-contact mesh or closed section
+08,Visitor Center,517.937472,517.937471,0.0,0.0,0.0,100.0,0.0,07ABC,21.04,21.04,0.0,ground-contact mesh or closed section
+09,WHU-DUKE Research Institute,3509.981604,3509.981605,0.0,0.0,0.0,100.0,0.0,11,17.632396,17.669565,0.037168,ground-contact mesh or closed section
+10,Administration Building,2084.24074,2084.240742,0.0,0.0,0.0,100.0,0.0,07DEF,16.832,16.832,0.0,ground-contact mesh or closed section
+11,Library,4245.988014,4241.495166,0.00741,1.847202,0.105814,99.8932,2.165001,09,17.632396,17.669565,0.037168,open podium reconstructed from surveyed glazing
+12,Sports Complex,5650.830624,5650.830624,0.0,0.0,0.0,100.0,0.0,13E,23.144,23.144,0.0,ground-contact mesh or closed section
+13E,Community Center E,2378.03022,2378.03022,0.0,0.0,0.0,100.0,0.0,13W,10.52,10.52,0.0,ground-contact mesh or closed section
+13W,Community Center W,1839.8954,1839.895399,0.0,0.0,0.0,100.0,0.0,13E,10.52,10.52,0.0,ground-contact mesh or closed section
+14,Graduate Student Center,1125.524228,1125.52423,0.0,0.0,0.0,100.0,0.0,15EF,13.171196,13.171195,0.0,ground-contact mesh or closed section
+15AB,Undergraduate Student Residence Courtyard I,3696.29891,3695.636322,0.004008,0.0,0.017926,99.982066,4.71414,15CD,7.624,7.624,0.0,ground-contact mesh or closed section
+15CD,Undergraduate Student Residence Courtyard II,3617.574778,3616.933979,0.001282,0.0,0.017714,99.982286,5.006326,15AB,7.624,7.624,0.0,ground-contact mesh or closed section
+15EF,Undergraduate Student Residence Courtyard III,3562.318646,3561.677277,0.00162,0.0,0.018004,99.981996,4.701919,15GH,4.163196,4.163196,0.0,ground-contact mesh or closed section
+15GH,Undergraduate Student Residence Courtyard IV,3620.951896,3620.312152,0.001445,0.0,0.017668,99.982332,4.932021,15EF,4.163196,4.163196,0.0,ground-contact mesh or closed section
+16,Service Building II,2363.919744,2363.919745,0.0,0.0,0.0,100.0,0.0,06,16.267239,16.267239,0.0,ground-contact mesh or closed section
+DKO,Duke Kunshan Observatory,20.307688,19.796072,0.0,35.482308,2.519321,97.480679,0.051311,03,40.767512,40.785634,0.018121,near-circular base; principal axis is unstable
+WP,Water Pavilion,249.66832,249.66832,0.0,0.0,0.0,100.0,0.0,01,20.074273,20.074274,0.0,enclosure from glazing; deck excluded
+Tower,DKU Landmark Tower,6.790222,6.841232,0.024376,0.067694,0.751228,95.286677,0.179955,08,41.512583,41.512583,0.0,two ground-contact supports

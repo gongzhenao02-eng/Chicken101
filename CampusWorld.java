@@ -35,20 +35,8 @@ public class CampusWorld {
 
     public static final int TILE = 24;
 
-    private static final double ACADEMIC_AVENUE_Y = 700;
-    private static final Line2D ACADEMIC_AVENUE_LAWN_SECTION =
-            new Line2D.Double(987, ACADEMIC_AVENUE_Y, 1219, ACADEMIC_AVENUE_Y);
-
     private static final Shape CONFERENCE_CENTER_PASSAGE = rect(320, 641, 96, 10);
     private static final Shape ACADEMIC_PASSAGE_ROUTE = rect(638, 641, 180, 10);
-
-    private static final List<Shape> BOARDWALK_ENTRANCES = List.of(
-            rect(407, 639, 10, 14),
-            rect(637, 639, 7, 14),
-            rect(466, 511, 14, 6),
-            rect(466, 650, 14, 6)
-    );
-
     private static final double WATER_PAVILION_X = 473;
     private static final double WATER_PAVILION_Y = 672;
 
@@ -57,18 +45,12 @@ public class CampusWorld {
             27, 12, 17, 18, -17, 18, -27, 12
     );
 
-    private static final List<Rectangle2D> TENNIS_COURTS = List.of(
-            rect(1420, 216, 37, 74),
-            rect(1419, 489, 36, 69)
-    );
-
     private static final Shape SOCCER_FIELD_GROUND = new RoundRectangle2D.Double(
             1475, 219, 174, 347, 174, 174);
-    // Two existing corner lamp heads project white beams across the playing surface.
-    private static final double[][] SOCCER_FLOODLIGHTS = {
-            {1468, 280.9, 1580, 426},
-            {1657, 505.9, 1540, 360}
-    };
+    private static final double FIELD_LAMP_HEAD_HEIGHT = 9.1;
+    private record FieldLight(double x, double y, double direction) {}
+    private final Area fieldIllumination = CampusGeometryData.groundKind("track");
+    private final List<FieldLight> fieldLights = new ArrayList<>();
     private static final int FLOODLIGHT_REACH = 250;
     private static final int FLOODLIGHT_HALF_WIDTH = 76;
     private static final int FLOODLIGHT_RESOLUTION = 3;
@@ -83,9 +65,6 @@ public class CampusWorld {
     public static final double CHARACTER_SCALE = LANDMARK_TOWER_METAL.getBounds2D().getHeight()
             / LANDMARK_TOWER_HEIGHT_METERS * REFERENCE_PERSON_HEIGHT_METERS
             / CharacterArt.STANDING_HEIGHT;
-    private static final Shape LANDMARK_TOWER_OCCLUSION = AffineTransform
-            .getTranslateInstance(LANDMARK_TOWER_X, LANDMARK_TOWER_Y)
-            .createTransformedShape(LANDMARK_TOWER_METAL);
     private static final Color[] TOWER_LIGHT_COLORS = {
             new Color(96, 230, 244), new Color(111, 147, 255),
             new Color(181, 131, 255), new Color(248, 140, 186),
@@ -98,17 +77,8 @@ public class CampusWorld {
     private static final double OBSERVATORY_X = 310;
     private static final double OBSERVATORY_Y = 966;
     private static final String OBSERVATORY_NAME = "Duke Kunshan Observatory";
-    private static final Shape OBSERVATORY_WALL = observatoryWall();
-    private static final Shape OBSERVATORY_DOME = observatoryDome();
-    private static final Shape OBSERVATORY_PLATFORM = new Ellipse2D.Double(-19, -4, 38, 13);
-    private static final Shape OBSERVATORY_OCCLUSION = observatoryOcclusion();
     private static final Shape OBSERVATORY_FOOTPRINT = new Ellipse2D.Double(
             OBSERVATORY_X - 18, OBSERVATORY_Y - 7, 36, 16);
-    private static final Shape OBSERVATORY_CLEARING = new Ellipse2D.Double(
-            OBSERVATORY_X - 33, OBSERVATORY_Y - 37, 66, 65);
-    private static final Shape OBSERVATORY_APRON = new Ellipse2D.Double(
-            OBSERVATORY_X - 22, OBSERVATORY_Y - 9, 44, 25);
-
     public static final int COLS =
             (WIDTH + TILE - 1) / TILE;
 
@@ -120,8 +90,12 @@ public class CampusWorld {
     // =========================================================
 
     public final List<Building> buildings = new ArrayList<>();
+    final Building pavilion;
+    private final ModelRoofRenderer roofRenderer = new ModelRoofRenderer();
+    private CampusDepthMode actorProjection = CampusDepthMode.SUBTLE;
     public final List<Place> places = new ArrayList<>();
     public final List<Facility> facilities = new ArrayList<>();
+    private final List<Facility> facilitiesByDepth;
     public final List<NPC> npcs = new ArrayList<>();
     public final List<CampusCat> cats = new ArrayList<>();
     final List<ClubRepresentative> clubRepresentatives;
@@ -137,12 +111,7 @@ public class CampusWorld {
     private final List<Shape> solids = new ArrayList<>();
     private final Area playable;
     private final Area perimeterFence;
-
-    private final List<Shape> roads = new ArrayList<>();
-    private final List<Shape> motorRoads = new ArrayList<>();
-
-    // Cache road surfaces to avoid recalculating strokes when placing trees.
-    private final List<Shape> roadSurfaces = new ArrayList<>();
+    private final List<CampusRail> perimeterRails;
 
     private final List<Shape> bridges = new ArrayList<>();
 
@@ -151,6 +120,7 @@ public class CampusWorld {
     private final List<ResidenceCourtyard> residenceCourtyards = new ArrayList<>();
     private final Area conferencePassage = new Area();
     private final Area academicPassage = new Area();
+    private final Area passageApproaches = new Area();
     private final List<Point2D.Double> boardwalkLights = new ArrayList<>();
     private final Area boardwalkLightingClip = new Area();
 
@@ -170,6 +140,8 @@ public class CampusWorld {
 
         public final String name;
         public final Shape shape;
+        /** Reference plan used by existing interior scenes, doors and saved identifiers. */
+        public final Shape legacyShape;
         public final Color color;
 
         public Building(
@@ -177,8 +149,13 @@ public class CampusWorld {
                 Shape shape,
                 Color color
         ) {
+            this(name, shape, color, shape);
+        }
+
+        Building(String name, Shape shape, Color color, Shape legacyShape) {
             this.name = name;
             this.shape = shape;
+            this.legacyShape = legacyShape;
             this.color = color;
         }
     }
@@ -198,6 +175,7 @@ public class CampusWorld {
         public boolean discovered;
         private final List<Shape> interactionAreas = new ArrayList<>();
         private final List<Line2D.Double> interactionEdges = new ArrayList<>();
+        List<Shape> calibrationAreas() { return java.util.Collections.unmodifiableList(interactionAreas); }
 
         private void addInteractionArea(Shape shape) {
             interactionAreas.add(shape);
@@ -305,73 +283,37 @@ public class CampusWorld {
          * Campus boundary:
          * Shared by the perimeter wall, movement, ground rendering, and exploration.
          */
-        campus = polygon(
-                120, 375,
-                240, 348,
-                380, 300,
-                460, 278,
-                560, 285,
-                645, 262,
-                780, 241,
-                900, 230,
-                980, 210,
-                1130, 185,
-                1280, 170,
-                1440, 150,
-                1600, 150,
-                1700, 165,
-                1760, 185,
-                1760, 730,
-                1740, 860,
-                1720, 990,
-                1720, 1040,
-                1600, 1044,
-                1535, 1076,
-                1460, 1084,
-                1380, 1067,
-                1265, 1043,
-                1160, 1051,
-                1040, 1074,
-                945, 1064,
-                805, 1076,
-                675, 1102,
-                565, 1097,
-                480, 1103,
-                405, 1134,
-                370, 1158,
-                220, 1172,
-                211, 1082,
-                184, 961,
-                159, 848,
-                138, 732,
-                136, 520,
-                130, 447
-        );
-
+        campus = CampusGeometryData.ground("Campus | plinth");
         playable = CampusPerimeter.playable(campus);
         perimeterFence = CampusPerimeter.fence(campus);
+        perimeterRails = CampusPerimeter.rails(campus,perimeterFence);
         solids.add(perimeterFence);
 
+        Shape originalPavilion = AffineTransform.getTranslateInstance(473, 672)
+                .createTransformedShape(WATER_PAVILION_ROOF);
+        pavilion = measuredBuilding("Water Pavilion", originalPavilion, new Color(156, 114, 85));
         buildTerrain();
         buildBuildings();
+        solids.add(pavilion.shape);
         alignLakeShore();
         buildLawns();
         buildResidenceCourtyards();
         buildBoardwalkLights();
         buildPlaces();
         buildLandmarks();
+        registerPlaces();
         bindPlaceInteractionAreas();
 
         /*
          * Create NPCs before facilities
          * to prevent trees and other objects from overlapping them.
          */
+        CampusTerrain.addFurnitureSolids(solids);
         buildNPCs();
         buildFacilities();
+        facilitiesByDepth = facilities.stream().sorted(Comparator.comparingDouble(item -> item.y)).toList();
         buildCats();
-        Shape pavilion = AffineTransform.getTranslateInstance(WATER_PAVILION_X, WATER_PAVILION_Y)
-                .createTransformedShape(WATER_PAVILION_ROOF);
-        doors = CampusDoors.build(this, new Building("Water Pavilion", pavilion, new Color(156, 114, 85)));
+        doors = CampusDoors.build(this, pavilion);
         clubRepresentatives = buildClubRepresentatives();
     }
 
@@ -414,8 +356,12 @@ public class CampusWorld {
 
     private List<ClubRepresentative> buildClubRepresentatives() {
         List<ClubRepresentative> representatives = new ArrayList<>();
-        ClubStands stands = new ClubStands(roads);
-        for (var profile : ClubRepresentative.loadProfiles()) {
+        ClubStands stands = new ClubStands(campus.getBounds2D(),bridges);
+        var profiles = ClubRepresentative.loadProfiles();
+        // Reserve contiguous space by the shared CCTE entrance before other roadside clubs.
+        var assignment = profiles.stream().sorted(Comparator.comparing(
+                p -> !ClubRepresentative.CCTE_ENTRANCE.equals(p.location()))).toList();
+        for (var profile : assignment) {
             String anchorName = ClubRepresentative.CCTE_ENTRANCE.equals(profile.location()) ? "Community Center E" : profile.location();
             Place anchor = places.stream().filter(place -> place.name.equals(anchorName)).findFirst()
                     .orElseThrow(() -> new IllegalStateException("Unknown club location: " + anchorName));
@@ -424,12 +370,17 @@ public class CampusWorld {
             representatives.add(representative);
             solids.add(representative.collision);
         }
+        representatives.sort(Comparator.comparingInt(r->profiles.indexOf(r.profile)));
         return List.copyOf(representatives);
     }
 
     private Point2D.Double findClubStand(ClubStands stands, Place anchor, List<ClubRepresentative> placed) {
         for (Point2D.Double point : stands.around(anchor.x, anchor.y)) {
+            if (passageApproaches.intersects(point.x-4,point.y-4,8,8)) continue;
             if (blocked(point.x, point.y, 4) || point.distance(Player.SPAWN_X, Player.SPAWN_Y) < 20) continue;
+            // A stand and its visitors fit on the platform, but would pinch the narrow approach bridge.
+            if (bridges.stream().anyMatch(deck -> deck.contains(point))
+                    && water.intersects(point.x-6, point.y-6, 12, 12)) continue;
             if (doors.stream().anyMatch(door -> point.distance(door.outsideX(), door.outsideY()) < 10)) continue;
             if (placed.stream().anyMatch(rep -> point.distance(rep.x, rep.y) < ClubStands.SPACING)) continue;
             if (places.stream().anyMatch(place -> point.distance(place.x, place.y + 9) < 12)) continue;
@@ -472,200 +423,30 @@ public class CampusWorld {
     // =========================================================
 
     private void buildTerrain() {
-        // Lake in the central-west area
-        lake.add(new Area(polygon(
-                319, 503,
-                641, 503,
-                641, 674,
-                594, 767,
-                594, 860,
-                549, 860,
-                549, 795,
-                431, 795,
-                409, 674,
-                386, 575,
-                319, 575
-        )));
-
-        // Western waterways
-        water.add(new Area(polygon(
-                151, 577,
-                174, 581,
-                185, 652,
-                212, 723,
-                237, 885,
-                259, 1020,
-                313, 1138,
-                285, 1150,
-                254, 1143,
-                224, 1045,
-                204, 904,
-                182, 763,
-                162, 656
-        )));
-
-        // Bridges and platforms over the lake
-        // Start at the lake edge, leaving the northern white walkway uncovered.
-        bridges.add(rect(468, 513, 10, 177));
-        bridges.add(rect(432, 535, 83, 63));
-        bridges.add(rect(WATER_PAVILION_X - 27, WATER_PAVILION_Y - 18, 54, 36));
-        // A short return deck joins the modeled west threshold to the existing approach.
-        Area pavilionReturn = new Area(rect(431, 643, 40, 14));
-        pavilionReturn.add(new Area(rect(431, 651, 16, 31)));
-        bridges.add(pavilionReturn);
-
-        // Cross just below the Academic Building's short western wing.
-        bridges.add(new Area(rect(408, 641, 234, 10)));
-
-        // This shared area is completed after the neighboring buildings are constructed.
+        lake.add(new Area(CampusGeometryData.ground("Water | north reflecting pond")));
+        lake.add(new Area(CampusGeometryData.ground("Water | south planted pond")));
+        water.add(CampusGeometryData.groundKind("water"));
+        for (Shape pool : CampusTerrain.innovationPools()) water.add(new Area(pool));
+        for (var ground : CampusGeometryData.grounds()) {
+            if (ground.kind().equals("boardwalk") || ground.kind().equals("pavilion_deck")) {
+                bridges.add(ground.shape());
+            }
+        }
+        // The measured slot in the north basin is a narrow, continuous pedestrian causeway.
+        bridges.add(CampusTerrain.modelPath(3.16, -211.45, 20.9, -211.45, 86.35));
+        bridges.add(CampusTerrain.modelPath(4.6, -238.2, 21.9, -154.8, 21.9));
+        // The west gameplay threshold needs a turning landing between its narrow eave and the stone causeway.
+        bridges.add(CampusTerrain.modelPath(4.4, -211.3, 15.7, -216.6, 15.7, -216.6, 21.9));
+        bridges.add(CampusTerrain.modelPath(5.0, -196.2, 21.8, -196.2, 28.1));
         solids.add(water);
-
-        // Block the pavilion's full footprint while keeping its approach boardwalk open.
-        solids.add(AffineTransform.getTranslateInstance(WATER_PAVILION_X, WATER_PAVILION_Y)
-                .createTransformedShape(WATER_PAVILION_ROOF));
-        solids.addAll(TENNIS_COURTS);
-
-        // Western and southwestern roads
-        addRoad(
-                140, 700,
-                188, 687,
-                255, 670,
-                302, 665,
-                351, 691,
-                405, 1040
-        );
-
-        addRoad(
-                320, 378,
-                319, 520,
-                370, 867,
-                411, 1050,
-                540, 1029,
-                994, 1029,
-                1070, 1009,
-                1390, 1009,
-                1470, 1030,
-                1688, 1030
-        );
-
-        // Main east-west walkway
-        addRoad(
-                180, 503,
-                806, 503,
-                1689, 570
-        );
-
-        // Main north-south walkway
-        addRoad(
-                290, 368,
-                810, 368,
-                810, 1027
-        );
-
-        addRoad(833, 259, 833, 1014);
-        addRoad(987, 245, 984, 1020);
-        addRoad(1219, 231, 1219, 1027);
-        addRoad(1460, 227, 1460, 1016);
-        addRoad(1693, 226, 1693, 1020);
-
-        // Local roads
-        addRoad(833, 402, 1453, 402);
-        addRoad(833, 566, 1690, 566);
-        addRoad(816, ACADEMIC_AVENUE_Y, 1690, ACADEMIC_AVENUE_Y);
-        // Both sides of the civic square connect to the Campus Loop; the lawn has no through road.
-        addRoad(806, 869, 1219, 869);
-        addRoad(1320, 869, 1689, 869);
-        addRoad(385, 875, 809, 875);
-
-        // Lakeside roads
-        addRoad(638, 646, 638, 704);
-
-        // Southeastern area
-        addRoad(1320, 700, 1320, 1028);
-
-        // Survey-map connections along the north boundary and around the faculty residence bend.
-        motorRoads.add(addRoad(183, 503, 155, 459, 159, 422, 193, 383, 230, 368, 290, 368));
-        motorRoads.add(path(290, 368, 810, 368));
-        motorRoads.add(addRoad(810, 368, 809, 300, 987, 246, 1200, 216, 1460, 194, 1693, 194, 1693, 226));
-        motorRoads.add(path(140,700,188,687,255,670,302,665,351,691));
-
-        addRoad(
-                1452, 863,
-                1636, 863,
-                1636, 1015
-        );
-
-        // Access path to the courtyards west of the athletic field
-        addRoad(1219, 303, 1278, 303);
-        addRoad(1219, 470, 1283, 470);
-
-        // Access path to the south entrance of the Sports Complex
-        addRoad(1518, 700, 1518, 665);
-
-        // Walkway in front of the Innovation Building
-        addRoad(448, 1018, 764, 1018);
-    }
-
-    private Shape addRoad(double... points) {
-        Shape road = path(points);
-
-        roads.add(road);
-
-        Shape surface = new BasicStroke(
-                20f,
-                BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND
-        ).createStrokedShape(road);
-
-        roadSurfaces.add(surface);
-        return road;
     }
 
     private void alignLakeShore() {
-        // The lake shares the actual walkway and building outlines rather than guessed corners.
-        for (Shape surface : roadSurfaces) {
-            lake.subtract(new Area(surface));
-        }
-        BasicStroke quay = new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-        for (Building building : buildings) {
-            if ("Conference Center".equals(building.name) || "Academic Building".equals(building.name)) {
-                Area shoreline = new Area(building.shape);
-                if ("Academic Building".equals(building.name)) shoreline.add(new Area(academicPassage));
-                if ("Conference Center".equals(building.name)) shoreline.add(new Area(conferencePassage));
-                lake.subtract(shoreline);
-                lake.subtract(new Area(quay.createStrokedShape(shoreline)));
-            }
-        }
-        water.add(new Area(lake));
-        for (Rectangle2D basin : CampusCourts.BASINS) water.add(new Area(basin));
-        // Paved roads cross the western canal continuously in both drawing and collision.
-        for (Shape surface : roadSurfaces) {
-            water.subtract(new Area(surface));
-        }
-        // Both drawing and collision leave the bridge decks clear of water.
-        for (Shape bridge : bridges) {
-            water.subtract(new Area(bridge));
-        }
+        for (Shape bridge : bridges) water.subtract(new Area(bridge));
     }
 
     private void buildLawns() {
-        // Two open blocks east of the Academic Building and the landmark square.
-        lawns.add(new Area(rect(833, 566, 151, 134)));
-        lawns.add(new Area(rect(833, 700, 151, 169)));
-        lawns.add(new Area(OBSERVATORY_CLEARING));
-        lawns.intersect(new Area(campus));
-
-        // Match the existing path shoulders and leave a narrow apron beside buildings.
-        for (Shape surface : roadSurfaces) {
-            lawns.subtract(new Area(surface));
-        }
-        BasicStroke apron = new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-        for (Building building : buildings) {
-            lawns.subtract(new Area(building.shape));
-            lawns.subtract(new Area(apron.createStrokedShape(building.shape)));
-        }
-        lawns.subtract(new Area(OBSERVATORY_APRON));
-        lawns.subtract(water);
+        lawns.add(CampusGeometryData.groundKind("lawn"));
     }
 
     private void buildBoardwalkLights() {
@@ -673,34 +454,11 @@ public class CampusWorld {
         for (Shape bridge : bridges) {
             deck.add(new Area(bridge));
         }
-        Shape pavilion = AffineTransform.getTranslateInstance(WATER_PAVILION_X, WATER_PAVILION_Y)
-                .createTransformedShape(WATER_PAVILION_ROOF);
+        Shape pavilionShape = pavilion.shape;
         // Keep ground lights on the connected boardwalk, clear of the pavilion corners.
-        deck.subtract(new Area(rect(WATER_PAVILION_X - 27, WATER_PAVILION_Y - 18, 54, 36)));
+        deck.subtract(new Area(pavilionShape));
 
-        // Sample the inset perimeter for separate lights, leaving every entrance open.
-        Area inset = new Area(deck);
-        inset.subtract(new Area(new BasicStroke(
-                1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND
-        ).createStrokedShape(deck)));
-        PathIterator perimeter = inset.getPathIterator(null, 0.2);
-        double[] point = new double[6];
-        double startX = 0, startY = 0, previousX = 0, previousY = 0;
-        while (!perimeter.isDone()) {
-            int segment = perimeter.currentSegment(point);
-            if (segment == PathIterator.SEG_MOVETO) {
-                startX = previousX = point[0];
-                startY = previousY = point[1];
-            } else if (segment == PathIterator.SEG_LINETO || segment == PathIterator.SEG_CLOSE) {
-                double x = segment == PathIterator.SEG_CLOSE ? startX : point[0];
-                double y = segment == PathIterator.SEG_CLOSE ? startY : point[1];
-                addBoardwalkLights(previousX, previousY, x, y);
-                previousX = x;
-                previousY = y;
-            }
-            perimeter.next();
-        }
-
+        boardwalkLights.addAll(CampusTerrain.deckLights());
         boardwalkLightingClip.add(new Area(deck));
         boardwalkLightingClip.add(new Area(new BasicStroke(
                 7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND
@@ -710,21 +468,8 @@ public class CampusWorld {
         }
         boardwalkLightingClip.subtract(new Area(conferencePassage));
         boardwalkLightingClip.subtract(new Area(academicPassage));
-        boardwalkLightingClip.subtract(new Area(pavilion));
-        for (Shape entrance : BOARDWALK_ENTRANCES) {
-            boardwalkLightingClip.subtract(new Area(entrance));
-        }
-    }
+        boardwalkLightingClip.subtract(new Area(pavilionShape));
 
-    private void addBoardwalkLights(double x1, double y1, double x2, double y2) {
-        double length = Point2D.distance(x1, y1, x2, y2);
-        for (double distance = 4.5; distance < length; distance += 9) {
-            double x = x1 + (x2 - x1) * distance / length;
-            double y = y1 + (y2 - y1) * distance / length;
-            if (BOARDWALK_ENTRANCES.stream().anyMatch(entrance -> entrance.contains(x, y))) continue;
-            if (boardwalkLights.stream().anyMatch(light -> light.distance(x, y) < 6)) continue;
-            boardwalkLights.add(new Point2D.Double(x, y));
-        }
     }
 
     // =========================================================
@@ -760,16 +505,7 @@ public class CampusWorld {
                         31, 20,
                         0, 20
                 ));
-        conferencePassage.add(new Area(conferenceCenter));
-        conferencePassage.intersect(new Area(CONFERENCE_CENTER_PASSAGE));
         conferenceCenter.subtract(new Area(CONFERENCE_CENTER_PASSAGE));
-        // The wooden deck meets the exterior wall; the building contains its own passage floor.
-        for (int i = 0; i < bridges.size(); i++) {
-            Area deck = new Area(bridges.get(i));
-            deck.subtract(new Area(conferencePassage));
-            bridges.set(i, deck);
-        }
-
         addBuilding(
                 "Conference Center",
                 conferenceCenter,
@@ -819,8 +555,6 @@ public class CampusWorld {
                         0, 14,
                         15, 14
                 ));
-        academicPassage.add(new Area(academicFootprint));
-        academicPassage.intersect(new Area(ACADEMIC_PASSAGE_ROUTE));
         academicFootprint.subtract(new Area(ACADEMIC_PASSAGE_ROUTE));
 
         addBuilding(
@@ -1461,12 +1195,97 @@ public class CampusWorld {
     }
 
     private void addBuildingStructure(String name, Shape shape, Color color) {
-        buildings.add(new Building(
-                name, shape, color
-        ));
+        Building building = measuredBuilding(name, shape, color);
+        buildings.add(building);
+        Area passage = switch(name) {
+            case "Conference Center" -> conferencePassage;
+            case "Academic Building" -> academicPassage;
+            default -> null;
+        };
+        if (passage == null) {
+            solids.add(building.shape);
+        } else {
+            // The existing game's covered public crossing follows the registered east-west causeway.
+            // The source envelope remains available for roof rendering and survey measurements.
+            passage.add(new Area(CampusTerrain.modelPath(4.6,-322,21.9,-60,21.9)));
+            passage.intersect(new Area(building.shape));
+            Rectangle2D extent=passage.getBounds2D();
+            passageApproaches.add(new Area(rect(extent.getX()-9,extent.getY()-2,extent.getWidth()+18,extent.getHeight()+4)));
+            Area solid = new Area(building.shape);
+            solid.subtract(passage);
+            solids.add(solid);
+        }
+    }
 
-        // Rendering and collision detection always use the same building shape.
-        solids.add(shape);
+    Shape coveredPassage(Building building) {
+        return switch (building.name) {
+            case "Conference Center" -> conferencePassage;
+            case "Academic Building" -> academicPassage;
+            default -> EMPTY_PASSAGE;
+        };
+    }
+
+    private static final Shape EMPTY_PASSAGE = new Path2D.Double();
+
+    private static Building measuredBuilding(String name, Shape legacy, Color color) {
+        var plan = CampusGeometryData.layer(name, legacy);
+        if (plan == null) throw new IllegalStateException("Missing campus survey for " + name);
+        return new Building(name, plan.footprint(), color, legacy);
+    }
+
+    private static Point2D.Double registerPoint(double x, double y, Rectangle2D old, Rectangle2D current) {
+        return new Point2D.Double(
+                current.getCenterX() + (x-old.getCenterX()) * current.getWidth()/old.getWidth(),
+                current.getCenterY() + (y-old.getCenterY()) * current.getHeight()/old.getHeight());
+    }
+
+    private void registerPlaces() {
+        for (int i = 0; i < places.size(); i++) {
+            Place old = places.get(i);
+            Point2D.Double point = null;
+            Building closest = null;
+            for (Building b : buildings) {
+                if (!b.name.equals(old.name) && !b.name.startsWith(old.name + " ")) continue;
+                if (closest == null || distanceToBounds(old.x, old.y, b.legacyShape) <
+                        distanceToBounds(old.x, old.y, closest.legacyShape)) closest = b;
+            }
+            if (closest != null) point = registerPoint(old.x, old.y, closest.legacyShape.getBounds2D(), closest.shape.getBounds2D());
+            String type = switch (old.name) {
+                case "Water Pavilion" -> "pavilion_deck";
+                case "Soccer Field" -> "pitch";
+                case "Tennis Courts" -> "tennis_north";
+                case "Outdoor Basketball Court" -> "basketball";
+                default -> null;
+            };
+            if (type != null) {
+                Rectangle2D ground = CampusGeometryData.groundKind(type).getBounds2D();
+                point = new Point2D.Double(ground.getCenterX(),ground.getCenterY());
+            }
+            if (point != null) {
+                point = freeFooting(point.x,point.y,Player.RADIUS + 1);
+                places.set(i, new Place(old.name,old.description,point.x,point.y,old.displayTitle,
+                        old.imagePaths,old.promotionalImages));
+            }
+        }
+    }
+
+    private static double distanceToBounds(double x, double y, Shape shape) {
+        var b = shape.getBounds2D();
+        return Math.hypot(Math.max(0,Math.max(b.getMinX()-x,x-b.getMaxX())),
+                Math.max(0,Math.max(b.getMinY()-y,y-b.getMaxY())));
+    }
+
+    private Point2D.Double freeFooting(double x,double y,double radius) {
+        if (!blocked(x,y,radius)) return new Point2D.Double(x,y);
+        for (int distance=2; distance <= 240; distance+=2) {
+            int samples = Math.max(12, distance*2);
+            for (int i=0;i<samples;i++) {
+                double angle = 2*Math.PI*i/samples;
+                double px=x+distance*Math.cos(angle), py=y+distance*Math.sin(angle);
+                if (!blocked(px,py,radius)) return new Point2D.Double(px,py);
+            }
+        }
+        throw new IllegalStateException("No exterior footing near " + x + ", " + y);
     }
 
     // =========================================================
@@ -1885,7 +1704,7 @@ public class CampusWorld {
 
         // Both courts share a marker on the accessible ground below the upper court.
         // Append it to preserve the indices of all existing places in saved progress.
-        Rectangle2D upperTennisCourt = TENNIS_COURTS.get(0);
+        Rectangle2D upperTennisCourt = TennisCourt.FLOORS.get(0);
         places.add(new Place(
                 "Tennis Courts",
                 "These courts host tennis classes and club training, and are also open for recreational use.",
@@ -1906,10 +1725,12 @@ public class CampusWorld {
 
     private void buildLandmarks() {
         // The tower's two feet are solid; its central opening and paved steps remain walkable.
-        solids.add(rect(LANDMARK_TOWER_X - 17, LANDMARK_TOWER_Y - 3, 9, 7));
-        solids.add(rect(LANDMARK_TOWER_X + 8, LANDMARK_TOWER_Y - 3, 9, 7));
+        solids.add(CampusGeometryData.entry("Tower").footprint());
         addFacility("deliveryLocker", DELIVERY_LOCKER_X, DELIVERY_LOCKER_Y, 0, 1);
-        for (var gate : CampusPerimeter.GATES) addFacility("securityBooth", gate.boothX(), gate.boothY(), gate.rotation(), 1);
+        for (var gate : CampusPerimeter.GATES) {
+            addFacility("securityBooth", gate.boothX(), gate.boothY(), gate.rotation(), 1);
+            solids.addAll(CampusPerimeter.postBases(gate));
+        }
     }
 
     private void bindPlaceInteractionAreas() {
@@ -1921,11 +1742,13 @@ public class CampusWorld {
                 }
             }
             switch (place.name) {
-                case "Soccer Field" -> place.addInteractionArea(SOCCER_FIELD_GROUND);
-                case "Tennis Courts" -> TENNIS_COURTS.forEach(place::addInteractionArea);
-                case "Water Pavilion" -> place.addInteractionArea(AffineTransform
-                        .getTranslateInstance(WATER_PAVILION_X, WATER_PAVILION_Y)
-                        .createTransformedShape(WATER_PAVILION_ROOF));
+                case "Soccer Field" -> place.addInteractionArea(CampusGeometryData.groundKind("track"));
+                case "Tennis Courts" -> {
+                    place.addInteractionArea(CampusGeometryData.groundKind("tennis_north"));
+                    place.addInteractionArea(CampusGeometryData.groundKind("tennis_south"));
+                }
+                case "Outdoor Basketball Court" -> place.addInteractionArea(CampusGeometryData.groundKind("basketball"));
+                case "Water Pavilion" -> place.addInteractionArea(pavilion.shape);
                 default -> { }
             }
         }
@@ -2002,23 +1825,34 @@ public class CampusWorld {
     }
 
     private void addNPC(double x, double y, boolean female, DialogueLibrary.Profile profile) {
-        if (blocked(x, y, 2.2)) {
-            throw new IllegalStateException(
-                    "NPC position overlaps a building, water, or fence: "
-                            + x + ", " + y
-            );
-        }
+        String anchor = switch (profile.id) {
+            case "conference_1" -> "02";
+            case "library_1","library_2" -> "11";
+            case "wdr_1" -> "09";
+            case "innovation_1","innovation_2" -> "03";
+            case "academic_1" -> "01";
+            case "ccte_1" -> "13E";
+            case "community_west_1" -> "13W";
+            case "sports_1" -> "12";
+            case "employee_1" -> "07ABC";
+            default -> null;
+        };
+        var position = actorPosition(anchor,x,y);
+        if (profile.id.equals("field_1")) position = trackPosition(x,y);
+        position = freeFooting(position.x,position.y,2.8);
+        x=position.x;
+        y=position.y;
 
         NPC npc = new NPC(profile, female, x, y);
 
         if ("community_west_1".equals(npc.id)) {
             // Follow the south apron, round the west side, and return from the north apron.
             // Define the route before landscaping so trees and facilities leave it clear.
-            npc.setPatrolRoute(1000, 681, 990, 671, 990, 602, 1000, 592, 1160, 592);
+            npc.setPatrolRoute(actorRoute(npc,anchor,false,1000,681,990,671,990,602,1000,592,1160,592));
         } else if ("wdr_1".equals(npc.id)) {
             // Walk from the south entrance around the west, north, and east sides.
             // Reserve the full loop before landscaping, including the return to her start.
-            npc.setWalkingLoop(833, 1018, 833, 824, 984, 824, 984, 1018);
+            npc.setWalkingLoop(actorRoute(npc,anchor,true,833,1018,833,824,984,824,984,1018));
         } else if ("library_2".equals(npc.id)) {
             npc.setReadingOnGrass();
         } else if ("field_1".equals(npc.id)) {
@@ -2039,6 +1873,11 @@ public class CampusWorld {
                 route[coordinate++] = 1561.5 + 65 * Math.cos(angle);
                 route[coordinate++] = 477.5 + 65 * Math.sin(angle);
             }
+            for (int i=0;i<route.length;i+=2) {
+                var point = trackPosition(route[i],route[i+1]);
+                route[i]=point.x;
+                route[i+1]=point.y;
+            }
             npc.setJoggingRoute(route);
         }
 
@@ -2046,6 +1885,45 @@ public class CampusWorld {
 
         // The shared footprint follows the NPC's feet as they move.
         solids.add(npc.collisionShape());
+    }
+
+    private Point2D.Double actorPosition(String anchor,double x,double y) {
+        if (anchor != null) {
+            for (Building b : buildings) if (CampusGeometryData.layer(b).id().equals(anchor)) {
+                return registerPoint(x,y,b.legacyShape.getBounds2D(),b.shape.getBounds2D());
+            }
+        }
+        return new Point2D.Double(x,y);
+    }
+
+    private static Point2D.Double trackPosition(double x,double y) {
+        return registerPoint(x,y,SOCCER_FIELD_GROUND.getBounds2D(),CampusGeometryData.groundKind("track").getBounds2D());
+    }
+
+    private double[] actorRoute(NPC npc,String anchor,boolean loop,double... stops) {
+        var grid=new NavigationService.Grid(WIDTH,HEIGHT,4,navigationCollision());
+        var home=new CampusTargets.Point(npc.x,npc.y);
+        var from=home;
+        var vertices=new ArrayList<CampusTargets.Point>();
+        for (int i=0;i<stops.length+(loop ? 2 : 0);i+=2) {
+            boolean closing=i==stops.length;
+            var to=home;
+            if (!closing) {
+                var site=actorPosition(anchor,stops[i],stops[i+1]);
+                to=CampusTargets.Point.of(freeFooting(site.x,site.y,2.8));
+            }
+            var leg=grid.find(from,List.of(to));
+            if (leg==null) throw new IllegalStateException("No walkable patrol leg for "+npc.name+" to "+to);
+            // The NPC already owns its home waypoint, including the closing edge on loops.
+            vertices.addAll(leg.subList(1,leg.size()-(closing ? 1 : 0)));
+            from=to;
+        }
+        double[] coordinates=new double[vertices.size()*2];
+        for(int i=0;i<vertices.size();i++) {
+            coordinates[2*i]=vertices.get(i).x();
+            coordinates[2*i+1]=vertices.get(i).y();
+        }
+        return coordinates;
     }
 
     public void updateNPCs(double dt, double playerX, double playerY, boolean paused) {
@@ -2091,10 +1969,8 @@ public class CampusWorld {
     }
 
     private void addCat(String name, double x, double y, Color coat, boolean whitePatches) {
-        if (blocked(x, y, CampusCat.RADIUS)) {
-            throw new IllegalStateException("Cat position is blocked: " + name);
-        }
-        cats.add(new CampusCat(name, x, y, coat, whitePatches, 20261002L + cats.size()));
+        var point = freeFooting(x,y,CampusCat.RADIUS);
+        cats.add(new CampusCat(name, point.x, point.y, coat, whitePatches, 20261002L + cats.size()));
     }
 
     public void updateCats(double dt, double playerX, double playerY, boolean paused) {
@@ -2169,10 +2045,12 @@ public class CampusWorld {
     void drawCharacters(Graphics2D graphics, Rectangle2D view, Player player, double time) {
         List<CharacterSprite> characters = new ArrayList<>(npcs.size() + cats.size() + clubRepresentatives.size() + 1);
         for (NPC npc : npcs) {
-            characters.add(new CharacterSprite(npc.y, npcBodyBounds(npc), npc::drawBody));
+            Rectangle2D bounds = npcBodyBounds(npc);
+            if (view.intersects(bounds)) characters.add(new CharacterSprite(npc.y, bounds, npc::drawBody));
         }
         for (CampusCat cat : cats) {
-            characters.add(new CharacterSprite(cat.y, cat.bounds(), cat::draw));
+            Rectangle2D bounds = cat.bounds();
+            if (view.intersects(bounds)) characters.add(new CharacterSprite(cat.y, bounds, cat::draw));
         }
         for (ClubRepresentative representative : clubRepresentatives) {
             Rectangle2D bounds = representative.bodyBounds();
@@ -2192,6 +2070,13 @@ public class CampusWorld {
             }
             Graphics2D body = characterGraphics(graphics, character.feetY, character.bounds, time);
             character.drawBody.accept(body);
+            body.clip(character.bounds);
+            CampusTerrain.drawFurnitureFront(body, character.feetY, character.bounds);
+
+            if (perimeterFence.intersects(character.bounds.getX() - 1, character.bounds.getY(),
+                    character.bounds.getWidth() + 2, character.bounds.getHeight() + 4)) {
+                for (CampusRail rail : perimeterRails) rail.paint(body, character.feetY, character.bounds);
+            }
             body.dispose();
         }
 
@@ -2249,21 +2134,30 @@ public class CampusWorld {
                                           Rectangle2D bounds, double time) {
         Area visible = null;
         // Only the tower's solid metal hides actors behind its base; the central arch stays open.
-        if (y < LANDMARK_TOWER_Y && LANDMARK_TOWER_OCCLUSION.intersects(bounds)) {
-            visible = new Area(bounds);
-            visible.subtract(new Area(LANDMARK_TOWER_OCCLUSION));
-        }
-        // The observatory's dome, walls and platform hide actors north of its front edge.
-        if (y < OBSERVATORY_Y + 5 && OBSERVATORY_OCCLUSION.intersects(bounds)) {
-            if (visible == null) {
+        if (y < LANDMARK_TOWER_Y+2.3 && bounds.intersects(LANDMARK_TOWER_X-22,LANDMARK_TOWER_Y-58,44,75)) {
+            var metal = LandmarkTower.metal(actorProjection);
+            if (metal.intersects(bounds)) {
                 visible = new Area(bounds);
+                visible.subtract(new Area(metal));
             }
-            visible.subtract(new Area(OBSERVATORY_OCCLUSION));
         }
-        for (Facility facility : facilities) {
-            // Screen y increases southward. Match the moving crown, but keep its trunk and collision fixed.
+        if (y < OrbitPortal.Y && OrbitPortal.silhouette().intersects(bounds)) {
+            if (visible == null) visible = new Area(bounds);
+            visible.subtract(new Area(OrbitPortal.silhouette()));
+        }
+
+        for (Facility facility : facilitiesInView(bounds)) {
+            if ("securityBooth".equals(facility.type) && y < facility.y + 1.6
+                    && bounds.intersects(facility.x - 32, facility.y - 32, 64, 52)) {
+                Shape booth = SouthGateArt.boothSilhouette(facility.x, facility.y, facility.angle);
+                if (booth.intersects(bounds)) {
+                    if (visible == null) visible = new Area(bounds);
+                    visible.subtract(new Area(booth));
+                }
+            }
+            // Screen y increases southward. The taller tapered crowns extend above the footline.
             if (!"tree".equals(facility.type) || facility.y <= y
-                    || !bounds.intersects(facility.x - 7, facility.y - 12, 14, 14)) continue;
+                    || !bounds.intersects(facility.x - 8, facility.y - 15, 16, 16)) continue;
             double motion = CampusInk.sway(facility.x, facility.y, time);
             Shape canopy = CampusInk.canopyAt(facility.x, facility.y, motion);
             Shape trunk = CampusInk.trunkAt(facility.x, facility.y);
@@ -2273,13 +2167,11 @@ public class CampusWorld {
             visible.subtract(new Area(trunk));
         }
 
-        // An actor north of a painted eave can be partially covered, without expanding collisions.
+        // Keep contact at the registered ground edge, including courtyard holes and elevated eaves.
         for (Building building : buildings) {
-            Rectangle2D roof = building.shape.getBounds2D();
-            if (y < roof.getMinY() || y >= roof.getMaxY() || !building.shape.intersects(bounds)) continue;
-            if (visible == null) visible = new Area(bounds);
-            visible.subtract(new Area(building.shape));
+            visible = clipBuilding(visible, building, y, bounds);
         }
+        visible = clipBuilding(visible, pavilion, y, bounds);
 
         Graphics2D g = (Graphics2D) graphics.create();
         if (visible != null) {
@@ -2313,20 +2205,48 @@ public class CampusWorld {
     // Scene facilities
     // =========================================================
 
-    private void buildFacilities() {
-        CampusLandscaping.placeTrees((x, y) -> {
-            if (!nearRoad(x, y, 2.5) && !nearNPC(x, y, 6) && !blocked(x, y, 3.2)) {
-                tryFacility("tree", x, y, 0, 1.7);
-            }
-        });
+    /** Search by footline, leaving space for the tallest cabinet and cast shadows. */
+    private List<Facility> facilitiesInView(Rectangle2D view) {
+        return facilitiesByDepth.subList(firstFacilityAt(view.getMinY() - 32),
+                firstFacilityAt(view.getMaxY() + 32));
+    }
 
-        // Single-arm street lights beside the north loop, as seen in the outdoor reference set.
-        for (int x : new int[]{312, 444, 579, 716}) tryFacility("streetLamp",x,379,0,.5);
-        // Lamps around the athletic field.
-        tryFacility("lamp", 1468, 290, 0, 0.7);
-        tryFacility("lamp", 1657, 290, 0, 0.7);
-        tryFacility("lamp", 1468, 515, 0, 0.7);
-        tryFacility("lamp", 1657, 515, 0, 0.7);
+    private int firstFacilityAt(double y) {
+        int low = 0, high = facilitiesByDepth.size();
+        while (low < high) {
+            int mid = (low + high) >>> 1;
+            if (facilitiesByDepth.get(mid).y < y) low = mid + 1;
+            else high = mid;
+        }
+        return low;
+    }
+
+    private void buildFacilities() {
+        // Track floodlight masts are not separately named in this model. Preserve
+        // the existing diagonal pair at the same relative points around the measured track.
+        fieldIllumination.add(CampusGeometryData.groundKind("pitch"));
+        registerFieldLight(1468,290,1580,426);
+        registerFieldLight(1657,515,1540,360);
+        for (var fixture : CampusTerrain.fixtures()) {
+            var p = fixture.point();
+            if (fixture.type().equals("tree")) {
+                if (!campus.contains(p) || (!lawns.contains(p) && CampusTerrain.isPaved(p)) || nearRoad(p.x,p.y,2)) continue;
+                tryFacility("tree", p.x, p.y, 0, 1.15);
+            } else {
+                // Surveyed court poles share their footline with perimeter fences.
+                // Keep the lamp in that location even when the fence already supplies collision.
+                addFacility(fixture.type(), p.x, p.y, 0, .24);
+            }
+        }
+    }
+
+    private void registerFieldLight(double x,double y,double targetX,double targetY) {
+        Rectangle2D old=SOCCER_FIELD_GROUND.getBounds2D(), measured=fieldIllumination.getBounds2D();
+        var foot=registerPoint(x,y,old,measured);
+        var target=registerPoint(targetX,targetY,old,measured);
+        double direction=Math.atan2(target.y-foot.y+FIELD_LAMP_HEAD_HEIGHT,target.x-foot.x);
+        fieldLights.add(new FieldLight(foot.x,foot.y,direction));
+        addFacility("fieldLamp",foot.x,foot.y,0,.48);
     }
 
     private void tryFacility(
@@ -2336,7 +2256,8 @@ public class CampusWorld {
             double angle,
             double radius
     ) {
-        if (nearPlace(x, y, 5) || CampusPerimeter.nearGateWalk(x, y)) {
+        if (nearPlace(x, y, 5) || CampusPerimeter.nearGateWalk(x, y)
+                || passageApproaches.intersects(x-2,y-2,4,4)) {
             return;
         }
 
@@ -2344,9 +2265,7 @@ public class CampusWorld {
             return;
         }
 
-        if (Point2D.distance(x, y, 660, 1035) < 7) {
-            return;
-        }
+        if (pavilion.shape.contains(x, y)) return;
 
         if (!blocked(x, y, radius + 1.8)) {
             addFacility(
@@ -2370,7 +2289,7 @@ public class CampusWorld {
 
         switch (type) {
             case "securityBooth":
-                collision = new RoundRectangle2D.Double(-16, -27, 34, 30, 2, 2);
+                collision = SouthGateArt.boothFootprint(angle);
                 break;
 
             case "deliveryLocker":
@@ -2399,7 +2318,7 @@ public class CampusWorld {
                 new AffineTransform();
 
         transform.translate(x, y);
-        transform.rotate(angle);
+        if (!"securityBooth".equals(type)) transform.rotate(angle);
 
         solids.add(
                 transform.createTransformedShape(collision)
@@ -2421,19 +2340,6 @@ public class CampusWorld {
                 distance * 2,
                 distance * 2
         );
-
-        // Keep both interior passages and their approaches clear of landscaping.
-        if (ACADEMIC_PASSAGE_ROUTE.intersects(area) || ACADEMIC_PASSAGE_ROUTE.contains(x, y)
-                || CONFERENCE_CENTER_PASSAGE.intersects(area) || CONFERENCE_CENTER_PASSAGE.contains(x, y)) {
-            return true;
-        }
-
-        for (Shape surface : roadSurfaces) {
-            if (surface.intersects(area)
-                    || surface.contains(x, y)) {
-                return true;
-            }
-        }
 
         // Keep trees clear of the boardwalks and the pavilion deck.
         for (Shape bridge : bridges) {
@@ -2607,7 +2513,6 @@ public class CampusWorld {
             floor.intersect(new Area(campus));
             floor.subtract(water);
             for (Building other : buildings) floor.subtract(new Area(other.shape));
-            for (Shape road : roadSurfaces) floor.subtract(new Area(road));
             residenceCourtyards.add(new ResidenceCourtyard(bounds, floor, colors[i]));
         }
     }
@@ -2783,51 +2688,30 @@ public class CampusWorld {
 
         CampusPerimeter.drawStreets(g);
 
-        // Campus ground color
-        g.setPaint(CampusSurfaces.GROUND);
-        g.fill(campus);
-
-        if (scale > 2.25) CampusInk.texture(g, view);
-
-        // Paved surfaces
-        g.setColor(new Color(214, 220, 202));
-        g.fill(new RoundRectangle2D.Double(
-                DELIVERY_LOCKER_X - 23, DELIVERY_LOCKER_Y - 6, 46, 25, 3, 3));
-
-
-        // Paving in front of the Innovation Building
-        g.setColor(new Color(216, 219, 211));
-        g.fill(rect(445, 1007, 324, 21));
-
-        // Paving in front of the Sports Complex
-        g.fill(rect(1380, 665, 285, 29));
-
-        drawLawns(g, view);
-        g.setColor(new Color(212, 218, 206));
-        g.fill(OBSERVATORY_APRON);
-        drawRoads(g);
+        CampusTerrain.draw(g, campus);
+        CampusTerrain.drawLawns(g, lawns, view, scale);
+        CampusPlanting.beds(g, view);
         CampusPerimeter.drawApproaches(g);
-        CampusArchitecture.drawCcteApproach(g, view, viewer, scale);
-        CampusMapDetails.drawGround(g, view, scale);
-        CampusCourts.draw(g, view);
-        SurveyWalks.ground(g,view);
         drawWater(g, view, time);
-        CampusCourts.drawBasins(g, view);
-        drawBridges(g);
-        drawWaterPavilion(g);
-        drawSports(g);
-        drawParking(g);
+        drawBridges(g, view);
+        CampusTerrain.drawFurnitureFront(g, Double.NEGATIVE_INFINITY, view);
+        for (CampusDoors.Door door : doors) {
+            if (!view.intersects(door.x()-14, door.y()-14, 28,28)) continue;
+            var kind=LobbyArt.kind(door);
+            if (kind!=null) LobbyArt.approach(g,door,kind);
+        }
 
-        g.setColor(new Color(132, 93, 73));
+        g.setColor(new Color(112, 126, 119));
         g.fill(perimeterFence);
+        for (CampusRail rail : perimeterRails) rail.paint(g,Double.NEGATIVE_INFINITY,view);
 
         if (viewer == null) drawGroundLabels(g);
     }
 
     void drawTreeShadows(Graphics2D graphics, Rectangle2D view, double time) {
-        for (Facility facility : facilities) {
+        for (Facility facility : facilitiesInView(view)) {
             if ("tree".equals(facility.type)
-                    && view.intersects(facility.x - 8, facility.y - 13, 23, 24)) {
+                    && view.intersects(facility.x - 10, facility.y - 15, 36, 32)) {
                 CampusInk.treeShadow(graphics, facility.x, facility.y,
                         CampusInk.sway(facility.x, facility.y, time));
                 CampusPlanting.treeFloor(graphics,facility.x,facility.y);
@@ -2835,138 +2719,59 @@ public class CampusWorld {
         }
     }
 
-    private void drawLawns(Graphics2D graphics, Rectangle2D view) {
-        if (!lawns.intersects(view)) {
-            return;
-        }
-        Graphics2D g = (Graphics2D) graphics.create();
-        g.clip(lawns);
-        g.setPaint(new java.awt.GradientPaint(880, 600, new Color(195, 212, 152),
-                1270, 985, new Color(155, 185, 147)));
-        g.fill(lawns);
-
-        Rectangle2D bounds = lawns.getBounds2D().createIntersection(view);
-        CampusInk.texture(g, bounds);
-        if (bounds.getWidth() < 450) {
-            int startX = (int) Math.floor(bounds.getMinX() / 21) * 21;
-            int startY = (int) Math.floor(bounds.getMinY() / 20) * 20;
-            g.setStroke(new BasicStroke(.22f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            for (int y = startY; y < bounds.getMaxY(); y += 20) {
-                for (int x = startX; x < bounds.getMaxX(); x += 21) {
-                    int pigment = Math.floorMod(x * 23 + y * 17, 79);
-                    if (pigment < 25) continue;
-                    double px = x + pigment % 19;
-                    double py = y + Math.floorMod((x-y) * 13, 18);
-                    g.setColor(pigment < 48 ? new Color(79, 119, 96, 49) : new Color(244, 236, 184, 80));
-                    g.draw(new Line2D.Double(px, py, px + .95, py - 1.1));
-                    g.draw(new Line2D.Double(px + .95, py - .1, px + 1.4, py - .87));
-                }
-            }
-        }
-        g.dispose();
-    }
-
-    private void drawRoads(Graphics2D g) {
-        // Road shoulders
-        g.setStroke(new BasicStroke(
-                20,
-                BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND
-        ));
-
-        g.setColor(CampusInk.CURB);
-
-        for (Shape road : roads) {
-            g.draw(road);
-        }
-
-        // Walkway surfaces
-        g.setStroke(new BasicStroke(
-                15,
-                BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND
-        ));
-
-        g.setPaint(CampusSurfaces.GRANITE);
-
-        for (Shape road : roads) {
-            g.draw(road);
-        }
-        for (Shape road : motorRoads) {
-            g.setStroke(new BasicStroke(13f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-            g.setPaint(CampusSurfaces.ASPHALT);
-            g.draw(road);
-            g.setStroke(new BasicStroke(.44f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[]{7,8}, 0));
-            g.setColor(new Color(227, 198, 123));
-            g.draw(road);
-        }
-        CampusArchitecture.drawAcademicAvenue(g, ACADEMIC_AVENUE_LAWN_SECTION);
-    }
-
     private void drawWater(
             Graphics2D g,
             Rectangle2D view,
             double time
     ) {
-        // A single shoreline shape keeps the stone edging and water surface aligned.
-        g.setColor(new Color(174, 186, 178));
-        g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        if (!water.intersects(view)) return;
+        g.setColor(new Color(191,193,177));
+        g.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(lake);
-
-        g.setPaint(new java.awt.GradientPaint(352,550,new Color(100,145,149),
-                600,838,new Color(77,109,104)));
-        g.fill(water);
-
-        Graphics2D waves = (Graphics2D) g.create();
-
-        // Keep water ripples off the shore and bridge decks.
+        Graphics2D waves=(Graphics2D)g.create();
         waves.clip(water);
-
-        waves.setStroke(new BasicStroke(.34f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        waves.setColor(new Color(39,62,63,74));
-        waves.setStroke(new BasicStroke(5.5f));
-        waves.draw(lake);
-        // The pavilion and long stone walks cast reflections only onto open water.
+        waves.setPaint(new LinearGradientPaint(355,504,620,832,
+                new float[]{0,.36f,.64f,1},new Color[]{new Color(108,150,154),new Color(115,159,165),
+                new Color(140,169,157),new Color(76,116,116)}));
+        waves.fill(view);
+        // Skylight near the edge is followed by the narrow dark face of the stone coping.
+        waves.setColor(new Color(193,195,158,73));
+        waves.setStroke(new BasicStroke(11f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+        waves.draw(water);
+        waves.setColor(new Color(53,78,81,117));
+        waves.setStroke(new BasicStroke(2.6f));
+        waves.draw(water);
         for (Shape deck : bridges) {
-            waves.setColor(new Color(54,76,73,68));
-            waves.translate(2,2.8);
+            Rectangle2D bounds=deck.getBounds2D();
+            if(!view.intersects(bounds.getX()-1,bounds.getY()-1,bounds.getWidth()+15,bounds.getHeight()+12)) continue;
+            waves.translate(5.8,6.3);
+            waves.setColor(new Color(55,86,94,69));
             waves.fill(deck);
-            waves.translate(-2,-2.8);
+            waves.translate(-5.8,-6.3);
         }
-        if (view.intersects(WATER_PAVILION_X-30,WATER_PAVILION_Y+14,64,22)) {
-            Graphics2D reflection = (Graphics2D)waves.create();
-            reflection.translate(WATER_PAVILION_X+1.2, WATER_PAVILION_Y+23.1);
-            reflection.scale(1,-.47);
-            reflection.setComposite(java.awt.AlphaComposite.SrcOver.derive(.34f));
-            FieldArchitecture.pavilion(reflection);
-            reflection.dispose();
-        }
-        waves.setStroke(new BasicStroke(.34f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
-        for (int y = 504; y < 1150; y += 6) {
-            for (int column = 150; column < 650; column += 17) {
-                int seed = Math.floorMod(column*13+y*23,79);
-                int x = column + seed%13;
-                if (!view.intersects(x - 4, y - 2, 16, 5)) {
-                    continue;
-                }
-
-                if (water.contains(x, y)) {
-                    double drift =
-                            Math.sin(time * 1.2 + y) * 2;
-
-                    waves.setColor(seed%3 == 0 ? new Color(51,83,82,83) : new Color(215,231,210,94));
-                    waves.draw(new java.awt.geom.QuadCurve2D.Double(x+drift,y,x+drift+2,y-.4,x+drift+2+seed%7,y));
-                }
+        // Sample only the visible cells. Quiet water has longer gaps than the broken light near a pier.
+        int top=(int)Math.floor(view.getMinY()/9)*9, left=(int)Math.floor(view.getMinX()/28)*28;
+        waves.setStroke(new BasicStroke(.29f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+        for(int y=top;y<view.getMaxY();y+=9) {
+            for(int col=left-28;col<view.getMaxX();col+=28) {
+                int seed=Math.floorMod(Integer.rotateLeft(col*7381+y*1091,11),127);
+                if(seed>48) continue;
+                double x=col+seed*.49, yy=y+seed%5, drift=Math.sin(time*.58+seed)*.72;
+                if (!water.contains(x,yy)) continue;
+                waves.setColor(seed%5==0 ? new Color(227,221,177,106) : new Color(206,224,214,68));
+                waves.draw(new java.awt.geom.QuadCurve2D.Double(x+drift,yy,x+3+drift,yy-.27,x+4+seed%9+drift,yy));
             }
         }
-
+        CampusTerrain.drawPondPlants(waves,view);
         waves.dispose();
     }
 
-    private void drawBridges(Graphics2D g) {
+    private void drawBridges(Graphics2D g, Rectangle2D view) {
         for (Shape bridge : bridges) {
-            g.setPaint(CampusSurfaces.GRANITE);
+            if (!bridge.intersects(view)) continue;
+            boolean timber=bridge==CampusGeometryData.ground("West | timber landing and two linked approaches")
+                    || bridge==CampusGeometryData.ground("East | timber landing and two linked approaches");
+            g.setPaint(timber ? new Color(156,133,107) : CampusSurfaces.GRANITE);
             g.fill(bridge);
 
             Graphics2D border = (Graphics2D) g.create();
@@ -2988,7 +2793,7 @@ public class CampusWorld {
             if (bounds.getWidth() > bounds.getHeight()) {
                 for (double x = bounds.getMinX();
                      x < bounds.getMaxX();
-                     x += 11) {
+                     x += timber ? 1.7 : 11) {
 
                     detail.draw(new Line2D.Double(
                             x, bounds.getMinY(),
@@ -3017,172 +2822,12 @@ public class CampusWorld {
         }
     }
 
-    private void drawWaterPavilion(Graphics2D graphics) {
-        Graphics2D g = (Graphics2D) graphics.create();
-        g.translate(WATER_PAVILION_X, WATER_PAVILION_Y);
-
-        Shape roof = WATER_PAVILION_ROOF;
-
-        g.setColor(new Color(55, 64, 57, 75));
-        g.fill(AffineTransform.getTranslateInstance(2, 3).createTransformedShape(roof));
-        g.clip(roof);
-        FieldArchitecture.pavilion(g);
-        g.dispose();
-    }
-
-    private void drawSports(Graphics2D g) {
-        // Green space around the athletic field
-        g.setColor(new Color(123, 157, 77));
-
-        g.fill(SOCCER_FIELD_GROUND);
-
-        // Running track
-        g.setColor(new Color(183, 116, 92));
-
-        g.fill(new RoundRectangle2D.Double(
-                1485, 230,
-                153, 324,
-                153, 153
-        ));
-
-        // Central lawn
-        g.setColor(new Color(139, 183, 88));
-
-        g.fill(new RoundRectangle2D.Double(
-                1507, 252,
-                109, 280,
-                109, 109
-        ));
-
-        // Track markings
-        g.setStroke(new BasicStroke(0.65f));
-        g.setColor(new Color(245, 230, 204));
-
-        for (int i = 0; i < 4; i++) {
-            g.draw(new RoundRectangle2D.Double(
-                    1488 + i * 5,
-                    233 + i * 5,
-                    147 - i * 10,
-                    318 - i * 10,
-                    147 - i * 10,
-                    147 - i * 10
-            ));
-        }
-
-        // Central soccer field markings
-        g.setColor(new Color(238, 242, 211));
-        g.draw(rect(1514, 303, 95, 180));
-
-        g.draw(new Line2D.Double(
-                1514, 393,
-                1609, 393
-        ));
-
-        g.draw(new Ellipse2D.Double(
-                1545, 377, 32, 32
-        ));
-
-        // Penalty areas
-        g.draw(rect(1530, 303, 63, 26));
-        g.draw(rect(1530, 457, 63, 26));
-
-        // Goals are drawn only as field markers.
-        g.draw(rect(1542, 300, 39, 6));
-        g.draw(rect(1542, 480, 39, 6));
-
-        // Two small courts west of the athletic field
-        for (Rectangle2D court : TENNIS_COURTS) {
-            drawCourt(g, court.getX(), court.getY(), court.getWidth(), court.getHeight());
-        }
-
-        /*
-         * Do not draw a lawn south of the athletic field.
-         * The Sports Complex building occupies that area.
-         */
-    }
-
-    private void drawCourt(
-            Graphics2D g,
-            double x,
-            double y,
-            double width,
-            double height
-    ) {
-        g.setColor(new Color(94, 155, 134));
-        g.fill(rect(x, y, width, height));
-
-        g.setColor(new Color(238, 241, 214));
-        g.setStroke(new BasicStroke(0.65f));
-
-        g.draw(rect(
-                x + 3,
-                y + 3,
-                width - 6,
-                height - 6
-        ));
-
-        g.draw(new Line2D.Double(
-                x + 3,
-                y + height / 2,
-                x + width - 3,
-                y + height / 2
-        ));
-
-        g.draw(new Ellipse2D.Double(
-                x + width / 2 - 5,
-                y + height / 2 - 5,
-                10, 10
-        ));
-
-        g.draw(rect(
-                x + width / 2 - 6,
-                y + 3,
-                12, 10
-        ));
-
-        g.draw(rect(
-                x + width / 2 - 6,
-                y + height - 13,
-                12, 10
-        ));
-    }
-
-    private void drawParking(Graphics2D g) {
-        g.setStroke(new BasicStroke(0.7f));
-        g.setColor(new Color(247, 247, 235));
-
-        for (int i = 0; i < 15; i++) {
-            double y = 752 + i * 7;
-            g.draw(rect(275, y, 13, 6));
-        }
-    }
-
     private void drawGroundLabels(Graphics2D g) {
-        g.setFont(new Font(
-                Font.SANS_SERIF,
-                Font.PLAIN,
-                8
-        ));
-
-        g.setColor(new Color(95, 109, 108));
-
-        g.drawString("Duke Kunshan Square", 1234, 920);
-        g.drawString("Soccer Field", 1547, 396);
-
-        g.setFont(new Font(
-                Font.SANS_SERIF,
-                Font.PLAIN,
-                5
-        ));
-
-        g.drawString("Academic Avenue", 1081, (float) ACADEMIC_AVENUE_Y + 2);
-        g.drawString("Community Avenue", 1290, 569);
-        g.drawString("Innovation Road", 558, 878);
-        g.drawString("Campus Loop", 678, 1031);
-        g.drawString("Water Pavilion", (float) WATER_PAVILION_X - 17,
-                (float) WATER_PAVILION_Y + 26);
-        g.drawString("Innovation Building Walkway", 570, 1024);
-        g.drawString("Sports Complex Entrance", 1478, 696);
+        g.setColor(new Color(65, 78, 71));
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 7));
+        CampusTerrain.label(g, "Duke Kunshan Square", "Duke Kunshan Square | south lawn");
+        CampusTerrain.label(g, "Soccer Field", "Athletics | full-size football pitch");
+        CampusTerrain.label(g, "Academic Avenue", "Academic Avenue | community plaza");
     }
 
     // =========================================================
@@ -3197,235 +2842,110 @@ public class CampusWorld {
     }
 
     void drawBuildings(Graphics2D g, Rectangle2D view, Point2D viewer, double scale, boolean labels) {
+        drawBuildings(g, view, viewer, scale, labels,
+                labels ? CampusDepthMode.FLAT : CampusDepthMode.SUBTLE, false);
+    }
+
+    private Area clipBuilding(Area visible, Building building, double y, Rectangle2D bounds) {
+        var model = CampusGeometryData.layer(building);
+        Shape outline = model == null ? building.shape : model.outline();
+        Rectangle2D extent = outline.getBounds2D();
+        if (y >= extent.getMaxY() || !bounds.intersects(extent.getX()-12,extent.getY()-12,
+                extent.getWidth()+24,extent.getHeight()+24)) return visible;
+        Shape cover = model == null ? building.shape : roofRenderer.silhouette(model,actorProjection);
+        if (!cover.intersects(bounds)) return visible;
+        double feetX=bounds.getCenterX();
+        if (coveredPassage(building).contains(feetX,y)) return visible;
+        for (var door : doors) {
+            if (door.building()!=building) continue;
+            // A named threshold can sit beneath a measured cantilever. The active
+            // side uses the same seven-unit exit landing as the automatic door.
+            double dx=feetX-door.x(), dy=y-door.y();
+            double depth=dx*door.side().dx+dy*door.side().dy;
+            double across=dx*door.side().dy-dy*door.side().dx;
+            if (depth>=-.5 && depth<=12 && Math.abs(across)<=6.2) return visible;
+        }
+        if (visible == null) visible = new Area(bounds);
+        visible.subtract(new Area(cover));
+        return visible;
+    }
+
+    void drawBuildings(Graphics2D g, Rectangle2D view, Point2D viewer, double scale, boolean labels,
+                       CampusDepthMode mode, boolean night) {
+        if (!labels) actorProjection = mode;
         for (Building building : buildings) {
-            if (OBSERVATORY_NAME.equals(building.name)) {
-                if (view.intersects(OBSERVATORY_X - 40, OBSERVATORY_Y - 31, 80, 54)) {
-                    drawObservatory(g, labels);
-                }
-                continue;
-            }
-            Rectangle2D bounds =
-                    building.shape.getBounds2D();
-
-            if (!view.intersects(
-                    bounds.getX() - 5,
-                    bounds.getY() - 5,
-                    bounds.getWidth() + 15,
-                    bounds.getHeight() + 15
-            )) {
-                continue;
-            }
-
-            CampusInk.buildingShadow(g, building.shape);
-            boolean photoBased = CampusArchitecture.draw(g, building.name, building.shape, bounds, viewer, scale);
-            if (!photoBased) {
-                CampusInk.roof(g, building.shape, bounds, building.color, scale >= 3);
-            }
-            g.setStroke(new BasicStroke(photoBased ? .52f : .42f));
-            g.setColor(new Color(67, 102, 108, 175));
-            g.draw(building.shape);
-            if ("Academic Building".equals(building.name)) drawBuildingPassage(g, building, academicPassage);
-            if ("Conference Center".equals(building.name)) drawBuildingPassage(g, building, conferencePassage);
-            if (labels) drawBuildingLabel(g, building, bounds);
+            drawBuilding(g,view,viewer,scale,labels,mode,night,building);
+        }
+        drawBuilding(g,view,viewer,scale,labels,mode,night,pavilion);
+        LandmarkTower.draw(g,view,mode);
+        for (CampusDoors.Door door : doors) {
+            if (labels || mode==CampusDepthMode.FLAT || scale<2.25
+                    || !view.intersects(door.x()-18,door.y()-18,36,36)) continue;
+            var kind=LobbyArt.kind(door);
+            if(kind!=null) LobbyArt.exterior(g,door,kind,mode.elevation*1.6);
         }
     }
 
-    private static Shape observatoryWall() {
-        Path2D wall = new Path2D.Double();
-        wall.moveTo(-18, -10);
-        wall.lineTo(-18, 2);
-        wall.curveTo(-10, 7, 10, 7, 18, 2);
-        wall.lineTo(18, -10);
-        wall.closePath();
-        return wall;
-    }
+    private void drawBuilding(Graphics2D g, Rectangle2D view, Point2D viewer, double scale, boolean labels,
+                              CampusDepthMode mode, boolean night, Building building) {
+        var model = CampusGeometryData.layer(building);
+        Rectangle2D bounds = (model == null ? building.shape : model.outline()).getBounds2D();
 
-    private static Shape observatoryDome() {
-        Path2D dome = new Path2D.Double();
-        dome.moveTo(-18, -9);
-        dome.curveTo(-18, -32, 18, -32, 18, -9);
-        dome.curveTo(9, -5, -9, -5, -18, -9);
-        dome.closePath();
-        return dome;
-    }
-
-    private static Shape observatoryOcclusion() {
-        Area solid = new Area(OBSERVATORY_PLATFORM);
-        for (Shape surface : new Shape[]{OBSERVATORY_WALL, OBSERVATORY_DOME}) {
-            solid.add(new Area(surface));
-            solid.add(new Area(new BasicStroke(0.55f).createStrokedShape(surface)));
-        }
-        solid.transform(AffineTransform.getTranslateInstance(OBSERVATORY_X, OBSERVATORY_Y));
-        return solid;
-    }
-
-    private void drawObservatory(Graphics2D graphics, boolean labels) {
-        Graphics2D g = (Graphics2D) graphics.create();
-        g.translate(OBSERVATORY_X, OBSERVATORY_Y);
-
-        g.setColor(new Color(41, 52, 47, 45));
-        g.fill(new Ellipse2D.Double(-17, -3, 39, 16));
-        g.setColor(new Color(163, 177, 166));
-        g.fill(OBSERVATORY_PLATFORM);
-
-        // Short cylindrical base beneath a broad white, overlapping all-sky dome.
-        g.setPaint(new LinearGradientPaint(-18, 0, 18, 0, new float[]{0, 0.4f, 1},
-                new Color[]{new Color(216, 222, 213), new Color(246, 245, 232), new Color(210, 217, 207)}));
-        g.fill(OBSERVATORY_WALL);
-        g.setStroke(new BasicStroke(0.55f));
-        g.setColor(new Color(144, 159, 150));
-        g.draw(OBSERVATORY_WALL);
-
-        g.setPaint(new LinearGradientPaint(-13, -25, 15, -7, new float[]{0, 0.45f, 1},
-                new Color[]{new Color(253, 253, 246), new Color(236, 240, 233), new Color(192, 207, 203)}));
-        g.fill(OBSERVATORY_DOME);
-        g.setColor(new Color(143, 161, 154));
-        g.draw(OBSERVATORY_DOME);
-
-        Path2D upperRail = new Path2D.Double();
-        upperRail.moveTo(-16.5, -8.5);
-        upperRail.curveTo(-15, -20, -2, -27, 9, -22);
-        Path2D lowerRail = new Path2D.Double();
-        lowerRail.moveTo(-16.5, -8.5);
-        lowerRail.curveTo(-9, -17, 8, -20, 17, -11);
-        for (Shape rail : new Shape[]{upperRail, lowerRail}) {
-            g.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.setColor(new Color(112, 132, 126, 160));
-            g.draw(rail);
-            g.setStroke(new BasicStroke(0.45f));
-            g.setColor(new Color(250, 252, 239));
-            g.draw(AffineTransform.getTranslateInstance(-0.3, -0.4).createTransformedShape(rail));
-        }
-        g.setColor(new Color(105, 124, 120));
-        g.fill(new RoundRectangle2D.Double(-18, -1, 3, 4, 0.5, 0.5));
-        g.fill(new RoundRectangle2D.Double(14, -1, 3, 4, 0.5, 0.5));
-
-        if (labels) {
-            String label = "Duke Kunshan Observatory";
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 4));
-            int width = g.getFontMetrics().stringWidth(label);
-            g.setColor(new Color(245, 245, 230, 190));
-            g.fill(new RoundRectangle2D.Double(-width / 2.0 - 2, 11, width + 4, 7, 2, 2));
-            g.setColor(new Color(39, 45, 53));
-            g.drawString(label, -width / 2.0f, 16);
-        }
-        g.dispose();
-    }
-
-    private void drawBuildingPassage(Graphics2D graphics, Building building, Area floor) {
-        Graphics2D passage = (Graphics2D) graphics.create();
-        passage.clip(floor);
-        // The passage floor stays within the original building footprint and matches its color.
-        passage.setPaint(CampusSurfaces.GRANITE);
-        passage.fill(floor);
-        Rectangle2D bounds = floor.getBounds2D();
-        passage.setColor(building.color.darker());
-        passage.setStroke(new BasicStroke(0.6f));
-        passage.draw(new Line2D.Double(bounds.getMinX(), bounds.getMinY() + 0.3,
-                bounds.getMaxX(), bounds.getMinY() + 0.3));
-        passage.draw(new Line2D.Double(bounds.getMinX(), bounds.getMaxY() - 0.3,
-                bounds.getMaxX(), bounds.getMaxY() - 0.3));
-        passage.dispose();
-    }
-
-    private void drawBuildingLabel(
-            Graphics2D g,
-            Building building,
-            Rectangle2D bounds
-    ) {
-        String label = building.name;
-
-        // The main courtyard label also identifies its small northern wing.
-        if ("Faculty Residence Quad".equals(label) && bounds.getHeight() < 40) return;
-
-        if ("WHU-DUKE Research Institute".equals(label)) {
-            drawResearchInstituteLabel(g, bounds);
+        if (!view.intersects(
+                bounds.getX() - 14, bounds.getY() - 14,
+                bounds.getWidth() + 28, bounds.getHeight() + 28
+        )) {
             return;
         }
 
-        g.setFont(new Font(
-                Font.SANS_SERIF,
-                Font.BOLD,
-                5
-        ));
-
-        // Keep longer English names within the building's label area.
-        float labelSize = 5.0f;
-        while (g.getFontMetrics().stringWidth(label) > bounds.getWidth() - 8
-                && labelSize > 3.0f) {
-            labelSize -= 0.25f;
-            g.setFont(g.getFont().deriveFont(labelSize));
+        if (model != null) {
+            Shape crossing=coveredPassage(building);
+            roofRenderer.draw(g,model,mode,scale,night,
+                    viewer!=null && crossing.contains(viewer) ? crossing : null);
+        } else {
+            CampusInk.roof(g, building.shape, bounds, building.color, scale >= 3);
+            g.setStroke(new BasicStroke(.42f));
+            g.setColor(new Color(67, 102, 108, 175));
+            g.draw(building.shape);
         }
-
-        float textX = (float) (
-                bounds.getCenterX()
-                        - g.getFontMetrics()
-                        .stringWidth(label) / 2.0
-        );
-
-        float textY = "Innovation Building".equals(building.name)
-                ? (float) bounds.getCenterY() + 1.7f
-                : (float) bounds.getMinY() + 10;
-
-        // Place this name on the broad northern roof section.
-        if ("Conference Center".equals(label)) {
-            textX = (float) (bounds.getMinX() + bounds.getWidth() * 0.25
-                    - g.getFontMetrics().stringWidth(label) / 2.0);
-            textY = (float) (bounds.getMinY() + bounds.getHeight() * 0.10 + 1.7);
-        }
-
-        // The service buildings have narrow upper wings; center their names on the broad lower roofs.
-        if ("Service Building I".equals(label) || "Service Building II".equals(label)) {
-            textY = (float) (bounds.getMinY() + bounds.getHeight() * 0.67 + 1.7);
-        }
-
-        // Light backing improves label readability over the roof texture.
-        int textWidth =
-                g.getFontMetrics().stringWidth(label);
-
-        g.setColor(new Color(245, 245, 230, 165));
-
-        g.fill(new RoundRectangle2D.Double(
-                textX - 2,
-                textY - 5.2,
-                textWidth + 4,
-                7,
-                2, 2
-        ));
-
-        g.setColor(new Color(39, 45, 53));
-        g.drawString(label, textX, textY);
+        if (labels) drawBuildingLabel(g, building, bounds);
     }
 
-    private void drawResearchInstituteLabel(Graphics2D g, Rectangle2D bounds) {
-        String[] lines = {"WHU-DUKE", "Research Institute"};
-        float fontSize = 5.0f;
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 5));
-        for (String line : lines) {
-            while (g.getFontMetrics().stringWidth(line) > 45 && fontSize > 3.0f) {
-                fontSize -= 0.25f;
-                g.setFont(g.getFont().deriveFont(fontSize));
+    private void drawBuildingLabel(Graphics2D g, Building building, Rectangle2D bounds) {
+        var model = CampusGeometryData.layer(building);
+        if (model != null && "04N".equals(model.id())) return;
+        Shape shape = model == null ? building.shape : model.outline();
+        // Find a continuous stretch of roof, including the separate wings of courtyard buildings.
+        double bestScore = -1, centerX = bounds.getCenterX(), centerY = bounds.getCenterY(), width = 1;
+        double step = Math.max(.5, bounds.getWidth()/90);
+        for (int row=1; row<15; row++) {
+            double y = bounds.getMinY()+bounds.getHeight()*row/15;
+            double start = Double.NaN;
+            for (double x=bounds.getMinX(); x<=bounds.getMaxX()+step; x+=step) {
+                boolean inside = shape.contains(x,y);
+                if (inside && Double.isNaN(start)) start=x;
+                if (!inside && !Double.isNaN(start)) {
+                    double span=x-start;
+                    double score=span-Math.abs(y-bounds.getCenterY())*.13;
+                    if (score>bestScore) {
+                        bestScore=score; width=span; centerX=(start+x)*.5; centerY=y;
+                    }
+                    start=Double.NaN;
+                }
             }
         }
-        int textWidth = 0;
-        for (String line : lines) textWidth = Math.max(textWidth, g.getFontMetrics().stringWidth(line));
-
-        // Center the two-line name inside the solid west wing, clear of the courtyard.
-        double centerX = bounds.getMinX() + 26.5;
-        float firstBaseline = (float) bounds.getCenterY() - 1.8f;
-        g.setColor(new Color(245, 245, 230, 165));
-        g.fill(new RoundRectangle2D.Double(centerX - textWidth / 2.0 - 2,
-                firstBaseline - 5.2, textWidth + 4, 14, 2, 2));
-        g.setColor(new Color(39, 45, 53));
-        for (int index = 0; index < lines.length; index++) {
-            float textX = (float) (centerX - g.getFontMetrics().stringWidth(lines[index]) / 2.0);
-            g.drawString(lines[index], textX, firstBaseline + index * 7);
+        String label = building.name;
+        g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,5));
+        while (g.getFontMetrics().stringWidth(label)>width-3 && g.getFont().getSize2D()>3.25f) {
+            g.setFont(g.getFont().deriveFont(g.getFont().getSize2D()-.25f));
         }
+        int textWidth=g.getFontMetrics().stringWidth(label);
+        float size=g.getFont().getSize2D(), x=(float)(centerX-textWidth*.5), y=(float)(centerY+size*.35);
+        g.setColor(new Color(245,245,230,172));
+        g.fill(new RoundRectangle2D.Double(x-1.4,y-size,textWidth+2.8,size+1.3,1.4,1.4));
+        g.setColor(new Color(42,54,54));
+        g.drawString(label,x,y);
     }
-
-    // =========================================================
-    // Rendering: facilities
-    // =========================================================
 
     public void drawFacilities(
             Graphics2D g,
@@ -3435,7 +2955,7 @@ public class CampusWorld {
     }
 
     void drawFacilities(Graphics2D g, Rectangle2D view, double time, double scale) {
-        for (Facility facility : facilities) {
+        for (Facility facility : facilitiesInView(view)) {
             boolean deliveryLocker = "deliveryLocker".equals(facility.type);
             boolean securityBooth = "securityBooth".equals(facility.type);
             double halfWidth = deliveryLocker || securityBooth ? 23 : 12;
@@ -3452,13 +2972,13 @@ public class CampusWorld {
             Graphics2D d = (Graphics2D) g.create();
 
             d.translate(facility.x, facility.y);
-            d.rotate(facility.angle);
+            if (!securityBooth) d.rotate(facility.angle);
 
             d.setStroke(new BasicStroke(0.7f));
 
             switch (facility.type) {
                 case "securityBooth":
-                    drawSecurityBooth(d);
+                    SouthGateArt.booth(d, facility.angle);
                     break;
 
                 case "deliveryLocker":
@@ -3471,6 +2991,15 @@ public class CampusWorld {
 
                 case "lamp":
                     drawLamp(d);
+                    break;
+                case "fieldLamp":
+                    d.setColor(new Color(98,109,111));
+                    d.fill(new Ellipse2D.Double(-1.25,-.48,2.5,1.28));
+                    d.fill(rect(-.36,-FIELD_LAMP_HEAD_HEIGHT,.72,FIELD_LAMP_HEAD_HEIGHT+.2));
+                    d.setColor(new Color(72,86,91));
+                    d.fill(new RoundRectangle2D.Double(-2.3,-FIELD_LAMP_HEAD_HEIGHT-.85,4.6,1.7,.5,.5));
+                    d.setColor(new Color(217,224,219));
+                    d.fill(rect(-1.87,-FIELD_LAMP_HEAD_HEIGHT-.45,3.74,.9));
                     break;
                 case "streetLamp":
                     CampusCourts.lamp(d);
@@ -3495,50 +3024,6 @@ public class CampusWorld {
             d.dispose();
         }
 
-        if (view.intersects(LANDMARK_TOWER_X - 25, LANDMARK_TOWER_Y - 80, 56, 94)) {
-            drawLandmarkTower(g);
-        }
-    }
-
-    private void drawSecurityBooth(Graphics2D g) {
-        // A compact glazed booth with a blue roof, front door, and a raised base.
-        g.setColor(new Color(34, 43, 48, 60));
-        g.fill(new RoundRectangle2D.Double(-13, -20, 34, 27, 2, 2));
-        g.setColor(new Color(150, 163, 164));
-        g.fill(rect(-15, -2, 30, 5));
-        g.setColor(new Color(186, 202, 201));
-        g.fill(polygon(14, -23, 18, -26, 18, 1, 14, 3));
-
-        g.setColor(new Color(235, 240, 229));
-        g.fill(new RoundRectangle2D.Double(-15, -24, 29, 25, 1, 1));
-        g.setColor(new Color(130, 186, 197));
-        g.fill(rect(-12, -17, 14, 11));
-        g.setColor(new Color(194, 227, 231));
-        g.fill(polygon(-11, -16, -7, -16, 0, -8, 0, -6, -3, -6, -11, -14));
-        g.setColor(new Color(71, 101, 112));
-        g.setStroke(new BasicStroke(0.7f));
-        g.draw(rect(-12, -17, 14, 11));
-        g.draw(new Line2D.Double(-5, -17, -5, -6));
-
-        g.setColor(new Color(208, 217, 214));
-        g.fill(rect(5, -18, 7, 19));
-        g.setColor(new Color(81, 117, 133));
-        g.draw(rect(5, -18, 7, 19));
-        g.setColor(new Color(139, 193, 205));
-        g.fill(rect(6, -17, 5, 9));
-        g.setColor(new Color(75, 88, 93));
-        g.fill(rect(10, -5, 0.6, 2));
-        g.setColor(new Color(112, 141, 151));
-        g.draw(new Line2D.Double(-14, -2, 13, -2));
-
-        g.setColor(new Color(97, 129, 149));
-        g.fill(polygon(-16, -26, -12, -29, 19, -29, 15, -26));
-        g.setColor(new Color(47, 73, 100));
-        g.fill(new RoundRectangle2D.Double(-16, -26, 32, 6, 1, 1));
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 3));
-        g.setColor(new Color(243, 244, 224));
-        String sign = "SECURITY";
-        g.drawString(sign, -g.getFontMetrics().stringWidth(sign) / 2.0f, -21.7f);
     }
 
     private void drawDeliveryLocker(Graphics2D g) {
@@ -3597,69 +3082,15 @@ public class CampusWorld {
         g.draw(new RoundRectangle2D.Double(-18, -24, 36, 25, 1.3, 1.3));
     }
 
-    private void drawLandmarkTower(Graphics2D graphics) {
-        Graphics2D g = (Graphics2D) graphics.create();
-        g.translate(LANDMARK_TOWER_X, LANDMARK_TOWER_Y);
-
-        // Project the long afternoon silhouette southeast along the plaza.
-        g.setColor(new Color(53, 82, 99, 48));
-        g.fill(new AffineTransform(.82, .12, -.59, -.26, 5, 4)
-                .createTransformedShape(LANDMARK_TOWER_METAL));
-        g.setColor(new Color(55, 69, 75, 45));
-        g.fill(new Ellipse2D.Double(-22, -2, 50, 14));
-        g.setColor(new Color(164, 175, 178));
-        g.fill(new Ellipse2D.Double(-24, -6, 48, 14));
-        g.setColor(new Color(231, 236, 235));
-        g.fill(new Ellipse2D.Double(-22, -7, 44, 12));
-        g.setColor(new Color(195, 206, 209));
-        g.fill(new Ellipse2D.Double(-19, -6, 38, 10));
-
-        Shape metal = LANDMARK_TOWER_METAL;
-
-        g.setPaint(new LinearGradientPaint(-17, 0, 17, 0,
-                new float[]{0, 0.18f, 0.34f, 0.49f, 0.57f, 0.75f, 1},
-                new Color[]{new Color(153, 170, 180), new Color(246, 250, 251),
-                        new Color(180, 196, 205), new Color(83, 102, 115),
-                        new Color(236, 244, 247), new Color(184, 201, 211),
-                        new Color(118, 139, 151)}));
-        g.fill(metal);
-
-        Graphics2D ribs = (Graphics2D) g.create();
-        ribs.clip(metal);
-        ribs.setStroke(new BasicStroke(0.45f));
-        for (int i = 0; i <= 16; i++) {
-            double fraction = i / 16.0;
-            double tipX = -3.5 + 7 * fraction;
-            double footX = -16.5 + 33 * fraction;
-            Path2D rib = new Path2D.Double();
-            rib.moveTo(tipX, -78);
-            rib.curveTo(tipX * 1.5, -54, footX * 0.58, -24, footX, 1);
-            ribs.setColor(i % 2 == 0
-                    ? new Color(255, 248, 224, 171)
-                    : new Color(66, 89, 103, 105));
-            ribs.draw(rib);
-        }
-        ribs.dispose();
-
-        // A dark central seam and bright edge give the silver surface depth.
-        g.setStroke(new BasicStroke(1.0f));
-        g.setColor(new Color(67, 87, 99));
-        g.draw(new Line2D.Double(0, -77, 0, -11));
-        g.setStroke(new BasicStroke(0.45f));
-        g.setColor(new Color(248, 252, 253));
-        g.draw(new Line2D.Double(-0.9, -76, -0.9, -12));
-        g.setStroke(new BasicStroke(0.65f));
-        g.setColor(new Color(105, 127, 139));
-        g.draw(metal);
-        g.dispose();
-    }
-
     private static Shape landmarkTowerMetal() {
         // Rounded narrow tip, flared sides, and an open arch match the reference silhouette.
         Path2D silhouette = new Path2D.Double();
         silhouette.moveTo(-17, 0);
         silhouette.curveTo(-11, -25, -6, -59, -4, -74);
-        silhouette.curveTo(-3.4, -80, 3.4, -80, 4, -74);
+        silhouette.curveTo(-3.8, -77.8, -2.5, -79.3, -.65, -78.35);
+        silhouette.lineTo(-.22,-73.2);
+        silhouette.lineTo(.44,-78.35);
+        silhouette.curveTo(2.35,-79.0,3.75,-77.6,4,-74);
         silhouette.curveTo(6, -59, 11, -25, 17, 0);
         silhouette.closePath();
 
@@ -3810,11 +3241,24 @@ public class CampusWorld {
         drawNight(g, view, 0);
     }
 
+    private static final Color NIGHT_SHADE = new Color(15, 27, 65, 135);
+    private static final Rectangle2D SPACE_LIGHT_POOL =
+            new Rectangle2D.Double(OrbitPortal.X - 13, OrbitPortal.Y - 17, 26, 26);
+    private static final RadialGradientPaint SPACE_AMBIENT = new RadialGradientPaint(
+            (float) OrbitPortal.X, (float)(OrbitPortal.Y - 4), 13,
+            new float[]{0, .45f, 1}, new Color[]{new Color(15,27,65,0), new Color(15,27,65,10), NIGHT_SHADE});
+
     public void drawNight(Graphics2D g, Rectangle2D view, double time) {
         Graphics2D night = (Graphics2D) g.create();
 
-        night.setColor(new Color(15, 27, 65, 135));
-        night.fill(view);
+        night.setColor(NIGHT_SHADE);
+        if (view.intersects(SPACE_LIGHT_POOL)) {
+            Area ambient = new Area(view);
+            ambient.subtract(new Area(SPACE_LIGHT_POOL));
+            night.fill(ambient);
+            night.setPaint(SPACE_AMBIENT);
+            night.fill(SPACE_LIGHT_POOL);
+        } else night.fill(view);
 
         for (Point2D.Double lamp : lamps) {
             if (!view.intersects(
@@ -3858,6 +3302,11 @@ public class CampusWorld {
             ));
         }
 
+        for (CampusDoors.Door door : doors) {
+            if (!view.intersects(door.x()-14,door.y()-14,28,28)) continue;
+            var kind=LobbyArt.kind(door);
+            if(kind!=null) LobbyArt.glow(night,door,kind);
+        }
         drawBoardwalkLighting(night, view);
         drawSoccerFloodlights(night, view);
         drawTowerLighting(night, view, time);
@@ -3866,15 +3315,15 @@ public class CampusWorld {
     }
 
     private void drawSoccerFloodlights(Graphics2D graphics, Rectangle2D view) {
-        if (!view.intersects(1454, 219, 217, 347)) return;
-
-        for (double[] fixture : SOCCER_FLOODLIGHTS) {
-            double direction = Math.atan2(fixture[3] - fixture[1], fixture[2] - fixture[0]);
+        boolean seesTrack = fieldIllumination.intersects(view);
+        for (FieldLight fixture : fieldLights) {
+            double y=fixture.y-FIELD_LAMP_HEAD_HEIGHT;
+            if (!seesTrack && !view.intersects(fixture.x-12,y-12,24,24)) continue;
             Graphics2D beam = (Graphics2D) graphics.create();
             // Keep the illumination on the field and track, clear of buildings and paths.
-            beam.clip(SOCCER_FIELD_GROUND);
-            beam.translate(fixture[0], fixture[1]);
-            beam.rotate(direction);
+            beam.clip(fieldIllumination);
+            beam.translate(fixture.x,y);
+            beam.rotate(fixture.direction);
             // A cached alpha gradient feathers both the cone's sides and its distant end.
             beam.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             AffineTransform imageTransform = AffineTransform.getTranslateInstance(0, -FLOODLIGHT_HALF_WIDTH);
@@ -3883,15 +3332,14 @@ public class CampusWorld {
             beam.dispose();
 
             Graphics2D head = (Graphics2D) graphics.create();
-            head.translate(fixture[0], fixture[1]);
+            head.translate(fixture.x,y);
             head.setPaint(new RadialGradientPaint(0, 0, 12,
                     new float[]{0, 0.2f, 1},
                     new Color[]{new Color(255, 255, 255, 180), new Color(255, 255, 255, 65),
                             new Color(255, 255, 255, 0)}));
             head.fill(new Ellipse2D.Double(-12, -12, 24, 24));
-            head.rotate(direction);
             head.setColor(new Color(255, 255, 255, 250));
-            head.fill(new RoundRectangle2D.Double(-1.4, -3.2, 2.8, 6.4, 0.8, 0.8));
+            head.fill(new RoundRectangle2D.Double(-1.87,-.45,3.74,.9,.45,.45));
             head.dispose();
         }
     }
@@ -3917,7 +3365,7 @@ public class CampusWorld {
     }
 
     private void drawTowerLighting(Graphics2D graphics, Rectangle2D view, double time) {
-        if (!view.intersects(LANDMARK_TOWER_X - 5, LANDMARK_TOWER_Y - 80, 10, 70)) return;
+        if (!view.intersects(LANDMARK_TOWER_X - 17, LANDMARK_TOWER_Y - 57, 34, 66)) return;
 
         // Slowly crossfade the center strip through six colors, with a gentle pulse in brightness.
         double phase = Math.max(0, time) / 2.8;
@@ -3932,9 +3380,11 @@ public class CampusWorld {
         double pulse = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(time * Math.PI * 2 / 2.4));
 
         Graphics2D light = (Graphics2D) graphics.create();
-        light.translate(LANDMARK_TOWER_X, LANDMARK_TOWER_Y);
-        light.clip(LANDMARK_TOWER_METAL);
-        Shape strip = new Line2D.Double(0, -76.5, 0, -12);
+        var metal = LandmarkTower.metal(actorProjection);
+        light.clip(metal);
+        var bounds = metal.getBounds2D();
+        Shape strip = new Line2D.Double(LANDMARK_TOWER_X, bounds.getMinY(),
+                LANDMARK_TOWER_X, bounds.getMaxY());
         float[] widths = {7, 4, 2, 1};
         int[] alphas = {22, 60, 135, 250};
         for (int i = 0; i < widths.length; i++) {
@@ -3962,6 +3412,19 @@ public class CampusWorld {
             glow.fill(new Ellipse2D.Double(light.x - 0.5, light.y - 0.5, 1, 1));
         }
         glow.dispose();
+        Graphics2D reflections=(Graphics2D)graphics.create();
+        reflections.clip(water);
+        // A handful of upright glints below deck fixtures, broken by unlit water.
+        for(int i=0;i<boardwalkLights.size();i+=5) {
+            Point2D.Double lamp=boardwalkLights.get(i);
+            if(!view.intersects(lamp.x-1.5,lamp.y,3,12)) continue;
+            for(int k=0;k<5;k++) {
+                double w=1.15-k*.12;
+                reflections.setColor(new Color(251,206,134,134-k*20));
+                reflections.fill(new Ellipse2D.Double(lamp.x-w/2+Math.sin(i+k)*.34,lamp.y+1.6+k*1.9,w,1.25));
+            }
+        }
+        reflections.dispose();
     }
 
     // =========================================================

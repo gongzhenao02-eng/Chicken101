@@ -24,12 +24,14 @@ public final class CharacterArt {
         g.fill(new Ellipse2D.Double(-1.7, -.39, 3.6, 1.04));
         if (skateboard) board(g, phase, direction);
         double bob = moving ? Math.abs(Math.sin(phase)) * (running ? 0.22 : 0.10) : Math.sin(phase) * 0.045;
-        g.translate(0, -bob - (skateboard ? 0.25 : 0));
+        if (skateboard) g.translate(0, -.25);
+        legs(g, look, stride, direction, skateboard);
+        g.translate(0, -bob);
 
         // Rear hair and bag are layered behind the body, with distinct front/back silhouettes.
         rearHair(g, look, back, direction, stride);
         if (look.prop() == CharacterDesign.Prop.SATCHEL && back) bag(g, look, true);
-        legs(g, look, stride, direction, skateboard);
+
         arms(g, look, stride, running, true);
         torso(g, look, back);
         arms(g, look, stride, running, false);

@@ -2,7 +2,7 @@ name: Build playable game
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/campus-realism-art-pass, codex/campus-model-v3]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -57,6 +57,11 @@ jobs:
             java -cp 'DKU-Online.jar;tests' CampusExpansionTest
             java -cp 'DKU-Online.jar;tests' CampusCourtsTest
             java -cp 'DKU-Online.jar;tests' StudySpacesTest
+            java -cp 'DKU-Online.jar;tests' GateWalkTest
+            java -cp 'DKU-Online.jar;tests' CampusCalibrationTest
+            java -cp 'DKU-Online.jar;tests' DistrictCalibrationTest
+            java -cp 'DKU-Online.jar;tests' ModelRegistrationTest
+            java -cp 'DKU-Online.jar;tests' VegetationRenderTest
           else
             java -cp 'DKU-Online.jar:tests' StartupSmokeTest
             java -cp 'DKU-Online.jar:tests' AnnouncementTest
@@ -74,6 +79,11 @@ jobs:
             java -cp 'DKU-Online.jar:tests' CampusExpansionTest
             java -cp 'DKU-Online.jar:tests' CampusCourtsTest
             java -cp 'DKU-Online.jar:tests' StudySpacesTest
+            java -cp 'DKU-Online.jar:tests' GateWalkTest
+            java -cp 'DKU-Online.jar:tests' CampusCalibrationTest
+            java -cp 'DKU-Online.jar:tests' DistrictCalibrationTest
+            java -cp 'DKU-Online.jar:tests' ModelRegistrationTest
+            java -cp 'DKU-Online.jar:tests' VegetationRenderTest
           fi
       - name: Test actual game window on Linux
         if: runner.os == 'Linux'
@@ -99,7 +109,7 @@ jobs:
 
   desktop-release:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Desktop release:')
+    if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Desktop release:')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -114,9 +124,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           java tools/Build.java
-          mv dist DKU-Online-Campus-Survey
-          zip -qr DKU-Online-Campus-Survey.zip DKU-Online-Campus-Survey
+          package=DKU-Online-Campus-Survey
+          if [ "$GITHUB_REF" = "refs/heads/codex/campus-model-v3" ]; then package=DKU-Online-V3; fi
+          mv dist "$package"
+          zip -qr "$package.zip" "$package"
           tag="desktop-${GITHUB_SHA:0:12}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --title "DKU Online · Campus Survey" --notes "Java Swing desktop package. Requires Java 17 or newer." DKU-Online-Campus-Survey.zip
+            release_flags=()
+            title="DKU Online · Campus Survey"
+            if [ "$GITHUB_REF" = "refs/heads/codex/campus-realism-art-pass" ]; then
+              release_flags=(--prerelease --latest=false)
+              title="走进昆杜的一天 · 校园实景校准"
+            fi
+            if [ "$GITHUB_REF" = "refs/heads/codex/campus-model-v3" ]; then
+              release_flags=(--prerelease --latest=false)
+              title="DKU Online V3.0 · 模型校准校园"
+            fi
+            gh release create "$tag" "${release_flags[@]}" --target "$GITHUB_SHA" --title "$title" --notes "Java Swing desktop package. Requires Java 17 or newer." "$package.zip"
           fi

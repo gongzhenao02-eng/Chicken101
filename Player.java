@@ -8,8 +8,8 @@ public class Player {
 
     private String name = NAME;
 
-    public static final double SPAWN_X = 1293;
-    public static final double SPAWN_Y = 1015;
+    public static final double SPAWN_X = CampusPerimeter.SOUTH.x();
+    public static final double SPAWN_Y = CampusPerimeter.SOUTH.y() + 25;
 
     public double x = SPAWN_X;
     public double y = SPAWN_Y;
@@ -95,6 +95,7 @@ public class Player {
                 (int) Math.ceil(Math.hypot(moveX, moveY) / 0.7)
         );
 
+        double startX = x, startY = y;
         for (int i = 0; i < steps; i++) {
             double nx = x + moveX / steps;
 
@@ -109,7 +110,10 @@ public class Player {
             }
         }
 
-        animation += dt * speed * CharacterArt.WALK_PHASE_PER_UNIT;
+        double walked = Math.hypot(x - startX, y - startY);
+        moving = walked > 0.0001;
+        running &= moving;
+        animation += walked * CharacterArt.WALK_PHASE_PER_UNIT;
     }
 
     public Rectangle2D bodyBounds() {

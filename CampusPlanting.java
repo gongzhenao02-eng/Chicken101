@@ -5,7 +5,7 @@ import java.util.Random;
 
 /** Small ink-and-gouache plant studies. Sprites are painted once and anchored in world coordinates. */
 final class CampusPlanting {
-    private static final BufferedImage[] STUDIES = new BufferedImage[12];
+    private static final BufferedImage[] STUDIES = new BufferedImage[16];
     static {
         for (int i=0;i<STUDIES.length;i++) STUDIES[i]=study(i);
     }
@@ -20,7 +20,10 @@ final class CampusPlanting {
         {183,655,44,6,2},{231,645,42,7,0},{362,350,41,5,0},{502,350,65,6,1},
         {607,352,72,5,0},{734,351,47,5,2},{1185,204,43,5,1},{1503,179,70,5,0},
         {1056,405,28,4,0},{1132,408,46,5,1},{1271,388,52,7,2},{1348,389,45,7,0},
-        {1201,750,10,46,0},{1329,898,9,44,1},{1434,993,17,6,2},{1514,854,70,6,0}
+        {1201,750,10,46,0},{1329,898,9,44,1},{1434,993,17,6,2},{1514,854,70,6,0},
+        // Small flowering accents at established beds near the square, library and waterfront.
+        {1009,848,42,7,3},{1134,846,42,7,3},{1198,904,7,35,3},
+        {382,518,42,6,3},{512,518,48,6,3}
     };
     private CampusPlanting() {}
 
@@ -50,11 +53,25 @@ final class CampusPlanting {
     /** Isolated blades and flecks at the base of trees; follows the existing tree shadow pass. */
     static void treeFloor(Graphics2D g,double x,double y) {
         int seed=(int)(x*17+y*29);
+        g.setColor(new Color(107,91,65,47));
+        g.fill(new Ellipse2D.Double(x-4.4,y-1.55,8.8,3.0));
         for(int i=0;i<15;i++) {
             int mixed=Integer.rotateLeft((seed+i*7381)*0x45d9f3b,11);
             double dx=(mixed&255)/255.0*9.2-4.6,dy=((mixed>>>8)&255)/255.0*4-1.6;
             g.setColor((mixed&1)==0 ? new Color(169,135,75,157):new Color(123,102,71,140));
             g.fill(CampusInk.path(x+dx-.24,y+dy,x+dx+.19,y+dy-.15,x+dx+.53,y+dy+.03,x+dx+.05,y+dy+.17));
+        }
+        // A fraction of the tree pits carry ferns and low groundcover. The
+        // deterministic seed keeps the same specimen on every restart.
+        if ((seed&3)!=0) {
+            for (int i=0;i<5;i++) {
+                int mixed=Integer.rotateLeft(seed+i*11939,7);
+                double dx=(mixed&255)/255.0*7.2-3.6;
+                double dy=((mixed>>>8)&255)/255.0*2.4-.7;
+                g.setColor((mixed&1)==0 ? new Color(71,103,69,164) : new Color(111,132,76,154));
+                g.setStroke(new BasicStroke(.30f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+                g.draw(new QuadCurve2D.Double(x+dx,y+dy,x+dx+(mixed%3-1)*.7,y+dy-1.2,x+dx+(mixed%5-2)*.42,y+dy-2.0));
+            }
         }
     }
 
@@ -75,7 +92,7 @@ final class CampusPlanting {
                 g.setColor(col);
                 g.fill(new Ellipse2D.Double(x-3,y-2,4+r.nextDouble()*6,3+r.nextDouble()*4));
             }
-        } else {
+        } else if(index<12) {
             boolean grass=index<8;
             for(int i=0;i<(grass?52:36);i++) {
                 double foot=17+r.nextDouble()*27, dx=(r.nextDouble()-.5)*54;
@@ -91,6 +108,27 @@ final class CampusPlanting {
                     g.fill(new Ellipse2D.Double(foot+dx-2,tip,5.5,2.8));
                     g.fill(new Ellipse2D.Double(foot+dx*.62-1,tip+6,5,2.6));
                 }
+            }
+        } else {
+            // Low flowering perennials. Their restrained pink, cream and gold
+            // accents echo the botanical interface without turning beds into confetti.
+            Color[] flowers={new Color(0xdca8b3),new Color(0xf1dfb4),new Color(0xd8ac4a),new Color(0xb7cad8)};
+            for(int i=0;i<42;i++) {
+                double foot=13+r.nextDouble()*38;
+                double top=15+r.nextDouble()*27;
+                g.setStroke(new BasicStroke(.72f));
+                g.setColor(new Color(76,104,68,195));
+                g.draw(new QuadCurve2D.Double(foot,48,foot+(r.nextDouble()-.5)*5,34,foot+(r.nextDouble()-.5)*8,top));
+                double blossom=2.0+r.nextDouble()*2.6;
+                double bx=foot+(r.nextDouble()-.5)*8;
+                g.setColor(flowers[(index+i)%flowers.length]);
+                for(int petal=0;petal<5;petal++) {
+                    double a=petal*Math.PI*2/5;
+                    g.fill(new Ellipse2D.Double(bx+Math.cos(a)*blossom-blossom*.55,
+                            top+Math.sin(a)*blossom-blossom*.38,blossom*1.1,blossom*.76));
+                }
+                g.setColor(new Color(115,86,49,210));
+                g.fill(new Ellipse2D.Double(bx-.75,top-.75,1.5,1.5));
             }
         }
         g.dispose();

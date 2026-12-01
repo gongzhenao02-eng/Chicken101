@@ -39,7 +39,8 @@ public class ClubInteractionTest {
             check(ids.add(profile.id()), "Duplicate club: " + profile.id());
             if (profile.location().equals(ClubRepresentative.CCTE_ENTRANCE)) {
                 fallbackCount++;
-                check(Point2D.distance(representative.x, representative.y, 1254, 681) <= 95,
+                var entrance = world.places.stream().filter(p->p.name.equals("Community Center E")).findFirst().orElseThrow();
+                check(Point2D.distance(representative.x, representative.y, entrance.x, entrance.y) <= 95,
                         "Fallback representative must stay near the CCTE entrance: " + profile.id());
             }
             for (var other : world.clubRepresentatives) {
