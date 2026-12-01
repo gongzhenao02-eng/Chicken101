@@ -366,6 +366,7 @@ public class CampusWorld {
          * Create NPCs before facilities
          * to prevent trees and other objects from overlapping them.
          */
+        CampusFurnishings.addSolids(solids);
         buildNPCs();
         buildFacilities();
         buildCats();
@@ -1909,7 +1910,10 @@ public class CampusWorld {
         solids.add(rect(LANDMARK_TOWER_X - 17, LANDMARK_TOWER_Y - 3, 9, 7));
         solids.add(rect(LANDMARK_TOWER_X + 8, LANDMARK_TOWER_Y - 3, 9, 7));
         addFacility("deliveryLocker", DELIVERY_LOCKER_X, DELIVERY_LOCKER_Y, 0, 1);
-        for (var gate : CampusPerimeter.GATES) addFacility("securityBooth", gate.boothX(), gate.boothY(), gate.rotation(), 1);
+        for (var gate : CampusPerimeter.GATES) {
+            addFacility("securityBooth", gate.boothX(), gate.boothY(), gate.rotation(), 1);
+            solids.addAll(CampusPerimeter.postBases(gate));
+        }
     }
 
     private void bindPlaceInteractionAreas() {
@@ -2169,10 +2173,12 @@ public class CampusWorld {
     void drawCharacters(Graphics2D graphics, Rectangle2D view, Player player, double time) {
         List<CharacterSprite> characters = new ArrayList<>(npcs.size() + cats.size() + clubRepresentatives.size() + 1);
         for (NPC npc : npcs) {
-            characters.add(new CharacterSprite(npc.y, npcBodyBounds(npc), npc::drawBody));
+            Rectangle2D bounds = npcBodyBounds(npc);
+            if (view.intersects(bounds)) characters.add(new CharacterSprite(npc.y, bounds, npc::drawBody));
         }
         for (CampusCat cat : cats) {
-            characters.add(new CharacterSprite(cat.y, cat.bounds(), cat::draw));
+            Rectangle2D bounds = cat.bounds();
+            if (view.intersects(bounds)) characters.add(new CharacterSprite(cat.y, bounds, cat::draw));
         }
         for (ClubRepresentative representative : clubRepresentatives) {
             Rectangle2D bounds = representative.bodyBounds();
@@ -2260,7 +2266,20 @@ public class CampusWorld {
             }
             visible.subtract(new Area(OBSERVATORY_OCCLUSION));
         }
+        if (y < OrbitPortal.Y && OrbitPortal.silhouette().intersects(bounds)) {
+            if (visible == null) visible = new Area(bounds);
+            visible.subtract(new Area(OrbitPortal.silhouette()));
+        }
+        visible = CampusFurnishings.clipBehind(visible, y, bounds);
         for (Facility facility : facilities) {
+            if ("securityBooth".equals(facility.type) && y < facility.y + 1.6
+                    && bounds.intersects(facility.x - 32, facility.y - 32, 64, 52)) {
+                Shape booth = SouthGateArt.boothSilhouette(facility.x, facility.y, facility.angle);
+                if (booth.intersects(bounds)) {
+                    if (visible == null) visible = new Area(bounds);
+                    visible.subtract(new Area(booth));
+                }
+            }
             // Screen y increases southward. Match the moving crown, but keep its trunk and collision fixed.
             if (!"tree".equals(facility.type) || facility.y <= y
                     || !bounds.intersects(facility.x - 7, facility.y - 12, 14, 14)) continue;
@@ -2370,7 +2389,7 @@ public class CampusWorld {
 
         switch (type) {
             case "securityBooth":
-                collision = new RoundRectangle2D.Double(-16, -27, 34, 30, 2, 2);
+                collision = SouthGateArt.boothFootprint(angle);
                 break;
 
             case "deliveryLocker":
@@ -2399,7 +2418,7 @@ public class CampusWorld {
                 new AffineTransform();
 
         transform.translate(x, y);
-        transform.rotate(angle);
+        if (!"securityBooth".equals(type)) transform.rotate(angle);
 
         solids.add(
                 transform.createTransformedShape(collision)
@@ -3452,13 +3471,13 @@ public class CampusWorld {
             Graphics2D d = (Graphics2D) g.create();
 
             d.translate(facility.x, facility.y);
-            d.rotate(facility.angle);
+            if (!securityBooth) d.rotate(facility.angle);
 
             d.setStroke(new BasicStroke(0.7f));
 
             switch (facility.type) {
                 case "securityBooth":
-                    drawSecurityBooth(d);
+                    SouthGateArt.booth(d, facility.angle);
                     break;
 
                 case "deliveryLocker":
@@ -3495,50 +3514,9 @@ public class CampusWorld {
             d.dispose();
         }
 
-        if (view.intersects(LANDMARK_TOWER_X - 25, LANDMARK_TOWER_Y - 80, 56, 94)) {
+        if (view.intersects(LANDMARK_TOWER_X - 25, LANDMARK_TOWER_Y - 80, 77, 104)) {
             drawLandmarkTower(g);
         }
-    }
-
-    private void drawSecurityBooth(Graphics2D g) {
-        // A compact glazed booth with a blue roof, front door, and a raised base.
-        g.setColor(new Color(34, 43, 48, 60));
-        g.fill(new RoundRectangle2D.Double(-13, -20, 34, 27, 2, 2));
-        g.setColor(new Color(150, 163, 164));
-        g.fill(rect(-15, -2, 30, 5));
-        g.setColor(new Color(186, 202, 201));
-        g.fill(polygon(14, -23, 18, -26, 18, 1, 14, 3));
-
-        g.setColor(new Color(235, 240, 229));
-        g.fill(new RoundRectangle2D.Double(-15, -24, 29, 25, 1, 1));
-        g.setColor(new Color(130, 186, 197));
-        g.fill(rect(-12, -17, 14, 11));
-        g.setColor(new Color(194, 227, 231));
-        g.fill(polygon(-11, -16, -7, -16, 0, -8, 0, -6, -3, -6, -11, -14));
-        g.setColor(new Color(71, 101, 112));
-        g.setStroke(new BasicStroke(0.7f));
-        g.draw(rect(-12, -17, 14, 11));
-        g.draw(new Line2D.Double(-5, -17, -5, -6));
-
-        g.setColor(new Color(208, 217, 214));
-        g.fill(rect(5, -18, 7, 19));
-        g.setColor(new Color(81, 117, 133));
-        g.draw(rect(5, -18, 7, 19));
-        g.setColor(new Color(139, 193, 205));
-        g.fill(rect(6, -17, 5, 9));
-        g.setColor(new Color(75, 88, 93));
-        g.fill(rect(10, -5, 0.6, 2));
-        g.setColor(new Color(112, 141, 151));
-        g.draw(new Line2D.Double(-14, -2, 13, -2));
-
-        g.setColor(new Color(97, 129, 149));
-        g.fill(polygon(-16, -26, -12, -29, 19, -29, 15, -26));
-        g.setColor(new Color(47, 73, 100));
-        g.fill(new RoundRectangle2D.Double(-16, -26, 32, 6, 1, 1));
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 3));
-        g.setColor(new Color(243, 244, 224));
-        String sign = "SECURITY";
-        g.drawString(sign, -g.getFontMetrics().stringWidth(sign) / 2.0f, -21.7f);
     }
 
     private void drawDeliveryLocker(Graphics2D g) {
@@ -3600,57 +3578,7 @@ public class CampusWorld {
     private void drawLandmarkTower(Graphics2D graphics) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.translate(LANDMARK_TOWER_X, LANDMARK_TOWER_Y);
-
-        // Project the long afternoon silhouette southeast along the plaza.
-        g.setColor(new Color(53, 82, 99, 48));
-        g.fill(new AffineTransform(.82, .12, -.59, -.26, 5, 4)
-                .createTransformedShape(LANDMARK_TOWER_METAL));
-        g.setColor(new Color(55, 69, 75, 45));
-        g.fill(new Ellipse2D.Double(-22, -2, 50, 14));
-        g.setColor(new Color(164, 175, 178));
-        g.fill(new Ellipse2D.Double(-24, -6, 48, 14));
-        g.setColor(new Color(231, 236, 235));
-        g.fill(new Ellipse2D.Double(-22, -7, 44, 12));
-        g.setColor(new Color(195, 206, 209));
-        g.fill(new Ellipse2D.Double(-19, -6, 38, 10));
-
-        Shape metal = LANDMARK_TOWER_METAL;
-
-        g.setPaint(new LinearGradientPaint(-17, 0, 17, 0,
-                new float[]{0, 0.18f, 0.34f, 0.49f, 0.57f, 0.75f, 1},
-                new Color[]{new Color(153, 170, 180), new Color(246, 250, 251),
-                        new Color(180, 196, 205), new Color(83, 102, 115),
-                        new Color(236, 244, 247), new Color(184, 201, 211),
-                        new Color(118, 139, 151)}));
-        g.fill(metal);
-
-        Graphics2D ribs = (Graphics2D) g.create();
-        ribs.clip(metal);
-        ribs.setStroke(new BasicStroke(0.45f));
-        for (int i = 0; i <= 16; i++) {
-            double fraction = i / 16.0;
-            double tipX = -3.5 + 7 * fraction;
-            double footX = -16.5 + 33 * fraction;
-            Path2D rib = new Path2D.Double();
-            rib.moveTo(tipX, -78);
-            rib.curveTo(tipX * 1.5, -54, footX * 0.58, -24, footX, 1);
-            ribs.setColor(i % 2 == 0
-                    ? new Color(255, 248, 224, 171)
-                    : new Color(66, 89, 103, 105));
-            ribs.draw(rib);
-        }
-        ribs.dispose();
-
-        // A dark central seam and bright edge give the silver surface depth.
-        g.setStroke(new BasicStroke(1.0f));
-        g.setColor(new Color(67, 87, 99));
-        g.draw(new Line2D.Double(0, -77, 0, -11));
-        g.setStroke(new BasicStroke(0.45f));
-        g.setColor(new Color(248, 252, 253));
-        g.draw(new Line2D.Double(-0.9, -76, -0.9, -12));
-        g.setStroke(new BasicStroke(0.65f));
-        g.setColor(new Color(105, 127, 139));
-        g.draw(metal);
+        SouthGateArt.tower(g, LANDMARK_TOWER_METAL);
         g.dispose();
     }
 

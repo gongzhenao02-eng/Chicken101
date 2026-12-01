@@ -9,6 +9,7 @@ final class SurveyWalks {
 
     static void ground(Graphics2D g,Rectangle2D view) {
         CampusPlanting.beds(g,view);
+        CampusFurnishings.draw(g,view);
         if(view.intersects(235,890,58,133)) {
             // A west-bank promenade distinct from the stone walks to the pavilion.
             deck(g,249,898,259,946,true,false);
@@ -17,7 +18,6 @@ final class SurveyWalks {
         if(view.intersects(968,645,253,216)) {
             for(int x:new int[]{1014,1047,1136,1161}) brace(g,x,729);
             for(int x:new int[]{1027,1053,1107,1130,1154}) brace(g,x,848+(x%4)*1.4);
-            seating(g,1048,681); seating(g,1132,714);
             bikeRacks(g,1178,640);
         }
         if(view.intersects(1200,675,124,41)) {
@@ -28,7 +28,6 @@ final class SurveyWalks {
         if(view.intersects(1011,379,410,66)) {
             for(int x:new int[]{1028,1238}) {
                 for(int i=0;i<5;i++) rect(g,new Color(0x808684),x+i*9,385,2.3,12);
-                seating(g,x+49,390);
             }
         }
         if(view.intersects(390,325,580,61)) {
@@ -41,9 +40,6 @@ final class SurveyWalks {
             drainage(g,1167,235,41);
         }
         if(view.intersects(267,852,150,146)) {
-            // Wire mesh and its top rail at the already-mapped west court.
-            fence(g,326,894,48);
-            seating(g,310,929);
             brace(g,301,947); brace(g,324,947);
         }
         if(view.intersects(398,866,424,174)) {
@@ -122,12 +118,6 @@ final class SurveyWalks {
         g.dispose();
     }
 
-    private static void seating(Graphics2D g,double x,double y) {
-        rect(g,new Color(64,70,62,55),x+.7,y+.8,7,2.9);
-        rect(g,STEEL,x+.7,y+1,1,2.3);rect(g,STEEL,x+5.4,y+1,1,2.3);
-        for(int i=0;i<4;i++)rect(g,i==0?SUN:RAIL,x,y+i*.52,7,.38);
-    }
-
     private static void bikeRacks(Graphics2D g,double x,double y) {
         for(int j=0;j<6;j++) {
             double px=x+j*2.1;
@@ -136,19 +126,6 @@ final class SurveyWalks {
             line(g,STEEL,.3,px,y+.3,px,y+1.7);
             line(g,STEEL,.3,px+1.6,y+.3,px+1.6,y+1.7);
         }
-    }
-
-    private static void fence(Graphics2D g,double x,double y,double len) {
-        Graphics2D d=(Graphics2D)g.create();
-        d.translate(x,y);
-        d.clip(new Rectangle2D.Double(-1,0,2,len));
-        for(double py=-3;py<len+3;py+=1.25) {
-            line(d,STEEL,.14,-1,py,1,py+2);
-            line(d,STEEL,.14,-1,py+2,1,py);
-        }
-        line(d,STEEL,.35,-.9,0,-.9,len);
-        for(double py=0;py<len;py+=6)rect(d,STEEL,-1,py,2,.45);
-        d.dispose();
     }
 
     private static void crossing(Graphics2D target,double x,double y,double angle) {

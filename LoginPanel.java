@@ -26,7 +26,7 @@ final class LoginPanel extends JPanel {
         title.setFont(CampusTheme.titleFont(44));
         coverText.add(title);
         coverText.add(Box.createVerticalStrut(5));
-        coverText.add(CampusTheme.label("DKU 校园植物手记", 17, CampusTheme.GREEN, true));
+        coverText.add(CampusTheme.label("走进昆杜的一天", 22, CampusTheme.GREEN, true));
         cover.add(coverText, BorderLayout.NORTH);
         var illustration = new JPanel() {
             @Override protected void paintComponent(Graphics graphics) {

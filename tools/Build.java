@@ -71,7 +71,7 @@ public class Build {
         }
         Files.createDirectories(classes);
         List<String> options = new ArrayList<>(List.of(
-                "-encoding", "UTF-8", "-source", "17", "-target", "17", "-Xlint:-options",
+                "-encoding", "UTF-8", "--release", "17",
                 "-d", classes.toString()));
         try (var paths = Files.list(root)) {
             options.addAll(paths.filter(path -> path.toString().endsWith(".java"))

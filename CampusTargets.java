@@ -10,6 +10,7 @@ import java.util.Map;
 final class CampusTargets {
     static final String OUTSIDE = "campus";
     static final String LIBRARY = "place:library";
+    static final String SPACE = "point:south-gate-space";
     static final String TOWER = "point:tower";
     static final String LAKE = "point:lake";
     static final String SOUTH_GUARD = "npc:south-guard";
@@ -100,6 +101,8 @@ final class CampusTargets {
         for (SchoolResources.Entry entry : SchoolResources.all()) {
             put(new Target("resource:" + entry.id(), Kind.RESOURCE, entry.title(), "", null, entry.keywords()));
         }
+        put(new Target(SPACE, Kind.POINT, "南门星轨 · Space", OUTSIDE,
+                new Point(OrbitPortal.X, OrbitPortal.Y), "Social Space 传送门 星球讨论区"));
         point(TOWER, "地标塔观察点", 1292, 960);
         point(LAKE, "湖边观察点", 617, 793);
         point(CLUBS, "社团代表步道", 1254, 675);

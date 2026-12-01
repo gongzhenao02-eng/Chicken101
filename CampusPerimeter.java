@@ -3,6 +3,8 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Shape;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Line2D;
 import java.awt.geom.Area;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -14,12 +16,12 @@ final class CampusPerimeter {
                 double boothX, double boothY, double rotation, double guardX, double guardY,
                 String guardId, Shape approach) { }
 
-    static final Gate NORTH = new Gate("North Gate", "北门", 1693, 164, 1693, 205,
-            1727, 196, 0, 1716, 213, "security_1", path(1693, 224, 1693, 116));
-    static final Gate SOUTH = new Gate("South Gate", "南门", 1269, 1044, 1269, 1033,
-            1234, 1040, 0, 1256, 1032, "security_south", path(1269, 1013, 1269, 1165));
-    static final Gate WEST = new Gate("West Gate", "西门", 137, 699, 149, 699,
-            165, 674, Math.PI / 2, 160, 711, "security_west", path(183, 690, 137, 700, 108, 708));
+    static final Gate NORTH = new Gate("North Gate", "北门", 1693, 164, 1693, 164,
+            1727, 196, 0, 1717, 199, "security_1", path(1693, 224, 1693, 116));
+    static final Gate SOUTH = new Gate("South Gate", "南门", 1269, 1044, 1269, 1044,
+            1234, 1040, 0, 1244, 1037, "security_south", path(1269, 1013, 1269, 1165));
+    static final Gate WEST = new Gate("West Gate", "西门", 137, 699, 137, 699,
+            165, 674, Math.PI / 2, 159, 681, "security_west", path(183, 690, 137, 699, 108, 708));
     static final List<Gate> GATES = List.of(NORTH, SOUTH, WEST);
 
     private record Street(String chinese, String english, Shape line, double labelX, double labelY, double angle) { }
@@ -74,18 +76,32 @@ final class CampusPerimeter {
         g.setPaint(CampusSurfaces.GRANITE);
         g.setStroke(stroke(17));
         for (Gate gate : GATES) g.draw(gate.approach);
+        // A paved shoulder links the booth and the orbital bay; the granite through walk stays clear.
+        double x=SOUTH.x(), y=SOUTH.y();
+        g.setPaint(CampusSurfaces.GRANITE);
+        g.fill(new Rectangle2D.Double(SOUTH.boothX()-7,y-13, x-SOUTH.boothX()+7,10));
+        g.fill(new Rectangle2D.Double(x+7,y-14,13,9.5));
+        g.setStroke(new BasicStroke(.32f));
+        g.setColor(new Color(226,220,195));
+        g.draw(new Line2D.Double(x+7,y-14,x+20,y-14));
         for (Gate gate : GATES) {
-            Graphics2D d = (Graphics2D) g.create();
-            d.translate(gate.x, gate.y);
-            if (gate == WEST) d.rotate(Math.PI / 2);
-            for (int x : new int[]{-9, 9}) {
-                d.setColor(new Color(93, 118, 113));
-                d.fill(new Rectangle2D.Double(x - 1.8, -2.5, 3.6, 5));
-                d.setColor(new Color(247, 231, 185));
-                d.fill(new Rectangle2D.Double(x - 1, -2.6, 2, 1.1));
+            for (Shape base : postBases(gate)) {
+                Rectangle2D b=base.getBounds2D();
+                g.setColor(new Color(82,95,94));
+                g.fill(b);
+                g.setColor(new Color(190,193,180));
+                g.fill(new Rectangle2D.Double(b.getX()+.3,b.getY()-.9,b.getWidth()-.6,b.getHeight()-.5));
+                g.setColor(new Color(238,221,183));
+                g.draw(new Line2D.Double(b.getMinX()+.3,b.getY()-.9,b.getMaxX()-.3,b.getY()-.9));
             }
-            d.dispose();
         }
+    }
+
+    static List<Shape> postBases(Gate gate) {
+        AffineTransform placement=AffineTransform.getTranslateInstance(gate.x,gate.y);
+        placement.rotate(gate.rotation);
+        return List.of(placement.createTransformedShape(new Rectangle2D.Double(-10.8,-1.6,3.6,3.2)),
+                placement.createTransformedShape(new Rectangle2D.Double(7.2,-1.6,3.6,3.2)));
     }
 
     static void drawMapLabels(Graphics2D graphics, double scale) {
