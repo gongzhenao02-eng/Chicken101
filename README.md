@@ -1,4 +1,6 @@
-# DKU Online · 本地版
+# 走进昆杜的一天 · DKU Online 本地版
+
+新游戏从杜克大道侧的南门步道开始。沿中央通道向北可进入校园，踏入右侧金色椭圆会打开随游戏附带的 Social → Space。图书馆东门、湖心亭石桥、网球场和宿舍门厅均可从步道走到。查看本次的两分钟体验路线、六区同镜头对照与实景资料边界。[校园实景校准](docs/campus-calibration/README.md)
 
 本地版校园场景按两轮实拍绘制。[第二轮同机位画面对比与资料缺口](docs/campus-survey.md)。
 
@@ -31,7 +33,7 @@ cats, a map, day/night soundtracks and automatic saving.
 
 公告和人物配置保存在当前用户的本机资料夹，游客可看到保存结果。角色权限用于离线桌面版，发布联网版本时须改为服务端身份验证和权限检查。
 
-## 午后校园 / Afternoon Campus
+## 校园步行 / Campus Walk
 
 新游戏从南门步道出发，镜头先向北取景，将地标塔、塔前铺装和玩家一起放进第一屏。沿广场东侧向北，在 Academic Avenue 往东可到 CCTE。靠近人物或建筑时出现一条 **Q** 提示，按 **F2** 可隐藏界面拍照，按 **F2** 或 **Esc** 恢复。
 
