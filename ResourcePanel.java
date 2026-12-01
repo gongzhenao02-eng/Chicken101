@@ -28,17 +28,19 @@ public class ResourcePanel extends JPanel {
     private java.util.function.Consumer<SchoolResources.Entry> viewed = entry -> {};
     private final JButton openButton = new JButton("打开官网");
     private final JButton closeButton = new JButton("Close");
+    private Runnable studySpacesAction;
     private String placeScope = "", npcScope = "";
     private int cardX, cardY, cardWidth, cardHeight;
 
     public ResourcePanel(Runnable closeAction) {
+        CampusTheme.plant(this, BotanicalArt.Plant.FERN);
         setName("campus-resources");
         getAccessibleContext().setAccessibleName("校园资源 · Campus Resources");
         setOpaque(false); setLayout(null); setFocusCycleRoot(true);
         addMouseListener(new MouseAdapter() { });
         addMouseWheelListener(event -> event.consume());
         search.setName("resource-search");
-        search.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,15));
+        CampusTheme.field(search);
         search.getAccessibleContext().setAccessibleName("搜索资源、服务或关键词");
         search.setToolTipText("搜索：选课、写作、打印、报修、Canvas、WLS…");
         search.getDocument().addDocumentListener(new DocumentListener() {
@@ -48,13 +50,13 @@ public class ResourcePanel extends JPanel {
         });
         category.addItem("全部类别");
         SchoolResources.categories().forEach(category::addItem);
-        category.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,13));
+        CampusTheme.field(category);
         category.getAccessibleContext().setAccessibleName("资源类别");
         category.addActionListener(event -> refresh());
         add(search); add(category);
         scopeLabel.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,13));
-        scopeLabel.setForeground(new Color(179,207,206)); add(scopeLabel);
-        clearScope.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12));
+        scopeLabel.setForeground(CampusTheme.QUIET); add(scopeLabel);
+        CampusTheme.button(clearScope, CampusTheme.Action.SECONDARY);
         clearScope.addActionListener(event -> {
             placeScope = npcScope = ""; scopeLabel.setText("全部校园资源");
             clearScope.setEnabled(false); refresh();
@@ -62,7 +64,7 @@ public class ResourcePanel extends JPanel {
         add(clearScope);
 
         results.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        results.setBackground(new Color(28,48,61));
+        results.setBackground(CampusTheme.SURFACE);
         results.setFixedCellHeight(78);
         results.setCellRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list,Object value,int index,
@@ -73,13 +75,14 @@ public class ResourcePanel extends JPanel {
                         +"</b><br><span style='font-size:10px'>"+escape(entry.category())+"</span></div></html>");
                 label.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,13));
                 label.setBorder(BorderFactory.createEmptyBorder(8,12,8,12));
-                label.setBackground(selected?new Color(42,96,111):new Color(28,48,61));
-                label.setForeground(selected?Color.WHITE:new Color(217,229,229));
+                label.setBackground(selected?CampusTheme.SKY:CampusTheme.SURFACE);
+                label.setForeground(selected?CampusTheme.NAVY:CampusTheme.INK);
                 label.setToolTipText(entry.summary());
                 return label;
             }
         });
         results.addListSelectionListener(event -> { if(!event.getValueIsAdjusting()) showSelected(); });
+        CampusTheme.styleScroll(resultScroll);
         resultScroll.setBorder(BorderFactory.createEmptyBorder());
         resultScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         add(resultScroll);
@@ -95,6 +98,7 @@ public class ResourcePanel extends JPanel {
                 detail.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             else detail.setCursor(Cursor.getDefaultCursor());
         });
+        CampusTheme.styleScroll(detailScroll);
         detailScroll.setOpaque(false); detailScroll.getViewport().setOpaque(false);
         detailScroll.setBorder(BorderFactory.createEmptyBorder());
         detailScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -102,8 +106,12 @@ public class ResourcePanel extends JPanel {
         add(detailScroll);
         style(openButton,true); style(closeButton,false);
         openButton.addActionListener(event -> {
-            var entry=results.getSelectedValue(); if(entry!=null) openLink(entry.website());
+            var entry = results.getSelectedValue();
+            if (entry == null) return;
+            if (studySpacesAction != null && entry.id().equals(StudySpaces.RESOURCE_ID)) studySpacesAction.run();
+            else openLink(entry.website());
         });
+        openButton.setName("resource-open");
         closeButton.addActionListener(event -> closeAction.run());
         add(openButton); add(closeButton);
         style(navigate,true); style(save,false);
@@ -111,7 +119,7 @@ public class ResourcePanel extends JPanel {
         style(addPlan,false); add(addPlan);
         navigate.setName("resource-navigate"); save.setName("resource-favorite");
         add(navigate); add(save);
-        countLabel.setForeground(new Color(168,193,198));
+        countLabel.setForeground(CampusTheme.QUIET);
         countLabel.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12)); add(countLabel);
         getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE,0),"close");
         getActionMap().put("close",new AbstractAction() {
@@ -142,6 +150,8 @@ public class ResourcePanel extends JPanel {
 
     private void showSelected() {
         var entry=results.getSelectedValue();
+        openButton.setText(entry != null && studySpacesAction != null && entry.id().equals(StudySpaces.RESOURCE_ID)
+                ? "查看自习空间" : "打开官网");
         openButton.setEnabled(entry!=null);
         navigate.setEnabled(entry!=null && canNavigate.test(entry));
         navigate.setVisible(entry!=null && canNavigate.test(entry));
@@ -159,14 +169,16 @@ public class ResourcePanel extends JPanel {
                 +"<p class='note'>官方网站、预约和账户登录将在系统浏览器中打开。</p>"
                 +"<p class='note'>核对日期："+entry.reviewed()+" · <a href='"+escape(entry.source().toString())
                 +"'>查看官方来源</a></p>";
-        detail.setText("<html><head><style>body{font-family:sans-serif;font-size:16px;color:#e0e9e9;}"
-                +"h2{font-size:23px;color:#f2e3b3;margin-top:8px;margin-bottom:16px;}"
-                +"h3{font-size:15px;color:#b3cecb;margin-top:18px;margin-bottom:6px;}"
-                +"p{margin-top:0;margin-bottom:12px;}a{color:#a1dfda;}.category{color:#a1dfda;font-size:13px;}"
-                +".note{color:#9fb5bc;font-size:12px;}</style></head><body>"+body+"</body></html>");
+        detail.setText("<html><head><style>body{font-family:sans-serif;font-size:16px;color:#243443;}"
+                +"h2{font-size:23px;color:#003A70;margin-top:8px;margin-bottom:16px;}"
+                +"h3{font-size:15px;color:#246B52;margin-top:18px;margin-bottom:6px;}"
+                +"p{margin-top:0;margin-bottom:12px;}a{color:#246B52;}.category{color:#246B52;font-size:13px;}"
+                +".note{color:#4D605E;font-size:12px;}</style></head><body>"+body+"</body></html>");
         detail.setCaretPosition(0);
         if (entry != null && isVisible()) viewed.accept(entry);
     }
+
+    void setStudySpacesAction(Runnable action) { studySpacesAction = action; }
 
     void companionActions(java.util.function.Consumer<SchoolResources.Entry> route,
                           java.util.function.Consumer<SchoolResources.Entry> saveAction,
@@ -216,17 +228,19 @@ public class ResourcePanel extends JPanel {
     @Override protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics); Graphics2D g=(Graphics2D)graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(new Color(7,20,30,190));g.fillRect(0,0,getWidth(),getHeight());
-        g.setColor(new Color(17,35,47));g.fillRoundRect(cardX,cardY,cardWidth,cardHeight,20,20);
-        g.setColor(new Color(120,158,167));g.drawRoundRect(cardX,cardY,cardWidth,cardHeight,20,20);
-        g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,25));g.setColor(new Color(241,227,183));
+        CampusTheme.overlay(g, getWidth(), getHeight(), cardX, cardY, cardWidth, cardHeight, BotanicalArt.Plant.FERN);
+        g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,25));g.setColor(CampusTheme.NAVY);
         g.drawString("校园资源 · Campus Resources",cardX+28,cardY+42);
-        g.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12));g.setColor(new Color(167,195,196));
+        g.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,12));g.setColor(CampusTheme.QUIET);
         g.drawString("搜索学校服务、学习支持和常用入口",cardX+30,cardY+62);
         g.dispose();
     }
 
     protected void openLink(URI uri) {
+        openLink(uri, this);
+    }
+
+    void openLink(URI uri, Component owner) {
         if(!java.util.List.of("https","mailto").contains(uri.getScheme())) return;
         Desktop.Action action="mailto".equals(uri.getScheme())?Desktop.Action.MAIL:Desktop.Action.BROWSE;
         new SwingWorker<Void,Void>() {
@@ -238,16 +252,14 @@ public class ResourcePanel extends JPanel {
             }
             @Override protected void done() {
                 try { get(); } catch(Exception exception) {
-                    JOptionPane.showMessageDialog(ResourcePanel.this,"Unable to open this link:\n"+uri,
-                            "Campus Resources",JOptionPane.ERROR_MESSAGE);
+                    CampusDialogs.message(owner, "打开官方网页",
+                            "无法启动系统浏览器。可复制此地址后重试。\n"+uri, CampusDialogs.Tone.ERROR);
                 }
             }
         }.execute();
     }
     private static void style(JButton button,boolean primary) {
-        button.setFont(new Font(Font.SANS_SERIF,Font.BOLD,13));button.setOpaque(true);
-        button.setBackground(primary?new Color(35,111,116):new Color(37,59,72));button.setForeground(Color.WHITE);
-        button.setBorder(BorderFactory.createLineBorder(new Color(129,164,170)));
+        CampusTheme.button(button, primary ? CampusTheme.Action.PRIMARY : CampusTheme.Action.SECONDARY);
     }
     private static String escape(String text) {
         return text.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")

@@ -228,6 +228,12 @@ final class InteriorRooms {
         g.setPaint(new GradientPaint((float) middle, 0, new Color(255, 248, 179, 134),
                 (float) middle, 11, new Color(255, 248, 179, 0)));
         g.fill(CampusInk.path(middle - WINDOW / 2, 0, middle + WINDOW / 2, 0, middle + 8.7, 11, middle - 6.7, 11));
+        g.setStroke(new BasicStroke(.21f));
+        g.setColor(new Color(119,131,115,72));
+        for (int pane=-1;pane<=1;pane++) {
+            double x=middle+pane*2.6;
+            g.draw(new Line2D.Double(x,.7,x+1.5+pane*1.15,10.5));
+        }
         g.setColor(INK);
         g.fill(rect(middle - WINDOW / 2, -.75, WINDOW, 1.65));
         g.setColor(GLASS);
@@ -250,6 +256,14 @@ final class InteriorRooms {
             g.fill(new RoundRectangle2D.Double(desk.getX() + .55, desk.getY() + .77, desk.getWidth(), desk.getHeight(), round, round));
             g.setColor(WOOD);
             g.fill(new RoundRectangle2D.Double(desk.getX(), desk.getY(), desk.getWidth(), desk.getHeight(), round, round));
+            Graphics2D grain=(Graphics2D)g.create();
+            grain.clip(new RoundRectangle2D.Double(desk.getX(), desk.getY(), desk.getWidth(), desk.getHeight(), round, round));
+            grain.setColor(new Color(111,83,60,80));
+            grain.setStroke(new BasicStroke(.12f));
+            for (double y=desk.getY()+.5; y<desk.getMaxY(); y+=.83) {
+                grain.draw(new java.awt.geom.QuadCurve2D.Double(desk.getX(),y,desk.getCenterX(),y+.6,desk.getMaxX(),y-.2));
+            }
+            grain.dispose();
             g.setColor(new Color(253, 242, 206));
             g.fill(rect(desk.getCenterX() - 1.6, desk.getMinY() + 1.3, 2.25, 1.6));
             g.setColor(CampusInk.mix(accent, INK, .3));

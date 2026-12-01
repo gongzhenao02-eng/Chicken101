@@ -55,6 +55,8 @@ jobs:
             java -cp 'DKU-Online.jar;tests' ClubInteractionTest 0
             java -cp 'DKU-Online.jar;tests' MapReferenceTest
             java -cp 'DKU-Online.jar;tests' CampusExpansionTest
+            java -cp 'DKU-Online.jar;tests' CampusCourtsTest
+            java -cp 'DKU-Online.jar;tests' StudySpacesTest
           else
             java -cp 'DKU-Online.jar:tests' StartupSmokeTest
             java -cp 'DKU-Online.jar:tests' AnnouncementTest
@@ -70,6 +72,8 @@ jobs:
             java -cp 'DKU-Online.jar:tests' ClubInteractionTest 0
             java -cp 'DKU-Online.jar:tests' MapReferenceTest
             java -cp 'DKU-Online.jar:tests' CampusExpansionTest
+            java -cp 'DKU-Online.jar:tests' CampusCourtsTest
+            java -cp 'DKU-Online.jar:tests' StudySpacesTest
           fi
       - name: Test actual game window on Linux
         if: runner.os == 'Linux'
@@ -92,3 +96,27 @@ jobs:
             DKU-Online.tar.gz
           if-no-files-found: error
           retention-days: 7
+
+  desktop-release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Desktop release:')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Publish the tested revision as a downloadable desktop build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          java tools/Build.java
+          mv dist DKU-Online-Campus-Survey
+          zip -qr DKU-Online-Campus-Survey.zip DKU-Online-Campus-Survey
+          tag="desktop-${GITHUB_SHA:0:12}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --title "DKU Online · Campus Survey" --notes "Java Swing desktop package. Requires Java 17 or newer." DKU-Online-Campus-Survey.zip
+          fi

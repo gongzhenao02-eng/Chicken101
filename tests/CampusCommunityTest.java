@@ -199,6 +199,8 @@ public class CampusCommunityTest {
         var calendar = (Container) tabs.getSelectedComponent();
         dialogs(() -> button(calendar, "新增日程").doClick(0),
                 new Step("新增日程", dialog -> {
+                    check(field(dialog, "描述", JScrollPane.class).getViewport().getHeight() >= 80,
+                            "The date form leaves room to edit a multi-line description");
                     field(dialog, "标题", JTextField.class).setText("图书馆活动");
                     field(dialog, "日期（YYYY-MM-DD）", JTextField.class).setText("2028-02-30");
                     option(dialog, JOptionPane.OK_OPTION);

@@ -76,11 +76,9 @@ public class StartupSmokeTest {
                 }
                 if (frame == null) throw new AssertionError("Main did not open a game window");
                 if (!(frame.getContentPane() instanceof LoginPanel login)) throw new AssertionError("Show sign-in first");
-                for (var component : login.getComponents()) {
-                    if (component instanceof javax.swing.JButton visitor && "visit-as-visitor".equals(visitor.getName())) {
-                        visitor.doClick(0);
-                    }
-                }
+                var visitor = findButton(login, "visit-as-visitor");
+                if (visitor == null || !visitor.isShowing()) throw new AssertionError("Login offers a visitor entry");
+                visitor.doClick(0);
                 if (!(frame.getContentPane() instanceof GamePanel)) throw new AssertionError("Visitor can enter without credentials");
                 frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING));
                 if (frame.isDisplayable()) throw new AssertionError("Window did not close");
@@ -88,5 +86,16 @@ public class StartupSmokeTest {
         }
         System.out.println("PASS: 17 photos, both soundtracks, map and place rendering, save"
                 + (window ? ", actual Main window startup and close" : ""));
+    }
+
+    private static javax.swing.JButton findButton(java.awt.Container parent, String name) {
+        for (var component : parent.getComponents()) {
+            if (component instanceof javax.swing.JButton button && name.equals(button.getName())) return button;
+            if (component instanceof java.awt.Container child) {
+                var nested = findButton(child, name);
+                if (nested != null) return nested;
+            }
+        }
+        return null;
     }
 }

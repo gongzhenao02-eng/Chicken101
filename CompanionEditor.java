@@ -22,6 +22,7 @@ final class CompanionEditor extends JPanel {
         this.draft=draft;
         properties=draft.companion();
         setLayout(new BorderLayout(8,8));
+        CampusTheme.plant(this, BotanicalArt.Plant.IVY);
         add(panes,BorderLayout.CENTER);
         var bottom = new JPanel(new BorderLayout());
         bottom.add(status,BorderLayout.NORTH);
@@ -30,7 +31,7 @@ final class CompanionEditor extends JPanel {
         operations.add(CompanionView.button("导出 ZIP",this::export));
         operations.add(CompanionView.button("导入 ZIP",this::importZip));
         operations.add(CompanionView.button("恢复默认",() -> {
-            if(JOptionPane.showConfirmDialog(this,"将默认校园内容载入草稿？","恢复配置",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION) return;
+            if(!CampusDialogs.confirm(this, "恢复配置", "将默认校园内容载入草稿？", "载入默认", BotanicalArt.Plant.IVY)) return;
             properties = new Properties();
             draft.setCompanion(properties);
             refresh();
@@ -43,10 +44,11 @@ final class CompanionEditor extends JPanel {
 
     private void refresh() {
         var tabs = new JTabbedPane();
-        tabs.addTab("地点与导航点", points());
-        tabs.addTab("任务和步骤", quests());
-        tabs.addTab("印章", stamps());
-        tabs.addTab("调试", debug());
+        tabs.setUI(new CampusTheme.NotebookTabsUI());
+        tabs.addTab("地点与导航点", BotanicalArt.icon(BotanicalArt.Plant.MAPLE, 21), points());
+        tabs.addTab("任务和步骤", BotanicalArt.icon(BotanicalArt.Plant.CLOVER, 21), quests());
+        tabs.addTab("印章", BotanicalArt.icon(BotanicalArt.Plant.LOTUS, 21), stamps());
+        tabs.addTab("调试", BotanicalArt.icon(BotanicalArt.Plant.FERN, 21), debug());
         panes.removeAll();
         panes.add(tabs,BorderLayout.CENTER);
         panes.revalidate(); panes.repaint();
@@ -98,7 +100,7 @@ final class CompanionEditor extends JPanel {
             x.setEditable(editable); y.setEditable(editable); atPlayer.setEnabled(editable); stage.setEnabled(editable);
         };
         chooser.addActionListener(e -> select.run()); select.run();
-        return new JScrollPane(body);
+        return CampusTheme.scroll(body);
     }
 
     private JComponent quests() {
@@ -140,7 +142,7 @@ final class CompanionEditor extends JPanel {
             candidate.setProperty(prefix+"step."+active.id()+".target",target.getText());
             stage(candidate);
         }));
-        return new JScrollPane(body);
+        return CampusTheme.scroll(body);
     }
 
     private JComponent stamps() {
@@ -166,7 +168,7 @@ final class CompanionEditor extends JPanel {
             candidate.setProperty(prefix+"location",location.getText());
             stage(candidate);
         }));
-        return new JScrollPane(body);
+        return CampusTheme.scroll(body);
     }
 
     private JComponent debug() {
@@ -182,15 +184,15 @@ final class CompanionEditor extends JPanel {
             status.setText("已向开发者档案发送测试事件。");
         }));
         body.add(CompanionView.button("重置开发者任务",() -> {
-            if(!game.companionDeveloper() || JOptionPane.showConfirmDialog(this,"重置开发者档案中的任务与测试印章？",
-                    "任务调试",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION)return;
+            if(!game.companionDeveloper() || !CampusDialogs.confirm(this, "任务调试",
+                    "重置开发者档案中的任务与测试印章？", "重置任务", BotanicalArt.Plant.FERN))return;
             companion.journal.quests.clear();
             companion.journal.stamps.values().removeIf(PlayerJournal.Stamp::test);
             companion.journal.tracking="";
             companion.changed();
             status.setText("已重置开发者任务。");
         }));
-        return new JScrollPane(body);
+        return CampusTheme.scroll(body);
     }
 
     private void stage(Properties candidate) {
@@ -222,9 +224,9 @@ final class CompanionEditor extends JPanel {
                     String details=validated.points().size()+" 个互动点 · "+validated.disabled().size()+" 条停用任务";
                     for(var quest:validated.quests()) details += "\n"+quest.title()+" · "+quest.steps().size()+" 步";
                     if (!importing) {
-                        JOptionPane.showMessageDialog(CompanionEditor.this,preview+"\n"+details,"配置预览",JOptionPane.INFORMATION_MESSAGE);
-                    } else if (properties.equals(previous) && JOptionPane.showConfirmDialog(CompanionEditor.this,
-                            preview+"\n"+details,"导入预览",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION) {
+                        CampusDialogs.message(CompanionEditor.this, "配置预览", preview+"\n"+details, CampusDialogs.Tone.SUCCESS);
+                    } else if (properties.equals(previous) && CampusDialogs.confirm(CompanionEditor.this, "导入预览",
+                            preview+"\n"+details, "导入草稿", BotanicalArt.Plant.IVY)) {
                         properties=incoming;
                         draft.setCompanion(incoming);
                         refresh();
@@ -247,8 +249,13 @@ final class CompanionEditor extends JPanel {
         if(chooser.showSaveDialog(this)!=JFileChooser.APPROVE_OPTION)return;
         Path path=chooser.getSelectedFile().toPath();
         if(!path.toString().endsWith(".zip"))path=path.resolveSibling(path.getFileName()+".zip");
-        if(Files.exists(path)&&JOptionPane.showConfirmDialog(this,"确认覆盖？","导出",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION)return;
-        try { CompanionConfig.writeZip(path,properties); status.setText("已导出本机内容配置。"); }
+        if(Files.exists(path)&&!CampusDialogs.confirm(this, "导出", "确认覆盖？", "覆盖文件", BotanicalArt.Plant.IVY))return;
+        var target = path;
+        var snapshot = copy();
+        try {
+            CampusDialogs.saving(this, () -> { CompanionConfig.writeZip(target, snapshot); return null; });
+            status.setText("已导出本机内容配置。");
+        }
         catch(Exception e) { status.setText("导出失败 · "+e.getMessage()); }
     }
 

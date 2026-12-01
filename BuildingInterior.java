@@ -324,11 +324,10 @@ final class BuildingInterior {
     private void drawFloor(Graphics2D graphics, Rectangle2D bounds, Color tile) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.clip(floor);
-        double right = bounds.getMaxX(), bottom = bounds.getMaxY();
-        g.setColor(CampusInk.mix(tile, accent, .35));
-        g.setStroke(new BasicStroke(.16f));
-        for (double x = 7; x < right; x += 7) g.draw(new Line2D.Double(x, 0, x, bottom));
-        for (double y = 7; y < bottom; y += 7) g.draw(new Line2D.Double(0, y, right, y));
+        g.setComposite(java.awt.AlphaComposite.SrcOver.derive(.38f));
+        g.setPaint(CampusSurfaces.LIMESTONE);
+        g.fill(floor);
+        g.setComposite(java.awt.AlphaComposite.SrcOver);
         g.setColor(CampusInk.mix(tile, accent, .61));
         if (entry.building().name.equals("Library")) {
             g.fill(new Rectangle2D.Double(0, bounds.getCenterY() - 4, bounds.getWidth(), 8));

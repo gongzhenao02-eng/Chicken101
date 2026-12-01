@@ -44,6 +44,18 @@ final class CampusArchitecture {
             return true;
         }
         Facade facade = switch (building) {
+            case "Innovation Building" -> FieldArchitecture::innovation;
+            case "Academic Building" -> FieldArchitecture::academic;
+            case "Conference Center" -> FieldArchitecture::conference;
+            case "Service Building I", "Service Building II" -> FieldArchitecture::service;
+            case "Residence Hall" -> FieldArchitecture::residence;
+            case "Sports Complex" -> CampusElevations::sports;
+            case "WHU-DUKE Research Institute" -> CampusElevations::institute;
+            case "Undergraduate Student Residence Courtyard II", "Undergraduate Student Residence Courtyard IV"
+                    -> (g,w,h) -> CampusElevations.housing(g,w,h,true);
+            case "Undergraduate Student Residence Courtyard I", "Undergraduate Student Residence Courtyard III",
+                    "Faculty Residence Quad", "Graduate Student Center", "Employee Center Courtyard I",
+                    "Employee Center Courtyard II" -> (g,w,h) -> CampusElevations.housing(g,w,h,false);
             case "Library" -> CampusArchitecture::drawLibrary;
             case "Administration Building" -> CampusArchitecture::drawAdministration;
             case "Visitor Center" -> CampusArchitecture::drawVisitorCenter;
@@ -73,6 +85,10 @@ final class CampusArchitecture {
         panes(g, 5, h - 15, w - 10, 10, 6, GLASS_LIGHT, GLASS);
         band(g, 4, h - 17, w - 8, 2.5, METAL_LIGHT);
         band(g, 1, h - 3, w - 2, 3, METAL_SHADE);
+        FieldArchitecture.glass(g,2,h*.38,w-4,h*.39,6.5,false);
+        CampusElevations.fins(g,2,h*.38,w*.21,h*.39,3);
+        band(g,1,h*.35,w-2,1.4,METAL_LIGHT);
+        band(g,w*.20,h*.72,w*.72,2.1,EAVE_SHADOW);
     }
 
     private static void drawAdministration(Graphics2D g, double w, double h) {
@@ -89,6 +105,7 @@ final class CampusArchitecture {
         panes(g, 28, h - 23, 19, 16, 4.5, GLASS_LIGHT, GLASS_SHADE);
         band(g, 23, 9, 2.8, h - 30, STONE_LIGHT);
         band(g, 2, h - 11, 25, 2.4, STONE_LIGHT);
+        CampusElevations.fins(g,1,10,24,h-23,2.25);
     }
 
     private static void drawVisitorCenter(Graphics2D g, double w, double h) {
@@ -122,6 +139,8 @@ final class CampusArchitecture {
         band(g, 4, h - 12, w - 19, 0.7, METAL_LIGHT);
         band(g, 2, h - 6, w - 14, 2, STONE);
         band(g, 4, 4, w - 30, 2, METAL_LIGHT);
+        panes(g,6,7,w*.58,14,6.5,GLASS_LIGHT,GLASS_SHADE);
+        band(g,5,6,w*.58+2,1.5,STONE_LIGHT);
     }
 
     private static void drawCommunityEast(Graphics2D g, double w, double h, double door,

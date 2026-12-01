@@ -1,6 +1,6 @@
 # DKU Online · 本地版
 
-Hello dku local
+本地版校园场景按两轮实拍绘制。[第二轮同机位画面对比与资料缺口](docs/campus-survey.md)。
 
 A Java Swing campus exploration game with building photographs, NPC conversations,
 cats, a map, day/night soundtracks and automatic saving.
@@ -14,7 +14,7 @@ cats, a map, day/night soundtracks and automatic saving.
 
 每次进入游戏会自动显示公告，背景为 DKU 校徽，内容为 **Hello DKU**。
 点击 **Enter Campus**、右上角关闭按钮，或按 **Enter / Esc** 即可返回校园。
-右上角小地图下方的长条按钮包括 **公告、校园资源、音乐、Credits、新游戏、日历与论坛**；
+右上角小地图下方的长条按钮包括 **公告、自习空间、校园资源、音乐、Credits、新游戏、日历与论坛**；
 随时点击 **公告 · Announcements** 可以重新打开公告。公告显示时暂停人物移动和校园互动。
 
 靠近建筑轮廓 **20 个地图单位**内即可按 **Q** 查看介绍，无需走到问号处。
@@ -73,7 +73,7 @@ cats, a map, day/night soundtracks and automatic saving.
 
 第一批实景更新覆盖图书馆、行政楼、访客中心、社区中心东西楼，以及 Academic Avenue 图书馆旁的一段步道。
 建筑外观参考 [DKU 二期校园实景照片](https://news.dukekunshan.edu.cn/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/)和 [Perkins&Will 项目照片](https://perkinswill.com/project/duke-kunshan-university-phase-ii-campus/)绘制。行道树按[学术大道实景](https://news.dukekunshan.edu.cn/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/)与[校园景观总图和航拍](https://s3-ap-southeast-1.amazonaws.com/uploads.judgify.me/uploads/262629/11912_8ea829693d000b1d3a34f9da89e587f0_1716776534360.pdf)中可辨认的种植带布置。步道的位置参考 [DKU 校园地图](https://newstatic.dukekunshan.edu.cn/dkumain/wp-content/uploads/2023/05/24114644/DKU-campus-map-PDF.pdf)，路面还原了草带和两侧石板步道。沿途通用灯位在此版本中按参考资料重新筛查。
-人物以官方公布的地标塔高度 **28.24 米**为基准，按 **1.70 米**参考人高的 **1.5 倍相对比例**绘制。默认镜头比上一版拉近 50%，方便看清接近现实比例的人物。
+室外人物按 **1.70 米参考人高 / 28.24 米地标塔** 的投影比例绘制。滚动鼠标滚轮可放大观察。地图坐标沿用已有存档。
 
 ## 校园资源 / Campus Resources
 
@@ -83,7 +83,7 @@ cats, a map, day/night soundtracks and automatic saving.
 按 **R** 或点击右侧 **校园资源 · Resources** 打开资源目录，支持中英文搜索与类别筛选。
 建筑介绍页和人物聊天页的资源按钮会按当前建筑或人物筛选，关闭后回到原来的介绍或对话。
 
-目录覆盖 **55 项**资源，分为学习与教务、图书馆与创作、IT 与校园系统、住宿与生活、
+目录覆盖 **56 项**资源，分为学习与教务、图书馆与创作、IT 与校园系统、住宿与生活、
 生涯与活动、健康与运动、餐饮与校园服务、出行与访客八类。可直接查找图书馆楼层图、
 开放时间、空间和设备预约，也可查询邮件和包裹、宿舍报修、体育场馆、班车及访校安排。
 
@@ -91,6 +91,15 @@ cats, a map, day/night soundtracks and automatic saving.
 每项记录校方来源和核对日期。`data/campus-resources.tsv` 保存目录、网址与地点关联。
 `data/campus-places.tsv` 为 26 个地图地点补充校园指南和校方链接。其中 17 个地点展示本地实景照片，
 另 9 个地点展示标有方位的游戏地图示意。学校开放、预约、到访与接驳安排以对应的校方页面为准。
+
+## 自习空间 / Study Spaces
+
+进校园后点击右侧 **自习空间**，或按 **R** 搜索「自习」「1124」「Study Room」并点击 **查看自习空间**。可按安静自习或小组讨论筛选。目录离线可读，校方预约需要联网。
+
+- **1124、2008 图书馆研讨室**需要预约，DKU 学生和教职工可以使用。点 **打开官方预约**，用 NetID 在浏览器登录 EMS，选择 **Library Study Space** 模板，按日期、时段和房号查找。余位和确认结果均以 EMS 为准。空间、账号资格和限制见 [图书馆规则](https://library.dukekunshan.edu.cn/library-spaces/)、[DKU IT 预约权限目录](https://it.dukekunshan.edu.cn/who-can-book-what-rooms/)与 [EMS 操作说明](https://it.dukekunshan.edu.cn/book-rooms-and-workshops-via-ems-web-app/)。核对于 2026-11-29。
+- **三、四楼开放长桌**适合安静自习，普通开放座位先到先用，现场的预约标识优先。[图书馆自习空间介绍](https://library.dukekunshan.edu.cn/blog/study-spaces-in-dku-library/)
+- EMS 确认后，回游戏点 **我已在学校系统完成预约**，输入北京时间的日期、开始及结束时间。事项进入 **我的校园 → 计划**，显示「个人记录 · 用户自行确认」。重复添加会打开已有记录。学校端预约的修改和取消在 EMS 操作。
+- 点 **地图导航 · 到图书馆** 启动楼栋路线并在室外打开全图。按 **Esc** 返回所选空间，再点 **返回** 即可沿路线走。房号以空间详情为准。
 
 ## Campus Companion · 我的校园一天
 
@@ -125,6 +134,12 @@ cats, a map, day/night soundtracks and automatic saving.
 - 在「活动发布」分区发帖时可关联一条已有日程。帖子与日程详情可以互相跳转，修改日程后帖子展示最新信息。删除日程会保留帖子并解除关联。
 
 数据保存在 `~/.dku-explorer/campus-community.properties`，游客和开发者在同一系统用户下共用这份本机数据。原有「我的校园」计划仍在原入口管理。遇到文件损坏时，应用保留该文件并在日历与论坛窗口显示读取错误。
+
+## DKU 校园植物手记
+
+登录封面用山茶，校园入口用花园，公告用柳枝，资源用蕨，地图用枫叶。日历用竹，新建用兰，编辑和详情用梅。论坛用菊，帖子和留言用银杏，写帖子用玉兰，收藏用桂花。个人校园手记用荷花，开发者工作台用常春藤、蕨和柳枝区分内容。
+
+插画由应用用 Java2D 本地绘制，配色取自 DKU 校园灵感。所有插画随 JAR 打包。界面沿用系统可用的中文字体。想减少原有动态效果，可打开「我的校园 → 设置 → 减少动态效果」。进入校园后可点「音乐」或按 **B** 开启音乐。
 
 ## 快速开始 / Play
 
@@ -184,6 +199,7 @@ java tools/Build.java
 
 - Move: **WASD / arrow keys**; run: **Shift**.
 - Interact with a nearby place, character or cat: **Q**.
+- **F6** focuses the campus menu. Use **Tab** to move between controls. On the map, **Tab** opens the full map.
 - **N**: day/night; **B**: music; **F11**: fullscreen; **H**: help.
 - The on-screen help lists the remaining map controls. **Esc** closes overlays.
 

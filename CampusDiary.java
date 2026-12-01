@@ -12,6 +12,7 @@ final class CampusDiary {
     private final PlayerJournal journal;
     private int tab;
     private int filter;
+    private String focusedPlan = "";
     private PlayerJournal.Plan removed;
     private long undoUntil;
 
@@ -23,22 +24,24 @@ final class CampusDiary {
         tab = requestedTab;
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,15));
-        tabs.addTab("计划", wrap(plans()));
-        tabs.addTab("收藏", wrap(favorites()));
-        tabs.addTab("护照", wrap(passport()));
-        tabs.addTab("设置", wrap(settings()));
+        tabs.setUI(new CampusTheme.NotebookTabsUI());
+        tabs.addTab("计划", BotanicalArt.icon(BotanicalArt.Plant.ORCHID, 23), wrap(plans(), "个人计划", BotanicalArt.Plant.ORCHID));
+        tabs.addTab("收藏", BotanicalArt.icon(BotanicalArt.Plant.OSMANTHUS, 23), wrap(favorites(), "我的收藏", BotanicalArt.Plant.OSMANTHUS));
+        tabs.addTab("护照", BotanicalArt.icon(BotanicalArt.Plant.LOTUS, 23), wrap(passport(), "校园护照", BotanicalArt.Plant.LOTUS));
+        tabs.addTab("设置", BotanicalArt.icon(BotanicalArt.Plant.FERN, 23), wrap(settings(), "我的设置", BotanicalArt.Plant.FERN));
         tabs.setSelectedIndex(tab);
         tabs.addChangeListener(e -> tab = tabs.getSelectedIndex());
         companion.openView("我的校园 · Campus Companion",tabs,companion::closeView);
     }
 
-    private JScrollPane wrap(JPanel panel) {
-        panel.setBorder(new EmptyBorder(14,10,8,10));
-        var pane = new JScrollPane(panel);
-        pane.setBorder(null);
-        pane.getVerticalScrollBar().setUnitIncrement(20);
-        pane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        return pane;
+    private JComponent wrap(JPanel panel, String title, BotanicalArt.Plant plant) {
+        panel.setBorder(new EmptyBorder(10, 10, 8, 10));
+        var outer = CampusTheme.panel(new BorderLayout(0, 6), CampusTheme.SURFACE);
+        CampusTheme.plant(outer, plant);
+        CampusTheme.inset(outer, 7);
+        outer.add(new CampusTheme.Header(title, "", plant, true), BorderLayout.NORTH);
+        outer.add(CampusTheme.scroll(panel), BorderLayout.CENTER);
+        return outer;
     }
 
     private JPanel plans() {
@@ -69,17 +72,31 @@ final class CampusDiary {
                         .thenComparing(PlayerJournal.Plan::start,Comparator.nullsLast(Comparator.naturalOrder()))
                         .thenComparing(PlayerJournal.Plan::created)).toList();
         if (items.isEmpty()) body.add(CompanionView.text("这里还没有事项。你可以从图书馆、设施或已收藏资源开始。"));
+        String selected = focusedPlan;
+        focusedPlan = "";
         for (var plan : items) {
             var location = companion.targets.get(plan.location());
             var resource = companion.targets.get(plan.resource());
             String when = plan.date() == null ? "暂不设时间" : plan.date()+(plan.start()==null?"":" "+plan.start())+(plan.end()==null?"":"–"+plan.end());
             String missing = location == null && !plan.location().isEmpty() || resource == null && !plan.resource().isEmpty() ? " · 关联内容已移除" : "";
-            body.add(CompanionView.text((plan.done()?"✓ ":"○ ")+plan.title()+"\n"+when
+            boolean booking = !plan.studySpace().isEmpty();
+            var description = CompanionView.text((plan.done()?"✓ ":"○ ")+plan.title()+"\n"+when
                     +(location==null?"":" · "+location.title())+missing
+                    +(booking?"\n北京时间 · "+StudySpaces.PERSONAL:"")
                     +(plan.minutes()==0?"":" · 提前 "+plan.minutes()+" 分钟提醒")
-                    +(plan.note().isBlank()?"":"\n"+plan.note())));
+                    +(plan.note().isBlank()?"":"\n"+plan.note()));
+            description.setName("plan-item-" + plan.id());
+            if (plan.id().equals(selected)) {
+                description.setOpaque(true);
+                description.setBackground(CampusTheme.LEAF);
+            }
+            body.add(description);
             var actions = CompanionView.row();
-            actions.add(CompanionView.button("编辑", () -> edit(plan,null,null)));
+            var editor = CompanionView.button("编辑", () -> {
+                if (booking) studyReservation(companion.view, StudySpaces.get(plan.studySpace()), plan);
+                else edit(plan,null,null);
+            });
+            actions.add(editor);
             actions.add(CompanionView.button(plan.done()?"重新打开":"完成", () -> {
                 if (journal.readOnly) return;
                 journal.plans.put(plan.id(),plan.updateStatus(!plan.done(),plan.notified()));
@@ -87,14 +104,83 @@ final class CampusDiary {
             }));
             actions.add(CompanionView.button("删除", () -> {
                 if (journal.readOnly) return;
+                if (booking && !CampusDialogs.confirm(companion.view, "删除本机预约记录",
+                        "这里只会删除个人计划中的记录。"+StudySpaces.MANAGE_ONLINE, "删除记录", BotanicalArt.Plant.ORCHID)) return;
                 removed = journal.plans.remove(plan.id()); undoUntil = System.nanoTime()+12_000_000_000L;
                 companion.changed(); show(0);
             }));
             if (location!=null) actions.add(CompanionView.button("前往",() -> companion.beginAndReturn(location)));
             if (resource!=null) actions.add(CompanionView.button("关联资料",() -> openInfo(resource)));
             body.add(actions);
+            if (plan.id().equals(selected)) SwingUtilities.invokeLater(() -> {
+                if (description.isShowing()) {
+                    description.scrollRectToVisible(new Rectangle(0, 0, description.getWidth(), description.getHeight()));
+                    editor.requestFocusInWindow();
+                }
+            });
         }
         return body;
+    }
+
+    void studyReservation(JComponent owner, StudySpaces.Space space, PlayerJournal.Plan old) {
+        if (journal.readOnly) {
+            CampusCommunityPanel.error(owner, "此档案目前为只读，无法保存预约记录。", BotanicalArt.Plant.ORCHID);
+            return;
+        }
+        if (old == null && (space == null || space.access() != StudySpaces.Access.EMS)) return;
+        String title = space == null ? old.title() : space.title();
+        var form = new CampusCommunityPanel.Form(BotanicalArt.Plant.ORCHID);
+        form.section(StudySpaces.PERSONAL);
+        form.section(StudySpaces.MANAGE_ONLINE);
+        form.section(title + " · 北京时间");
+        var date = new JTextField(old == null ? LocalDate.now(StudySpaces.CAMPUS_ZONE).toString() : old.date().toString(), 12);
+        var start = new JTextField(old == null ? "" : old.start().toString(), 8);
+        var end = new JTextField(old == null ? "" : old.end().toString(), 8);
+        date.setName("study-date"); start.setName("study-start"); end.setName("study-end");
+        form.field("日期（YYYY-MM-DD）", date);
+        form.field("开始（HH:mm）", start);
+        form.field("结束（HH:mm）", end);
+        while (form.submit(owner, old == null ? "记录学校预约" : "编辑本机预约记录")) {
+            try {
+                var startTime = LocalTime.parse(start.getText().strip());
+                var endTime = LocalTime.parse(end.getText().strip());
+                StudySpaces.validateTime(startTime, endTime);
+                var now = Instant.now();
+                var plan = new PlayerJournal.Plan(old == null ? PlayerJournal.Plan.newId() : old.id(), title,
+                        LocalDate.parse(date.getText().strip()), startTime, endTime, StudySpaces.CAMPUS_ZONE,
+                        CampusTargets.LIBRARY, "resource:" + StudySpaces.RESOURCE_ID,
+                        space == null ? old.note() : space.location(), old != null && old.done(), 0,
+                        old == null ? now : old.created(), now, false, old == null ? space.id() : old.studySpace());
+                var existing = StudySpaces.duplicate(journal, plan);
+                if (existing != null) {
+                    CampusDialogs.message(owner, "已找到个人记录", "此空间和时段已记录，将打开已有事项。",
+                            CampusDialogs.Tone.INFORMATION, BotanicalArt.Plant.ORCHID);
+                    focusPlan(existing);
+                    return;
+                }
+                var clashes = StudySpaces.conflicts(journal, plan);
+                if (!clashes.isEmpty()) {
+                    String names = String.join("、", clashes.stream().limit(4).map(PlayerJournal.Plan::title).toList());
+                    if (!CampusDialogs.confirm(owner, "时间冲突", "时间与已有个人计划重叠。\n"+names,
+                            "仍然保存", BotanicalArt.Plant.ORCHID)) continue;
+                }
+                journal.plans.put(plan.id(), plan);
+                if (old == null) companion.quests.record(CampusQuests.EventType.PLAN_ITEM_CREATED, plan.location());
+                companion.changed();
+                focusPlan(plan);
+                return;
+            } catch (DateTimeException invalid) {
+                CampusCommunityPanel.error(owner, "日期或时间无效，请使用 YYYY-MM-DD 和 HH:mm。", BotanicalArt.Plant.ORCHID);
+            } catch (IllegalArgumentException invalid) {
+                CampusCommunityPanel.error(owner, invalid.getMessage(), BotanicalArt.Plant.ORCHID);
+            }
+        }
+    }
+
+    private void focusPlan(PlayerJournal.Plan plan) {
+        filter = 0;
+        focusedPlan = plan.id();
+        show(0);
     }
 
     void edit(PlayerJournal.Plan plan, CampusTargets.Target preset, CampusTargets.Target ref) {
@@ -160,9 +246,9 @@ final class CampusDiary {
                             CompanionView.button("查看计划",() -> show(0)));
                 } else show(0);
             } catch (java.time.DateTimeException ex) {
-                error.setText("日期或时间无效，请使用 YYYY-MM-DD 和 HH:mm。"); error.setForeground(new Color(147,48,38));
+                error.setText("日期或时间无效，请使用 YYYY-MM-DD 和 HH:mm。"); error.setForeground(CampusTheme.RED);
             } catch (IllegalArgumentException ex) {
-                error.setText(ex.getMessage()); error.setForeground(new Color(147,48,38));
+                error.setText(ex.getMessage()); error.setForeground(CampusTheme.RED);
             }
         });
         save.setName("plan-save");
@@ -177,6 +263,7 @@ final class CampusDiary {
     private JPanel favorites() {
         JPanel body=CompanionView.stack();
         body.add(CompanionView.text("这里保存你留意过的地点、官方资料和社团。社团收藏只表示个人兴趣。"));
+        if (journal.favorites.isEmpty()) body.add(CampusTheme.empty("暂无收藏", "可以在校园资源或地点介绍中收藏。", BotanicalArt.Plant.OSMANTHUS));
         for(var favorite:journal.favorites.values()) {
             var t=companion.targets.get(favorite.target());
             var resource=t==null?null:CampusTargets.resource(t.id());
@@ -282,7 +369,7 @@ final class CampusDiary {
         value.setLineWrap(true); value.setWrapStyleWord(true);
         formField(body,"个人备注 · 最多 "+limit+" 字符",new JScrollPane(value));
         JLabel error=new JLabel(" ");
-        error.setForeground(new Color(147,48,38));
+        error.setForeground(CampusTheme.RED);
         body.add(error);
         companion.openView(heading,body,()->show(returnTab),CompanionView.button("保存备注",() -> {
             if(value.getText().length()>limit){ error.setText("备注最多 "+limit+" 个字符。"); return; }

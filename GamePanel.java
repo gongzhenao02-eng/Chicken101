@@ -1,5 +1,4 @@
 import javax.swing.JButton;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import javax.swing.BorderFactory;
@@ -88,9 +87,13 @@ public class GamePanel extends JPanel {
     private final JButton creditsButton = new JButton("Credits");
     private final JButton announcementButton = new JButton("公告 · Announcements");
     private final JButton resourcesButton = new JButton("校园资源 · Resources");
+    private final JButton studySpacesButton = new JButton("自习空间 · Study Spaces");
     private final JButton communityButton = new JButton("日历与论坛");
     private final CampusCommunityService community;
     private final ResourcePanel resourcesPanel;
+    private final StudySpacesPanel studySpaces;
+    private Runnable studyMapBack;
+    private Runnable studySpacesBack;
     private final AnnouncementPanel announcementPanel;
     private final CreditsPanel creditsPanel;
     private final PlaceInfoPanel placeInfoPanel;
@@ -125,6 +128,7 @@ public class GamePanel extends JPanel {
     private boolean help = true;
     private boolean photoMode;
     private boolean musicErrorShown;
+    private boolean musicRequested;
 
     private String toast = "";
     private double toastTime;
@@ -160,6 +164,7 @@ public class GamePanel extends JPanel {
     private GamePanel(BackgroundMusic music, DeveloperAccess.Role role, boolean showAnnouncement) {
         this.music = music;
         this.role = role;
+        CampusTheme.plant(this, BotanicalArt.Plant.GARDEN);
         content = CampusContent.load();
         world = new CampusWorld();
         outsideDoors = world.doors.stream().map(AutomaticDoors.Doorway::outside).toList();
@@ -255,6 +260,8 @@ public class GamePanel extends JPanel {
         configureSessionButton(communityButton, this::openCommunity);
         communityButton.setName("campus-community");
         communityButton.setToolTipText("查看日程和本地论坛");
+        configureSessionButton(studySpacesButton, this::openStudyShortcut);
+        studySpacesButton.setName("campus-study-spaces");
 
         creditsPanel = new CreditsPanel(this::closeCredits);
         creditsPanel.setVisible(false);
@@ -334,6 +341,18 @@ public class GamePanel extends JPanel {
         placeInfoPanel.setLocationIllustration(this::locationIllustration);
 
         companion = new CampusCompanion(this, world, content, savePath, role);
+        studySpaces = new StudySpacesPanel(uri -> resourcesPanel.openLink(uri, this),
+                space -> companion.recordStudyReservation(space), this::openStudyMap);
+        resourcesPanel.setStudySpacesAction(() -> {
+            resourcesPanel.setVisible(false);
+            showStudySpaces(() -> {
+                companion.closeView();
+                resourcesPanel.setVisible(true);
+                resourcesPanel.focusSearch();
+                companion.updateControls();
+                repaint();
+            });
+        });
         for (var component : List.of(companion.view, companion.mapSearch, companion.tasksButton,
                 companion.diaryButton, companion.tracker, companion.routeCard, companion.postcard)) add(component);
         setComponentZOrder(companion.view, 0);
@@ -358,6 +377,36 @@ public class GamePanel extends JPanel {
         if (showAnnouncement) openAnnouncements();
         companion.restore();
         updateCampusControls();
+        installNavigationTheme();
+    }
+
+    private void installNavigationTheme() {
+        var controls = new JButton[]{announcementButton, resourcesButton, studySpacesButton, communityButton, musicButton, creditsButton,
+                newGameButton, developerButton, signOutButton, companion.tasksButton, companion.diaryButton};
+        var plants = new BotanicalArt.Plant[]{BotanicalArt.Plant.WILLOW, BotanicalArt.Plant.FERN, BotanicalArt.Plant.ORCHID, BotanicalArt.Plant.BAMBOO,
+                BotanicalArt.Plant.CLOVER, BotanicalArt.Plant.MAPLE, BotanicalArt.Plant.SPROUT,
+                BotanicalArt.Plant.IVY, BotanicalArt.Plant.CAMELLIA, BotanicalArt.Plant.CLOVER, BotanicalArt.Plant.LOTUS};
+        for (int i = 0; i < controls.length; i++) {
+            var button = controls[i];
+            CampusTheme.button(button, button == studySpacesButton || button == communityButton
+                    ? CampusTheme.Action.PRIMARY : CampusTheme.Action.SECONDARY);
+            button.setIcon(BotanicalArt.icon(plants[i], 20));
+            button.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+            button.setFocusable(true);
+            button.setFocusPainted(true);
+        }
+        CampusTheme.button(petCatButton, CampusTheme.Action.PRIMARY);
+        CampusTheme.button(leaveCatButton, CampusTheme.Action.SECONDARY);
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_F6, 0), "campus-navigation");
+        getActionMap().put("campus-navigation", new javax.swing.AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent event) {
+                if (!companionHud()) return;
+                if (!isFocusOwner()) requestFocusInWindow();
+                else for (JButton button : controls) {
+                    if (button.isShowing() && button.isEnabled()) { button.requestFocusInWindow(); break; }
+                }
+            }
+        });
     }
 
     // =========================================================
@@ -382,7 +431,7 @@ public class GamePanel extends JPanel {
         }
         music.setNight(night);
         musicErrorShown = false;
-        music.start();
+        if (musicRequested && !music.isMuted()) music.start();
     }
 
     public void stop() {
@@ -394,17 +443,20 @@ public class GamePanel extends JPanel {
     }
 
     private void toggleMusic() {
-        music.setMuted(!music.isMuted());
+        boolean enabled = musicRequested && !music.isMuted();
+        musicRequested = true;
+        music.setMuted(enabled);
         if (!music.isMuted() && timer.isRunning()) {
             musicErrorShown = false;
             music.start();
         }
         updateMusicButton();
         showToast(music.isMuted() ? "Music muted" : "Music enabled", 2.5);
+        requestFocusInWindow();
     }
 
     private void updateMusicButton() {
-        musicButton.setText(music.isMuted() ? "Music: Off"
+        musicButton.setText(!musicRequested || music.isMuted() ? "Music: Off"
                 : music.failureMessage() == null ? "Music: On" : "Music: --");
         musicButton.setToolTipText(music.failureMessage() == null
                 ? "Toggle background music (B)" : "Toggle music off and on to retry (B)");
@@ -519,12 +571,9 @@ public class GamePanel extends JPanel {
     }
 
     protected boolean confirmNewGame() {
-        Object[] options = {"Start New Game", "Cancel"};
-        int choice = JOptionPane.showOptionDialog(this,
+        return CampusDialogs.confirm(this, "New Game",
                 "Start a new game?\nYour saved progress and chat history will be reset.",
-                "New Game", JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE,
-                null, options, options[1]);
-        return choice == 0;
+                "Start New Game", BotanicalArt.Plant.SPROUT);
     }
 
     private void startNewGame() {
@@ -575,7 +624,7 @@ public class GamePanel extends JPanel {
         // One compact column, aligned with the minimap at every supported window size.
         int controlsX = getWidth() - MINIMAP_WIDTH - MINIMAP_MARGIN;
         int controlsY = MINIMAP_MARGIN + miniMapHeight() + 43;
-        JButton[] controls = {announcementButton, resourcesButton, musicButton, creditsButton, newGameButton, communityButton};
+        JButton[] controls = {announcementButton, studySpacesButton, resourcesButton, musicButton, creditsButton, newGameButton, communityButton};
         for (int index = 0; index < controls.length; index++) {
             controls[index].setBounds(controlsX, controlsY + index * 33, MINIMAP_WIDTH, 28);
         }
@@ -975,6 +1024,29 @@ public class GamePanel extends JPanel {
 
     void openCompanionWebsite(SchoolResources.Entry entry) { resourcesPanel.openLink(entry.website()); }
 
+    private void openStudyShortcut() {
+        if (companionHud()) showStudySpaces(companion::closeView);
+    }
+
+    private void showStudySpaces(Runnable back) {
+        studySpacesBack = back;
+        companion.openView("自习空间 · Study Spaces", studySpaces, back);
+        javax.swing.SwingUtilities.invokeLater(studySpaces::focusSearch);
+    }
+
+    private void openStudyMap() {
+        var target = companion.targets.get(CampusTargets.LIBRARY);
+        if (target == null || !prepareForNavigation()) return;
+        if (interior != null) {
+            companion.beginAndReturn(target);
+            return;
+        }
+        companion.closeView();
+        studyMapBack = studySpacesBack;
+        companion.begin(target);
+        openCompanionMap();
+    }
+
     void showCompanionResource(String id) {
         openResources("","","");
         resourcesPanel.selectEntry(CampusTargets.resource(id));
@@ -1167,8 +1239,9 @@ public class GamePanel extends JPanel {
                 "DKU Online · 日历与论坛", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         window.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         window.setContentPane(new CampusCommunityPanel(community, window::dispose));
-        window.setMinimumSize(new Dimension(790, 565));
-        window.setSize(960, 670);
+        window.setMinimumSize(new Dimension(872, 620));
+        var area = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        window.setSize(Math.min(1230, area.width), Math.min(835, area.height));
         window.setLocationRelativeTo(this);
         window.getRootPane().registerKeyboardAction(event -> window.dispose(),
                 javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -1577,13 +1650,18 @@ public class GamePanel extends JPanel {
     // =========================================================
 
     private void drawHud(Graphics2D g) {
-        paperPanel(g, 21, 20, 243, 67);
-        g.setFont(new Font(Font.SERIF, Font.BOLD, 20));
-        g.setColor(new Color(38, 74, 79));
-        g.drawString("DKU Campus Explorer", 34, 46);
-        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
-        g.drawString(String.format(Locale.ROOT, "Places %d / %d  ·  Explored %.1f%%",
-                world.discoveredCount(), world.places.size(), exploredPercent), 35, 68);
+        paperPanel(g, 21, 20, 311, 79);
+        BotanicalArt.draw(g, BotanicalArt.Plant.GARDEN, 245, 23, 81, 69);
+        g.setFont(CampusTheme.titleFont(23));
+        g.setColor(CampusTheme.NAVY);
+        g.drawString("DKU Online", 35, 48);
+        g.setFont(CampusTheme.font(Font.BOLD, 12));
+        g.setColor(CampusTheme.GREEN);
+        g.drawString("校园植物手记", 36, 67);
+        g.setFont(CampusTheme.font(Font.PLAIN, 11));
+        g.setColor(CampusTheme.QUIET);
+        g.drawString(String.format(Locale.ROOT, "地点 %d / %d  ·  探索 %.1f%%",
+                world.discoveredCount(), world.places.size(), exploredPercent), 36, 85);
 
         drawMiniMap(g);
 
@@ -1706,18 +1784,15 @@ public class GamePanel extends JPanel {
     }
 
     private static void paperPanel(Graphics2D g, int x, int y, int w, int h) {
-        g.setColor(new Color(51, 84, 86, 31));
-        g.fillRoundRect(x+2, y+3, w, h, 13, 13);
-        g.setColor(new Color(249, 244, 224, 230));
-        g.fillRoundRect(x, y, w, h, 13, 13);
-        g.setColor(new Color(132, 166, 156, 183));
-        g.drawRoundRect(x, y, w, h, 13, 13);
+        g.setColor(new Color(37, 54, 61, 44));
+        g.fillRoundRect(x+2, y+3, w, h, CampusTheme.RADIUS, CampusTheme.RADIUS);
+        CampusTheme.card(g, x, y, w, h, CampusTheme.CREAM);
     }
 
     private void drawHelp(Graphics2D g) {
         String primary = chatOpen ? "Choose a reply  ·  Esc close"
                 : "WASD move  ·  Q interact  ·  Walk through doors  ·  Tab map  ·  R resources  ·  F2 postcard";
-        String secondary = "Shift run  ·  Wheel zoom  ·  N night  ·  H hide"+(companionDeveloper()?"  ·  F4 navigation debug":"");
+        String secondary = "Shift run  ·  Wheel zoom  ·  N night  ·  H hide  ·  F6 菜单焦点"+(companionDeveloper()?"  ·  F4 navigation debug":"");
         int y = getHeight() - 67;
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         int width = Math.max(g.getFontMetrics().stringWidth(primary),
@@ -1971,12 +2046,18 @@ public class GamePanel extends JPanel {
     private void setMapOpen(boolean open) {
         mapOpen = open;
         updateCampusControls();
+        if (!open && studyMapBack != null) {
+            var back = studyMapBack;
+            studyMapBack = null;
+            showStudySpaces(back);
+        }
     }
 
     private void updateCampusControls() {
         boolean visible = interior == null && !mapOpen && !photoMode;
         announcementButton.setVisible(visible);
         resourcesButton.setVisible(visible);
+        studySpacesButton.setVisible(visible);
         communityButton.setVisible(visible);
         musicButton.setVisible(visible);
         creditsButton.setVisible(visible);
@@ -2207,17 +2288,17 @@ public class GamePanel extends JPanel {
 
     private void drawFullMap(Graphics2D g) {
         if (interior != null) {
-            g.setColor(new Color(14,32,47,240));
-            g.fillRect(0,0,getWidth(),79);
-            g.setColor(CompanionView.PAPER);
+            CampusTheme.card(g, 18, 13, getWidth() - 36, 69, CampusTheme.SKY);
+            g.setColor(CampusTheme.NAVY);
             g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,24));
             g.drawString("室内地图 · "+interior.entry.buildingLabel(),35,42);
             g.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,14));
             g.drawString("青绿色虚线是当前楼层路线 · Tab / Esc 返回 · 用右上角搜索全校地点",36,65);
             return;
         }
-        g.setColor(new Color(7, 16, 23, 242));
+        g.setColor(CampusTheme.CREAM);
         g.fillRect(0, 0, getWidth(), getHeight());
+        BotanicalArt.draw(g, BotanicalArt.Plant.MAPLE, 12, 4, 88, 70);
 
         Rectangle map = fullMapBounds();
         int x = map.x, y = map.y, width = map.width, height = map.height;
@@ -2228,7 +2309,7 @@ public class GamePanel extends JPanel {
                 25
         ));
 
-        g.setColor(new Color(246, 231, 181));
+        g.setColor(CampusTheme.NAVY);
         g.drawString("Campus Exploration Map", x, 42);
 
         g.setFont(new Font(
@@ -2237,7 +2318,7 @@ public class GamePanel extends JPanel {
                 14
         ));
 
-        g.setColor(new Color(185, 205, 213));
+        g.setColor(CampusTheme.QUIET);
 
         g.drawString(
                 "点击地点步行导航 · 绿点：社团 · G：路线参考 · Tab / Esc：返回",
@@ -2254,16 +2335,16 @@ public class GamePanel extends JPanel {
                 true
         );
 
-        g.setColor(new Color(212, 224, 227));
+        g.setColor(CampusTheme.GREEN);
         g.drawRect(x, y, width, height);
-        g.setColor(new Color(229, 231, 212));
+        g.setColor(CampusTheme.INK);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         String legend = "P Parking   ·   B Bike parking   ·   M Ambulance bay   ·   A Assembly area";
         var destination = companion.currentDestination();
         if (destination != null) legend = "当前导航 · "+destination.title()+"   ｜   青绿色虚线为步行路径";
         g.drawString(mapTravelMessage == null ? legend : mapTravelMessage, x, y + height + 22);
         if (mapRouteStudy && mapTravelMessage == null) {
-            g.setColor(new Color(191, 213, 213));
+            g.setColor(CampusTheme.QUIET);
             g.drawString("Route sketch   ·   red: perimeter   ·   blue: northbound annotation (provisional)",
                     x, y + height + 41);
         }
@@ -2279,10 +2360,11 @@ public class GamePanel extends JPanel {
         int height = 242;
         int x = (getWidth() - width) / 2;
         int y = (getHeight() - height) / 2;
-        roundedPanel(g, x, y, width, height, 245);
+        CampusTheme.card(g, x, y, width, height, CampusTheme.CREAM);
+        BotanicalArt.draw(g, BotanicalArt.Plant.CLOVER, x+width-90, y+9, 75, 61);
 
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 23));
-        g.setColor(new Color(255, 193, 210));
+        g.setColor(CampusTheme.NAVY);
         g.drawString(catInteraction.name + "  /  Campus cat", x + 28, y + 43);
 
         Graphics2D portrait = (Graphics2D) g.create();
@@ -2293,13 +2375,13 @@ public class GamePanel extends JPanel {
         portrait.dispose();
 
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 17));
-        g.setColor(new Color(230, 236, 239));
+        g.setColor(CampusTheme.INK);
         drawWrappedText(g, catInteraction.isBeingPetted()
                         ? catInteraction.name + " purrs happily."
                         : "Would you like to pet " + catInteraction.name + "?",
                 x + 145, y + 96, width - 173, 26);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
-        g.setColor(new Color(159, 185, 197));
+        g.setColor(CampusTheme.QUIET);
         g.drawString("Enter: pet     Esc: leave", x + 28, y + height - 10);
     }
 

@@ -11,6 +11,9 @@ public class CampusCat {
     public static final double RADIUS = 1.4;
     private static final double SPEED = 7.0;
     private static final double ROAM_RADIUS = 55;
+    // The raised ears are about 0.37 m above the feet in the walking view.
+    private static final double BODY_SCALE = CharacterArt.STANDING_HEIGHT * CampusWorld.CHARACTER_SCALE
+            * (.37 / 1.70) / 7.8;
 
     public final String name;
     public double x;
@@ -130,15 +133,17 @@ public class CampusCat {
     }
 
     public Rectangle2D bounds() {
-        return new Rectangle2D.Double(x - 9, y - 17, 18, 21);
+        double top = isBeingPetted() ? 18 : 8.3;
+        return new Rectangle2D.Double(x-7*BODY_SCALE,y-top*BODY_SCALE,14*BODY_SCALE,(top+2.5)*BODY_SCALE);
     }
 
     public void draw(Graphics2D graphics) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.translate(x, y);
+        g.scale(BODY_SCALE,BODY_SCALE);
         g.setColor(new Color(0, 0, 0, 45));
         g.fill(new Ellipse2D.Double(-5.5, -0.4, 11, 2.5));
-        g.scale(facesRight ? 1.35 : -1.35, 1.35);
+        g.scale(facesRight ? 1 : -1, 1);
         double stride = walking ? Math.sin(animation * 15) * 0.65 : 0;
         double bob = walking ? Math.abs(Math.sin(animation * 15)) * 0.2 : 0;
         g.translate(0, -bob);
@@ -198,10 +203,12 @@ public class CampusCat {
 
         if (isBeingPetted()) {
             Graphics2D hearts = (Graphics2D) graphics.create();
+            hearts.translate(x,y);
+            hearts.scale(BODY_SCALE,BODY_SCALE);
             hearts.setColor(new Color(232, 119, 151, (int) (225 * Math.min(1, petTime))));
             double rise = (3 - petTime) * 1.4;
-            drawHeart(hearts, x - 3, y - 11 - rise, 1.7);
-            drawHeart(hearts, x + 3, y - 12 - rise, 1.3);
+            drawHeart(hearts, -3, -11-rise, 1.7);
+            drawHeart(hearts, 3, -12-rise, 1.3);
             hearts.dispose();
         }
     }

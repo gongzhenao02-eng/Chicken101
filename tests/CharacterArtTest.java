@@ -19,8 +19,8 @@ public class CharacterArtTest {
         check(world.npcs.size() == 19, "All 19 authored NPCs including the gate guards must be present");
         double towerHeight = ((Shape) field(world, "LANDMARK_TOWER_METAL")).getBounds2D().getHeight();
         double relativeHeight = CharacterArt.STANDING_HEIGHT * CampusWorld.CHARACTER_SCALE / towerHeight;
-        check(Math.abs(relativeHeight / (1.70 / 28.24) - 1.5) < 0.000001,
-                "The standing human sprite must use 1.5 times the real person-to-tower ratio");
+        check(Math.abs(relativeHeight - 1.70 / 28.24) < 0.000001,
+                "A standing figure must match the campus tower's physical scale");
         for (ClubRepresentative representative : world.clubRepresentatives) {
             check(Math.abs(representative.bodyBounds().getHeight()
                     - CharacterArt.bounds().getHeight() * CampusWorld.CHARACTER_SCALE) < 0.000001,

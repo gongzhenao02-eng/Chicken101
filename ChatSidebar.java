@@ -8,10 +8,10 @@ import java.util.List;
 
 /** Displays chat history and options; DialogueSession handles node transitions. */
 public class ChatSidebar extends JPanel {
-    private static final Color BACKGROUND = new Color(237, 237, 237);
-    private static final Color HEADER_BACKGROUND = new Color(246, 246, 246);
-    private static final Color SELF_BUBBLE = new Color(149, 236, 105);
-    private static final Color OTHER_BUBBLE = Color.WHITE;
+    private static final Color BACKGROUND = CampusTheme.CREAM;
+    private static final Color HEADER_BACKGROUND = CampusTheme.LEAF;
+    private static final Color SELF_BUBBLE = CampusTheme.SKY;
+    private static final Color OTHER_BUBBLE = CampusTheme.SURFACE;
     private static final int BUBBLE_WIDTH = 205;
     private static final int NPC_MESSAGE_DELAY_MS = 900;
 
@@ -60,19 +60,19 @@ public class ChatSidebar extends JPanel {
         this.npcs = new ArrayList<>(npcs);
         this.closeAction = closeAction;
         this.releaseGameKeys = releaseGameKeys;
+        CampusTheme.plant(this, BotanicalArt.Plant.IVY);
         setFocusable(true);
         setLayout(new BorderLayout());
         setBackground(BACKGROUND);
-        setBorder(BorderFactory.createLineBorder(new Color(150, 165, 175)));
+        setBorder(BorderFactory.createLineBorder(CampusTheme.LINE));
 
         JPanel header = new JPanel(new BorderLayout(8, 8));
         header.setBackground(HEADER_BACKGROUND);
         header.setBorder(new EmptyBorder(10, 10, 10, 10));
         JPanel titleRow = new JPanel(new BorderLayout());
         titleRow.setOpaque(false);
-        JLabel title = new JLabel("Campus Chat");
-        title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
-        JButton closeButton = new JButton("×");
+        JLabel title = CampusTheme.section("Campus Chat", BotanicalArt.Plant.IVY);
+        JButton closeButton = CampusTheme.button(new JButton("×"), CampusTheme.Action.SECONDARY);
         closeButton.setToolTipText("Close chat (Esc)");
         closeButton.addActionListener(e -> closeAction.run());
         titleRow.add(title, BorderLayout.WEST);
@@ -107,6 +107,7 @@ public class ChatSidebar extends JPanel {
         for (NPC npc : this.npcs) addConversation(npc);
         add(cards, BorderLayout.CENTER);
 
+        CampusTheme.styleScroll(optionsScroll);
         JPanel footer = new JPanel(new BorderLayout(0, 6));
         footer.setBackground(HEADER_BACKGROUND);
         footer.setBorder(new EmptyBorder(8, 8, 8, 8));

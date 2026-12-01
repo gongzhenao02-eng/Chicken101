@@ -582,6 +582,10 @@ final class CampusCompanion {
 
     void showDiary(int tab) { diary.show(tab); }
 
+    void recordStudyReservation(StudySpaces.Space space) {
+        diary.studyReservation(view, space, null);
+    }
+
     void addPlan(CampusTargets.Target target) {
         if (target == null) return;
         diary.edit(null,target.point()!=null && target.kind()!=CampusTargets.Kind.CLUB ? target : null,
@@ -654,8 +658,8 @@ final class CampusCompanion {
             if (!file.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png")) {
                 file=file.resolveSibling(file.getFileName()+".png");
             }
-            if(java.nio.file.Files.exists(file) && JOptionPane.showConfirmDialog(game,
-                    "覆盖 "+file.getFileName()+"？","确认覆盖",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION) return;
+            if(java.nio.file.Files.exists(file) && !CampusDialogs.confirm(game, "确认覆盖",
+                    "覆盖 "+file.getFileName()+"？", "覆盖文件", BotanicalArt.Plant.MAGNOLIA)) return;
             var path=file;
             new SwingWorker<Void,Void>() {
                 @Override protected Void doInBackground() throws Exception { CampusPostcard.write(image,path); return null; }

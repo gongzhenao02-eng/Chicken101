@@ -44,28 +44,28 @@ final class ContentEditor extends JPanel {
         this.currentPosition = currentPosition;
         setLayout(new BorderLayout(0, 14));
         setBorder(new EmptyBorder(18, 19, 18, 19));
-        setBackground(new Color(248, 244, 226));
-        JLabel heading = new JLabel("开发者工作台");
-        heading.setFont(new Font(Font.SERIF, Font.BOLD, 26));
-        heading.setForeground(new Color(28, 69, 74));
-        add(heading, BorderLayout.NORTH);
+        setBackground(CampusTheme.CREAM);
+        CampusTheme.plant(this, BotanicalArt.Plant.IVY);
+        add(new CampusTheme.Header("开发者工作台", "公告、人物和校园伴侣设置", BotanicalArt.Plant.IVY, false), BorderLayout.NORTH);
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("公告", notice());
-        tabs.addTab("人物", characters());
-        if (companionTab != null) tabs.addTab("校园伴侣", companionTab.apply(draft));
+        tabs.setUI(new CampusTheme.NotebookTabsUI());
+        tabs.addTab("公告", BotanicalArt.icon(BotanicalArt.Plant.WILLOW, 23), notice());
+        tabs.addTab("人物", BotanicalArt.icon(BotanicalArt.Plant.FERN, 23), characters());
+        if (companionTab != null) tabs.addTab("校园伴侣", BotanicalArt.icon(BotanicalArt.Plant.LOTUS, 23), companionTab.apply(draft));
         add(tabs, BorderLayout.CENTER);
 
         JPanel footer = new JPanel(new BorderLayout(12, 0));
         footer.setOpaque(false);
-        status.setForeground(new Color(42, 88, 85));
+        status.setForeground(CampusTheme.GREEN);
         footer.add(status, BorderLayout.CENTER);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 0));
         actions.setOpaque(false);
         JButton cancelButton = new JButton("取消");
         JButton saveButton = new JButton("保存并生效");
         saveButton.setName("publish-campus-content");
-        LoginPanel.style(saveButton, new Color(37, 89, 88), new Color(253, 249, 235));
+        CampusTheme.button(saveButton, CampusTheme.Action.PRIMARY);
+        CampusTheme.button(cancelButton, CampusTheme.Action.SECONDARY);
         cancelButton.addActionListener(e -> cancel.run());
         saveButton.addActionListener(e -> {
             try {
@@ -98,10 +98,14 @@ final class ContentEditor extends JPanel {
     }
 
     private JComponent notice() {
-        JPanel panel = new JPanel(new BorderLayout(0, 10));
+        JPanel panel = CampusTheme.panel(new BorderLayout(0, 10), CampusTheme.SURFACE);
+        CampusTheme.plant(panel, BotanicalArt.Plant.WILLOW);
         panel.setBorder(new EmptyBorder(14, 14, 14, 14));
         JPanel header = new JPanel(new BorderLayout(0, 5));
-        header.add(new JLabel("公告标题"), BorderLayout.NORTH);
+        header.setOpaque(false);
+        header.add(CampusTheme.section("公告标题", BotanicalArt.Plant.WILLOW), BorderLayout.NORTH);
+        CampusTheme.field(title);
+        CampusTheme.field(body);
         title.setText(draft.title());
         header.add(title);
         panel.add(header, BorderLayout.NORTH);
@@ -109,7 +113,7 @@ final class ContentEditor extends JPanel {
         body.setLineWrap(true);
         body.setWrapStyleWord(true);
         body.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
-        var scroll = new JScrollPane(body);
+        var scroll = CampusTheme.scroll(body);
         scroll.setBorder(BorderFactory.createTitledBorder("公告正文"));
         panel.add(scroll, BorderLayout.CENTER);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
@@ -138,7 +142,9 @@ final class ContentEditor extends JPanel {
     }
 
     private JComponent characters() {
-        JPanel left = new JPanel(new BorderLayout(0, 7));
+        JPanel left = CampusTheme.panel(new BorderLayout(0, 7), CampusTheme.SURFACE);
+        CampusTheme.plant(left, BotanicalArt.Plant.FERN);
+        for (JTextField field : List.of(search, name, x, y)) CampusTheme.field(field);
         left.setBorder(new EmptyBorder(13, 10, 13, 7));
         search.setToolTipText("搜索人物或场景");
         JPanel filter = new JPanel(new BorderLayout(5, 0));
@@ -146,7 +152,7 @@ final class ContentEditor extends JPanel {
         filter.add(search, BorderLayout.CENTER);
         left.add(filter, BorderLayout.NORTH);
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        left.add(new JScrollPane(list));
+        left.add(CampusTheme.scroll(list));
         search.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { updateSearch(); }
             public void removeUpdate(DocumentEvent e) { updateSearch(); }
@@ -154,7 +160,7 @@ final class ContentEditor extends JPanel {
         });
         list.addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) select(list.getSelectedValue()); });
 
-        JPanel fields = new JPanel(new GridBagLayout());
+        JPanel fields = CampusTheme.panel(new GridBagLayout(), CampusTheme.SURFACE);
         fields.setBorder(new EmptyBorder(14, 12, 14, 12));
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;

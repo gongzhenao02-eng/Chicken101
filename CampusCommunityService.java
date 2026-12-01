@@ -86,7 +86,7 @@ final class CampusCommunityService {
         if (!allowConflict) {
             var conflicts = state.schedules().stream()
                     .filter(other -> !other.id().equals(schedule.id()) && other.date().equals(schedule.date()))
-                    .filter(other -> other.start().isBefore(schedule.end()) && schedule.start().isBefore(other.end()))
+                    .filter(other -> overlaps(schedule.start(), schedule.end(), other.start(), other.end()))
                     .sorted(SCHEDULE_ORDER).toList();
             if (!conflicts.isEmpty()) throw new ScheduleConflict(conflicts);
         }
@@ -100,6 +100,10 @@ final class CampusCommunityService {
         var schedules = state.schedules().stream().filter(schedule -> !schedule.id().equals(id)).toList();
         var posts = state.posts().stream().map(post -> id.equals(post.scheduleId()) ? post.withSchedule(null) : post).toList();
         commit(new CampusCommunityRepository.Snapshot(schedules, posts));
+    }
+
+    static <T extends Comparable<? super T>> boolean overlaps(T start, T end, T otherStart, T otherEnd) {
+        return otherStart.compareTo(end) < 0 && start.compareTo(otherEnd) < 0;
     }
 
     synchronized CampusCommunityData.Post savePost(UUID id, String title, String body,

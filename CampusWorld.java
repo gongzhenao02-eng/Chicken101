@@ -80,10 +80,9 @@ public class CampusWorld {
     // DKU documents the tower's height. Use its drawn height to calibrate every human sprite.
     private static final double LANDMARK_TOWER_HEIGHT_METERS = 28.24;
     private static final double REFERENCE_PERSON_HEIGHT_METERS = 1.70;
-    private static final double CHARACTER_EXAGGERATION = 1.5;
     public static final double CHARACTER_SCALE = LANDMARK_TOWER_METAL.getBounds2D().getHeight()
             / LANDMARK_TOWER_HEIGHT_METERS * REFERENCE_PERSON_HEIGHT_METERS
-            * CHARACTER_EXAGGERATION / CharacterArt.STANDING_HEIGHT;
+            / CharacterArt.STANDING_HEIGHT;
     private static final Shape LANDMARK_TOWER_OCCLUSION = AffineTransform
             .getTranslateInstance(LANDMARK_TOWER_X, LANDMARK_TOWER_Y)
             .createTransformedShape(LANDMARK_TOWER_METAL);
@@ -140,6 +139,7 @@ public class CampusWorld {
     private final Area perimeterFence;
 
     private final List<Shape> roads = new ArrayList<>();
+    private final List<Shape> motorRoads = new ArrayList<>();
 
     // Cache road surfaces to avoid recalculating strokes when placing trees.
     private final List<Shape> roadSurfaces = new ArrayList<>();
@@ -584,8 +584,10 @@ public class CampusWorld {
         addRoad(1320, 700, 1320, 1028);
 
         // Survey-map connections along the north boundary and around the faculty residence bend.
-        addRoad(183, 503, 155, 459, 159, 422, 193, 383, 230, 368, 290, 368);
-        addRoad(810, 368, 809, 300, 987, 246, 1200, 216, 1460, 194, 1693, 194, 1693, 226);
+        motorRoads.add(addRoad(183, 503, 155, 459, 159, 422, 193, 383, 230, 368, 290, 368));
+        motorRoads.add(path(290, 368, 810, 368));
+        motorRoads.add(addRoad(810, 368, 809, 300, 987, 246, 1200, 216, 1460, 194, 1693, 194, 1693, 226));
+        motorRoads.add(path(140,700,188,687,255,670,302,665,351,691));
 
         addRoad(
                 1452, 863,
@@ -604,7 +606,7 @@ public class CampusWorld {
         addRoad(448, 1018, 764, 1018);
     }
 
-    private void addRoad(double... points) {
+    private Shape addRoad(double... points) {
         Shape road = path(points);
 
         roads.add(road);
@@ -616,6 +618,7 @@ public class CampusWorld {
         ).createStrokedShape(road);
 
         roadSurfaces.add(surface);
+        return road;
     }
 
     private void alignLakeShore() {
@@ -634,6 +637,7 @@ public class CampusWorld {
             }
         }
         water.add(new Area(lake));
+        for (Rectangle2D basin : CampusCourts.BASINS) water.add(new Area(basin));
         // Paved roads cross the western canal continuously in both drawing and collision.
         for (Shape surface : roadSurfaces) {
             water.subtract(new Area(surface));
@@ -2316,8 +2320,8 @@ public class CampusWorld {
             }
         });
 
-        // Keep only the existing field lighting. Repeated decorative path lights and props
-        // lacked corroborated locations in the campus references.
+        // Single-arm street lights beside the north loop, as seen in the outdoor reference set.
+        for (int x : new int[]{312, 444, 579, 716}) tryFacility("streetLamp",x,379,0,.5);
         // Lamps around the athletic field.
         tryFacility("lamp", 1468, 290, 0, 0.7);
         tryFacility("lamp", 1657, 290, 0, 0.7);
@@ -2780,8 +2784,7 @@ public class CampusWorld {
         CampusPerimeter.drawStreets(g);
 
         // Campus ground color
-        g.setPaint(new java.awt.GradientPaint(226, 420, new Color(233, 232, 209),
-                1550, 1060, new Color(208, 218, 200)));
+        g.setPaint(CampusSurfaces.GROUND);
         g.fill(campus);
 
         if (scale > 2.25) CampusInk.texture(g, view);
@@ -2806,7 +2809,10 @@ public class CampusWorld {
         CampusPerimeter.drawApproaches(g);
         CampusArchitecture.drawCcteApproach(g, view, viewer, scale);
         CampusMapDetails.drawGround(g, view, scale);
+        CampusCourts.draw(g, view);
+        SurveyWalks.ground(g,view);
         drawWater(g, view, time);
+        CampusCourts.drawBasins(g, view);
         drawBridges(g);
         drawWaterPavilion(g);
         drawSports(g);
@@ -2824,6 +2830,7 @@ public class CampusWorld {
                     && view.intersects(facility.x - 8, facility.y - 13, 23, 24)) {
                 CampusInk.treeShadow(graphics, facility.x, facility.y,
                         CampusInk.sway(facility.x, facility.y, time));
+                CampusPlanting.treeFloor(graphics,facility.x,facility.y);
             }
         }
     }
@@ -2880,9 +2887,17 @@ public class CampusWorld {
                 BasicStroke.JOIN_ROUND
         ));
 
-        g.setColor(CampusInk.PAVING);
+        g.setPaint(CampusSurfaces.GRANITE);
 
         for (Shape road : roads) {
+            g.draw(road);
+        }
+        for (Shape road : motorRoads) {
+            g.setStroke(new BasicStroke(13f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+            g.setPaint(CampusSurfaces.ASPHALT);
+            g.draw(road);
+            g.setStroke(new BasicStroke(.44f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[]{7,8}, 0));
+            g.setColor(new Color(227, 198, 123));
             g.draw(road);
         }
         CampusArchitecture.drawAcademicAvenue(g, ACADEMIC_AVENUE_LAWN_SECTION);
@@ -2898,7 +2913,8 @@ public class CampusWorld {
         g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(lake);
 
-        g.setColor(new Color(111, 175, 190));
+        g.setPaint(new java.awt.GradientPaint(352,550,new Color(100,145,149),
+                600,838,new Color(77,109,104)));
         g.fill(water);
 
         Graphics2D waves = (Graphics2D) g.create();
@@ -2906,11 +2922,31 @@ public class CampusWorld {
         // Keep water ripples off the shore and bridge decks.
         waves.clip(water);
 
-        waves.setColor(new Color(212, 240, 241, 90));
-        waves.setStroke(new BasicStroke(0.7f));
+        waves.setStroke(new BasicStroke(.34f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        waves.setColor(new Color(39,62,63,74));
+        waves.setStroke(new BasicStroke(5.5f));
+        waves.draw(lake);
+        // The pavilion and long stone walks cast reflections only onto open water.
+        for (Shape deck : bridges) {
+            waves.setColor(new Color(54,76,73,68));
+            waves.translate(2,2.8);
+            waves.fill(deck);
+            waves.translate(-2,-2.8);
+        }
+        if (view.intersects(WATER_PAVILION_X-30,WATER_PAVILION_Y+14,64,22)) {
+            Graphics2D reflection = (Graphics2D)waves.create();
+            reflection.translate(WATER_PAVILION_X+1.2, WATER_PAVILION_Y+23.1);
+            reflection.scale(1,-.47);
+            reflection.setComposite(java.awt.AlphaComposite.SrcOver.derive(.34f));
+            FieldArchitecture.pavilion(reflection);
+            reflection.dispose();
+        }
+        waves.setStroke(new BasicStroke(.34f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 
-        for (int y = 520; y < 1150; y += 14) {
-            for (int x = 150; x < 650; x += 24) {
+        for (int y = 504; y < 1150; y += 6) {
+            for (int column = 150; column < 650; column += 17) {
+                int seed = Math.floorMod(column*13+y*23,79);
+                int x = column + seed%13;
                 if (!view.intersects(x - 4, y - 2, 16, 5)) {
                     continue;
                 }
@@ -2919,12 +2955,8 @@ public class CampusWorld {
                     double drift =
                             Math.sin(time * 1.2 + y) * 2;
 
-                    waves.draw(new Line2D.Double(
-                            x + drift,
-                            y,
-                            x + drift + 6,
-                            y
-                    ));
+                    waves.setColor(seed%3 == 0 ? new Color(51,83,82,83) : new Color(215,231,210,94));
+                    waves.draw(new java.awt.geom.QuadCurve2D.Double(x+drift,y,x+drift+2,y-.4,x+drift+2+seed%7,y));
                 }
             }
         }
@@ -2934,29 +2966,29 @@ public class CampusWorld {
 
     private void drawBridges(Graphics2D g) {
         for (Shape bridge : bridges) {
-            g.setColor(new Color(212, 194, 151));
+            g.setPaint(CampusSurfaces.GRANITE);
             g.fill(bridge);
 
             Graphics2D border = (Graphics2D) g.create();
             border.clip(boardwalkLightingClip);
-            border.setColor(new Color(148, 133, 104));
-            border.setStroke(new BasicStroke(0.6f));
+            border.setColor(new Color(220,222,208));
+            border.setStroke(new BasicStroke(1.2f));
             border.draw(bridge);
             border.dispose();
 
-            // Wooden plank texture
+            // Pale coping with slim support joints along the photographed stone walk.
             Graphics2D detail = (Graphics2D) g.create();
             detail.clip(bridge);
 
             Rectangle2D bounds = bridge.getBounds2D();
 
-            detail.setColor(new Color(144, 125, 89, 65));
+            detail.setColor(new Color(93, 106, 106, 92));
             detail.setStroke(new BasicStroke(0.35f));
 
             if (bounds.getWidth() > bounds.getHeight()) {
                 for (double x = bounds.getMinX();
                      x < bounds.getMaxX();
-                     x += 3) {
+                     x += 11) {
 
                     detail.draw(new Line2D.Double(
                             x, bounds.getMinY(),
@@ -2966,7 +2998,7 @@ public class CampusWorld {
             } else {
                 for (double y = bounds.getMinY();
                      y < bounds.getMaxY();
-                     y += 3) {
+                     y += 11) {
 
                     detail.draw(new Line2D.Double(
                             bounds.getMinX(), y,
@@ -2993,27 +3025,8 @@ public class CampusWorld {
 
         g.setColor(new Color(55, 64, 57, 75));
         g.fill(AffineTransform.getTranslateInstance(2, 3).createTransformedShape(roof));
-        g.setColor(new Color(219, 176, 74));
-        g.fill(roof);
-
-        // Four sloped roof panels meet at the central ridge.
-        g.setColor(new Color(241, 204, 111));
-        g.fill(polygon(-27, -12, -17, -18, 17, -18, 27, -12, 14, 0, -14, 0));
-        g.setColor(new Color(184, 139, 52));
-        g.fill(polygon(-27, 12, -17, 18, 17, 18, 27, 12, 14, 0, -14, 0));
-        g.setColor(new Color(136, 105, 47));
-        g.setStroke(new BasicStroke(0.8f));
-        g.draw(roof);
-        g.draw(new Line2D.Double(-14, 0, 14, 0));
-        g.draw(new Line2D.Double(-27, -12, -14, 0));
-        g.draw(new Line2D.Double(-27, 12, -14, 0));
-        g.draw(new Line2D.Double(27, -12, 14, 0));
-        g.draw(new Line2D.Double(27, 12, 14, 0));
-
-        for (int x = -11; x <= 11; x += 4) {
-            g.draw(new Line2D.Double(x, -16, x, -2));
-            g.draw(new Line2D.Double(x, 2, x, 16));
-        }
+        g.clip(roof);
+        FieldArchitecture.pavilion(g);
         g.dispose();
     }
 
@@ -3303,7 +3316,7 @@ public class CampusWorld {
         Graphics2D passage = (Graphics2D) graphics.create();
         passage.clip(floor);
         // The passage floor stays within the original building footprint and matches its color.
-        passage.setColor(building.color);
+        passage.setPaint(CampusSurfaces.GRANITE);
         passage.fill(floor);
         Rectangle2D bounds = floor.getBounds2D();
         passage.setColor(building.color.darker());
@@ -3453,11 +3466,14 @@ public class CampusWorld {
                     break;
 
                 case "tree":
-                    CampusInk.tree(d, CampusInk.sway(facility.x, facility.y, time), scale >= 3);
+                    CampusInk.tree(d, CampusInk.sway(facility.x, facility.y, time), facility.x, facility.y);
                     break;
 
                 case "lamp":
                     drawLamp(d);
+                    break;
+                case "streetLamp":
+                    CampusCourts.lamp(d);
                     break;
 
                 case "sign":
