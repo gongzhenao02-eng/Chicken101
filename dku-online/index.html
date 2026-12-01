@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DKU Online</title>
+<link rel="stylesheet" href="./runway.css">
+<meta name="theme-color" content="#e8f5ff">
+<link rel="preload" as="image" href="./assets/avenue-desktop.jpg">
+<script>
+if (new URLSearchParams(location.search).get('view') !== 'desktop' && matchMedia('(max-width: 740px) and (pointer: coarse)').matches) location.replace('./mobile.html'+location.hash);
+</script>
+<script src="./gestures.js" defer></script>
+<script src="./runway.js" defer></script>
+</head>
+<body class="runway-desktop arrival-active">
+
+<header class="header"><div class="brand"><b aria-hidden="true">✶</b> DKU Online</div><nav class="header-links" aria-label="Quick actions"><button data-open="plans" id="plans-button">My plans</button><button data-open="inbox">Chats</button><button data-board>Board</button></nav></header>
+<main><section id="stage" class="stage" aria-label="Scroll through the campus"><div class="view"><canvas id="runway" aria-hidden="true"></canvas><div id="shade" class="vignette"></div><div id="copy" class="copy"></div><div id="watermark" class="watermark"><strong>南门</strong><small class="tiny">South Gate Tower</small></div><a class="swipe-edge" href="./social.html" draggable="false" aria-label="Open Social" title="Swipe left or open Social"><svg viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="m9.5 4-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Social</a><nav class="entry-access" aria-label="Campus destinations">
+<a href="./forum/">Camp Market</a>
+<a href="./profile.html">Profile &amp; tools</a>
+</nav><div class="scene-sr" id="position" aria-live="polite"></div></div></section>
+<section class="tail" id="board"><p class="tiny muted">Off the avenue / Campus board</p><h2>Find your people.</h2><div class="board"><div class="panel"><div class="panelhead"><h3>People</h3><button data-matching aria-pressed="false">Shared interests</button></div><div id="people"></div></div><div class="panel"><div class="panelhead"><h3>Noticeboard</h3><button data-open="post">＋ Post</button></div><div id="feed"></div></div></div><p class="footnote">Unofficial DKU student concept. Campus views are model renders. People, events, and social activity are local demos. <a href="https://vcm-53362.vm.duke.edu:9443/index.html" target="_blank" rel="noopener">Interaction reference</a> · <a href="https://news.dukekunshan.edu.cn/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/" target="_blank" rel="noopener">DKU Academic Avenue reference</a></p></section></main>
+<nav id="rail" class="chapter-rail" aria-label="Campus stops"></nav>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="panelhead"><h2 id="dialog-title"></h2><button data-close aria-label="Close dialog">×</button></div><div id="dialog-body"></div></dialog><div id="toast" class="toast" hidden role="status"></div>
+</body>
+</html>

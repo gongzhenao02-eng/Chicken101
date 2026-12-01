@@ -1,0 +1,51 @@
+.campus-return{display:inline-flex;align-items:center;min-height:34px;padding:5px 10px;border-radius:8px;border:1px solid #395466;background:#192b38;color:#c9edff;font-size:12px;font-weight:680}.campus-return:hover,.ocean-back:hover,.return-to-people:hover{background:#354f65}
+.ocean-back{min-height:36px;padding-inline:10px;font-size:12px}.return-to-people{white-space:nowrap;flex:none;font-size:10px;padding:5px 6px}
+#people{background:#0d2537}
+#people .area-title{background:#102434;border-color:#315267}
+#people #people-panel{align-self:stretch;width:auto;display:flex;flex-direction:column;padding:0;min-height:0}
+.ocean-scene{position:relative;flex:1 0 auto;display:flex;flex-direction:column;min-height:530px;isolation:isolate;background:#094464 url('./assets/social-ocean.svg') center center/cover no-repeat;overflow:hidden}
+.ocean-scene::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(180deg,#081e31aa 0,#09223325 24%,transparent 50%,#040f2364 100%);box-shadow:inset 0 -20px 70px #07152458}
+.ocean-controls{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px clamp(13px,3vw,30px) 11px}
+.ocean-controls .people-search{border:1px solid #9fe7ff8c;background:#082b43ec;color:#ebf7ff;padding:9px 12px;width:min(100%,290px);max-width:290px;min-width:0;font-size:13px}
+.ocean-controls .people-search::placeholder{color:#d3e8f4}.ocean-controls .demo-dm{background:#a5e8fd;color:#092338;border:1px solid #c0f3ff;min-height:36px;flex:none}.ocean-controls .demo-dm:hover{background:#d3f7ff}
+.ocean-marker{position:absolute;top:76px;right:clamp(13px,3vw,30px);display:flex;align-items:center;gap:7px;z-index:2;font-size:9px;font-weight:750;letter-spacing:.15em;color:#e0f8ff;text-shadow:0 1px 5px #003346}.ocean-marker i{height:1px;width:34px;background:#a8e5fc}
+.ocean-scene .bubble-field{position:relative;flex:1;display:block;min-height:435px;margin:0;padding:0;border:0;border-radius:0;background:none}
+.ocean-scene .bubble-person{position:absolute;left:var(--ocean-x);top:var(--ocean-y);width:max-content;max-width:125px;min-width:78px;margin:0!important;transform:translate(-50%,-50%);isolation:isolate;gap:12px}
+.ocean-scene .bubble-person[data-person=mei]{--ocean-x:19%;--ocean-y:35%;--drift:-7px}
+.ocean-scene .bubble-person[data-person=alex]{--ocean-x:43%;--ocean-y:40%;--drift:8px}
+.ocean-scene .bubble-person[data-person=sam]{--ocean-x:68%;--ocean-y:29%;--drift:-9px}
+.ocean-scene .bubble-person[data-person=lin]{--ocean-x:79%;--ocean-y:65%;--drift:7px}
+.ocean-scene .bubble-person[data-person=jamie]{--ocean-x:36%;--ocean-y:73%;--drift:5px}
+.ocean-scene .bubble-orb{max-width:none;box-shadow:inset 0 0 15px #bcefff52,0 0 0 3px #a6e8ff1c,0 10px 22px #00324f7a;position:relative;border:1px solid #c4f8ffa9;background:radial-gradient(ellipse at 29% 20%,#e3faff65 0,transparent 34%),radial-gradient(ellipse at 68% 74%,color-mix(in srgb,var(--orb-bg) 77%,transparent),#08436155 70%,#bcefff67 100%);color:#edfaff;text-shadow:0 2px 12px #0d3a57}
+.ocean-scene .bubble-orb::before{content:"";position:absolute;top:10%;left:20%;width:37%;height:25%;border-top:2px solid #e2faff91;border-radius:50%;transform:rotate(-24deg);pointer-events:none}
+.ocean-scene .bubble-orb i{background:#6696a8;border-color:#145170;z-index:1}.ocean-scene .bubble-orb i.online{background:#91fad7}
+.ocean-scene .bubble-person strong,.ocean-scene .bubble-person small{position:relative;text-shadow:0 2px 6px #032136,0 1px 1px #0a263a}.ocean-scene .bubble-person strong{font-size:13px;color:#eefaff}.ocean-scene .bubble-person small{margin-top:-7px;font-size:11px;color:#cce9f2}
+.ocean-scene .bubble-unread{z-index:3}
+.ocean-scene .bubble-unread .bubble-orb{transform:translateY(-30px) scale(1.17);border-color:#e5fbff;box-shadow:inset 0 0 18px #c3f4ff7a,0 0 0 5px #b4ebff48,0 0 31px #b5f7ffc0}
+.ocean-scene .bubble-unread strong::before{content:"";display:inline-block;width:6px;height:6px;background:#b5f6ff;border-radius:50%;margin-right:5px;vertical-align:2px}
+.ocean-scene .bubble-pop.bubble-unread .bubble-orb{animation:quad-ocean-pop .8s both cubic-bezier(.2,.73,.28,1)}
+@keyframes quad-ocean-pop{0%{transform:translateY(0) scale(1)} 47%{transform:translateY(-40px) scale(1.27)} 72%{transform:translateY(-26px) scale(1.13)} 100%{transform:translateY(-30px) scale(1.17)}}
+.ocean-scene .bubble-person .bubble-count{background:#d8f9ff;color:#07304a}
+.ocean-footer{display:flex;justify-content:space-between;gap:6px;padding:9px clamp(13px,3vw,30px) 13px;color:#bbd8e8;font-size:10px;letter-spacing:.05em;text-shadow:0 2px 5px #001023}.ocean-footer b{color:#71b6ca}.ocean-scene .panel-text{margin:36px 15px;padding:8px 12px;width:fit-content;border-radius:8px;background:#092c43;color:#e0f2f9}
+@media(max-width:649px){
+ .ocean-scene{min-height:530px;background-position:55% center}
+ .ocean-controls .demo-dm{font-size:10px;padding-inline:7px}
+ .ocean-marker{top:63px}
+ .ocean-scene .bubble-field{min-height:435px}
+ .ocean-scene .bubble-orb{width:min(var(--orb-size),67px)}
+ .ocean-scene .bubble-person{gap:11px;max-width:101px;min-width:70px}
+ .ocean-scene .bubble-person strong{font-size:11px}.ocean-scene .bubble-person small{font-size:9px}
+ .ocean-scene .bubble-person[data-person=mei]{--ocean-x:25%;--ocean-y:26%}
+ .ocean-scene .bubble-person[data-person=alex]{--ocean-x:72%;--ocean-y:29%}
+ .ocean-scene .bubble-person[data-person=sam]{--ocean-x:43%;--ocean-y:52%}
+ .ocean-scene .bubble-person[data-person=lin]{--ocean-x:75%;--ocean-y:74%}
+ .ocean-scene .bubble-person[data-person=jamie]{--ocean-x:21%;--ocean-y:79%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ocean-scene .bubble-person{animation:ocean-drift 4.6s ease-in-out 1}
+ @keyframes ocean-drift{0%,100%{translate:0 0} 50%{translate:0 var(--drift,5px)}}
+}
+@media(prefers-reduced-motion:reduce){.ocean-scene .bubble-pop.bubble-unread .bubble-orb,.ocean-scene .bubble-person{animation:none}.ocean-scene .bubble-orb{transition:none}}
+.ocean-scene .bubble-person strong,.ocean-scene .bubble-person small{transition:transform .29s ease}
+.ocean-scene .bubble-unread strong,.ocean-scene .bubble-unread small{transform:translateY(-18px)}
+@media(prefers-reduced-motion:reduce){.ocean-scene .bubble-person strong,.ocean-scene .bubble-person small{transition:none}}
