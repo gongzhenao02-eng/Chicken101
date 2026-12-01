@@ -118,6 +118,7 @@ public class CampusWorld {
     public final List<Building> buildings = new ArrayList<>();
     public final List<Place> places = new ArrayList<>();
     public final List<Facility> facilities = new ArrayList<>();
+    private final List<Facility> facilitiesByDepth;
     public final List<NPC> npcs = new ArrayList<>();
     public final List<CampusCat> cats = new ArrayList<>();
     final List<ClubRepresentative> clubRepresentatives;
@@ -367,6 +368,7 @@ public class CampusWorld {
         CampusFurnishings.addSolids(solids);
         buildNPCs();
         buildFacilities();
+        facilitiesByDepth = facilities.stream().sorted(Comparator.comparingDouble(item -> item.y)).toList();
         buildCats();
         Shape pavilion = AffineTransform.getTranslateInstance(WATER_PAVILION_X, WATER_PAVILION_Y)
                 .createTransformedShape(WATER_PAVILION_ROOF);
@@ -2203,6 +2205,10 @@ public class CampusWorld {
             body.clip(character.bounds);
             SurveyWalks.drawRailInFrontOf(body, character.feetY, character.bounds);
             TennisCourt.drawNetInFrontOf(body, character.feetY, character.bounds);
+            if (perimeterFence.intersects(character.bounds.getX() - 1, character.bounds.getY(),
+                    character.bounds.getWidth() + 2, character.bounds.getHeight() + 4)) {
+                for (CampusRail rail : perimeterRails) rail.paint(body, character.feetY, character.bounds);
+            }
             body.dispose();
         }
 
@@ -2276,7 +2282,7 @@ public class CampusWorld {
             visible.subtract(new Area(OrbitPortal.silhouette()));
         }
         visible = CampusFurnishings.clipBehind(visible, y, bounds);
-        for (Facility facility : facilities) {
+        for (Facility facility : facilitiesInView(bounds)) {
             if ("securityBooth".equals(facility.type) && y < facility.y + 1.6
                     && bounds.intersects(facility.x - 32, facility.y - 32, 64, 52)) {
                 Shape booth = SouthGateArt.boothSilhouette(facility.x, facility.y, facility.angle);
@@ -2336,6 +2342,22 @@ public class CampusWorld {
     // =========================================================
     // Scene facilities
     // =========================================================
+
+    /** Search by footline, leaving space for the tallest cabinet and cast shadows. */
+    private List<Facility> facilitiesInView(Rectangle2D view) {
+        return facilitiesByDepth.subList(firstFacilityAt(view.getMinY() - 32),
+                firstFacilityAt(view.getMaxY() + 32));
+    }
+
+    private int firstFacilityAt(double y) {
+        int low = 0, high = facilitiesByDepth.size();
+        while (low < high) {
+            int mid = (low + high) >>> 1;
+            if (facilitiesByDepth.get(mid).y < y) low = mid + 1;
+            else high = mid;
+        }
+        return low;
+    }
 
     private void buildFacilities() {
         CampusLandscaping.placeTrees((x, y) -> {
@@ -2856,7 +2878,7 @@ public class CampusWorld {
     }
 
     void drawTreeShadows(Graphics2D graphics, Rectangle2D view, double time) {
-        for (Facility facility : facilities) {
+        for (Facility facility : facilitiesInView(view)) {
             if ("tree".equals(facility.type)
                     && view.intersects(facility.x - 10, facility.y - 15, 36, 32)) {
                 CampusInk.treeShadow(graphics, facility.x, facility.y,
@@ -3431,7 +3453,7 @@ public class CampusWorld {
     }
 
     void drawFacilities(Graphics2D g, Rectangle2D view, double time, double scale) {
-        for (Facility facility : facilities) {
+        for (Facility facility : facilitiesInView(view)) {
             boolean deliveryLocker = "deliveryLocker".equals(facility.type);
             boolean securityBooth = "securityBooth".equals(facility.type);
             double halfWidth = deliveryLocker || securityBooth ? 23 : 12;

@@ -1518,10 +1518,15 @@ public class GamePanel extends JPanel {
         setupGraphics(g);
 
         if (interior != null) {
-            interior.draw(g, getWidth(), getHeight(), routedRendering ?
+            int left = chatOpen && chatSidebar.isVisible() ? chatSidebar.getX() + chatSidebar.getWidth() : 0;
+            int roomWidth = Math.max(1, getWidth() - left);
+            if (left > 0) BuildingInterior.drawBackdrop(g,left,getHeight());
+            Graphics2D roomView = (Graphics2D)g.create(left,0,roomWidth,getHeight());
+            interior.draw(roomView, roomWidth, getHeight(), routedRendering ?
                     companion.leg(CampusTargets.sceneId(interior.entry.building())) : null,
                     companion.journal.reduceMotion ? 0 : (float)(time*1.4), seated, companionDebug,
                     true, automaticDoors::openness);
+            roomView.dispose();
             if (mapOpen) drawFullMap(g);
             else if (!photoMode) {
                 drawInteriorHud(g);

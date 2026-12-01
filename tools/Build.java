@@ -112,6 +112,16 @@ public class Build {
                 Path doc = root.resolve("docs").resolve(file);
                 if (Files.isRegularFile(doc)) Files.copy(doc,dist.resolve("docs").resolve(file),StandardCopyOption.REPLACE_EXISTING);
             }
+            Path calibration = root.resolve("docs/campus-calibration");
+            if (Files.isDirectory(calibration)) {
+                try (var paths = Files.walk(calibration)) {
+                    for (Path source : paths.filter(Files::isRegularFile).toList()) {
+                        Path target = dist.resolve(root.relativize(source));
+                        Files.createDirectories(target.getParent());
+                        Files.copy(source,target,StandardCopyOption.REPLACE_EXISTING);
+                    }
+                }
+            }
         }
         System.out.println("Built " + jar + " (" + resources.size() + " bundled assets)");
         if (run) {

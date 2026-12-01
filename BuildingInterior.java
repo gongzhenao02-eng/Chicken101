@@ -243,8 +243,7 @@ final class BuildingInterior {
         Rectangle2D b = floor.getBounds2D();
         Color ink = CampusInk.mix(accent, new Color(38, 58, 59), .72);
         Color tile = CampusInk.mix(accent, new Color(253, 246, 221), .67);
-        screen.setPaint(new GradientPaint(0, 0, new Color(39, 60, 65), 0, height, new Color(27, 42, 46)));
-        screen.fillRect(0, 0, width, height);
+        drawBackdrop(screen,width,height);
 
         double scale = Math.max(4.65, Math.min(6.5, (width - 130) / Math.max(b.getWidth(), 1)));
         double halfW = (width - 65.0) / (2 * scale), halfH = (height - 170.0) / (2 * scale);
@@ -272,6 +271,11 @@ final class BuildingInterior {
         for (NPC npc : people) if (npc.y > player.y) npc.drawBody(g);
         if (showName && !Player.NAME.equals(player.name())) player.drawName(g);
         g.dispose();
+    }
+
+    static void drawBackdrop(Graphics2D g,int width,int height) {
+        g.setPaint(new GradientPaint(0,0,new Color(39,60,65),0,height,new Color(27,42,46)));
+        g.fillRect(0,0,width,height);
     }
 
     void drawLayout(Graphics2D g) {

@@ -22,6 +22,9 @@ public class LibraryCompanionTest {
             companion = (CampusCompanion)field(game,"companion");
             companion.afterAnnouncements();
             button("开始第一天").doClick(0);
+            // From the public street, pass the two gateposts before turning west to the officer.
+            var gate = CampusPerimeter.SOUTH;
+            walkToward(new CampusTargets.Point(gate.x(),gate.y()-8),1.5);
             walkToward(companion.targets.get(CampusTargets.SOUTH_GUARD).point(),9);
             key(KeyEvent.VK_Q);
             named(game,"campus-story-topic",JButton.class).doClick(0);
