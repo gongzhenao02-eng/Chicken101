@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "C": 2356,
+    "E": 4433
+  },
+  "instances": 6789,
+  "expanded_triangles": 430094,
+  "texture": "T_Grass_002_D.png",
+  "material": "M_Grass_002_Anime (cutoff 0.35)"
+}

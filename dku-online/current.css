@@ -1,0 +1,47 @@
+.quad-workspace{--layout-switch:0px}
+.workspace-switch .wheel-face{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 8px #23718b60)}
+.wheel-track{position:absolute;z-index:1;inset:4px 15px 2px;border-radius:45% 45% 22% 22%;touch-action:none;cursor:grab}
+.wheel-track:active{cursor:grabbing}
+.quad-workspace .workspace-switch{position:absolute;z-index:5;isolation:isolate;top:calc(var(--workspace-head) - 1px);left:50%;transform:translateX(-50%);display:block;overflow:visible;padding:0;border:0;background:none;width:290px;height:80px;min-width:0}
+.quad-workspace .workspace-switch::before,.quad-workspace .workspace-switch::after{display:none;content:none}
+.quad-workspace .workspace-switch button{top:auto;min-height:0;min-width:0;height:43px;width:50px;z-index:2;left:auto;border:0;border-radius:50%;background:none;flex-direction:column;display:flex;align-items:center;justify-content:start;gap:4px;padding:0;font-size:10px;position:absolute;white-space:nowrap;line-height:1.05}
+.quad-workspace .workspace-switch .switch-icon{display:grid;place-items:center;width:32px;height:32px;min-height:32px;flex:none;border-radius:50%;background:linear-gradient(143deg,#3a627a,#142d45 69%);border:1px solid #78c0d59a;color:#c7ebfe;box-shadow:inset 0 -3px 8px #0b233c75,0 3px 7px #08182a9c}
+.quad-workspace .workspace-switch .switch-icon svg{width:16px;height:16px}
+.quad-workspace .workspace-switch .switch-text strong{font-size:10px;font-weight:750;text-shadow:0 1px 5px #052236;color:#d3eefa}
+.quad-workspace .workspace-switch .switch-text small{display:none}
+.quad-workspace .workspace-switch button[aria-pressed=true],.quad-workspace .workspace-switch button:hover,.quad-workspace .workspace-switch button.wheel-preview{background:none;box-shadow:none;border:0}
+.quad-workspace .workspace-switch button[aria-pressed=true] .switch-icon,.quad-workspace .workspace-switch button.wheel-preview .switch-icon{background:radial-gradient(circle at 33% 26%,#eaffff,#a0e6f7 57%,#4babc9);color:#0b3350;border-color:#dcfaff;box-shadow:0 0 0 3px #65d8f64d,0 0 18px #6ce8ff9c}
+.quad-workspace .workspace-switch button:hover .switch-icon{border-color:#ddfbff}
+.quad-workspace .workspace-count{position:absolute;top:-4px;right:2px;margin:0;min-width:15px;height:15px;font-size:9px}
+.quad-workspace .area-title{height:76px}
+.quad-workspace .shell{height:calc(100vh - var(--workspace-head) - var(--layout-switch));height:calc(100dvh - var(--workspace-head) - var(--layout-switch))}
+.quad-workspace.nav-open .navigation{left:0}
+.ocean-scene .bubble-person[data-slot]{left:var(--reef-place-x,50%);top:var(--reef-place-y,50%);max-width:105px}
+.ocean-scene .bubble-person[data-slot] small{max-width:98px}
+@media(min-width:971px){.quad-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--workspace-head) minmax(0,1fr)}}
+@media(max-width:690px){
+ .quad-workspace{--layout-switch:74px}
+ .quad-workspace .workspace-switch{top:calc(var(--workspace-head) - 1px)}
+ .quad-workspace .area-title{height:59px}
+ .ocean-scene .bubble-field{min-height:726px}
+ .ocean-scene .bubble-person[data-slot]{max-width:91px}
+ .ocean-scene .bubble-person[data-slot] small{max-width:88px}
+}
+@media(min-width:691px) and (max-width:970px){.quad-workspace{--layout-switch:0px}.quad-workspace .area-title{height:79px}}
+@media(max-width:690px){.quad-workspace .shell{margin-top:var(--layout-switch)}}
+
+/* A single ocean from the waterline to the seabed. Only the artwork has layers. */
+#people #people-panel{display:block;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#65a8c180 #0b2639}
+.ocean-scene{min-height:100%;overflow:clip;background:
+ radial-gradient(ellipse at 24% 36%,#1c587049,transparent 35%),
+ radial-gradient(ellipse at 73% 66%,#13556a38,transparent 42%),
+ linear-gradient(180deg,#123e5b,#0d364f 24%,#09283e 58%,#071b2b);
+}
+.ocean-scene::before{content:"";position:absolute;inset:0 0 auto;height:min(800px,100%);pointer-events:none;z-index:-1;background:url('./assets/social-ocean.svg') center top/cover no-repeat;mask-image:linear-gradient(#000 0%,#000 46%,transparent 94%);}
+.ocean-scene::after{background:radial-gradient(circle,#b3e8fa6b 0 1px,transparent 1.5px) 33px 19px/113px 173px,radial-gradient(circle,#99d4ee38 0 1px,transparent 1.5px) 13px 75px/151px 201px;opacity:.32;box-shadow:none}
+.ocean-utility{position:sticky;top:0;z-index:4;background:linear-gradient(#0c354bea 0%,#0a2c40b5 72%,transparent 100%);padding-bottom:8px}
+.ocean-controls{padding-bottom:6px}.reef-bar{padding-bottom:5px}
+.dive-hint{letter-spacing:.07em;color:#c0e0ed}
+.ocean-scene .bubble-field{flex:none;min-height:var(--friend-depth,360px)}
+.ocean-footer{min-height:91px;align-items:end;background:linear-gradient(transparent,#081829)}
+@media(max-width:690px){.ocean-scene .bubble-field{min-height:var(--friend-depth,360px)}}

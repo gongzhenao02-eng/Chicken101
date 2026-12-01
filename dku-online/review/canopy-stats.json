@@ -1,0 +1,14 @@
+{
+  "trees": 2066,
+  "original_planting_points": 2062,
+  "retained_raised_planter_trees": 4,
+  "prior_detailed_positions_retained": 26,
+  "count_by_detail": {
+    "grove": 2040,
+    "close": 26
+  },
+  "variants": 42,
+  "unique_tree_triangles": 36300,
+  "expanded_tree_triangles": 441468,
+  "non_tree_meshes_unchanged": 762
+}

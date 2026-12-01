@@ -1,0 +1,18 @@
+.reef-bar{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 clamp(12px,3vw,30px) 8px;color:#e4f8ff;font-size:11px}
+.reef-nav{display:flex;gap:4px;align-items:center}
+.reef-nav button,.reef-nav select,.reef-unread{min-height:31px;background:#092b44;color:#d9f4ff;border:1px solid #74b9d47d;border-radius:7px;padding:4px 7px}
+.reef-nav button{min-width:31px}.reef-nav select{font:inherit;padding-inline:7px}
+.reef-unread[aria-pressed=true]{background:#a8e9fc;color:#112e43;border-color:#b5eeff}
+.reef-count{font-weight:730;font-size:11px;white-space:nowrap;text-shadow:0 1px 7px #042437}
+.ocean-scene .bubble-field{min-height:425px}
+.ocean-scene .bubble-person[data-slot]{--orb-size:74px;--drift:4px;left:var(--reef-x);top:var(--reef-y);max-width:100px;min-width:70px}
+.ocean-scene .bubble-orb{width:var(--orb-size);max-width:none}
+.reef-avatar{display:block;width:84%;height:84%;border-radius:50%;object-fit:cover;pointer-events:none}
+.avatar .reef-avatar{width:100%;height:100%;border-radius:inherit}
+.ocean-scene .bubble-person small{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocean-marker{display:none}
+@media(max-width:720px){
+ .ocean-scene .bubble-field{min-height:650px}
+ .ocean-scene .bubble-person[data-slot]{--orb-size:60px;left:var(--reef-mobile-x);top:var(--reef-mobile-y)}
+ .reef-bar{flex-wrap:wrap;column-gap:6px}
+}

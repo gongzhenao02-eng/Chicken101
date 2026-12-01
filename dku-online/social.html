@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080e24">
+  <title>Space · DKU Online</title>
+  <link rel="stylesheet" href="./social-hub.css">
+  <link rel="stylesheet" href="./space-bodies.css">
+  <script defer src="./space-directory.js"></script>
+  <script defer src="./social-posts.js"></script>
+  <script defer src="./social-hub.js"></script>
+</head>
+<body data-section="space">
+  <header class="mast"><div class="wordmark"><span class="brand-orbit" aria-hidden="true"></span><strong>DKU Online</strong><span class="brand-slash">/</span><span>Social</span></div><a class="home-link" href="./"><span aria-hidden="true">⌂</span> Campus home</a></header>
+  <main id="social-main">
+    <section id="space" aria-labelledby="space-title">
+      <canvas id="starfield" aria-hidden="true"></canvas>
+      <div id="cosmos">
+        <div class="galaxy-layout">
+          <header class="space-title"><h1 id="space-title">Space<span>.</span></h1><p id="orbit-hint" hidden>Drag an orbit to browse chats.</p></header>
+          <section class="project-field" aria-label="Project chats"><svg class="star-track" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><circle r="1" transform="matrix(33 -14 6 27 51 59)"/></svg><div id="projects"></div></section>
+          <div id="orbits" role="region" aria-label="Chat planets">
+            <svg id="trajectories" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 1000"></svg>
+            <div id="planets"></div>
+          </div>
+          <div class="orbit-controls" aria-label="Scroll joined chats"></div>
+        </div>
+      </div>
+    </section>
+    <section id="posts" aria-labelledby="posts-title" hidden>
+      <div class="feed-shell"><header class="posts-title"><h1 id="posts-title">Posts<span>.</span></h1><p>From people and circles on campus.</p></header>
+        <div id="feed"><div class="post-column"></div><div class="post-column"></div></div>
+      </div>
+    </section>
+    <section id="destination" hidden><header class="destination-head"><button id="depart" type="button">Back to Space</button><h2 id="destination-title"></h2></header><div id="destination-body"></div></section>
+  </main>
+  <nav class="dock" aria-label="Social sections">
+    <svg class="dock-band" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dock-blue" x2="1" y2=".4"><stop class="dock-start"/><stop offset=".55" class="dock-middle"/><stop offset="1" class="dock-end"/></linearGradient></defs><path d="M0 3 C180 64 365 74 500 74 S820 64 1000 3 V102 H0Z" fill="url(#dock-blue)"/><path d="M0 3 C180 64 365 74 500 74 S820 64 1000 3" class="dock-rim" vector-effect="non-scaling-stroke"/></svg>
+    <button data-tab="space" type="button" aria-current="page"><span>Space</span></button>
+    <button id="create-post" type="button" aria-label="Create a post" hidden>+</button>
+    <button data-tab="posts" type="button"><span>Posts</span></button>
+  </nav>
+  <dialog id="post-detail" aria-labelledby="detail-name"><button class="close-dialog" aria-label="Close post" type="button">×</button><div id="post-article"></div></dialog>
+  <dialog id="post-editor" aria-labelledby="editor-title"><header><h2 id="editor-title">New post</h2><button class="close-dialog" aria-label="Close editor" type="button">×</button></header>
+    <form id="publish-post">
+      <label>Post as<select name="audience"></select></label>
+      <label>Title<input name="title" maxlength="100" required placeholder="Give your post a title"></label>
+      <label>Story<textarea name="body" rows="3" maxlength="3000" placeholder="What would you like to share?"></textarea></label>
+      <label>Photo <span class="optional">(optional)</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+      <img id="upload-preview" alt="Selected photo" hidden>
+      <p id="publish-status" role="status"></p><button class="publish" type="submit">Publish post</button>
+    </form>
+  </dialog>
+  <span id="feedback" class="sr-only" role="status"></span>
+</body></html>
