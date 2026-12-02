@@ -96,6 +96,7 @@ public class CampusWorld {
     public final List<Place> places = new ArrayList<>();
     public final List<Facility> facilities = new ArrayList<>();
     private final List<Facility> facilitiesByDepth;
+    private final CampusGardens gardens;
     public final List<NPC> npcs = new ArrayList<>();
     public final List<CampusCat> cats = new ArrayList<>();
     final List<ClubRepresentative> clubRepresentatives;
@@ -311,10 +312,11 @@ public class CampusWorld {
         CampusTerrain.addFurnitureSolids(solids);
         buildNPCs();
         buildFacilities();
-        facilitiesByDepth = facilities.stream().sorted(Comparator.comparingDouble(item -> item.y)).toList();
         buildCats();
         doors = CampusDoors.build(this, pavilion);
         clubRepresentatives = buildClubRepresentatives();
+        gardens = new CampusGardens(this,solids);
+        facilitiesByDepth = facilities.stream().sorted(Comparator.comparingDouble(item -> item.y)).toList();
     }
 
     List<String> applyContent(CampusContent content) {
@@ -2147,6 +2149,10 @@ public class CampusWorld {
         }
 
         for (Facility facility : facilitiesInView(bounds)) {
+            if (facility instanceof CampusGardens.Prop p && y<p.y && p.bounds.intersects(bounds)) {
+                if (visible==null) visible=new Area(bounds);
+                visible.subtract(new Area(p.mask));
+            }
             if ("securityBooth".equals(facility.type) && y < facility.y + 1.6
                     && bounds.intersects(facility.x - 32, facility.y - 32, 64, 52)) {
                 Shape booth = SouthGateArt.boothSilhouette(facility.x, facility.y, facility.angle);
@@ -2694,6 +2700,7 @@ public class CampusWorld {
         CampusPerimeter.drawApproaches(g);
         drawWater(g, view, time);
         drawBridges(g, view);
+        if(viewer!=null) gardens.paving(g,view);
         CampusTerrain.drawFurnitureFront(g, Double.NEGATIVE_INFINITY, view);
         for (CampusDoors.Door door : doors) {
             if (!view.intersects(door.x()-14, door.y()-14, 28,28)) continue;
@@ -2710,6 +2717,12 @@ public class CampusWorld {
 
     void drawTreeShadows(Graphics2D graphics, Rectangle2D view, double time) {
         for (Facility facility : facilitiesInView(view)) {
+            if(facility instanceof CampusGardens.Prop p && view.intersects(p.x-16,p.y-12,42,34)) {
+                p.sprite.paint(graphics,p.x,p.y,true);
+                graphics.setColor(new Color(57,66,55,57));
+                double width=Math.min(6,p.bounds.getWidth()*.55);
+                graphics.fill(new Ellipse2D.Double(p.x-width*.5,p.y-.28,width,.74));
+            }
             if ("tree".equals(facility.type)
                     && view.intersects(facility.x - 10, facility.y - 15, 36, 32)) {
                 CampusInk.treeShadow(graphics, facility.x, facility.y,
@@ -3027,6 +3040,9 @@ public class CampusWorld {
 
                 case "tree":
                     CampusInk.tree(d, CampusInk.sway(facility.x, facility.y, time), facility.x, facility.y);
+                    break;
+                case "garden":
+                    ((CampusGardens.Prop)facility).sprite.paint(d,0,0,false);
                     break;
 
                 case "lamp":
