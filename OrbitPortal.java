@@ -93,12 +93,12 @@ final class OrbitPortal {
                 URI uri = address();
                 try {
                     Desktop.getDesktop().browse(uri);
-                    result = "已进入星球讨论区 · 切回游戏即可返回南门";
+                    result = "已打开星球讨论区 · 切回游戏可继续探索";
                 } catch (IOException | UnsupportedOperationException | SecurityException ex) {
                     result = "请在浏览器打开 " + uri;
                 }
             } catch (IOException ex) {
-                result = "星球讨论区无法启动，请检查端口 " + PORT + " 是否被占用，走出光环后再试";
+                result = "星球讨论区无法启动，请检查端口 " + PORT + " 是否被占用后重试";
             }
             String message = result;
             SwingUtilities.invokeLater(() -> { opening = false; notify.accept(message); });

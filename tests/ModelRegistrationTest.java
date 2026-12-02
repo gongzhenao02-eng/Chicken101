@@ -5,7 +5,21 @@ import java.awt.image.BufferedImage;
 public class ModelRegistrationTest {
     public static void main(String[] args) {
         var world=new CampusWorld();
+        var journal=new PlayerJournal("VISITOR");
+        check(journal.depthMode==CampusDepthMode.OBLIQUE,"Fresh games use the oblique model");
+        for(var mode:CampusDepthMode.values()) {
+            journal.depthMode=mode;
+            check(PlayerJournal.restore("VISITOR",journal.snapshot()).depthMode==mode,"Saved projection "+mode.name());
+        }
+        var scratch=new BufferedImage(4,4,BufferedImage.TYPE_INT_ARGB);
+        var graphics=scratch.createGraphics();
+        world.drawBuildings(graphics,new java.awt.Rectangle(0,0,4,4),null,1,false,CampusDepthMode.OBLIQUE,false);
+        graphics.dispose();
         for (var entry:CampusGeometryData.entries()) {
+            if (!entry.id().equals("DKO") && !entry.id().equals("Tower")) {
+                var art=ObliqueBuildings.forModel(entry,CampusDepthMode.OBLIQUE);
+                check(art!=null && art.bounds.intersects(entry.footprint().getBounds2D()),"Registered sprite "+entry.id());
+            }
             var c=entry.center();
             var metres=ModelCoordinateMapper.metres(c.x,c.y);
             check(ModelCoordinateMapper.point(metres.x,metres.y).distance(c)<.000001,"model/world round trip "+entry.id());

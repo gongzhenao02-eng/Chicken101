@@ -21,6 +21,7 @@ final class LandmarkTower {
     }
 
     private static Layer layer(CampusDepthMode mode) {
+        if (mode==CampusDepthMode.OBLIQUE) return layer(CampusDepthMode.ENHANCED);
         return LAYERS.computeIfAbsent(mode, key -> {
             String name="data/campus-model/tower-"+key.name().toLowerCase(Locale.ROOT)+".png";
             try (var stream=GameAssets.open(name)) {

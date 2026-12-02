@@ -90,6 +90,7 @@ public class GamePanel extends JPanel {
     private final JButton resourcesButton = new JButton("校园资源 · Resources");
     private final JButton studySpacesButton = new JButton("自习空间 · Study Spaces");
     private final JButton communityButton = new JButton("日历与论坛");
+    private final JButton orbitButton = new JButton("进入星球讨论区");
     private final CampusCommunityService community;
     private final ResourcePanel resourcesPanel;
     private final StudySpacesPanel studySpaces;
@@ -265,6 +266,11 @@ public class GamePanel extends JPanel {
         communityButton.setToolTipText("查看日程和本地论坛");
         configureSessionButton(studySpacesButton, this::openStudyShortcut);
         studySpacesButton.setName("campus-study-spaces");
+        configureSessionButton(orbitButton, () -> {
+            if (companionHud() && !editorOpen && !communityOpen) openOrbitSpace();
+        });
+        orbitButton.setName("campus-orbit-space");
+        orbitButton.setToolTipText("在系统浏览器中打开星球讨论区");
 
         creditsPanel = new CreditsPanel(this::closeCredits);
         creditsPanel.setVisible(false);
@@ -393,10 +399,10 @@ public class GamePanel extends JPanel {
 
     private void installNavigationTheme() {
         var controls = new JButton[]{announcementButton, resourcesButton, studySpacesButton, communityButton, musicButton, creditsButton,
-                newGameButton, developerButton, signOutButton, companion.tasksButton, companion.diaryButton};
+                newGameButton, developerButton, signOutButton, companion.tasksButton, companion.diaryButton, orbitButton};
         FieldBadge[] badges = {FieldBadge.NEWS, FieldBadge.GUIDE, FieldBadge.STUDY, FieldBadge.CALENDAR,
                 FieldBadge.MUSIC, FieldBadge.CREDITS, FieldBadge.RESTART, FieldBadge.TOOLS,
-                FieldBadge.EXIT, FieldBadge.TASKS, FieldBadge.JOURNAL};
+                FieldBadge.EXIT, FieldBadge.TASKS, FieldBadge.JOURNAL, FieldBadge.ORBIT};
         for (int i = 0; i < controls.length; i++) badges[i].install(controls[i]);
         CampusTheme.button(petCatButton, CampusTheme.Action.PRIMARY);
         CampusTheme.button(leaveCatButton, CampusTheme.Action.SECONDARY);
@@ -630,7 +636,7 @@ public class GamePanel extends JPanel {
         if (companion != null) {
             companion.layout(getWidth(), getHeight());
             JButton[] pins = {announcementButton, resourcesButton, studySpacesButton, communityButton,
-                    companion.tasksButton, companion.diaryButton, musicButton, creditsButton, newGameButton,
+                    orbitButton, companion.tasksButton, companion.diaryButton, musicButton, creditsButton, newGameButton,
                     developerButton, signOutButton};
             int index = 0;
             for (JButton pin : pins) {
@@ -714,8 +720,7 @@ public class GamePanel extends JPanel {
         if (!movementPaused && seated == null) {
             advancePlayer(dt);
             if (interior == null && orbitPortal.entered(player.x, player.y)) {
-                input.clear();
-                orbitPortal.open(message -> showToast(message, 10));
+                openOrbitSpace();
             }
         }
 
@@ -1253,6 +1258,11 @@ public class GamePanel extends JPanel {
         }
     }
 
+    void openOrbitSpace() {
+        input.clear();
+        orbitPortal.open(message -> showToast(message, 10));
+    }
+
     private void openCommunity() {
         if (communityOpen || editorOpen || !companionHud()) return;
         clearInput();
@@ -1615,7 +1625,7 @@ public class GamePanel extends JPanel {
         world.drawResidenceCourtyardColors(g, view);
         world.drawTreeShadows(g, view, sceneTime);
         world.drawBuildings(g, view, focus, scale, false, companion.journal.depthMode, night);
-        world.drawFacilities(g, view, sceneTime, scale);
+        world.drawFacilities(g, view, sceneTime, scale, companion.journal.depthMode);
         for (CampusDoors.Door door : world.doors) {
             if (view.intersects(door.x() - 6, door.y() - 6, 12, 12)) door.draw(g, false, automaticDoors.openness(door));
         }
@@ -1928,7 +1938,7 @@ public class GamePanel extends JPanel {
 
         if (foreground) {
             world.drawBuildings(g, all, null, 1, true, mode, false);
-            world.drawFacilities(g, all);
+            world.drawFacilities(g, all, 0, 1, mode);
         } else {
             world.drawTerrain(g, all, 0);
         }
@@ -2103,6 +2113,7 @@ public class GamePanel extends JPanel {
         resourcesButton.setVisible(visible);
         studySpacesButton.setVisible(visible);
         communityButton.setVisible(visible);
+        orbitButton.setVisible(visible);
         musicButton.setVisible(visible);
         creditsButton.setVisible(visible);
         newGameButton.setVisible(visible);

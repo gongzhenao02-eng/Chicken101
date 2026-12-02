@@ -68,7 +68,7 @@ final class PlayerJournal {
     ZoneId zone = ZoneId.of("Asia/Shanghai");
     int ui = 100;
     boolean reduceMotion;
-    CampusDepthMode depthMode = CampusDepthMode.SUBTLE;
+    CampusDepthMode depthMode = CampusDepthMode.OBLIQUE;
     boolean welcomed;
     String tracking = "";
     String destination = "";
@@ -131,7 +131,7 @@ final class PlayerJournal {
             if (scale == 100 || scale == 125 || scale == 150) journal.ui = scale;
         });
         journal.reduceMotion = bool(p,"reduceMotion");
-        safe(journal, () -> journal.depthMode = CampusDepthMode.valueOf(p.getProperty("depthMode","SUBTLE")));
+        safe(journal, () -> journal.depthMode = CampusDepthMode.valueOf(p.getProperty("depthMode",journal.depthMode.name())));
         journal.welcomed = bool(p,"welcomed");
         journal.tracking = get(p,"tracking");
         journal.destination = get(p,"destination");

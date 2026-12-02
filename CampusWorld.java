@@ -2850,10 +2850,14 @@ public class CampusWorld {
         var model = CampusGeometryData.layer(building);
         Shape outline = model == null ? building.shape : model.outline();
         Rectangle2D extent = outline.getBounds2D();
-        if (y >= extent.getMaxY() || !bounds.intersects(extent.getX()-12,extent.getY()-12,
-                extent.getWidth()+24,extent.getHeight()+24)) return visible;
-        Shape cover = model == null ? building.shape : roofRenderer.silhouette(model,actorProjection);
-        if (!cover.intersects(bounds)) return visible;
+        if (y >= extent.getMaxY()) return visible;
+        var oblique = ObliqueBuildings.forModel(model,actorProjection);
+        Rectangle2D projected = oblique == null ? extent : oblique.bounds;
+        if (!bounds.intersects(projected.getX()-12,projected.getY()-12,
+                projected.getWidth()+24,projected.getHeight()+24)) return visible;
+        CampusDepthMode fallback = actorProjection==CampusDepthMode.OBLIQUE ? CampusDepthMode.ENHANCED : actorProjection;
+        Shape cover = oblique!=null ? oblique.inFrontOf(bounds,y) : model == null ? building.shape : roofRenderer.silhouette(model,fallback);
+        if (cover==null || !cover.intersects(bounds)) return visible;
         double feetX=bounds.getCenterX();
         if (coveredPassage(building).contains(feetX,y)) return visible;
         for (var door : doors) {
@@ -2882,7 +2886,7 @@ public class CampusWorld {
             if (labels || mode==CampusDepthMode.FLAT || scale<2.25
                     || !view.intersects(door.x()-18,door.y()-18,36,36)) continue;
             var kind=LobbyArt.kind(door);
-            if(kind!=null) LobbyArt.exterior(g,door,kind,mode.elevation*1.6);
+            if(kind!=null && mode!=CampusDepthMode.OBLIQUE) LobbyArt.exterior(g,door,kind,mode.elevation*1.6);
         }
     }
 
@@ -2890,6 +2894,19 @@ public class CampusWorld {
                               CampusDepthMode mode, boolean night, Building building) {
         var model = CampusGeometryData.layer(building);
         Rectangle2D bounds = (model == null ? building.shape : model.outline()).getBounds2D();
+
+        var oblique = ObliqueBuildings.forModel(model,mode);
+        if (oblique != null) {
+            Rectangle2D projected = oblique.bounds;
+            double pad = model.height()*.3;
+            if (!view.intersects(projected.getX()-pad,projected.getY()-pad,
+                    projected.getWidth()+2*pad,projected.getHeight()+2*pad)) return;
+            Shape crossing=coveredPassage(building);
+            oblique.draw(g,model,night,viewer!=null && crossing.contains(viewer)?crossing:null,scale);
+            if(labels) drawBuildingLabel(g,building,bounds);
+            return;
+        }
+        if(mode==CampusDepthMode.OBLIQUE) mode=CampusDepthMode.ENHANCED;
 
         if (!view.intersects(
                 bounds.getX() - 14, bounds.getY() - 14,
@@ -2955,6 +2972,13 @@ public class CampusWorld {
     }
 
     void drawFacilities(Graphics2D g, Rectangle2D view, double time, double scale) {
+        drawFacilities(g,view,time,scale,CampusDepthMode.FLAT);
+    }
+
+    // Facility footings are stationary. Reuse their visibility masks as the camera pans.
+    private final java.util.Map<Facility, Shape> obliqueFacilityClips = new java.util.IdentityHashMap<>();
+
+    void drawFacilities(Graphics2D g, Rectangle2D view, double time, double scale, CampusDepthMode mode) {
         for (Facility facility : facilitiesInView(view)) {
             boolean deliveryLocker = "deliveryLocker".equals(facility.type);
             boolean securityBooth = "securityBooth".equals(facility.type);
@@ -2970,6 +2994,22 @@ public class CampusWorld {
             }
 
             Graphics2D d = (Graphics2D) g.create();
+            if(mode==CampusDepthMode.OBLIQUE) {
+                if(!obliqueFacilityClips.containsKey(facility)) {
+                    var box=new Rectangle2D.Double(facility.x-halfWidth,facility.y-top,halfWidth*2,top+12);
+                    Area visible=null;
+                    for(Building b:buildings) {
+                        var art=ObliqueBuildings.forModel(CampusGeometryData.layer(b),mode);
+                        var cover=art==null?null:art.inFrontOf(box,facility.y);
+                        if(cover==null) continue;
+                        if(visible==null) visible=new Area(box);
+                        visible.subtract(new Area(cover));
+                    }
+                    obliqueFacilityClips.put(facility,visible);
+                }
+                Shape visible=obliqueFacilityClips.get(facility);
+                if(visible!=null) d.clip(visible);
+            }
 
             d.translate(facility.x, facility.y);
             if (!securityBooth) d.rotate(facility.angle);

@@ -38,7 +38,8 @@ public class AnnouncementTest {
                     for (Component child : game.getComponents()) {
                         if (child instanceof JButton button && child.isVisible()) buttons.add(button);
                     }
-                    check(buttons.size() == 7 && buttons.stream().anyMatch(button -> "campus-community".equals(button.getName()))
+                    check(buttons.size() == 8 && buttons.stream().anyMatch(button -> "campus-orbit-space".equals(button.getName()))
+                                    && buttons.stream().anyMatch(button -> "campus-community".equals(button.getName()))
                                     && buttons.stream().anyMatch(button -> "campus-study-spaces".equals(button.getName())),
                             "The persistent controls should include calendar/forum and study spaces");
                     Rectangle window = new Rectangle(0, 0, size[0], size[1]);

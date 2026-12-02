@@ -8,7 +8,7 @@ enum FieldBadge implements Icon {
     NEWS("公告",0xf3bd98), GUIDE("资源",0xa6d8b8), STUDY("自习",0xf2d080),
     CALENDAR("日历论坛",0xb4cce7), MUSIC("音乐",0xd2bee2), CREDITS("鸣谢",0xf1b9b5),
     RESTART("新游戏",0xf2c4a7), TOOLS("开发",0xc5cbdc), EXIT("退出登录",0xe3c3bf),
-    TASKS("任务",0xc6d8a3), JOURNAL("我的校园",0xa1d4cb),
+    TASKS("任务",0xc6d8a3), JOURNAL("我的校园",0xa1d4cb), ORBIT("星球讨论区",0x464773),
     PIN("导航",0xb3d5dc), WEB("官网",0xb2d4ed), STAR("收藏",0xf2ce81),
     HOME("住宿",0xe4bc9f), HEALTH("健康",0xf0b5be), FOOD("餐饮",0xe2c4a5),
     DEVICE("系统",0xb8cdeb), CLOSE("返回",0xced6dc), PLAN("计划",0xbfd7ae), ALL("全部资源",0xc1d9c0);
@@ -98,6 +98,13 @@ enum FieldBadge implements Icon {
         g.setStroke(new BasicStroke(2.4f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
         g.setColor(CampusTheme.INK);
         switch(this) {
+            case ORBIT -> {
+                g.setColor(new Color(0xbbccec)); g.fillOval(14,14,20,20);
+                g.setColor(new Color(0x8695c7)); g.fillArc(14,14,20,20,200,155);
+                g.rotate(-.37,24,24);
+                g.setColor(new Color(0xffda94)); g.drawArc(7,18,34,12,150,240);
+                g.fillOval(34,12,3,3);
+            }
             case ALL -> { for (int i=0;i<4;i++) g.fillRoundRect(13+(i%2)*13,13+(i/2)*13,10,10,3,3); }
             case NEWS -> { shape(g,true,12,20,20,20,33,13,33,31,20,26,12,26); shape(g,false,17,27,19,34,23,34,21,28); g.drawLine(36,19,38,17); }
             case GUIDE -> { shape(g,false,10,15,19,12,28,17,37,14,37,33,28,36,19,31,10,34,10,15); g.drawLine(19,13,19,30); g.drawLine(28,18,28,34); }
