@@ -36,17 +36,21 @@ function accessor(index) {
     const stride = model.bufferViews[a.bufferView].byteStride || channels * width;
     return (i,c=0) => data[read]((a.byteOffset || 0) + i*stride + c*width) / (a.normalized ? max : 1);
 }
-const density = 7; // sprite pixels per horizontal metre
+const hd = process.argv.includes('--hd');
+const only = process.argv.find(arg => arg.startsWith('--group='))?.split('=')[1];
+const baseDensity = 7;
+const density = hd ? 42 : baseDensity; // sprite pixels per horizontal metre
 const rise = .82; // projected northward metres per metre of model height
 // Recover the real rooftop services from the packed aerial UVs. Limit their
 // contrast to keep roof edges and front-facing glass readable at game zoom.
-const atlasSize=1024;
+const atlasSize=hd ? 4096 : 1024;
 const atlasImage=model.images[model.textures[model.materials.find(m=>m.name==='Aerial')
     .pbrMetallicRoughness.baseColorTexture.index].source];
 const atlasRead=spawnSync('python3',['-c',
-    "import sys,io; from PIL import Image; im=Image.open(io.BytesIO(sys.stdin.buffer.read())).convert('RGB'); sys.stdout.buffer.write(im.resize((1024,1024),Image.Resampling.LANCZOS).tobytes())"],
-    {input:view(atlasImage.bufferView),maxBuffer:4*1024*1024});
+    "import sys,io; from PIL import Image; im=Image.open(io.BytesIO(sys.stdin.buffer.read())).convert('RGB'); print('Source aerial UV map:', im.size, file=sys.stderr); n=int(sys.argv[1]); sys.stdout.buffer.write(im.resize((n,n),Image.Resampling.LANCZOS).tobytes())",
+    String(atlasSize)], {input:view(atlasImage.bufferView),maxBuffer:3*atlasSize*atlasSize+4096});
 if(atlasRead.status!==0) throw Error(atlasRead.stderr.toString());
+console.log(atlasRead.stderr.toString().trim());
 const atlas=atlasRead.stdout;
 const groups = new Map();
 for (const node of model.nodes) {
@@ -91,6 +95,10 @@ function raster(tile,tri,material,name) {
     const aerial=name==='Aerial' && ny/norm>.65 && a.length===7;
     const glass=/glaz|glass|spandrel|pane\b/i.test(name);
     const seam=/membrane/i.test(name) && ny/norm>.8;
+    // WSW sun at 26 degrees (east, up, south), shared with CampusSunset.
+    const sun=Math.max(0,(-.84*nx+.438*ny+.32*nz)/norm);
+    const metal=/metal|steel|aluminium|aluminum|mullion/i.test(name);
+    const warm = glass ? 5 : metal ? 24 : 34;
     let area=edge(a,b,c[0],c[1]);
     if (Math.abs(area)<1e-8) return;
     if (area<0) { [b,c]=[c,b]; area=-area; }
@@ -107,17 +115,24 @@ function raster(tile,tri,material,name) {
         tile.z[k]=h;
         const east=x+.28*rise*h, south=y+rise*h;
         const reflection=glass ? 10*Math.sin(east*.43+south*.13+h*.25)+h*.4 : 0;
-        const lap=seam && Math.abs(east%4.2)<.18 ? -12 : 0;
-        const uv= aerial ? 3*(atlasSize*(Math.floor((s*a[6]+t*b[6]+r*c[6])*atlasSize)&1023)
-                        +(Math.floor((s*a[5]+t*b[5]+r*c[5])*atlasSize)&1023)) : 0;
+        const lap=seam && Math.abs(east%4.2)<.08 ? -11 : 0;
+        const uv= aerial ? 3*(atlasSize*(Math.floor((s*a[6]+t*b[6]+r*c[6])*atlasSize)&(atlasSize-1))
+                        +(Math.floor((s*a[5]+t*b[5]+r*c[5])*atlasSize)&(atlasSize-1))) : 0;
         for(let ch=0;ch<3;ch++) {
-            tile.rgb[4*k+ch]=aerial ? Math.round(color[ch]*.52+atlas[uv+ch]*.48)
-                : Math.min(255,Math.max(0,color[ch]+reflection+lap));
+            const aerialWeight=hd ? .27 : .48;
+            const value=aerial ? color[ch]*(1-aerialWeight)+atlas[uv+ch]*aerialWeight
+                : color[ch]+reflection+lap;
+            tile.rgb[4*k+ch]=Math.min(255,Math.max(0,Math.round(value)));
+            if(hd) {
+                const shift=ch===0 ? warm*sun-7 : ch===1 ? .58*warm*sun-5 : -.17*warm*sun+3;
+                tile.sunset[4*k+ch]=Math.min(255,Math.max(0,Math.round(value+shift)));
+            }
         }
         tile.rgb[k*4+3]=255;
+        if(hd) tile.sunset[k*4+3]=255;
     }
 }
-const output=file('data/campus-model/oblique');
+const output=file(hd?'data/campus-model/oblique-hd':'data/campus-model/oblique');
 if(process.argv.includes('--street')) {
     const {bakeStreet}=await import('./bake_street.mjs');
     await bakeStreet(model,accessor,point,pigment,file('data/campus-model/street'));
@@ -146,20 +161,50 @@ for (const [group,nodes] of groups) {
         }
     }
     for(const [id,triangles] of layers) {
+        if(only && id!==only) continue;
         let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity;
         for(const [tri] of triangles) for(const [x,y] of tri) {
             xmin=Math.min(xmin,x); xmax=Math.max(xmax,x); ymin=Math.min(ymin,y); ymax=Math.max(ymax,y);
         }
-        const x=Math.floor(xmin*density)-2,y=Math.floor(ymin*density)-2;
-        const w=Math.ceil(xmax*density)-x+3,h=Math.ceil(ymax*density)-y+3;
-        const tile={x,y,w,h,z:new Float32Array(w*h).fill(-Infinity),rgb:Buffer.alloc(w*h*4)};
+        // Keep the registered origin and world bounds identical to the original sprite.
+        const factor=density/baseDensity;
+        const left=Math.floor(xmin*baseDensity)-2, top=Math.floor(ymin*baseDensity)-2;
+        const x=left*factor,y=top*factor;
+        const w=(Math.ceil(xmax*baseDensity)-left+3)*factor,
+              h=(Math.ceil(ymax*baseDensity)-top+3)*factor;
+        const tile={x,y,w,h,z:new Float32Array(w*h).fill(-Infinity),rgb:Buffer.alloc(w*h*4),
+            sunset:hd ? Buffer.alloc(w*h*4) : null};
         for(const [tri,color,name] of triangles) raster(tile,tri,color,name);
         // Ink silhouette and height breaks only. Adjacent triangles on one plane stay seamless.
         for(let k=w+1;k<w*(h-1);k++) {
             if(!Number.isFinite(tile.z[k])) continue;
             const drop=tile.z[k]-Math.min(tile.z[k+w],tile.z[k+1]);
-            const shade=drop>1 ? .66 : Math.max(tile.z[k-w],tile.z[k-1])-tile.z[k]>1.4 ? .82 : 1;
-            for(let c=0;c<3;c++) tile.rgb[4*k+c]=Math.round(tile.rgb[4*k+c]*shade/3)*3;
+            const shade=drop>1 ? (hd?.78:.66) : Math.max(tile.z[k-w],tile.z[k-1])-tile.z[k]>1.4 ? .82 : 1;
+            for(let c=0;c<3;c++) {
+                tile.rgb[4*k+c]=Math.round(tile.rgb[4*k+c]*shade/(hd?1:3))*(hd?1:3);
+                if(hd) tile.sunset[4*k+c]=Math.round(tile.sunset[4*k+c]*shade);
+            }
+        }
+        if(hd) {
+            for(const [light,bytes] of [['day',tile.rgb],['sunset',tile.sunset]]) {
+                const write=spawnSync('python3',[file('tools/pack_hd_building.py'),output,id,light,String(w),String(h)],
+                    {input:bytes,stdio:['pipe','inherit','inherit']});
+                if(write.status!==0) throw Error('HD tile encoding failed for '+id+' '+light);
+            }
+            // Occlusion at 7 samples/m (4x the old depth resolution on each axis).
+            const step=factor,dw=w/step,dh=h/step;
+            const depth=Buffer.alloc(dw*dh);
+            for(let row=0;row<dh;row++) for(let col=0;col<dw;col++){
+                const hh=tile.z[(row*step+Math.floor(step/2))*w+col*step+Math.floor(step/2)];
+                if(Number.isFinite(hh)) depth[row*dw+col]=Math.min(255,1+Math.round(Math.max(0,hh)*4));
+            }
+            const write=spawnSync('python3',['-c',
+                "import sys; from PIL import Image; Image.frombytes('L',tuple(map(int,sys.argv[1:3])),sys.stdin.buffer.read()).save(sys.argv[3])",
+                String(dw),String(dh),resolve(output,id+'-height.png')],{input:depth});
+            if(write.status!==0) throw Error('HD depth encoding failed for '+id);
+            console.log(id+' '+w+'x'+h);
+            manifest.push([id,w,h].join('\t'));
+            continue;
         }
         const write=spawnSync('python3',['-c',
             "import sys; from PIL import Image; w,h=map(int,sys.argv[1:3]); im=Image.frombytes('RGBA',(w,h),sys.stdin.buffer.read()); im.quantize(224,method=Image.Quantize.FASTOCTREE).save(sys.argv[3],optimize=True)",
@@ -178,6 +223,11 @@ for (const [group,nodes] of groups) {
         if(depthWrite.status!==0) throw Error(depthWrite.stderr.toString());
         manifest.push([id,x/density,y/density,density].join('\t'));
     }
+}
+if(hd) {
+    if(manifest.length===0) throw Error('No matching HD buildings');
+    if(!only) fs.writeFileSync(resolve(output,'tiles.tsv'),manifest.sort().join('\n')+'\n');
+    process.exit(0);
 }
 fs.writeFileSync(resolve(output,'origins.tsv'), manifest.sort().join('\n')+'\n');
 const frontage = spawnSync('python3',[file('tools/paint_frontages.py')],{stdio:'inherit'});

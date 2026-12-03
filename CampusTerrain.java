@@ -126,12 +126,39 @@ final class CampusTerrain {
     }
 
     static void draw(Graphics2D g, Shape campus) {
+        draw(g,campus,false);
+    }
+
+    static void draw(Graphics2D g, Shape campus, boolean sunset) {
         var ground=(Graphics2D)g.create();
         // The registered image has a fixed world rectangle. Java2D clips it to the visible region.
         ground.clip(campus);
         ground.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        drawImage(ground,GROUND);
+        drawImage(ground,sunset ? SunlitGround.IMAGE : GROUND);
         ground.dispose();
+    }
+
+    private static class SunlitGround {
+        static final BufferedImage IMAGE = warmStone();
+
+        private static BufferedImage warmStone() {
+            int width=GROUND.getWidth(), height=GROUND.getHeight();
+            var result=new BufferedImage(width,height,BufferedImage.TYPE_INT_RGB);
+            int[] row=new int[width];
+            for (int y=0; y<height; y++) {
+                GROUND.getRGB(0,y,width,1,row,0,width);
+                for (int i=0;i<width;i++) {
+                    int r=(row[i]>>>16)&255, g=(row[i]>>>8)&255, b=row[i]&255;
+                    // Light diffuse stone gets more direct light than grass, dark asphalt or water.
+                    double stone=Math.max(0,Math.min(1,(Math.min(r,Math.min(g,b))-104)/100.0))
+                            * Math.max(0,1-Math.abs(g-r)/38.0) * Math.max(0,1-Math.max(0,b-r)/27.0);
+                    row[i]=(Math.min(255,r+(int)(20*stone))<<16)
+                            | (Math.min(255,g+(int)(10*stone))<<8) | Math.max(0,b-(int)(3*stone));
+                }
+                result.setRGB(0,y,width,1,row,0,width);
+            }
+            return result;
+        }
     }
 
     /**

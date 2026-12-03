@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 final class ForecourtArt {
     private record Patch(Rectangle2D bounds, BufferedImage image) {}
     private final List<Patch> patches = new ArrayList<>();
-    private static final int DENSITY = 5;
+    private static final int DENSITY = 9;
     private static final Color LIMESTONE = new Color(218,211,188), GRANITE = new Color(193,193,180),
         KERB = new Color(141,148,137), JOINT = new Color(120,128,121,126);
     ForecourtArt(CampusWorld world) {

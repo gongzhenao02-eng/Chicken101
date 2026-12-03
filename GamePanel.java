@@ -129,6 +129,7 @@ public class GamePanel extends JPanel {
     private String mapTravelMessage;
     private boolean chatOpen;
     private boolean night;
+    private boolean neutralLight = Boolean.getBoolean("dku.neutralLight");
     private boolean debug;
     private final MapCalibrationTool calibration = new MapCalibrationTool();
     private boolean help = true;
@@ -860,13 +861,14 @@ public class GamePanel extends JPanel {
         }
 
         if (input.take(KeyEvent.VK_N)) {
-            night = !night;
-            music.setNight(night);
-
-            showToast(
-                    night ? "Night mode" : "Day mode",
-                    2.5
-            );
+            if (input.down(KeyEvent.VK_SHIFT)) {
+                neutralLight = !neutralLight;
+                showToast(neutralLight ? "中性日光" : "落日光照", 2.5);
+            } else {
+                night = !night;
+                music.setNight(night);
+                showToast(night ? "Night mode" : "Day mode", 2.5);
+            }
         }
 
         if (input.take(KeyEvent.VK_H)) {
@@ -1638,12 +1640,17 @@ public class GamePanel extends JPanel {
         ));
 
         Point2D focus = new Point2D.Double(player.x, player.y);
-        world.drawTerrain(g, view, sceneTime, focus, scale);
-        world.drawResidenceCourtyardColors(g, view);
-        world.drawTreeShadows(g, view, sceneTime);
         CampusDepthMode projection = companion.journal.depthMode.mapProjection();
-        world.drawBuildings(g, view, focus, scale, false, projection, night);
-        world.drawFacilities(g, view, sceneTime, scale, projection);
+        boolean sunset = projection == CampusDepthMode.OBLIQUE && !night && !neutralLight;
+        world.drawTerrain(g, view, sceneTime, focus, scale, sunset);
+        world.drawResidenceCourtyardColors(g, view);
+        if (sunset) {
+            CampusSunset.castBuildings(g, view);
+            world.drawWalkShadows(g, view, player);
+        }
+        world.drawTreeShadows(g, view, sceneTime, sunset);
+        world.drawBuildings(g, view, focus, scale, false, projection, night, sunset);
+        world.drawFacilities(g, view, sceneTime, scale, projection, sunset);
         for (CampusDoors.Door door : world.doors) {
             if (!view.intersects(door.x()-16,door.y()-9,32,16)) continue;
             if (projection == CampusDepthMode.OBLIQUE && door.side()==CampusDoors.Side.SOUTH) {

@@ -18,6 +18,7 @@ final class ObliqueBuildings {
     private final AffineTransform placement;
     private final BufferedImage day;
     private final BufferedImage evening;
+    private final ObliqueTiles tiles;
 
     static ObliqueBuildings forModel(CampusGeometryData.Entry model, CampusDepthMode mode) {
         return mode == CampusDepthMode.OBLIQUE && model != null ? BUILDINGS.get(model.id()) : null;
@@ -31,20 +32,21 @@ final class ObliqueBuildings {
                 try (var png = GameAssets.open(ROOT+row[0]+".png");
                      var depth = GameAssets.open(ROOT+row[0]+"-height.png")) {
                     result.put(row[0],new ObliqueBuildings(ImageIO.read(png),ImageIO.read(depth), Double.parseDouble(row[1]),
-                            Double.parseDouble(row[2]),Double.parseDouble(row[3])));
+                            Double.parseDouble(row[2]),Double.parseDouble(row[3]),row[0]));
                 }
             }
         } catch (IOException e) { throw new UncheckedIOException(e); }
         return Map.copyOf(result);
     }
 
-    private ObliqueBuildings(BufferedImage image,BufferedImage depth,double east,double south,double density) {
+    private ObliqueBuildings(BufferedImage image,BufferedImage depth,double east,double south,double density,String id) {
         day=image;
         var origin=ModelCoordinateMapper.point(east,-south);
         placement=AffineTransform.getTranslateInstance(origin.x,origin.y);
         double unit=ModelCoordinateMapper.SCALE/density;
-        heights=depth;
-        heightCell=4*unit;
+        tiles=ObliqueTiles.forId(id);
+        heights=tiles==null ? depth : tiles.heights();
+        heightCell=tiles==null ? 4*unit : unit;
         placement.scale(unit,unit);
         bounds=new Rectangle2D.Double(origin.x,origin.y,image.getWidth()*unit,image.getHeight()*unit);
         var palette=(IndexColorModel)image.getColorModel();
@@ -85,27 +87,33 @@ final class ObliqueBuildings {
         return runs.getCurrentPoint()==null ? null : runs;
     }
 
-    void draw(Graphics2D target, CampusGeometryData.Entry model, boolean night, Shape passage, double scale) {
+    void draw(Graphics2D target, CampusGeometryData.Entry model, boolean night, Shape passage,
+              Rectangle2D view, boolean map, boolean sunset) {
         var g=(Graphics2D)target.create();
         try {
-            double shadow=model.height()*.28;
-            g.translate(shadow,shadow*.7);
-            g.setColor(new Color(46,64,76,night?27:55));
-            g.fill(model.outline());
-            g.translate(-shadow,-shadow*.7);
-            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,scale>=3
-                    ? RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR : RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            BufferedImage sprite=night?evening:day;
-            if(passage==null) { g.drawImage(sprite,placement,null); return; }
+            if (!sunset) {
+                double shadow=model.height()*.28;
+                g.translate(shadow,shadow*.7);
+                g.setColor(new Color(46,64,76,night?27:55));
+                g.fill(model.outline());
+                g.translate(-shadow,-shadow*.7);
+            }
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            if(passage==null) { paint(g,view,night,map,sunset); return; }
             var above=(Graphics2D)g.create();
             var outside=new Area(bounds);
             outside.subtract(new Area(passage));
             above.clip(outside);
-            above.drawImage(sprite,placement,null);
+            paint(above,view,night,map,sunset);
             above.dispose();
             g.clip(passage);
             g.setComposite(AlphaComposite.SrcOver.derive(.45f));
-            g.drawImage(sprite,placement,null);
+            paint(g,view,night,map,sunset);
         } finally { g.dispose(); }
+    }
+
+    private void paint(Graphics2D graphics, Rectangle2D view, boolean night, boolean map, boolean sunset) {
+        if (tiles != null && !map && !night) tiles.draw(graphics, bounds, view, sunset);
+        else graphics.drawImage(night ? evening : day, placement, null);
     }
 }

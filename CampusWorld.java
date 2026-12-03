@@ -2084,6 +2084,17 @@ public class CampusWorld {
 
     }
 
+    void drawWalkShadows(Graphics2D ground, Rectangle2D view, Player player) {
+        for (NPC npc : npcs) {
+            if (view.contains(npc.x,npc.y)) CampusSunset.castPerson(ground,npc.x,npc.y,3.3);
+        }
+        for (ClubRepresentative representative : clubRepresentatives) {
+            if (view.contains(representative.x,representative.y))
+                CampusSunset.castPerson(ground,representative.x,representative.y,3.3);
+        }
+        CampusSunset.castPerson(ground,player.x,player.y,3.5);
+    }
+
     private Rectangle2D npcBodyBounds(NPC npc) {
         return npc.bodyBounds();
     }
@@ -2710,16 +2721,20 @@ public class CampusWorld {
     }
 
     void drawTerrain(Graphics2D g, Rectangle2D view, double time, Point2D viewer, double scale) {
+        drawTerrain(g, view, time, viewer, scale, false);
+    }
+
+    void drawTerrain(Graphics2D g, Rectangle2D view, double time, Point2D viewer, double scale, boolean sunset) {
         g.setColor(new Color(219, 227, 194));
         g.fill(view);
 
         CampusPerimeter.drawStreets(g);
 
-        CampusTerrain.draw(g, campus);
+        CampusTerrain.draw(g, campus, sunset);
         CampusTerrain.drawLawns(g, lawns, view, scale);
         CampusPlanting.beds(g, view);
         CampusPerimeter.drawApproaches(g);
-        drawWater(g, view, time);
+        drawWater(g, view, time, sunset);
         drawBridges(g, view);
         if(viewer!=null) gardens.paving(g,view);
         CampusTerrain.drawFurnitureFront(g, Double.NEGATIVE_INFINITY, view);
@@ -2738,9 +2753,16 @@ public class CampusWorld {
     }
 
     void drawTreeShadows(Graphics2D graphics, Rectangle2D view, double time) {
+        drawTreeShadows(graphics, view, time, false);
+    }
+
+    void drawTreeShadows(Graphics2D graphics, Rectangle2D view, double time, boolean sunset) {
         for (Facility facility : facilitiesInView(view)) {
             if(facility instanceof CampusGardens.Prop p && view.intersects(p.x-16,p.y-12,42,34)) {
-                p.sprite.paint(graphics,p.x,p.y,true);
+                if (sunset) {
+                    double height = Math.min(10, Math.max(1,p.bounds.getHeight() * .68));
+                    CampusSunset.castPerson(graphics,p.x,p.y,height);
+                } else p.sprite.paint(graphics,p.x,p.y,true);
                 graphics.setColor(new Color(57,66,55,57));
                 double width=Math.min(6,p.bounds.getWidth()*.55);
                 graphics.fill(new Ellipse2D.Double(p.x-width*.5,p.y-.28,width,.74));
@@ -2748,7 +2770,7 @@ public class CampusWorld {
             if ("tree".equals(facility.type)
                     && view.intersects(facility.x - 10, facility.y - 15, 36, 32)) {
                 CampusInk.treeShadow(graphics, facility.x, facility.y,
-                        CampusInk.sway(facility.x, facility.y, time));
+                        CampusInk.sway(facility.x, facility.y, time), sunset);
                 CampusPlanting.treeFloor(graphics,facility.x,facility.y);
             }
         }
@@ -2759,6 +2781,10 @@ public class CampusWorld {
             Rectangle2D view,
             double time
     ) {
+        drawWater(g, view, time, false);
+    }
+
+    private void drawWater(Graphics2D g, Rectangle2D view, double time, boolean sunset) {
         if (!water.intersects(view)) return;
         g.setColor(new Color(191,193,177));
         g.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -2793,7 +2819,10 @@ public class CampusWorld {
                 if(seed>48) continue;
                 double x=col+seed*.49, yy=y+seed%5, drift=Math.sin(time*.58+seed)*.72;
                 if (!water.contains(x,yy)) continue;
-                waves.setColor(seed%5==0 ? new Color(227,221,177,106) : new Color(206,224,214,68));
+                double distance = Math.abs(yy - (658 - (x-455)*.38));
+                if (sunset && distance < 28 && seed % 3 != 0) {
+                    waves.setColor(new Color(245,205,136,(int)(120*(1-distance/30))));
+                } else waves.setColor(seed%5==0 ? new Color(227,221,177,106) : new Color(206,224,214,68));
                 waves.draw(new java.awt.geom.QuadCurve2D.Double(x+drift,yy,x+3+drift,yy-.27,x+4+seed%9+drift,yy));
             }
         }
@@ -2911,11 +2940,16 @@ public class CampusWorld {
 
     void drawBuildings(Graphics2D g, Rectangle2D view, Point2D viewer, double scale, boolean labels,
                        CampusDepthMode mode, boolean night) {
+        drawBuildings(g,view,viewer,scale,labels,mode,night,false);
+    }
+
+    void drawBuildings(Graphics2D g, Rectangle2D view, Point2D viewer, double scale, boolean labels,
+                       CampusDepthMode mode, boolean night, boolean sunset) {
         if (!labels) actorProjection = mode;
         for (Building building : buildings) {
-            drawBuilding(g,view,viewer,scale,labels,mode,night,building);
+            drawBuilding(g,view,viewer,scale,labels,mode,night,sunset,building);
         }
-        drawBuilding(g,view,viewer,scale,labels,mode,night,pavilion);
+        drawBuilding(g,view,viewer,scale,labels,mode,night,sunset,pavilion);
         LandmarkTower.draw(g,view,mode);
         for (CampusDoors.Door door : doors) {
             if (labels || mode==CampusDepthMode.FLAT || scale<2.25
@@ -2926,7 +2960,7 @@ public class CampusWorld {
     }
 
     private void drawBuilding(Graphics2D g, Rectangle2D view, Point2D viewer, double scale, boolean labels,
-                              CampusDepthMode mode, boolean night, Building building) {
+                              CampusDepthMode mode, boolean night, boolean sunset, Building building) {
         var model = CampusGeometryData.layer(building);
         Rectangle2D bounds = (model == null ? building.shape : model.outline()).getBounds2D();
 
@@ -2937,7 +2971,7 @@ public class CampusWorld {
             if (!view.intersects(projected.getX()-pad,projected.getY()-pad,
                     projected.getWidth()+2*pad,projected.getHeight()+2*pad)) return;
             Shape crossing=coveredPassage(building);
-            oblique.draw(g,model,night,viewer!=null && crossing.contains(viewer)?crossing:null,scale);
+            oblique.draw(g,model,night,viewer!=null && crossing.contains(viewer)?crossing:null,view,labels,sunset);
             if(labels) drawBuildingLabel(g,building,bounds);
             return;
         }
@@ -3014,6 +3048,10 @@ public class CampusWorld {
     private final java.util.Map<Facility, Shape> obliqueFacilityClips = new java.util.IdentityHashMap<>();
 
     void drawFacilities(Graphics2D g, Rectangle2D view, double time, double scale, CampusDepthMode mode) {
+        drawFacilities(g,view,time,scale,mode,false);
+    }
+
+    void drawFacilities(Graphics2D g, Rectangle2D view, double time, double scale, CampusDepthMode mode, boolean sunset) {
         for (Facility facility : facilitiesInView(view)) {
             boolean deliveryLocker = "deliveryLocker".equals(facility.type);
             boolean securityBooth = "securityBooth".equals(facility.type);
@@ -3061,7 +3099,7 @@ public class CampusWorld {
                     break;
 
                 case "tree":
-                    CampusInk.tree(d, CampusInk.sway(facility.x, facility.y, time), facility.x, facility.y);
+                    CampusInk.tree(d, CampusInk.sway(facility.x, facility.y, time), facility.x, facility.y, sunset);
                     break;
                 case "garden":
                     ((CampusGardens.Prop)facility).sprite.paint(d,0,0,false);

@@ -1,0 +1,80 @@
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.awt.geom.Rectangle2D;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import javax.imageio.ImageIO;
+
+/** Checks all files in the offline atlas and renders the two Sports Complex light variants. */
+public final class HdCampusTest {
+    public static void main(String[] args) throws Exception {
+        String root = ObliqueTiles.ROOT;
+        int buildings = 0, files = 0;
+        try (var base = rows("data/campus-model/oblique/origins.tsv"); var hd = rows(root + "tiles.tsv")) {
+            for (String line; (line = hd.readLine()) != null;) {
+                String[] item = line.split("\t");
+                String group = item[0];
+                check(base.readLine().startsWith(group + "\t"), "Registered group " + group);
+                int width = Integer.parseInt(item[1]), height = Integer.parseInt(item[2]);
+                var model = CampusGeometryData.entry(group);
+                var sprite = ObliqueBuildings.forModel(model,CampusDepthMode.OBLIQUE);
+                check(Math.abs(sprite.bounds.getWidth() - width * ModelCoordinateMapper.SCALE / 42) < .0001,
+                        "World registration " + group);
+                try (var data = GameAssets.open(root + group + "-height.png")) {
+                    var depth = ImageIO.read(data);
+                    check(depth.getWidth() * 6 == width && depth.getHeight() * 6 == height, "Depth registration " + group);
+                }
+                for (String light : new String[]{"day","sunset"}) {
+                    for (int factor : new int[]{1,2,6}) {
+                        for (int y = 0; y * 384 < height / factor; y++) {
+                            for (int x = 0; x * 384 < width / factor; x++) {
+                                try (var stream = GameAssets.open(root + group + "/" + light + "/" + factor + "/"
+                                        + x + "-" + y + ".png")) {
+                                    check(stream.read() == 137, "Missing PNG signature");
+                                    files++;
+                                }
+                            }
+                        }
+                    }
+                }
+                buildings++;
+            }
+            check(base.readLine() == null && buildings == 23, "Incomplete campus");
+        }
+        var sport = ObliqueBuildings.forModel(CampusGeometryData.entry("12"), CampusDepthMode.OBLIQUE);
+        var day = paint(sport, false);
+        var sunset = paint(sport, true);
+        int visible = 0, different = 0;
+        for (int y = 0; y < day.getHeight(); y += 3) {
+            for (int x = 0; x < day.getWidth(); x += 3) {
+                int a = day.getRGB(x, y), b = sunset.getRGB(x, y);
+                check((a >>> 24) == (b >>> 24), "Sunset shifted an opaque edge");
+                if (a >>> 24 != 0) visible++;
+                if (a != b) different++;
+            }
+        }
+        check(visible > 20_000 && different > 15_000, "Both material variants should paint the same building");
+        System.out.printf("PASS: %d registered building groups, %d packaged tile PNGs, native HD day/sunset%n",
+                buildings, files);
+    }
+
+    private static BufferedImage paint(ObliqueBuildings sport, boolean sunset) {
+        var image = new BufferedImage(700, 560, BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = image.createGraphics();
+        double x = sport.bounds.getCenterX() - 16, y = sport.bounds.getCenterY() + 11;
+        g.scale(20,20);
+        g.translate(-x,-y);
+        ObliqueTiles.forId("12").draw(g,sport.bounds,new Rectangle2D.Double(x,y,35,28),sunset);
+        g.dispose();
+        return image;
+    }
+
+    private static BufferedReader rows(String file) throws Exception {
+        return new BufferedReader(new InputStreamReader(GameAssets.open(file), StandardCharsets.UTF_8));
+    }
+
+    private static void check(boolean ok, String error) {
+        if (!ok) throw new AssertionError(error);
+    }
+}

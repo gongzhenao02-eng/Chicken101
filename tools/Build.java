@@ -16,14 +16,14 @@ import java.util.regex.Pattern;
 public class Build {
     public static void main(String[] args) {
         try {
-            build(List.of(args).contains("--run"));
+            build(List.of(args).contains("--run"), List.of(args).contains("--require-hd"));
         } catch (Exception exception) {
             System.err.println("Build failed: " + exception.getMessage());
             System.exit(1);
         }
     }
 
-    private static void build(boolean run) throws Exception {
+    private static void build(boolean run, boolean requireHd) throws Exception {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) {
             throw new IOException("A JDK 17 or newer is needed to compile the source. "
@@ -32,6 +32,14 @@ public class Build {
         Path root = Path.of("").toAbsolutePath();
         if (!Files.isRegularFile(root.resolve("Main.java"))) {
             throw new IOException("Run this command in the DKU-Online project folder.");
+        }
+        if (requireHd) {
+            Path atlases = root.resolve("data/campus-model");
+            if (!Files.isRegularFile(atlases.resolve("oblique-hd/tiles.tsv"))
+                    || Files.readAllLines(atlases.resolve("oblique-hd/tiles.tsv")).size()
+                    != Files.readAllLines(atlases.resolve("oblique/origins.tsv")).size()) {
+                throw new IOException("Incomplete HD atlases. Run node tools/bake_oblique.mjs --hd.");
+            }
         }
         // Refuse to produce a package with missing photos or music.
         List<Path> resources = new ArrayList<>();
@@ -111,7 +119,8 @@ public class Build {
             Files.copy(root.resolve(surveyData),dist.resolve(surveyData),StandardCopyOption.REPLACE_EXISTING);
             Files.createDirectories(dist.resolve("docs"));
             for (String file : List.of("campus-companion-plan.md","campus-companion-content.md","campus-companion-test-report.md",
-                    "campus-survey.md", "campus-survey.jpg", "pedestrian-view.md", "campus-oblique-views.jpg")) {
+                    "campus-survey.md", "campus-survey.jpg", "pedestrian-view.md", "campus-oblique-views.jpg",
+                    "hd-campus.md")) {
                 Path doc = root.resolve("docs").resolve(file);
                 if (Files.isRegularFile(doc)) Files.copy(doc,dist.resolve("docs").resolve(file),StandardCopyOption.REPLACE_EXISTING);
             }

@@ -29,6 +29,8 @@ final class CampusInk {
     private static final RadialGradientPaint TREE_SHADE = new RadialGradientPaint(0, 0, 1,
             new float[]{0, .48f, .76f, 1}, new Color[]{new Color(47, 82, 91, 68),
             new Color(47, 82, 91, 55), new Color(58, 88, 95, 25), new Color(58, 88, 95, 0)});
+    private static final GradientPaint CANOPY_SUN = new GradientPaint(-6, -4, new Color(242, 198, 111, 100),
+            2, -8, new Color(242, 198, 111, 0));
     private static final Shape CANOPY = smoothCrown(-5.9,-5.1, -5.3,-7.8, -4.5,-9.5, -2.8,-9.7,
             -1.9,-11.0, 0.0,-11.4, 1.6,-10.8, 3.6,-10.6, 4.0,-9.1, 5.5,-8.6,
             5.8,-6.4, 6.3,-4.6, 5.0,-3.3, 4.5,-1.8, 2.4,-1.1, 1.1,0.0,
@@ -126,19 +128,29 @@ final class CampusInk {
     }
 
     static void treeShadow(Graphics2D g, double x, double y, double motion) {
+        treeShadow(g,x,y,motion,false);
+    }
+
+    static void treeShadow(Graphics2D g, double x, double y, double motion, boolean sunset) {
         Graphics2D shadow = (Graphics2D) g.create();
+        double dx = sunset ? 9.2 * CampusSunset.EAST_PER_HEIGHT : 11.8;
+        double dy = sunset ? -9.2 * CampusSunset.NORTH_PER_HEIGHT : 7;
         shadow.setColor(new Color(62,77,69,74));
         shadow.setStroke(new BasicStroke(.54f));
-        shadow.draw(new Line2D.Double(x,y+.7,x+11.8+motion,y+7.0));
-        shadow.translate(x + 10.4 + motion, y + 6.1);
-        shadow.rotate(.31);
-        shadow.scale(12.7, 4.2);
+        shadow.draw(new Line2D.Double(x,y+.7,x+dx+motion,y+dy));
+        shadow.translate(x + dx * .9 + motion, y + dy * .9);
+        shadow.rotate(Math.atan2(dy,dx));
+        shadow.scale(sunset ? 14 : 12.7, 4.2);
         shadow.setPaint(TREE_SHADE);
         shadow.fill(new Ellipse2D.Double(-1, -1, 2, 2));
         shadow.dispose();
     }
 
     static void tree(Graphics2D g, double motion, double x, double y) {
+        tree(g,motion,x,y,false);
+    }
+
+    static void tree(Graphics2D g, double motion, double x, double y, boolean sunset) {
         g.setColor(new Color(53,70,62,118));
         g.fill(new Ellipse2D.Double(-1.6,.1,3.8,1.3));
         g.setColor(new Color(106, 92, 72));
@@ -148,6 +160,14 @@ final class CampusInk {
         long specimen=Double.doubleToLongBits(Math.rint(x*2)/2+Math.rint(y*3)*1747);
         int variety=Math.floorMod(Long.hashCode(specimen^(specimen>>>23))*0x45d9f3b >>> 15,CROWNS.length);
         AffineTransform transform=crownTransform(x,y,motion);
+        if (sunset) {
+            var rim=(Graphics2D)g.create();
+            rim.transform(transform);
+            rim.setPaint(CANOPY_SUN);
+            rim.setStroke(new BasicStroke(.24f));
+            rim.draw(CANOPY);
+            rim.dispose();
+        }
         transform.translate(-7,-12);
         transform.scale(1.0/8,1.0/8);
         g.drawImage(CROWNS[variety],transform,null);
