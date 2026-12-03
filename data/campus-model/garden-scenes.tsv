@@ -17,10 +17,12 @@ STONE_BAND -15,-25 19,-30
 # Civic axis: distinct waiting terraces on the outside of the tower and fountain
 @ 1269.5 985
 TREE_PIT -29,0 -49,0 43,-2
-TREE_FRAME -29,0 -49,0 43,-2
-BENCH -33,4 -45,4 48,1,2
+WILLOW -29,0,1
+TREE_FRAME -49,0,3
+BIRCH 43,-2,2
+BENCH -33,4 -45,4 48,1,1
 PLANTER_SEAT 33,1 -36,-7
-MAP_CASE -55,-2
+MAP_CASE 29,0
 HEDGE 36,-6 46,-6 -51,-7
 FLOWER_BOX -20,-7 23,-7
 PATHLIGHT -20,2 26,4
@@ -65,7 +67,9 @@ LIFERING -10,6
 STOOL -29,5 20,5
 PATHLIGHT -31,6 24,6
 @ 490 572
-WATER_RAIL 16,11 16,2,1
+TREE_PIT 10,-7
+WILLOW 10,-7,1
+WATER_RAIL -28,16.2 -19.6,16.2 1,16.8 9.4,16.8 16,11,1 16,2.6,1
 LIFERING 9,9
 BENCH 5,5 2,-9,1
 SIGNPOST -15,-19
@@ -81,6 +85,8 @@ PATHLIGHT -22,3
 REEDS 15,8 21,8
 # Innovation and academic courtyards: canopy, specimen trees, stone waiting bench, pool terrace
 @ door 03
+TABLE 29,17
+STOOL 26,19,1 31,20,2
 CANOPY 12,4
 MAP_CASE -17,8
 BIRCH 26,13
@@ -129,9 +135,10 @@ BALL_CART -6,3
 CONE -4,7
 # Residence courts: bicycle bays and seating, different orientation at each court.
 @ door 15AB
+STREETLIGHT -40,9,2
 PARKING -23,12 -32,12
 RACK -23,12 -32,12
-BICYCLE -23,11 -30,11 -34,12
+BICYCLE -21,11,2 -27,12 -35,12
 PARCEL_SHELF 15,6
 NOTICE 20,8
 HEDGE 29,11 39,11
@@ -155,6 +162,8 @@ BICYCLE -19,7
 TREE_FRAME 19,11
 BENCH 12,12
 @ door 15CD
+TREE_FRAME -29,10,1
+BENCH -20,16,2
 TABLE -15,10
 STOOL -13,12 -17,8
 NOTICE 16,10

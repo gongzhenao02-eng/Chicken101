@@ -1,6 +1,7 @@
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.GradientPaint;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Line2D;
@@ -45,6 +46,22 @@ final class CampusDoors {
             return null;
         }
 
+        void drawSouthEntrance(Graphics2D target,double openness) {
+            var g=(Graphics2D)target.create();g.translate(x,y);
+            // 2.2 m clear head height and paired pulls at 1.0 m above the same sill.
+            double rise=CampusDepthMode.OBLIQUE.elevation;
+            double h=2.2*rise, handle=1.0*rise;
+            g.setColor(new Color(50,66,67));g.fill(new Rectangle2D.Double(-3.7,-h-.5,7.4,h+.5));
+            g.clip(new Rectangle2D.Double(-3.4,-h,6.8,h));
+            for(int side:new int[]{-1,1}){
+                double left=(side<0?-3.4:0)+side*openness*2.9;
+                g.setPaint(new GradientPaint(0,(float)-h,new Color(143,168,168),0,0,new Color(74,100,101)));
+                g.fill(new Rectangle2D.Double(left,-h,3.35,h));
+                g.setColor(new Color(205,202,175));
+                g.fill(new Rectangle2D.Double(left+(side<0?2.95:.25),-handle-.2,.18,.79));
+            }
+            g.dispose();
+        }
         void draw(Graphics2D graphics, boolean inside, double openness) {
             Graphics2D g = (Graphics2D) graphics.create();
             g.translate(inside ? planX : x, inside ? planY : y);

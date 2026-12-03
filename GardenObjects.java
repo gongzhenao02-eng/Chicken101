@@ -129,17 +129,25 @@ final class GardenObjects {
         void legs(double w,double d,double h){for(double x:new double[]{-w,w})for(double y:new double[]{-d,d})
             box(x-.055,y-.055,0,.11,.11,h,STEEL);}
         void tree(boolean willow,boolean braced){
-            double h=willow?4.8:3.7;
+            rng.setSeed(84269L + dir*1471L + (willow?619:braced?307:0));
+            double h=willow?5.8:braced?4.7:5.25;
+            double spread=willow?1.65:braced?1.14:.91;
             rod(0,0,0,.12,0,h,.25,0x877860);rod(0,0,0,.025,0,1.05,.27,0xe9e2c8);
             for(int i=0;i<12;i++){
                 double a=i*2.4,r=.55+.85*rng.nextDouble(),x=Math.cos(a)*r,y=Math.sin(a)*r;
                 double z=h+.7*rng.nextDouble()-.3*r;
-                rod(.06,0,1.5,x,y,z,.09,0x817558);
+                x*=spread;y*=spread;
+                if(!braced && !willow && i%4==0)continue;
+                double fork=braced?1.65:willow?1.25:2.35;
+                rod(.08,0,fork,x*.55,y*.50,z-.80,.15,0x79725a);
+                rod(x*.55,y*.50,z-.80,x,y,z,.085,0x8a795c);
                 for(int j=0;j<11;j++){
                     double dx=x+(rng.nextDouble()-.5)*1.3,dy=y+(rng.nextDouble()-.5)*1.2;
                     double dz=z+rng.nextDouble()*.75;
                     double light=.80+.28*rng.nextDouble()-.035*(dx+dy);
-                    oval(dx,dy,dz,willow?.59:.46,willow?.44:.37,tone(willow?0x7e965a:0xb5ad73,light));
+                    int leaf=willow?0x849a63:braced?0xa8aa68:0x8fa87b;
+                    oval(dx,dy,dz,willow?.73:.49,willow?.43:.35,tone(leaf,light));
+                    oval(dx-.12,dy-.10,dz+.16,.27,.20,tone(leaf,light*1.08));
                     if(willow && j%2==0)rod(dx,dy,dz,dx+.12,dy,dz-1.2,.075,0x829852);
                 }
             }
@@ -187,7 +195,8 @@ final class GardenObjects {
                     rod(0,0,4.7,1.13,0,4.93,.10,STEEL);box(.88,-.19,4.78,.72,.38,.15,DARK);box(.96,-.16,4.75,.55,.28,.04,IVORY);}
                 case PATHLIGHT,BOLLARD -> {box(-.15,-.15,0,.3,.3,k==Kind.BOLLARD?.84:1.1,STEEL);
                     box(-.16,-.16,k==Kind.BOLLARD?.64:.77,.32,.32,k==Kind.BOLLARD?.09:.21,k==Kind.BOLLARD?GOLD:IVORY);}
-                case BARRIER -> {box(-.38,-.32,0,.76,.64,.99,STEEL);box(0,-.09,.87,3.5,.18,.19,IVORY);
+                case BARRIER -> {box(-.52,-.43,0,1.05,.86,.17,STONE);
+                    box(-.38,-.32,.17,.76,.64,.86,0xb88760);box(-.23,.323,.31,.44,.04,.45,DARK);box(0,-.09,.87,3.5,.18,.19,IVORY);
                     for(double x=.28;x<3.3;x+=.69)box(x,-.1,.88,.3,.21,.19,RED);}
                 case READER -> {box(-.15,-.15,0,.3,.3,1.05,STEEL);box(-.28,-.2,1.04,.56,.32,.34,DARK);
                     box(-.16,.13,1.13,.32,.02,.12,0x8cb9a4);}
@@ -230,11 +239,11 @@ final class GardenObjects {
                 rod(x+r*Math.cos(a),y,z+r*Math.sin(a),x+r*Math.cos(b),y,z+r*Math.sin(b),w,striped&&i%6<2?IVORY:color);}
         }
         void bicycle(){
-            for(double x:new double[]{-.73,.73}){wheel(x,0,.44,.4,.075,DARK,false);
-                for(int i=0;i<8;i++)rod(x,0,.44,x+.37*Math.cos(i*Math.PI/4),0,.44+.37*Math.sin(i*Math.PI/4),.027,STONE);}
-            rod(-.73,0,.44,-.21,0,1.06,.075,GREEN);rod(-.21,0,1.06,.02,0,.45,.085,GREEN);
-            rod(.02,0,.45,-.73,0,.44,.06,GREEN);rod(.02,0,.45,.5,0,1.04,.085,GREEN);
-            rod(-.21,0,1.06,.5,0,1.04,.07,GREEN);rod(.73,0,.44,.44,0,1.32,.065,STEEL);
+            for(double x:new double[]{-.73,.73}){wheel(x,0,.40,.37,.064,DARK,false);
+                for(int i=0;i<8;i++)rod(x,0,.40,x+.37*Math.cos(i*Math.PI/4),0,.40+.37*Math.sin(i*Math.PI/4),.027,STONE);}
+            rod(-.73,0,.40,-.21,0,1.06,.075,0xb86d48);rod(-.21,0,1.06,.02,0,.45,.085,GREEN);
+            rod(.02,0,.45,-.73,0,.40,.06,GREEN);rod(.02,0,.45,.5,0,1.04,.085,GREEN);
+            rod(-.21,0,1.06,.5,0,1.04,.07,GREEN);rod(.73,0,.40,.44,0,1.32,.065,STEEL);
             rod(.43,-.21,1.32,.43,.21,1.32,.07,DARK);box(-.4,-.095,1.09,.32,.19,.09,DARK);
         }
         void board(Kind k){

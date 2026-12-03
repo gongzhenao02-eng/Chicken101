@@ -1645,7 +1645,11 @@ public class GamePanel extends JPanel {
         world.drawBuildings(g, view, focus, scale, false, projection, night);
         world.drawFacilities(g, view, sceneTime, scale, projection);
         for (CampusDoors.Door door : world.doors) {
-            if (view.intersects(door.x() - 6, door.y() - 6, 12, 12)) door.draw(g, false, automaticDoors.openness(door));
+            if (!view.intersects(door.x()-16,door.y()-9,32,16)) continue;
+            if (projection == CampusDepthMode.OBLIQUE && door.side()==CampusDoors.Side.SOUTH) {
+                door.drawSouthEntrance(g,automaticDoors.openness(door));
+                if(LibraryCanopy.at(door)) LibraryCanopy.draw(g,door);
+            } else door.draw(g,false,automaticDoors.openness(door));
         }
 
         if (routedRendering && (!photoMode || companionDebug)) {

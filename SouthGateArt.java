@@ -30,6 +30,11 @@ final class SouthGateArt {
         g.setPaint(new GradientPaint(0,-7,new Color(64,86,99),0,-2,new Color(151,171,169)));
         g.fill(new Rectangle2D.Double(-w+.6,-6.9,w*.94,3.6));
         g.fill(new Rectangle2D.Double(.5,-6.4,w-2.2,6.8));
+        // Counter, a recessed interior and one broad reflection survive the opening screen's smaller scale.
+        g.setColor(new Color(46,63,66));g.fill(new Rectangle2D.Double(-w+.64,-6.7,w*.93,2.86));
+        g.setColor(new Color(139,168,170));g.fill(panel(-w+.64,-6.7,-w*.33,-6.7,-w*.65,-5.15,-w+.64,-5.02));
+        g.setColor(new Color(201,176,136));g.fill(new Rectangle2D.Double(-w+.5,-3.95,w+.18,.63));
+        g.setColor(new Color(54,73,76));g.fill(new Rectangle2D.Double(.76,-3.3,w-2.75,3.38));
         g.setColor(new Color(221,217,189));
         g.setStroke(new BasicStroke(.18f));
         g.draw(new Line2D.Double(-w*.48,-6.9,-w*.48,-3.3));

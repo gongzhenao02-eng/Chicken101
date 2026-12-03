@@ -49,14 +49,17 @@ record CampusRail(double ax, double ay, double bx, double by, Material material)
             line(g,WIRE,.19f,x1,y1-.24,x2,y2-.24);
             line(g,WIRE,.14f,x1,y1-h*.48,x2,y2-h*.48);
             if (Math.abs(ax-bx) > 2) {
-                int cells = Math.max(1,(int)Math.round(length/1.55));
+                // Keep wires readable over a moving lawn. Anchor the spacing to the rail in world space.
+                double pixelsPerUnit = Math.hypot(g.getTransform().getScaleX(),g.getTransform().getShearY());
+                if(pixelsPerUnit<2.2)return;
+                int cells = Math.max(1,(int)Math.round(length/(material==Material.FENCE?3.25:2.25)));
                 for(int i=0;i<cells;i++) {
                     double from=(double)i/cells, to=(i+1.0)/cells;
                     if(from<start || to>end) continue;
                     double x=ax+(bx-ax)*from,y=ay+(by-ay)*from;
                     double nextX=ax+(bx-ax)*to,nextY=ay+(by-ay)*to;
-                    line(g,WIRE,.13f,x,y-h,nextX,nextY-.25);
-                    line(g,WIRE,.13f,x,y-.25,nextX,nextY-h);
+                    line(g,WIRE,.18f,x,y-h,nextX,nextY-.25);
+                    line(g,WIRE,.18f,x,y-.25,nextX,nextY-h);
                 }
             }
         }

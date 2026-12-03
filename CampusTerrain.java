@@ -33,6 +33,7 @@ final class CampusTerrain {
     private record Piece(String type, Shape shape, Rectangle2D bounds) {}
     private static final List<Fixture> FIXTURES = new ArrayList<>();
     private static final List<Piece> PIECES = new ArrayList<>();
+    private static final List<CampusRail> COURT_RAILS = new ArrayList<>();
     private static final List<Point2D.Double> DECK_LIGHTS = new ArrayList<>();
 
     static {
@@ -57,6 +58,8 @@ final class CampusTerrain {
                         DECK_LIGHTS.add(new Point2D.Double(bounds.getCenterX(),bounds.getCenterY()));
                     } else {
                         PIECES.add(new Piece(fields[0],shape,bounds));
+                        if(fields[0].equals("fence") || fields[0].equals("net"))
+                            COURT_RAILS.add(courtRail(fields[0],shape));
                     }
                 }
             }
@@ -73,6 +76,18 @@ final class CampusTerrain {
         }
     }
 
+    // Opposite short-edge midpoints recover the centreline even on the rotated western courts.
+    private static CampusRail courtRail(String type,Path2D outline) {
+        Point2D.Double[] p=new Point2D.Double[4];
+        var it=outline.getPathIterator(null); double[] xy=new double[2];
+        for(int i=0;i<4;i++,it.next()){
+            it.currentSegment(xy);p[i]=new Point2D.Double(xy[0],xy[1]);
+        }
+        int i=p[0].distance(p[1])<p[1].distance(p[2])?0:1;
+        var a=p[i];var b=p[(i+1)%4];var c=p[(i+2)%4];var d=p[(i+3)%4];
+        return new CampusRail((a.x+b.x)/2,(a.y+b.y)/2,(c.x+d.x)/2,(c.y+d.y)/2,
+                type.equals("net")?CampusRail.Material.NET:CampusRail.Material.FENCE);
+    }
     private CampusTerrain() {}
 
     private static BufferedImage image(String name) {
@@ -213,8 +228,11 @@ final class CampusTerrain {
     }
 
     static void drawFurnitureFront(Graphics2D g,double feetY,Rectangle2D view) {
+        for(CampusRail rail:COURT_RAILS)rail.paint(g,feetY,view);
         for (var piece : PIECES) {
-            if (piece.bounds.getCenterY() < feetY || !piece.bounds.intersects(view)) continue;
+            if(piece.type.equals("fence") || piece.type.equals("net"))continue;
+            if (piece.bounds.getCenterY() < feetY || !view.intersects(piece.bounds.getX(),piece.bounds.getY()-2.4,
+                    piece.bounds.getWidth(),piece.bounds.getHeight()+2.4)) continue;
             if (piece.type.equals("woodRail")) {
                 var b=piece.bounds;
                 g.setColor(new Color(110,84,64));
@@ -224,12 +242,10 @@ final class CampusTerrain {
                 g.fill(new Rectangle2D.Double(b.getX(),b.getY()-.88,b.getWidth(),.34));
                 continue;
             }
-            boolean net=piece.type.equals("net");
-            boolean fence=piece.type.equals("fence");
-            g.setColor(net || fence ? new Color(65,85,80) : new Color(121,96,75));
+            g.setColor(new Color(121,96,75));
             g.fill(piece.shape);
-            g.setColor(net ? new Color(228,231,214) : fence ? new Color(111,135,126) : new Color(173,152,124));
-            g.setStroke(new BasicStroke(net || fence ? .35f : .48f));
+            g.setColor(new Color(173,152,124));
+            g.setStroke(new BasicStroke(.48f));
             g.draw(piece.shape);
         }
     }

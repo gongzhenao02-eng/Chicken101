@@ -2178,6 +2178,15 @@ public class CampusWorld {
             visible = clipBuilding(visible, building, y, bounds);
         }
         visible = clipBuilding(visible, pavilion, y, bounds);
+        if(actorProjection==CampusDepthMode.OBLIQUE) {
+            for (CampusDoors.Door door:doors) if(LibraryCanopy.at(door)){
+                Shape cover=LibraryCanopy.cover(door,bounds,y);
+                if(cover!=null){
+                    if(visible==null)visible=new Area(bounds);
+                    visible.subtract(new Area(cover));
+                }
+            }
+        }
 
         Graphics2D g = (Graphics2D) graphics.create();
         if (visible != null) {
@@ -2718,6 +2727,7 @@ public class CampusWorld {
             if (!view.intersects(door.x()-14, door.y()-14, 28,28)) continue;
             var kind=LobbyArt.kind(door);
             if (kind!=null) LobbyArt.approach(g,door,kind);
+            if (LibraryCanopy.at(door)) LibraryCanopy.steps(g,door);
         }
 
         g.setColor(new Color(112, 126, 119));

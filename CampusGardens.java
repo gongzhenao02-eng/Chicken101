@@ -10,6 +10,7 @@ import java.util.*;
 final class CampusGardens {
     private static final TexturePaint PAVERS=pavers();
     private record Terrace(Shape surface,boolean timber) {}
+    private final ForecourtArt forecourts;
     private final List<Terrace> surfaces=new ArrayList<>();
     private final List<CampusWorld.Facility> ground=new ArrayList<>();
 
@@ -37,9 +38,10 @@ final class CampusGardens {
     }
 
     CampusGardens(CampusWorld world,List<Shape> solids) {
+        forecourts = new ForecourtArt(world);
         for(var piece:CampusGeometryData.grounds()){
             if(List.of("plaza","path","boardwalk","pavilion_deck").contains(piece.kind()))
-                surfaces.add(new Terrace(piece.shape(),piece.object().contains("timber")));
+                surfaces.add(new Terrace(piece.shape(),piece.object().contains("timber") || piece.object().matches("PT \\| (West|East) terrace .*")));
         }
         try(var stream=GameAssets.open("data/campus-model/garden-scenes.tsv");
             var in=new BufferedReader(new InputStreamReader(stream,StandardCharsets.UTF_8))){
@@ -91,10 +93,15 @@ final class CampusGardens {
             if(!terrace.surface.intersects(view))continue;
             if(terrace.timber) {
                 var deck=(Graphics2D)pen.create();deck.clip(terrace.surface);
-                deck.setColor(new Color(154,113,80,165));deck.fill(view);
-                deck.setColor(new Color(76,60,48,150));deck.setStroke(new BasicStroke(.14f));
+                deck.setColor(new Color(171,143,111));deck.fill(view);
                 var b=terrace.surface.getBounds2D();
-                for(double x=b.getMinX();x<b.getMaxX();x+=.93)deck.draw(new Line2D.Double(x,b.getMinY(),x,b.getMaxY()));
+                int board=0;
+                for(double y=b.getMinY();y<b.getMaxY();y+=1.18,board++){
+                    deck.setColor(new Color(101,82,68,104));deck.setStroke(new BasicStroke(.14f));
+                    deck.draw(new Line2D.Double(b.getMinX(),y,b.getMaxX(),y));
+                    double joint=b.getMinX()+3.2+(board%4)*4.1;
+                    deck.draw(new Line2D.Double(joint,y,joint,y+1.15));
+                }
                 deck.dispose();
             }else{pen.setPaint(PAVERS);pen.fill(terrace.surface);}
             pen.setStroke(new BasicStroke(.67f));pen.setColor(new Color(113,120,111,110));pen.draw(terrace.surface);
@@ -110,6 +117,7 @@ final class CampusGardens {
             for(int i=-3;i<=3;i++)inner.draw(new Line2D.Double(court.getCenterX()+28*i,court.getMinY(),court.getCenterX()+28*i+45,court.getMaxY()));
             inner.dispose();
         }
+        forecourts.draw(pen,view);
         for(var f:ground){Prop p=(Prop)f;if(p.bounds.intersects(view))p.sprite.paint(pen,p.x,p.y,false);}
         pen.dispose();
     }

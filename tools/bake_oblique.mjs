@@ -180,3 +180,5 @@ for (const [group,nodes] of groups) {
     }
 }
 fs.writeFileSync(resolve(output,'origins.tsv'), manifest.sort().join('\n')+'\n');
+const frontage = spawnSync('python3',[file('tools/paint_frontages.py')],{stdio:'inherit'});
+if(frontage.status !== 0) throw Error('South facade paint pass failed');

@@ -49,7 +49,10 @@ final class OrbitPortal {
         Graphics2D g = (Graphics2D) screen.create();
         try {
             g.setColor(new Color(43, 55, 83, 64));
-            g.fill(new Ellipse2D.Double(X-3,Y-1,13,4.2));
+            g.fill(new Ellipse2D.Double(X-2,Y-.65,13,4.2));
+            g.setColor(new Color(59,61,78,80));
+            g.setStroke(new BasicStroke(.72f));
+            g.draw(new Ellipse2D.Double(X+.5,Y+.3,10.4,2.9));
             if (night) {
                 g.setPaint(new RadialGradientPaint(new Point2D.Double(X,Y), 9,
                         new float[]{0,.45f,1}, new Color[]{new Color(244,203,139,115),

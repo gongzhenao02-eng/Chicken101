@@ -14,19 +14,19 @@ public class SceneSurvey {
     private final Player player;
     private final CampusWorld world;
     private final JFrame window;
-    private final Robot robot;
+
 
     SceneSurvey(Path directory) throws Exception {
         this.directory = Files.createDirectories(directory);
         player = (Player) field("player");
         world = (CampusWorld) field("world");
         ((Timer) field("timer")).stop();
-        if (GraphicsEnvironment.isHeadless()) { window = null; robot = null; }
+        if (GraphicsEnvironment.isHeadless()) { window = null; }
         else {
             window = new JFrame("DKU Online");
             game.setPreferredSize(new Dimension(WIDTH, HEIGHT));
             window.setContentPane(game); window.pack(); window.setLocation(15, 30);
-            window.setVisible(true); robot = new Robot();
+            window.setVisible(true);
         }
         game.setSize(WIDTH, HEIGHT); layout(game);
     }
@@ -38,14 +38,9 @@ public class SceneSurvey {
         for (Component c : container.getComponents()) if (c instanceof Container child) layout(child);
     }
     private void frame(String name) throws Exception {
-        BufferedImage image;
-        if (window != null) {
-            game.paintImmediately(0,0,WIDTH,HEIGHT); Toolkit.getDefaultToolkit().sync();
-            image = robot.createScreenCapture(window.getBounds());
-        } else {
-            image = new BufferedImage(WIDTH,HEIGHT,BufferedImage.TYPE_INT_RGB);
-            Graphics2D g=image.createGraphics(); game.printAll(g); g.dispose();
-        }
+        BufferedImage image = new BufferedImage(WIDTH,HEIGHT,BufferedImage.TYPE_INT_RGB);
+        Graphics2D g=image.createGraphics();
+        try { game.paint(g); } finally { g.dispose(); }
         ImageIO.write(image,"png",directory.resolve(name+".png").toFile());
         System.out.printf(java.util.Locale.ROOT,"%s feet=(%.2f,%.2f) camera=%s%n",name,player.x,player.y,game.outdoorCamera());
     }

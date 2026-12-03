@@ -115,7 +115,7 @@ public class Build {
                 Path doc = root.resolve("docs").resolve(file);
                 if (Files.isRegularFile(doc)) Files.copy(doc,dist.resolve("docs").resolve(file),StandardCopyOption.REPLACE_EXISTING);
             }
-            for (String directory : List.of("campus-calibration","model-calibration")) {
+            for (String directory : List.of("campus-calibration","model-calibration","campus-walk")) {
                 Path calibration = root.resolve("docs").resolve(directory);
                 if (Files.isDirectory(calibration)) {
                     try (var paths = Files.walk(calibration)) {
