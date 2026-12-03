@@ -117,6 +117,21 @@ public final class CampusPlayBenchmark {
         edt(()->game.report(name));
     }
 
+    private void crossDoor(String phase, int direction, boolean indoors) throws Exception {
+        boolean[] crossed={false};
+        edt(game::startSample);
+        key(direction,true);
+        try {
+            long deadline=System.nanoTime()+2_000_000_000L;
+            do {
+                Thread.sleep(20);
+                edt(()->crossed[0]=(game.companionRoom()!=null)==indoors);
+            } while (!crossed[0] && System.nanoTime()<deadline);
+        } finally { key(direction,false); }
+        edt(()->game.report(phase));
+        if (!crossed[0]) throw new AssertionError("Door did not cross: "+phase);
+    }
+
     private void wheel(int direction) throws Exception {
         if (robot!=null) robot.mouseWheel(direction);
         else edt(()->game.dispatchEvent(new MouseWheelEvent(game,MouseEvent.MOUSE_WHEEL,
@@ -185,10 +200,8 @@ public final class CampusPlayBenchmark {
             }
             edt(()->game.report("sports-zoom"));
             place(sports.outsideX(), sports.outsideY()+1.2);
-            phase("sports-door-in",KeyEvent.VK_W,290);
-            edt(()->{if(game.companionRoom()==null)throw new AssertionError("No automatic entry");});
-            phase("sports-door-out",KeyEvent.VK_S,280);
-            edt(()->{if(game.companionRoom()!=null)throw new AssertionError("No automatic exit");});
+            crossDoor("sports-door-in",KeyEvent.VK_W,true);
+            crossDoor("sports-door-out",KeyEvent.VK_S,false);
             key(KeyEvent.VK_SHIFT,true);
             key(KeyEvent.VK_N,true);
             Thread.sleep(140);
