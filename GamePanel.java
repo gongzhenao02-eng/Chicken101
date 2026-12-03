@@ -433,6 +433,8 @@ public class GamePanel extends JPanel {
         } : action;
     }
 
+    TileLoadQueue.Metrics tileMetrics() { return campusTiles.metrics(); }
+
     public void clearInput() {
         input.clear();
     }

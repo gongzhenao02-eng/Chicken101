@@ -9,7 +9,9 @@ import java.awt.geom.Path2D;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** A WSW sun at 26 degrees. Map coordinates increase to the east and south. */
 final class CampusSunset {
@@ -21,7 +23,26 @@ final class CampusSunset {
     private record Shadow(Shape core, Shape edge, Rectangle2D bounds) {}
 
     private static class StaticShadows {
+        private static final int CHUNK = 128;
         static final List<Shadow> CAST = build();
+        static final Map<Long, long[]> CHUNKS = index();
+
+        private static Map<Long, long[]> index() {
+            var chunks = new HashMap<Long, long[]>();
+            for (int i = 0; i < CAST.size(); i++) {
+                var bounds = CAST.get(i).bounds;
+                for (int y = cell(bounds.getMinY()); y <= cell(bounds.getMaxY()); y++) {
+                    for (int x = cell(bounds.getMinX()); x <= cell(bounds.getMaxX()); x++) {
+                        var members = chunks.computeIfAbsent(key(x, y), k -> new long[(CAST.size() + 63) / 64]);
+                        members[i / 64] |= 1L << (i % 64);
+                    }
+                }
+            }
+            return Map.copyOf(chunks);
+        }
+
+        static int cell(double coordinate) { return (int) Math.floor(coordinate / CHUNK); }
+        static long key(int x, int y) { return ((long) x << 32) | (y & 0xffffffffL); }
 
         private static List<Shadow> build() {
             var shadows = new ArrayList<Shadow>();
@@ -74,12 +95,24 @@ final class CampusSunset {
     }
 
     static void castBuildings(Graphics2D ground, Rectangle2D view) {
-        for (var shadow : StaticShadows.CAST) {
-            if (!shadow.bounds.intersects(view)) continue;
-            ground.setColor(PENUMBRA);
-            ground.fill(shadow.edge);
-            ground.setColor(UMBRA);
-            ground.fill(shadow.core);
+        long[] members = new long[(StaticShadows.CAST.size() + 63) / 64];
+        for (int y = StaticShadows.cell(view.getMinY()); y <= StaticShadows.cell(view.getMaxY()); y++) {
+            for (int x = StaticShadows.cell(view.getMinX()); x <= StaticShadows.cell(view.getMaxX()); x++) {
+                var chunk = StaticShadows.CHUNKS.get(StaticShadows.key(x, y));
+                if (chunk == null) continue;
+                for (int word = 0; word < members.length; word++) members[word] |= chunk[word];
+            }
+        }
+        // Composite each intersecting shadow once, in original order, including across chunk boundaries.
+        for (int word = 0; word < members.length; word++) {
+            for (long mask = members[word]; mask != 0; mask &= mask - 1) {
+                var shadow = StaticShadows.CAST.get(word * 64 + Long.numberOfTrailingZeros(mask));
+                if (!shadow.bounds.intersects(view)) continue;
+                ground.setColor(PENUMBRA);
+                ground.fill(shadow.edge);
+                ground.setColor(UMBRA);
+                ground.fill(shadow.core);
+            }
         }
     }
 

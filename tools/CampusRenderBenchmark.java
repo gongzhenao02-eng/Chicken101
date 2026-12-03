@@ -50,6 +50,12 @@ public final class CampusRenderBenchmark {
         System.out.printf(Locale.ROOT, "%s median=%.2f p95=%.2f p99=%.2f >50ms=%d%n", name,
                 times[frames / 2] / 1e6, percentile(times, .95), percentile(times, .99),
                 Arrays.stream(times).filter(time -> time > 50_000_000).count());
+        try {
+            var metrics = GamePanel.class.getDeclaredMethod("tileMetrics");
+            System.out.println("tiles " + metrics.invoke(game));
+        } catch (NoSuchMethodException baseline) {
+            System.out.println("tiles synchronous baseline");
+        }
     }
 
     private static double percentile(long[] sorted, double percentile) {

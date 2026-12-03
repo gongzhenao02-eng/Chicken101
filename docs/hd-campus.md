@@ -14,7 +14,7 @@
 | 放大 | 建筑色图最近邻 | 预乘 Alpha、图块边缘补像素、按 Java2D 设备变换选 7/21/42 像素每米，并做线性采样 |
 | 夜景、小地图 | 原图集 | 沿用原夜景图集与小地图，避免改变灯光开关和地图配色 |
 
-默认投影直接画到 Swing 目标 Graphics2D。图块以实际设备变换选片，在模拟 2× 输出中仍会读取高清原图。局部缓存限制在 48 MiB 展开像素，按最近使用顺序释放；地图不读取高清色块。场景光源由西南偏西照来，仰角约 26°。GLB 表面根据法线与材质着色，蓝灰玻璃只接收少量暖反射。地面阴影由建筑平面和最大高度扫出，树与行人阴影向东偏北，水面暖高光限定在一带断开的水纹内。楼层间互相遮光、深檐和玻璃反射为烘焙与美术近似。
+默认投影直接画到 Swing 目标 Graphics2D。图块以实际设备变换选片，在模拟 2× 输出中仍会读取高清原图。交互视口的缓存限制在 64 MiB 展开像素。后台线程先加载可见低清图块，再加载可见高清图块和移动方向上的相邻图块。缩放和光照变化会更新待处理请求。图块未就绪时，先用同光照的低清图块；冷启动或资源出错、同光照图块也不可用时，用已加载的原建筑图。地图不读取高清色块。打印和明信片仍使用完整图块。场景光源由西南偏西照来，仰角约 26°。GLB 表面根据法线与材质着色，蓝灰玻璃只接收少量暖反射。地面阴影由建筑平面和最大高度扫出，树与行人阴影向东偏北，水面暖高光限定在一带断开的水纹内。楼层间互相遮光、深檐和玻璃反射为烘焙与美术近似。
 
 ## 照片校准范围
 
@@ -35,3 +35,22 @@ java -Djava.awt.headless=true -cp dist/DKU-Online.jar:build/survey GoldenSurvey 
 ```
 
 最后一个参数为 `true` 时输出新版中性光，也可用原发行包作为基线 JAR。记录的 1200×760 与 2400×1520 PNG 来自同一逻辑窗口的 Swing 内容绘制。2× 由 Graphics2D 设备变换模拟。步行测试通过移动键和自动门进入并退出体育馆。
+
+
+## 性能对照
+
+用同一台机器上的发布 JAR 分别运行以下工具。每种组合至少启动三个独立进程。窗口测试会短暂打开游戏面板，并使用独立档案。
+
+```sh
+javac -cp /path/to/DKU-Online.jar -d build/perf-tools tools/CampusRenderBenchmark.java tools/RetinaRenderBenchmark.java tools/CampusVerificationVideo.java
+java -Djava.awt.headless=true -cp /path/to/DKU-Online.jar:build/perf-tools CampusRenderBenchmark 1
+java -Djava.awt.headless=true -cp /path/to/DKU-Online.jar:build/perf-tools CampusRenderBenchmark 2
+java -cp /path/to/DKU-Online.jar:build/perf-tools RetinaRenderBenchmark
+```
+
+离屏工具的 2× 是模拟值。实际窗口工具报告 Graphics2D 所用的设备缩放，度量 Swing 绘制处理器耗时，不含显示器呈现时间。加载计数为进程内累计值，阶段差值可用于检查预热、缩放和光照切换。记录视频应另起进程，编码不计入帧耗时。
+
+```sh
+java -Djava.awt.headless=true -cp /path/to/DKU-Online.jar:build/perf-tools CampusVerificationVideo |
+  ffmpeg -f rawvideo -pixel_format bgr24 -video_size 960x640 -framerate 12 -i - -c:v libx264 -pix_fmt yuv420p campus-verification.mp4
+```

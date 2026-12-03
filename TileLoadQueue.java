@@ -16,6 +16,13 @@ final class TileLoadQueue implements AutoCloseable {
     private Set<String> visible = Set.of();
     private Set<String> wanted = Set.of();
     private long bytes;
+    private long hits, misses, decodes, decodeNanos, evictions, discarded, failures;
+    record Metrics(long hits, long misses, long decodes, long decodeNanos, long evictions,
+                   long discarded, long failures, long bytes) {}
+
+    synchronized Metrics metrics() {
+        return new Metrics(hits, misses, decodes, decodeNanos, evictions, discarded, failures, bytes);
+    }
     private Thread worker;
     private String loading;
     private boolean closed;
@@ -26,7 +33,9 @@ final class TileLoadQueue implements AutoCloseable {
     }
 
     synchronized BufferedImage get(String path) {
-        return images.get(path);
+        BufferedImage image = images.get(path);
+        if (image == null) misses++; else hits++;
+        return image;
     }
 
     synchronized long bytes() {
@@ -74,6 +83,7 @@ final class TileLoadQueue implements AutoCloseable {
                 loading = path;
             }
 
+            long started = System.nanoTime();
             BufferedImage image;
             try {
                 image = decoder.apply(path);
@@ -82,12 +92,17 @@ final class TileLoadQueue implements AutoCloseable {
             }
 
             synchronized (this) {
+                decodes++;
+                decodeNanos += System.nanoTime() - started;
                 loading = null;
                 if (closed) return;
                 if (image == null || size(image) > budget) {
+                    failures++;
                     failed.add(path);
                 } else if (wanted.contains(path)) {
                     put(path, image);
+                } else {
+                    discarded++;
                 }
             }
         }
@@ -101,6 +116,7 @@ final class TileLoadQueue implements AutoCloseable {
             if (victim == null && !visible.contains(path)) return;
             if (victim == null) victim = oldest;
             bytes -= size(images.remove(victim));
+            evictions++;
         }
         images.put(path, image);
         bytes += incoming;

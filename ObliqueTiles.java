@@ -51,6 +51,8 @@ final class ObliqueTiles {
             return factor;
         }
 
+        TileLoadQueue.Metrics metrics() { return queue.metrics(); }
+
         void idle() {
             queue.submit(java.util.Set.of(), java.util.Set.of(), java.util.Set.of());
         }
