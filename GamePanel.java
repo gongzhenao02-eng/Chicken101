@@ -354,7 +354,9 @@ public class GamePanel extends JPanel {
         // Build the small shared map rasters with the scene. F8 can then switch the
         // minimap and full map together without rasterizing the entire campus on a keypress.
         for (CampusDepthMode mode : CampusDepthMode.values()) {
-            mapForeground.put(mode,createMapImage(true,mode));
+            if (mode == mode.mapProjection()) {
+                mapForeground.put(mode, createMapImage(true, mode));
+            }
         }
         placeInfoPanel.setLocationIllustration(this::locationIllustration);
 
@@ -1639,8 +1641,9 @@ public class GamePanel extends JPanel {
         world.drawTerrain(g, view, sceneTime, focus, scale);
         world.drawResidenceCourtyardColors(g, view);
         world.drawTreeShadows(g, view, sceneTime);
-        world.drawBuildings(g, view, focus, scale, false, companion.journal.depthMode, night);
-        world.drawFacilities(g, view, sceneTime, scale, companion.journal.depthMode);
+        CampusDepthMode projection = companion.journal.depthMode.mapProjection();
+        world.drawBuildings(g, view, focus, scale, false, projection, night);
+        world.drawFacilities(g, view, sceneTime, scale, projection);
         for (CampusDoors.Door door : world.doors) {
             if (view.intersects(door.x() - 6, door.y() - 6, 12, 12)) door.draw(g, false, automaticDoors.openness(door));
         }
@@ -1842,7 +1845,8 @@ public class GamePanel extends JPanel {
     }
 
     private boolean pedestrianView(){
-        return companion.journal.depthMode==CampusDepthMode.OBLIQUE && !(companionDeveloper() && (companionDebug||calibration.active()));
+        return companion.journal.depthMode == CampusDepthMode.PEDESTRIAN
+                && !(companionDeveloper() && (companionDebug || calibration.active()));
     }
     private Point2D outdoorAnchor(double x,double y,double z){
         return pedestrianView() && streetScene!=null ? streetScene.anchor(x,y,z) : outdoorCamera().pixel(x,y);
@@ -1944,7 +1948,7 @@ public class GamePanel extends JPanel {
     }
 
     private BufferedImage mapForeground() {
-        return mapForeground.get(companion.journal.depthMode);
+        return mapForeground.get(companion.journal.depthMode.mapProjection());
     }
 
     private BufferedImage createMapImage(boolean foreground, CampusDepthMode mode) {

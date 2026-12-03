@@ -1,51 +1,66 @@
-import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
-import java.lang.reflect.*;
+import java.nio.file.Files;
+import javax.swing.SwingUtilities;
 
-/** Headless checks for the packaged pedestrian renderer and camera-relative movement. */
+/** Verify the default composition and the in-game F8 switch from the packaged game. */
 public final class StreetPerspectiveTest {
-    private static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
-    public static void main(String[] args)throws Exception{
-        Class<?> mesh=Class.forName("StreetMesh");
-        Field cellsField=mesh.getDeclaredField("CELLS");cellsField.setAccessible(true);
-        java.util.List<?> cells=(java.util.List<?>)cellsField.get(null);
-        check(cells.size()>250,"street mesh cells were not packaged");
-        long triangles=0;
-        Field colors=mesh.getDeclaredField("colors");colors.setAccessible(true);
-        for(Object cell:cells)triangles+=((int[])colors.get(cell)).length;
-        check(triangles>650_000,"street mesh lost building geometry: "+triangles);
-
-        Class<?> worldType=Class.forName("CampusWorld");
-        Object world=worldType.getDeclaredConstructor().newInstance();
-        Class<?> playerType=Class.forName("Player");
-        Object player=playerType.getDeclaredConstructor().newInstance();
-        playerType.getField("x").setDouble(player,660d);playerType.getField("y").setDouble(player,1035d);
-        Class<?> sceneType=Class.forName("StreetScene");
-        Constructor<?> constructor=sceneType.getDeclaredConstructor(worldType);constructor.setAccessible(true);
-        Object scene=constructor.newInstance(world);
-        Method draw=sceneType.getDeclaredMethod("draw",Graphics2D.class,int.class,int.class,double.class,double.class,
-                double.class,playerType,boolean.class,Class.forName("AutomaticDoors"),Class.forName("NavigationService$Leg"));
-        draw.setAccessible(true);
-        BufferedImage frame=new BufferedImage(960,600,BufferedImage.TYPE_INT_RGB);
-        Graphics2D g=frame.createGraphics();
-        Class<?> doorsType=Class.forName("AutomaticDoors");
-        Constructor<?> doorsConstructor=doorsType.getDeclaredConstructor(java.util.List.class);doorsConstructor.setAccessible(true);
-        Object doors=doorsConstructor.newInstance(java.util.List.of());
-        draw.invoke(scene,g,960,600,480d,1d,0d,player,false,doors,null);g.dispose();
-        check(luma(frame.getRGB(480,45))>luma(frame.getRGB(480,560)),"eye-level sky and ground were not separated");
-        check(unique(frame)>120,"pedestrian frame is unexpectedly blank");
-
-        Class<?> cameraType=Class.forName("StreetCamera");
-        Field eye=cameraType.getDeclaredField("EYE");eye.setAccessible(true);
-        Field scale=Class.forName("ModelCoordinateMapper").getDeclaredField("SCALE");scale.setAccessible(true);
-        check(Math.abs(eye.getDouble(null)-1.65*scale.getDouble(null))<.01,
-                "camera is not at the 1.65m pedestrian eye height");
-        System.out.println("Street perspective OK: "+cells.size()+" cells, "+triangles+" triangles");
+    public static void main(String[] args) throws Exception {
+        System.setProperty("user.home", Files.createTempDirectory("dku-camera-test").toString());
+        SwingUtilities.invokeAndWait(() -> {
+            GamePanel game = new GamePanel(DeveloperAccess.Role.VISITOR, false);
+            try {
+                game.setSize(1200, 760);
+                var renderer = GamePanel.class.getDeclaredField("streetScene");
+                renderer.setAccessible(true);
+                var actions = GamePanel.class.getDeclaredMethod("handleActions");
+                actions.setAccessible(true);
+                var first = paint(game);
+                check(renderer.get(game) == null, "New game should render the oblique campus");
+                for (int i = 0; i < CampusDepthMode.values().length; i++) {
+                    game.getActionMap().get(KeyEvent.VK_F8 + "_pressed").actionPerformed(null);
+                    actions.invoke(game);
+                    game.getActionMap().get(KeyEvent.VK_F8 + "_released").actionPerformed(null);
+                    var frame = paint(game);
+                    if (i == 0) {
+                        check(renderer.get(game) != null, "F8 should open the street camera");
+                        check(differentSamples(first, frame) > 150, "Street and campus views should differ");
+                    } else if (i == CampusDepthMode.values().length - 1) {
+                        check(differentSamples(first, frame) == 0, "F8 cycle should restore the campus framing");
+                    }
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            } finally {
+                game.stop();
+            }
+        });
+        int faces = StreetMesh.CELLS.stream().mapToInt(cell -> cell.colors.length).sum();
+        check(StreetMesh.CELLS.size() > 250 && faces > 650_000, "Offline building mesh is incomplete");
+        check(Math.abs(StreetCamera.EYE / ModelCoordinateMapper.SCALE - 1.65) < .001, "Pedestrian eye height");
+        System.out.println("PASS: fresh campus view, F8 round trip, distinct street view and bundled mesh");
     }
-    private static int luma(int c){return ((c>>16)&255)*3+((c>>8)&255)*6+(c&255);}
-    private static int unique(BufferedImage image){
-        java.util.HashSet<Integer> set=new java.util.HashSet<>();
-        for(int y=0;y<image.getHeight();y+=3)for(int x=0;x<image.getWidth();x+=3)set.add(image.getRGB(x,y));
-        return set.size();
+
+    private static BufferedImage paint(GamePanel game) {
+        var image = new BufferedImage(game.getWidth(), game.getHeight(), BufferedImage.TYPE_INT_RGB);
+        var graphics = image.createGraphics();
+        game.printAll(graphics);
+        graphics.dispose();
+        return image;
+    }
+
+    private static int differentSamples(BufferedImage a, BufferedImage b) {
+        // Sample the campus away from the help strip, map and transient mode notification.
+        int count = 0;
+        for (int y = 220; y < 610; y += 20) {
+            for (int x = 100; x < 900; x += 20) {
+                if (a.getRGB(x, y) != b.getRGB(x, y)) count++;
+            }
+        }
+        return count;
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
     }
 }

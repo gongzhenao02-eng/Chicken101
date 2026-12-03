@@ -111,7 +111,7 @@ public class Build {
             Files.copy(root.resolve(surveyData),dist.resolve(surveyData),StandardCopyOption.REPLACE_EXISTING);
             Files.createDirectories(dist.resolve("docs"));
             for (String file : List.of("campus-companion-plan.md","campus-companion-content.md","campus-companion-test-report.md",
-                    "campus-survey.md", "campus-survey.jpg")) {
+                    "campus-survey.md", "campus-survey.jpg", "pedestrian-view.md", "campus-oblique-views.jpg")) {
                 Path doc = root.resolve("docs").resolve(file);
                 if (Files.isRegularFile(doc)) Files.copy(doc,dist.resolve("docs").resolve(file),StandardCopyOption.REPLACE_EXISTING);
             }
