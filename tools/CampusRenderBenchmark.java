@@ -22,6 +22,7 @@ public final class CampusRenderBenchmark {
                                 BufferedImage image, int scale) throws Exception {
         var times = new long[frames];
         var cameraZoom = field("zoom");
+        var targetZoom = field("targetZoom");
         for (int i = 0; i < frames; i++) {
             int step = i;
             SwingUtilities.invokeAndWait(() -> {
@@ -30,6 +31,7 @@ public final class CampusRenderBenchmark {
                 try {
                     double magnification = zoom ? 1 + .8 * Math.abs(1 - 2 * (step % 30) / 29.) : 1.3;
                     cameraZoom.setDouble(game, magnification);
+                    targetZoom.setDouble(game, zoom ? 1.3 : magnification);
                 } catch (IllegalAccessException ex) {
                     throw new IllegalStateException(ex);
                 }

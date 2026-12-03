@@ -130,9 +130,13 @@ final class CampusTerrain {
     }
 
     static void draw(Graphics2D g, Shape campus, boolean sunset) {
+        draw(g, campus, sunset, null);
+    }
+
+    static void draw(Graphics2D g, Shape campus, boolean sunset, Rectangle2D view) {
         var ground=(Graphics2D)g.create();
         // The registered image has a fixed world rectangle. Java2D clips it to the visible region.
-        ground.clip(campus);
+        if (view == null || !campus.contains(view)) ground.clip(campus);
         ground.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         drawImage(ground,sunset ? SunlitGround.IMAGE : GROUND);
         ground.dispose();

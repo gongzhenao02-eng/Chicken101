@@ -2710,6 +2710,8 @@ public class CampusWorld {
 
     List<CampusRail> streetRails() { return java.util.Collections.unmodifiableList(perimeterRails); }
 
+    boolean waterInView(Rectangle2D view) { return water.intersects(view); }
+
     void streetGround(Graphics2D g) {
         var all=new Rectangle2D.Double(0,0,WIDTH,HEIGHT);
         g.setColor(new Color(219,227,194));g.fill(all);
@@ -2725,12 +2727,22 @@ public class CampusWorld {
     }
 
     void drawTerrain(Graphics2D g, Rectangle2D view, double time, Point2D viewer, double scale, boolean sunset) {
+        drawTerrain(g,view,time,viewer,scale,sunset,view);
+    }
+
+    void drawTerrain(Graphics2D g, Rectangle2D view, double time, Point2D viewer, double scale, boolean sunset,
+                     Rectangle2D repaintArea) {
+        drawTerrain(g, view, view, time, viewer, scale, sunset);
+    }
+
+    void drawTerrain(Graphics2D g, Rectangle2D view, Rectangle2D repaintArea,
+                     double time, Point2D viewer, double scale, boolean sunset) {
         g.setColor(new Color(219, 227, 194));
-        g.fill(view);
+        g.fill(repaintArea);
 
         CampusPerimeter.drawStreets(g);
 
-        CampusTerrain.draw(g, campus, sunset);
+        CampusTerrain.draw(g, campus, sunset, repaintArea);
         CampusTerrain.drawLawns(g, lawns, view, scale);
         CampusPlanting.beds(g, view);
         CampusPerimeter.drawApproaches(g);

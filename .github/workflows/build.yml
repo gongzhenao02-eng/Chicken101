@@ -62,6 +62,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             java -cp 'DKU-Online.jar;tests' StartupSmokeTest
             java -cp 'DKU-Online.jar;tests' TileLoadQueueTest
+            java -cp 'DKU-Online.jar;tests' CampusGroundCacheTest
             java -cp 'DKU-Online.jar;tests' AnnouncementTest
             java -cp 'DKU-Online.jar;tests' DeveloperModeTest
             java -cp 'DKU-Online.jar;tests' BuildingInteractionTest
@@ -87,6 +88,7 @@ jobs:
           else
             java -cp 'DKU-Online.jar:tests' StartupSmokeTest
             java -cp 'DKU-Online.jar:tests' TileLoadQueueTest
+            java -cp 'DKU-Online.jar:tests' CampusGroundCacheTest
             java -cp 'DKU-Online.jar:tests' AnnouncementTest
             java -cp 'DKU-Online.jar:tests' DeveloperModeTest
             java -cp 'DKU-Online.jar:tests' BuildingInteractionTest
@@ -181,3 +183,46 @@ jobs:
             fi
             gh release create "$tag" "${release_flags[@]}" --target "$GITHUB_SHA" --title "$title" --notes "Offline HD Swing desktop package, tested before publishing. Requires Java 17 or newer. Shift+N toggles neutral daylight. N toggles night." "$package.zip"
           fi
+
+  window-performance:
+    needs: desktop-release
+    if: github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Desktop release: reuse native campus pixels')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-desktop
+      - name: Compare the published baseline and tested build in virtual desktop windows
+        shell: bash
+        run: |
+          mkdir -p bench/{base,new,classes,results}
+          curl -fsSL --retry 2 https://github.com/gongzhenao02-eng/Chicken101/releases/download/desktop-7f3812ea713b/DKU-Online-Campus-Survey.zip -o bench/base.zip
+          unzip -jo bench/base.zip '*/DKU-Online.jar' -d bench/base
+          unzip -jo DKU-Online-Campus-Survey.zip '*/DKU-Online.jar' -d bench/new
+          javac -encoding UTF-8 -cp bench/base/DKU-Online.jar -d bench/classes tools/{CampusPlayBenchmark,RetinaRenderBenchmark}.java
+          failed=0
+          for scale in 1 2; do
+            for trial in 1 2 3; do
+              for variant in base new; do
+                name="$variant-$scale-$trial"
+                fullscreen=false
+                if [ "$scale" = 2 ]; then fullscreen=true; fi
+                xvfb-run -a -s '-screen 0 2560x1600x24' java -Xmx750m \
+                  "-Dsun.java2d.uiScale=$scale" "-Ddku.benchmark.fullscreen=$fullscreen" \
+                  -cp "bench/$variant/DKU-Online.jar:bench/classes" \
+                  CampusPlayBenchmark "bench/results/$name" "$scale" > "bench/results/$name.log" 2>&1 || failed=1
+              done
+            done
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campus-window-timings
+          path: bench/results

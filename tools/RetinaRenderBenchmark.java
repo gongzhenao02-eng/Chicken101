@@ -39,12 +39,16 @@ public final class RetinaRenderBenchmark {
                                 double x, double y, boolean sweep) throws Exception {
         long[] times = new long[frames];
         var zoom = field("zoom");
+        var target = field("targetZoom");
         for (int i = 0; i < frames; i++) {
             int step = i;
             SwingUtilities.invokeAndWait(() -> {
                 player.x = x + step * .22;
                 player.y = y;
-                try { zoom.setDouble(panel, sweep ? 1 + .8 * Math.abs(1 - 2 * (step % 30) / 29.) : 1.3); }
+                try {
+                    zoom.setDouble(panel, sweep ? 1 + .8 * Math.abs(1 - 2 * (step % 30) / 29.) : 1.3);
+                    target.setDouble(panel, 1.3);
+                }
                 catch (IllegalAccessException ex) { throw new IllegalStateException(ex); }
                 panel.elapsed = 0;
                 panel.paintImmediately(0, 0, panel.getWidth(), panel.getHeight());

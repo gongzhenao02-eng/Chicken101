@@ -19,6 +19,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
@@ -72,6 +73,12 @@ public class GamePanel extends JPanel {
     );
 
     private final CampusWorld world;
+    private final CampusGroundCache groundCache;
+    private BufferedImage miniMapBase;
+    private record MiniMapKey(CampusDepthMode mode, String courtyards, double sx, double sy) {}
+    private MiniMapKey miniMapKey;
+    private CampusFrameEvent frameTrace;
+    private long lastProfilePaint, profileTick;
     private final CampusContent content;
     private final DeveloperAccess.Role role;
     private final JButton developerButton = new JButton("开发者工作台 · Editor");
@@ -175,6 +182,7 @@ public class GamePanel extends JPanel {
         CampusTheme.plant(this, BotanicalArt.Plant.GARDEN);
         content = CampusContent.load();
         world = new CampusWorld();
+        groundCache = new CampusGroundCache(world);
         outsideDoors = world.doors.stream().map(AutomaticDoors.Doorway::outside).toList();
         automaticDoors = new AutomaticDoors(outsideDoors);
         world.applyContent(content);
@@ -718,6 +726,7 @@ public class GamePanel extends JPanel {
         toastTime = Math.max(0, toastTime - dt);
 
         zoom += (targetZoom - zoom) * Math.min(1, dt * 10);
+        if (Math.abs(targetZoom - zoom) < .00001) zoom = targetZoom;
 
         boolean movementPaused = editorOpen || communityOpen || companion.hasView() || announcementPanel.isVisible()
                 || resourcesPanel.isVisible() || creditsPanel.isVisible() || mapOpen || chatOpen
@@ -751,6 +760,7 @@ public class GamePanel extends JPanel {
 
         input.endFrame();
         repaint();
+        if (CampusFrameEvent.ENABLED) profileTick=System.nanoTime()-now;
     }
 
     private void handleActions() {
@@ -1546,6 +1556,25 @@ public class GamePanel extends JPanel {
 
     @Override
     protected void paintComponent(Graphics graphics) {
+        if (!CampusFrameEvent.ENABLED) {
+            paintScene(graphics);
+            return;
+        }
+        long start=System.nanoTime();
+        var event=new CampusFrameEvent();
+        event.tick=profileTick;
+        event.indoor=interior!=null;
+        event.begin();
+        frameTrace=event;
+        try { paintScene(graphics); }
+        finally {
+            frameTrace=null;
+            event.after(start,lastProfilePaint,campusTiles.metrics());
+            lastProfilePaint=start;
+        }
+    }
+
+    private void paintScene(Graphics graphics) {
         super.paintComponent(graphics);
 
         Graphics2D g = (Graphics2D) graphics.create();
@@ -1580,7 +1609,11 @@ public class GamePanel extends JPanel {
             drawFullMap(g);
         } else {
             drawWorld(g, interactive);
-            if (!photoMode) drawHud(g);
+            if (!photoMode) {
+                long start=frameTrace==null?0:System.nanoTime();
+                drawHud(g);
+                if(frameTrace!=null) frameTrace.hud=System.nanoTime()-start;
+            }
         }
 
         if (catInteraction != null) {
@@ -1650,13 +1683,24 @@ public class GamePanel extends JPanel {
         Point2D focus = new Point2D.Double(player.x, player.y);
         CampusDepthMode projection = companion.journal.depthMode.mapProjection();
         boolean sunset = projection == CampusDepthMode.OBLIQUE && !night && !neutralLight;
-        world.drawTerrain(g, view, sceneTime, focus, scale, sunset);
+        long mark=frameTrace==null?0:System.nanoTime();
+        if(frameTrace!=null) frameTrace.sunset=sunset;
+        if (interactive && zoom == targetZoom && projection == CampusDepthMode.OBLIQUE
+                && !world.waterInView(view) && new Rectangle2D.Double(1, 1, CampusWorld.WIDTH - 2,
+                CampusWorld.HEIGHT - 2).contains(view)) {
+            groundCache.draw(screen, camera, view, getWidth(), getHeight(), sceneTime, sunset);
+        } else {
+            world.drawTerrain(g, view, sceneTime, focus, scale, sunset);
+        }
         world.drawResidenceCourtyardColors(g, view);
+        if(frameTrace!=null) { frameTrace.terrain=System.nanoTime()-mark; mark=System.nanoTime(); }
         if (sunset) {
             CampusSunset.castBuildings(g, view);
+            if(frameTrace!=null) { frameTrace.staticShadows=System.nanoTime()-mark; mark=System.nanoTime(); }
             world.drawWalkShadows(g, view, player);
         }
         world.drawTreeShadows(g, view, sceneTime, sunset);
+        if(frameTrace!=null) { frameTrace.dynamicShadows=System.nanoTime()-mark; mark=System.nanoTime(); }
         if (interactive && projection == CampusDepthMode.OBLIQUE && !night) {
             try (var tileFrame = campusTiles.begin(view)) {
                 world.drawBuildings(g, view, focus, scale, false, projection, night, sunset);
@@ -1665,7 +1709,9 @@ public class GamePanel extends JPanel {
             if (interactive) campusTiles.idle();
             world.drawBuildings(g, view, focus, scale, false, projection, night, sunset);
         }
+        if(frameTrace!=null) { frameTrace.buildings=System.nanoTime()-mark; mark=System.nanoTime(); }
         world.drawFacilities(g, view, sceneTime, scale, projection, sunset);
+        if(frameTrace!=null) frameTrace.facilities=System.nanoTime()-mark;
         for (CampusDoors.Door door : world.doors) {
             if (!view.intersects(door.x()-16,door.y()-9,32,16)) continue;
             if (projection == CampusDepthMode.OBLIQUE && door.side()==CampusDoors.Side.SOUTH) {
@@ -1686,7 +1732,9 @@ public class GamePanel extends JPanel {
             }
         }
         orbitPortal.draw(g, view, sceneTime, night);
+        if(frameTrace!=null) mark=System.nanoTime();
         world.drawCharacters(g, view, player, sceneTime);
+        if(frameTrace!=null) frameTrace.actors=System.nanoTime()-mark;
         if (night) world.drawNight(g, view, sceneTime);
         if (companionDeveloper()) calibration.draw(g,world,view);
         if (routedRendering && !Player.NAME.equals(player.name())) player.drawName(g);
@@ -1750,7 +1798,9 @@ public class GamePanel extends JPanel {
         g.drawString(String.format(Locale.ROOT, "地点 %d / %d  ·  探索 %.1f%%",
                 world.discoveredCount(), world.places.size(), exploredPercent), 36, 85);
 
+        long mapStart=frameTrace==null?0:System.nanoTime();
         drawMiniMap(g);
+        if(frameTrace!=null) frameTrace.miniMap=System.nanoTime()-mapStart;
 
         if (!announcementPanel.isVisible() && !resourcesPanel.isVisible()
                 && !creditsPanel.isVisible() && !mapOpen && !chatOpen && dialog == null && catInteraction == null) {
@@ -2052,9 +2102,6 @@ public class GamePanel extends JPanel {
         g.clipRect(x, y, width, height);
         CampusProjection projection = CampusProjection.map(x, y, width, height);
         double sx = projection.scale();
-        projection.apply(g);
-        g.drawImage(mapImage, 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
-
         Rectangle2D all = new Rectangle2D.Double(
                 0,
                 0,
@@ -2062,8 +2109,12 @@ public class GamePanel extends JPanel {
                 CampusWorld.HEIGHT
         );
 
-        world.drawResidenceCourtyardColors(g, all);
-        g.drawImage(mapForeground(), 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
+        if (!full && drawMiniMapBase(g, x, y, width, height, all)) {
+            projection.apply(g);
+        } else {
+            projection.apply(g);
+            drawMapBase(g, all);
+        }
         world.drawFog(g, all, true);
         if (full && companionDeveloper()) calibration.draw(g,world,all);
         if (full) {
@@ -2140,6 +2191,40 @@ public class GamePanel extends JPanel {
         if (full) {
             drawFullMapPlaces(graphics, x, y, width, height);
         }
+    }
+
+    private void drawMapBase(Graphics2D ground, Rectangle2D all) {
+        ground.drawImage(mapImage, 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
+        world.drawResidenceCourtyardColors(ground, all);
+        ground.drawImage(mapForeground(), 0, 0, CampusWorld.WIDTH, CampusWorld.HEIGHT, null);
+    }
+
+    private boolean drawMiniMapBase(Graphics2D graphics, int x, int y, int width, int height, Rectangle2D all) {
+        var device = graphics.getTransform();
+        double sx = device.getScaleX(), sy = device.getScaleY();
+        var origin = device.transform(new Point2D.Double(x, y), null);
+        // Avoid a second resample for fractional monitor pixel positions.
+        if (device.getShearX() != 0 || device.getShearY() != 0 || sx <= 0 || sy <= 0
+                || sx > 4 || sy > 4 || Math.rint(origin.getX()) != origin.getX()
+                || Math.rint(origin.getY()) != origin.getY()) return false;
+        var key = new MiniMapKey(companion.journal.depthMode.mapProjection(),
+                world.residenceCourtyardFlags(), sx, sy);
+        if (!key.equals(miniMapKey)) {
+            var next = new BufferedImage((int) Math.ceil(width * sx), (int) Math.ceil(height * sy),
+                    BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D paint = next.createGraphics();
+            paint.setRenderingHints(graphics.getRenderingHints());
+            paint.scale(sx, sy);
+            CampusProjection.map(0, 0, width, height).apply(paint);
+            drawMapBase(paint, all);
+            paint.dispose();
+            miniMapBase = next;
+            miniMapKey = key;
+        }
+        var placement = AffineTransform.getTranslateInstance(x, y);
+        placement.scale(1 / sx, 1 / sy);
+        graphics.drawImage(miniMapBase, placement, null);
+        return true;
     }
 
     private void drawClubMapPins(Graphics2D graphics, double scale, boolean full) {

@@ -1,6 +1,7 @@
 import java.awt.*;
 import java.awt.geom.*;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -8,7 +9,7 @@ import java.util.function.Consumer;
 
 /** Small, cached ground paintings registered to the actual thresholds. Dimensions are in map units. */
 final class ForecourtArt {
-    private record Patch(Rectangle2D bounds, BufferedImage image) {}
+    private record Patch(Rectangle2D bounds, BufferedImage image, AffineTransform placement) {}
     private final List<Patch> patches = new ArrayList<>();
     private static final int DENSITY = 9;
     private static final Color LIMESTONE = new Color(218,211,188), GRANITE = new Color(193,193,180),
@@ -37,12 +38,33 @@ final class ForecourtArt {
         g.scale(DENSITY,DENSITY);g.translate(-left,-top);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
         paint.accept(g);g.dispose();
-        patches.add(new Patch(new Rectangle2D.Double(x+left,y+top,width,height),image));
+        // Most registered forecourt canvases contain large transparent margins.
+        // Trim only zero-alpha pixels and retain a two-texel bilinear gutter.
+        int pixelWidth=image.getWidth(), pixelHeight=image.getHeight();
+        int[] pixels=((DataBufferInt)image.getRaster().getDataBuffer()).getData();
+        int firstX=pixelWidth, firstY=pixelHeight, lastX=-1, lastY=-1;
+        for (int py=0;py<pixelHeight;py++) {
+            for (int px=0;px<pixelWidth;px++) {
+                if ((pixels[py*pixelWidth+px]>>>24)==0) continue;
+                firstX=Math.min(firstX,px); firstY=Math.min(firstY,py);
+                lastX=Math.max(lastX,px); lastY=Math.max(lastY,py);
+            }
+        }
+        if (lastX<0) return;
+        firstX=Math.max(0,firstX-2); firstY=Math.max(0,firstY-2);
+        lastX=Math.min(pixelWidth-1,lastX+2); lastY=Math.min(pixelHeight-1,lastY+2);
+        int croppedWidth=lastX-firstX+1,croppedHeight=lastY-firstY+1;
+        var crop=new BufferedImage(croppedWidth,croppedHeight,BufferedImage.TYPE_INT_ARGB_PRE);
+        crop.getRaster().setRect(image.getRaster().createChild(firstX,firstY,croppedWidth,croppedHeight,0,0,null));
+        double px=x+left+firstX/(double)DENSITY,py=y+top+firstY/(double)DENSITY;
+        var tx=AffineTransform.getTranslateInstance(px,py);
+        tx.scale(1.0/DENSITY,1.0/DENSITY);
+        patches.add(new Patch(new Rectangle2D.Double(px,py,croppedWidth/(double)DENSITY,
+                croppedHeight/(double)DENSITY),crop,tx));
     }
     void draw(Graphics2D g,Rectangle2D view){
         for(var patch:patches)if(view.intersects(patch.bounds)){
-            var tx=AffineTransform.getTranslateInstance(patch.bounds.getX(),patch.bounds.getY());
-            tx.scale(1.0/DENSITY,1.0/DENSITY);g.drawImage(patch.image,tx,null);
+            g.drawImage(patch.image,patch.placement,null);
         }
     }
     private static Shape polygon(double... xy){return CampusInk.path(xy);}
