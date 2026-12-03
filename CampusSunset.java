@@ -18,7 +18,7 @@ final class CampusSunset {
     private static final Color UMBRA = new Color(48, 65, 79, 44);
     private static final Color PENUMBRA = new Color(56, 76, 88, 16);
     private static final BasicStroke EDGE = new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-    private record Shadow(Shape core, Shape edge) {}
+    private record Shadow(Shape core, Shape edge, Rectangle2D bounds) {}
 
     private static class StaticShadows {
         static final List<Shadow> CAST = build();
@@ -30,7 +30,8 @@ final class CampusSunset {
                 // to its ground projection. Use the plan's maximum height as the cast proxy.
                 double h = building.height() * ModelCoordinateMapper.SCALE;
                 var shadow = sweep(building.outline(), h * EAST_PER_HEIGHT, -h * NORTH_PER_HEIGHT);
-                shadows.add(new Shadow(shadow, EDGE.createStrokedShape(shadow)));
+                var edge = EDGE.createStrokedShape(shadow);
+                shadows.add(new Shadow(shadow, edge, edge.getBounds2D()));
             }
             return List.copyOf(shadows);
         }
@@ -74,7 +75,7 @@ final class CampusSunset {
 
     static void castBuildings(Graphics2D ground, Rectangle2D view) {
         for (var shadow : StaticShadows.CAST) {
-            if (!shadow.edge.getBounds2D().intersects(view)) continue;
+            if (!shadow.bounds.intersects(view)) continue;
             ground.setColor(PENUMBRA);
             ground.fill(shadow.edge);
             ground.setColor(UMBRA);

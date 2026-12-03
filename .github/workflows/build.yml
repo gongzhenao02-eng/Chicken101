@@ -61,6 +61,7 @@ jobs:
           cd "$RUNNER_TEMP/dku-isolated"
           if [ "$RUNNER_OS" = Windows ]; then
             java -cp 'DKU-Online.jar;tests' StartupSmokeTest
+            java -cp 'DKU-Online.jar;tests' TileLoadQueueTest
             java -cp 'DKU-Online.jar;tests' AnnouncementTest
             java -cp 'DKU-Online.jar;tests' DeveloperModeTest
             java -cp 'DKU-Online.jar;tests' BuildingInteractionTest
@@ -85,6 +86,7 @@ jobs:
             java -Xmx500m -cp 'DKU-Online.jar;tests' StreetPerspectiveTest
           else
             java -cp 'DKU-Online.jar:tests' StartupSmokeTest
+            java -cp 'DKU-Online.jar:tests' TileLoadQueueTest
             java -cp 'DKU-Online.jar:tests' AnnouncementTest
             java -cp 'DKU-Online.jar:tests' DeveloperModeTest
             java -cp 'DKU-Online.jar:tests' BuildingInteractionTest

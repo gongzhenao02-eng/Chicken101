@@ -113,7 +113,7 @@ final class ObliqueBuildings {
     }
 
     private void paint(Graphics2D graphics, Rectangle2D view, boolean night, boolean map, boolean sunset) {
-        if (tiles != null && !map && !night) tiles.draw(graphics, bounds, view, sunset);
+        if (tiles != null && !map && !night) tiles.draw(graphics, bounds, view, sunset, day, placement);
         else graphics.drawImage(night ? evening : day, placement, null);
     }
 }
