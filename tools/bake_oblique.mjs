@@ -118,6 +118,11 @@ function raster(tile,tri,material,name) {
     }
 }
 const output=file('data/campus-model/oblique');
+if(process.argv.includes('--street')) {
+    const {bakeStreet}=await import('./bake_street.mjs');
+    await bakeStreet(model,accessor,point,pigment,file('data/campus-model/street'));
+    process.exit(0);
+}
 fs.mkdirSync(output,{recursive:true});
 const manifest=[];
 for (const [group,nodes] of groups) {

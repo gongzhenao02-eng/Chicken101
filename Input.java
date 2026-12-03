@@ -27,6 +27,8 @@ public class Input {
                 KeyEvent.VK_B,
                 KeyEvent.VK_H,
                 KeyEvent.VK_G,
+                KeyEvent.VK_Z,
+                KeyEvent.VK_X,
                 KeyEvent.VK_F2,
                 KeyEvent.VK_F3,
                 KeyEvent.VK_F4,

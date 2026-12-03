@@ -60,6 +60,10 @@ public class Player {
     }
 
     void update(double dt, Input input, Collision collision) {
+        update(dt,input,collision,0);
+    }
+
+    void update(double dt, Input input, Collision collision,double yaw) {
         if (!Double.isFinite(dt) || dt <= 0) { moving = false; return; }
         idleAnimation += dt * 2.0;
         double dx = 0;
@@ -80,6 +84,9 @@ public class Player {
         double length = Math.hypot(dx, dy);
         dx /= length;
         dy /= length;
+        double localX=dx;
+        dx=dx*Math.cos(yaw)-dy*Math.sin(yaw);
+        dy=localX*Math.sin(yaw)+dy*Math.cos(yaw);
 
         facingX = dx;
         facingY = dy;
@@ -133,10 +140,15 @@ public class Player {
     }
 
     public void draw(Graphics2D graphics) {
+        drawFrom(graphics,0);
+    }
+
+    void drawFrom(Graphics2D graphics,double yaw) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.translate(x, y);
         g.scale(CampusWorld.CHARACTER_SCALE, CampusWorld.CHARACTER_SCALE);
-        CharacterArt.draw(g, CharacterDesign.AGNES, facingX, facingY,
+        CharacterArt.draw(g, CharacterDesign.AGNES, facingX*Math.cos(yaw)+facingY*Math.sin(yaw),
+                -facingX*Math.sin(yaw)+facingY*Math.cos(yaw),
                 moving ? animation : idleAnimation, moving, running, false);
         g.dispose();
     }

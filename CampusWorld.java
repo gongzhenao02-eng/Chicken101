@@ -2688,6 +2688,18 @@ public class CampusWorld {
         drawTerrain(g, view, time, null, 1.0);
     }
 
+    List<CampusRail> streetRails() { return java.util.Collections.unmodifiableList(perimeterRails); }
+
+    void streetGround(Graphics2D g) {
+        var all=new Rectangle2D.Double(0,0,WIDTH,HEIGHT);
+        g.setColor(new Color(219,227,194));g.fill(all);
+        CampusPerimeter.drawStreets(g);
+        CampusTerrain.draw(g,campus);CampusTerrain.drawLawns(g,lawns,all,1);
+        CampusPlanting.beds(g,all);CampusPerimeter.drawApproaches(g);
+        drawWater(g,all,0);drawBridges(g,all);gardens.paving(g,all);
+        drawTreeShadows(g,all,0);
+    }
+
     void drawTerrain(Graphics2D g, Rectangle2D view, double time, Point2D viewer, double scale) {
         g.setColor(new Color(219, 227, 194));
         g.fill(view);

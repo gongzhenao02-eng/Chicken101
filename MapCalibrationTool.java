@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 final class MapCalibrationTool {
     enum Layer { OFF, PLANS, INTERACTIONS, TERRAIN }
     private Layer layer = Layer.OFF;
+    boolean active(){return layer!=Layer.OFF;}
 
     String next() {
         layer = Layer.values()[(layer.ordinal()+1)%Layer.values().length];

@@ -63,6 +63,7 @@ jobs:
             java -cp 'DKU-Online.jar;tests' ModelRegistrationTest
             java -cp 'DKU-Online.jar;tests' VegetationRenderTest
             java -cp 'DKU-Online.jar;tests' GardenArtTest
+            java -Xmx500m -cp 'DKU-Online.jar;tests' StreetPerspectiveTest
           else
             java -cp 'DKU-Online.jar:tests' StartupSmokeTest
             java -cp 'DKU-Online.jar:tests' AnnouncementTest
@@ -86,6 +87,7 @@ jobs:
             java -cp 'DKU-Online.jar:tests' ModelRegistrationTest
             java -cp 'DKU-Online.jar:tests' VegetationRenderTest
             java -cp 'DKU-Online.jar:tests' GardenArtTest
+            java -Xmx500m -cp 'DKU-Online.jar:tests' StreetPerspectiveTest
           fi
       - name: Test actual game window on Linux
         if: runner.os == 'Linux'

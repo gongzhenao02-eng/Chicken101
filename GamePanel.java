@@ -41,6 +41,8 @@ import java.util.Set;
 
 public class GamePanel extends JPanel {
     private final OrbitPortal orbitPortal = new OrbitPortal();
+    private StreetScene streetScene;
+    private double streetYaw;
 
     private static final int MAP_RASTER_WIDTH = 1000;
     private static final double CAT_INTERACTION_DISTANCE = 16;
@@ -613,6 +615,7 @@ public class GamePanel extends JPanel {
         debug = false;
         help = true;
         zoom = 1.0;
+        streetYaw = 0;
         targetZoom = 1.0;
         time = 0;
         saveClock = 0;
@@ -1321,7 +1324,10 @@ public class GamePanel extends JPanel {
         Player avatar = outside ? player : interior.player;
         Player.Collision collision = outside ? world::blocked : interior::blocked;
         double fromX = avatar.x, fromY = avatar.y;
-        avatar.update(dt, input, collision);
+        if(outside && pedestrianView()) {
+            streetYaw+=dt*1.75*((input.down(KeyEvent.VK_X)?1:0)-(input.down(KeyEvent.VK_Z)?1:0));
+            avatar.update(dt,input,collision,streetYaw);
+        } else avatar.update(dt,input,collision);
         var crossed = automaticDoors.update(fromX, fromY, avatar.x, avatar.y, dt, collision,
                 companion.journal.reduceMotion);
         if (crossed != null) {
@@ -1606,6 +1612,15 @@ public class GamePanel extends JPanel {
     }
 
     private void drawWorld(Graphics2D screen) {
+        if(pedestrianView()) {
+            if(streetScene==null)streetScene=new StreetScene(world);
+            double left=chatOpen?chatSidebar.getX()+chatSidebar.getWidth():0;
+            double right=photoMode?0:Math.min(getWidth()*.18,MINIMAP_MARGIN+MINIMAP_WIDTH);
+            double center=(left+getWidth()-right)/(2*Math.max(1,getWidth()));
+            streetScene.draw(screen,getWidth(),getHeight(),center,zoom,streetYaw,player,night,automaticDoors,
+                    routedRendering && !photoMode ? companion.leg(CampusTargets.OUTSIDE):null);
+            return;
+        }
         CampusProjection camera = outdoorCamera();
         double scale = camera.scale();
         Rectangle2D view = cameraView(camera);
@@ -1756,7 +1771,8 @@ public class GamePanel extends JPanel {
     private void drawInteractionHints(Graphics2D g) {
         InteractionTarget nearby = nearestInteraction();
         if (nearby == null) return;
-        Point2D anchor = outdoorCamera().pixel(nearby.x(), nearby.y());
+        Point2D anchor = outdoorAnchor(nearby.x(),nearby.y(),3);
+        if(anchor==null)return;
         int anchorX = (int) Math.round(anchor.getX());
         int anchorY = (int) Math.round(anchor.getY());
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
@@ -1779,11 +1795,11 @@ public class GamePanel extends JPanel {
     }
 
     private void drawDoorSigns(Graphics2D g) {
-        CampusProjection camera = outdoorCamera();
         CampusDoors.Door ready = automaticDoors.nearest();
         for (CampusDoors.Door door : world.doors) {
             if (Math.hypot(door.x() - player.x, door.y() - player.y) > 30) continue;
-            Point2D threshold = camera.pixel(door.x(), door.y());
+            Point2D threshold = outdoorAnchor(door.x(),door.y(),4.5);
+            if(threshold==null)continue;
             int x = (int) Math.round(threshold.getX());
             int y = (int) Math.round(threshold.getY());
             if (x < 0 || x >= getWidth() || y < 0 || y >= getHeight()) continue;
@@ -1825,6 +1841,13 @@ public class GamePanel extends JPanel {
         g.drawString(hint, left + 16, y + 24);
     }
 
+    private boolean pedestrianView(){
+        return companion.journal.depthMode==CampusDepthMode.OBLIQUE && !(companionDeveloper() && (companionDebug||calibration.active()));
+    }
+    private Point2D outdoorAnchor(double x,double y,double z){
+        return pedestrianView() && streetScene!=null ? streetScene.anchor(x,y,z) : outdoorCamera().pixel(x,y);
+    }
+
     private static void paperPanel(Graphics2D g, int x, int y, int w, int h) {
         g.setColor(new Color(37, 54, 61, 44));
         g.fillRoundRect(x+2, y+3, w, h, CampusTheme.RADIUS, CampusTheme.RADIUS);
@@ -1838,6 +1861,10 @@ public class GamePanel extends JPanel {
         if (!chatOpen && getWidth() < 1200) {
             primary = "WASD 移动  ·  Q 互动  ·  Tab 地图  ·  R 资源";
             secondary = "Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  H 帮助";
+        }
+        if(!chatOpen && pedestrianView()){
+            primary="WASD 移动  ·  Z / X 左右转身  ·  Q 互动  ·  Tab 地图";
+            secondary="Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  F8 切换视角";
         }
         int y = getHeight() - 67;
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
@@ -2043,7 +2070,13 @@ public class GamePanel extends JPanel {
         g.setStroke(new BasicStroke((float) (1.0 / sx)));
 
         if (interior == null) {
-            g.draw(cameraView(outdoorCamera()));
+            if(pedestrianView()){
+                var direction=new java.awt.geom.Path2D.Double();
+                direction.moveTo(player.x+42*Math.sin(streetYaw-.60),player.y-42*Math.cos(streetYaw-.60));
+                direction.lineTo(player.x,player.y);
+                direction.lineTo(player.x+42*Math.sin(streetYaw+.60),player.y-42*Math.cos(streetYaw+.60));
+                g.draw(direction);
+            }else g.draw(cameraView(outdoorCamera()));
             companion.drawPath(g,CampusTargets.OUTSIDE, (full ? 2.05 : 1.1)/sx, (float)time);
         }
         for (var favorite : companion.journal.favorites.values()) {
