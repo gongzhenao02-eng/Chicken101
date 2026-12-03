@@ -1,0 +1,21 @@
+name: Import pinned campus prototype
+on:
+  push:
+    branches: [sync/fulcrumlica-web-0685a4f]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy verified upstream directory
+        run: |
+          set -eu
+          git fetch --no-tags https://github.com/fulcrumlica-ai/Web-Service-of-my-own.git 0685a4fe32ae6618f6b0fdd32f948df937059662
+          test "$(git rev-parse FETCH_HEAD:dku-online)" = "ed95c45499a550259688793237cb1e7e4cc28125"
+          git read-tree --prefix=dku-online/ FETCH_HEAD:dku-online
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import fulcrumlica-ai campus web prototype at 0685a4f'
+          git push origin HEAD:sync/fulcrumlica-web-0685a4f
