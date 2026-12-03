@@ -186,7 +186,9 @@ jobs:
 
   window-performance:
     needs: desktop-release
-    if: github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Desktop release: reuse native campus pixels')
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      startsWith(github.event.head_commit.message, 'Desktop release: reuse native campus pixels')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
