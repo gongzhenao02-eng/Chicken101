@@ -138,6 +138,22 @@ public final class CampusPlayBenchmark {
                 System.currentTimeMillis(),0,600,360,0,false,MouseWheelEvent.WHEEL_UNIT_SCROLL,1,direction)));
     }
 
+    private void preciseWheel(double direction) throws Exception {
+        edt(() -> game.dispatchEvent(new MouseWheelEvent(game, MouseEvent.MOUSE_WHEEL,
+                System.currentTimeMillis(), 0, 600, 360, 600, 360, 0, false,
+                MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, 0, direction)));
+    }
+
+    private void trackpadGesture(String phase, double direction) throws Exception {
+        edt(game::startSample);
+        for (int event = 0; event < 7; event++) {
+            preciseWheel(direction);
+            Thread.sleep(12);
+        }
+        Thread.sleep(600);
+        edt(() -> game.report(phase));
+    }
+
     private void settleZoom(String phase, int direction) throws Exception {
         var zoom = field("zoom");
         var target = field("targetZoom");
@@ -227,6 +243,8 @@ public final class CampusPlayBenchmark {
             place(sports.x()-28,sports.y()+30);
             Thread.sleep(1500);
             phase("sports-warm",KeyEvent.VK_D,560);
+            trackpadGesture("sports-trackpad-in", -.1);
+            trackpadGesture("sports-trackpad-out", .1);
             edt(game::startSample);
             for (int direction : new int[]{-9,9,-9,9}) {
                 wheel(direction);

@@ -50,6 +50,11 @@ public class GamePanel extends JPanel {
     private static final double INTERACTION_DISTANCE = 20;
     private static final int MINIMAP_WIDTH = 211;
     private static final int MINIMAP_MARGIN = 24;
+    private static final double MIN_ZOOM = 0.60;
+    private static final double MAX_ZOOM = 1.80;
+    private static final double ZOOM_STEP = 1.08;
+    private static final int WHEEL_IDLE_MILLIS = 110;
+    private static final int MAX_WHEEL_STEPS = 4;
 
     /*
      * Update this version when landmark identities or map geometry change.
@@ -112,6 +117,7 @@ public class GamePanel extends JPanel {
     private final JButton leaveCatButton = new JButton("Leave");
 
     private final Timer timer;
+    private final Timer wheelCommitTimer = new Timer(WHEEL_IDLE_MILLIS, event -> commitWheelZoom());
     private final BufferedImage mapImage;
     private final java.util.EnumMap<CampusDepthMode,BufferedImage> mapForeground =
             new java.util.EnumMap<>(CampusDepthMode.class);
@@ -129,6 +135,7 @@ public class GamePanel extends JPanel {
 
     private double zoom = 1.0;
     private double targetZoom = 1.0;
+    private double pendingWheelRotation;
 
     private boolean mapOpen;
     private boolean mapRouteStudy;
@@ -315,20 +322,20 @@ public class GamePanel extends JPanel {
         updateCampusControls();
 
 
+        wheelCommitTimer.setRepeats(false);
         addMouseWheelListener(e -> {
             if (interior != null || announcementPanel.isVisible() || resourcesPanel.isVisible() || creditsPanel.isVisible() || mapOpen || chatOpen || dialog != null || catInteraction != null) {
                 return;
             }
-
-            targetZoom *= Math.pow(
-                    1.12,
-                    -e.getPreciseWheelRotation()
-            );
-
-            targetZoom = Math.max(
-                    0.60,
-                    Math.min(1.80, targetZoom)
-            );
+            double rotation = e.getPreciseWheelRotation();
+            if (!Double.isFinite(rotation) || rotation == 0) return;
+            pendingWheelRotation += rotation;
+            if (Math.abs(rotation) >= 1 && rotation == Math.rint(rotation)) {
+                wheelCommitTimer.stop();
+                commitWheelZoom();
+            } else {
+                wheelCommitTimer.restart();
+            }
         });
 
         MouseAdapter mapMouse = new MouseAdapter() {
@@ -461,6 +468,8 @@ public class GamePanel extends JPanel {
 
     public void stop() {
         timer.stop();
+        wheelCommitTimer.stop();
+        pendingWheelRotation = 0;
         groundCache.pause();
         campusTiles.close();
         chatSidebar.pauseMessages();
@@ -480,6 +489,18 @@ public class GamePanel extends JPanel {
         updateMusicButton();
         showToast(music.isMuted() ? "Music muted" : "Music enabled", 2.5);
         requestFocusInWindow();
+    }
+
+    private void commitWheelZoom() {
+        double rotation = pendingWheelRotation;
+        pendingWheelRotation = 0;
+        if (Math.abs(rotation) < .15) return;
+
+        int steps = Math.min(MAX_WHEEL_STEPS, Math.max(1, (int) Math.round(Math.abs(rotation))));
+        int currentStep = (int) Math.round(Math.log(targetZoom) / Math.log(ZOOM_STEP));
+        int direction = rotation < 0 ? 1 : -1;
+        targetZoom = Math.max(MIN_ZOOM,
+                Math.min(MAX_ZOOM, Math.pow(ZOOM_STEP, currentStep + direction * steps)));
     }
 
     private void updateMusicButton() {
@@ -633,6 +654,8 @@ public class GamePanel extends JPanel {
         zoom = 1.0;
         streetYaw = 0;
         targetZoom = 1.0;
+        pendingWheelRotation = 0;
+        wheelCommitTimer.stop();
         time = 0;
         saveClock = 0;
         statisticsClock = 0;
@@ -726,8 +749,9 @@ public class GamePanel extends JPanel {
 
         toastTime = Math.max(0, toastTime - dt);
 
-        zoom += (targetZoom - zoom) * Math.min(1, dt * 10);
-        if (Math.abs(targetZoom - zoom) < .00001) zoom = targetZoom;
+        double zoomResponse = 1 - Math.exp(-18 * dt);
+        zoom += (targetZoom - zoom) * zoomResponse;
+        if (Math.abs(targetZoom - zoom) < .0015) zoom = targetZoom;
 
         boolean movementPaused = editorOpen || communityOpen || companion.hasView() || announcementPanel.isVisible()
                 || resourcesPanel.isVisible() || creditsPanel.isVisible() || mapOpen || chatOpen
@@ -2823,9 +2847,9 @@ public class GamePanel extends JPanel {
             }
 
             targetZoom = Math.max(
-                    0.60,
+                    MIN_ZOOM,
                     Math.min(
-                            1.80,
+                            MAX_ZOOM,
                             readDouble(properties, "zoom", 1.0)
                     )
             );

@@ -63,6 +63,7 @@ jobs:
             java -cp 'DKU-Online.jar;tests' StartupSmokeTest
             java -cp 'DKU-Online.jar;tests' TileLoadQueueTest
             java -cp 'DKU-Online.jar;tests' CampusGroundCacheTest
+            java -cp 'DKU-Online.jar;tests' WheelZoomTest
             java -cp 'DKU-Online.jar;tests' AnnouncementTest
             java -cp 'DKU-Online.jar;tests' DeveloperModeTest
             java -cp 'DKU-Online.jar;tests' BuildingInteractionTest
@@ -89,6 +90,7 @@ jobs:
             java -cp 'DKU-Online.jar:tests' StartupSmokeTest
             java -cp 'DKU-Online.jar:tests' TileLoadQueueTest
             java -cp 'DKU-Online.jar:tests' CampusGroundCacheTest
+            java -cp 'DKU-Online.jar:tests' WheelZoomTest
             java -cp 'DKU-Online.jar:tests' AnnouncementTest
             java -cp 'DKU-Online.jar:tests' DeveloperModeTest
             java -cp 'DKU-Online.jar:tests' BuildingInteractionTest
