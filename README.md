@@ -6,6 +6,8 @@
 
 小地图下方的「星球讨论区」徽章和南门的星环都可直接打开随包提供的 Space 浏览器页面。切回游戏即可继续原地探索。
 
+图书馆行人视角的入口玻璃与深色竖框参考[校方图书馆指南封面](https://newstatic.dukekunshan.edu.cn/library/2025/01/21145420/Duke-Kunshan-University-Library-Guide-202501.pdf#page=1)和[设计事务所的校园二期实景](https://perkinswill.com/project/duke-kunshan-university-phase-ii-campus/)。阅览区的浅色书架和桌面阅读细节参考[馆内照片](https://newstatic.dukekunshan.edu.cn/library/2026/08/19111542/2026Aug_LibraryBrochure.pdf#page=1)。
+
 新游戏从杜克大道侧的南门步道开始。沿中央通道向北可进入校园，踏入右侧金色椭圆会打开随游戏附带的 Social → Space。图书馆东门、湖心亭石桥、网球场和宿舍门厅均可从步道走到。查看本次的两分钟体验路线、六区同镜头对照与实景资料边界。[校园实景校准](docs/campus-calibration/README.md)
 
 本地版校园场景按两轮实拍绘制。[第二轮同机位画面对比与资料缺口](docs/campus-survey.md)。

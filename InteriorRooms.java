@@ -205,7 +205,7 @@ final class InteriorRooms {
         return List.copyOf(points);
     }
 
-    static void draw(Room room, Graphics2D graphics, Color accent) {
+    static void draw(Room room, Graphics2D graphics, Color accent, boolean library) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.transform(room.position);
         double w = room.width, d = room.depth, middle = w / 2;
@@ -224,7 +224,9 @@ final class InteriorRooms {
             g.setColor(new Color(193, 161, 112));
             g.fill(rect(middle - ENTRY_WIDTH / 2, d - .55, ENTRY_WIDTH, 1.1));
         }
-        if (room.enclosed) drawFixture(g, fixture(room.name), w, d, accent);
+        Fixture style = fixture(room.name);
+        boolean libraryReading = library && style == Fixture.SHELVES;
+        if (room.enclosed) drawFixture(g, style, w, d, accent, libraryReading);
         g.setPaint(new GradientPaint((float) middle, 0, new Color(255, 248, 179, 134),
                 (float) middle, 11, new Color(255, 248, 179, 0)));
         g.fill(CampusInk.path(middle - WINDOW / 2, 0, middle + WINDOW / 2, 0, middle + 8.7, 11, middle - 6.7, 11));
@@ -241,7 +243,6 @@ final class InteriorRooms {
         g.setStroke(new BasicStroke(.22f));
         g.setColor(Color.WHITE);
         for (double dx : new double[]{-2.6, 0, 2.6}) g.draw(new Line2D.Double(middle + dx, -.45, middle + dx, .55));
-        Fixture style = fixture(room.name);
         for (Rectangle2D chair : chairs(w, room.enclosed, style)) {
             g.setColor(new Color(76, 82, 71, 56));
             g.fill(new RoundRectangle2D.Double(chair.getX() + .38, chair.getY() + .52, chair.getWidth(), chair.getHeight(), .7, .7));
@@ -265,7 +266,16 @@ final class InteriorRooms {
             }
             grain.dispose();
             g.setColor(new Color(253, 242, 206));
-            g.fill(rect(desk.getCenterX() - 1.6, desk.getMinY() + 1.3, 2.25, 1.6));
+            double bookX = desk.getCenterX() - 1.6, bookY = desk.getMinY() + 1.3;
+            g.fill(rect(bookX, bookY, 2.25, 1.6));
+            if (libraryReading) {
+                g.setColor(new Color(141, 123, 97));
+                g.fill(rect(bookX + 1.05, bookY, .13, 1.6));
+                g.fill(rect(bookX + .23, bookY + .55, .61, .1));
+                g.fill(rect(bookX + 1.37, bookY + .55, .61, .1));
+                g.fill(rect(bookX + .23, bookY + .91, .61, .1));
+                g.fill(rect(bookX + 1.37, bookY + .91, .61, .1));
+            }
             g.setColor(CampusInk.mix(accent, INK, .3));
             g.fill(new Ellipse2D.Double(desk.getCenterX() + .75, desk.getMaxY() - 2.4, 1.25, 1.25));
         }
@@ -286,7 +296,7 @@ final class InteriorRooms {
         return Fixture.BENCH;
     }
 
-    private static void drawFixture(Graphics2D g, Fixture fixture, double width, double depth, Color accent) {
+    private static void drawFixture(Graphics2D g, Fixture fixture, double width, double depth, Color accent, boolean libraryReading) {
         if (fixture == Fixture.BOARD) {
             g.setColor(new Color(99, 123, 118));
             g.fill(rect(width - 1.05, 5, .75, 11));
@@ -298,7 +308,8 @@ final class InteriorRooms {
         g.setColor(new Color(64, 80, 72, 55));
         g.fill(rect(fixtureBounds.getX()+.53, fixtureBounds.getY()+.6, fixtureBounds.getWidth(), fixtureBounds.getHeight()));
         g.setColor(switch (fixture) {
-            case SHELVES, COUNTER -> WOOD;
+            case SHELVES -> libraryReading ? new Color(241, 238, 224) : WOOD;
+            case COUNTER -> WOOD;
             case LAUNDRY, KITCHEN -> new Color(185, 199, 192);
             default -> CampusInk.mix(accent, INK, .26);
         });

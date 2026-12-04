@@ -157,15 +157,10 @@ public class Player {
     }
 
     public void draw(Graphics2D graphics) {
-        drawFrom(graphics,0);
-    }
-
-    void drawFrom(Graphics2D graphics,double yaw) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.translate(x, y);
         g.scale(CampusWorld.CHARACTER_SCALE, CampusWorld.CHARACTER_SCALE);
-        CharacterArt.draw(g, CharacterDesign.AGNES, facingX*Math.cos(yaw)+facingY*Math.sin(yaw),
-                -facingX*Math.sin(yaw)+facingY*Math.cos(yaw),
+        CharacterArt.draw(g, CharacterDesign.AGNES, facingX, facingY,
                 moving ? animation : idleAnimation, moving, running, false);
         g.dispose();
     }
