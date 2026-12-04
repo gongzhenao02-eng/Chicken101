@@ -2,7 +2,7 @@ name: Build playable game
 
 on:
   push:
-    branches: [main, codex/campus-realism-art-pass, codex/campus-model-v3]
+    branches: [main, codex/campus-realism-art-pass, codex/campus-model-v3, codex/terrain-chunks]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -63,6 +63,7 @@ jobs:
             java -cp 'DKU-Online.jar;tests' StartupSmokeTest
             java -cp 'DKU-Online.jar;tests' TileLoadQueueTest
             java -cp 'DKU-Online.jar;tests' CampusGroundCacheTest
+            java -cp 'DKU-Online.jar;tests' WheelZoomTest
             java -cp 'DKU-Online.jar;tests' AnnouncementTest
             java -cp 'DKU-Online.jar;tests' DeveloperModeTest
             java -cp 'DKU-Online.jar;tests' BuildingInteractionTest
@@ -89,6 +90,7 @@ jobs:
             java -cp 'DKU-Online.jar:tests' StartupSmokeTest
             java -cp 'DKU-Online.jar:tests' TileLoadQueueTest
             java -cp 'DKU-Online.jar:tests' CampusGroundCacheTest
+            java -cp 'DKU-Online.jar:tests' WheelZoomTest
             java -cp 'DKU-Online.jar:tests' AnnouncementTest
             java -cp 'DKU-Online.jar:tests' DeveloperModeTest
             java -cp 'DKU-Online.jar:tests' BuildingInteractionTest

@@ -138,6 +138,52 @@ public final class CampusPlayBenchmark {
                 System.currentTimeMillis(),0,600,360,0,false,MouseWheelEvent.WHEEL_UNIT_SCROLL,1,direction)));
     }
 
+    private void preciseWheel(double direction) throws Exception {
+        edt(() -> game.dispatchEvent(new MouseWheelEvent(game, MouseEvent.MOUSE_WHEEL,
+                System.currentTimeMillis(), 0, 600, 360, 600, 360, 0, false,
+                MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, 0, direction)));
+    }
+
+    private void trackpadGesture(String phase, double direction) throws Exception {
+        edt(game::startSample);
+        for (int event = 0; event < 7; event++) {
+            preciseWheel(direction);
+            Thread.sleep(12);
+        }
+        Thread.sleep(600);
+        edt(() -> game.report(phase));
+    }
+
+    private void settleZoom(String phase, int direction) throws Exception {
+        var zoom = field("zoom");
+        var target = field("targetZoom");
+        double[] before = {0};
+        boolean[] settled = {false};
+        edt(() -> {
+            before[0] = number(target);
+            if (phase != null) game.startSample();
+        });
+        wheel(direction);
+        long deadline = System.nanoTime() + 6_000_000_000L;
+        do {
+            Thread.sleep(20);
+            edt(() -> {
+                double requested = number(target);
+                settled[0] = requested != before[0] && number(zoom) == requested;
+            });
+        } while (!settled[0] && System.nanoTime() < deadline);
+        if (!settled[0]) throw new AssertionError("The wheel zoom did not reach its target");
+        if (phase != null) edt(() -> game.report(phase));
+    }
+
+    private double number(Field field) {
+        try {
+            return field.getDouble(game);
+        } catch (IllegalAccessException error) {
+            throw new AssertionError(error);
+        }
+    }
+
     private void photo(String name) throws Exception {
         if (!capture) return;
         var pixels=new BufferedImage(game.getWidth()*device,game.getHeight()*device,BufferedImage.TYPE_INT_RGB);
@@ -177,8 +223,11 @@ public final class CampusPlayBenchmark {
         });
         game.avatar=(Player)field("player").get(game);
         world=(CampusWorld)field("world").get(game);
-        System.out.printf(Locale.ROOT,"startupMs=%.2f scale=%d headless=%b%n",
-                (System.nanoTime()-start)/1e6,device,GraphicsEnvironment.isHeadless());
+        double outputScale = window == null ? device : game.getGraphicsConfiguration().getDefaultTransform().getScaleX();
+        if (outputScale != device) throw new AssertionError("Expected device scale " + device + ", found " + outputScale);
+        System.out.printf(Locale.ROOT, "startupMs=%.2f scale=%.2f headless=%b logical=%dx%d device=%dx%d%n",
+                (System.nanoTime()-start)/1e6, outputScale, GraphicsEnvironment.isHeadless(),
+                game.getWidth(), game.getHeight(), (int) (game.getWidth()*outputScale), (int) (game.getHeight()*outputScale));
         if (window!=null) {
             robot=new Robot();
             var at=game.getLocationOnScreen();
@@ -192,13 +241,21 @@ public final class CampusPlayBenchmark {
             place(sports.x()-28,sports.y()+30);
             phase("sports-cold",KeyEvent.VK_D,560);
             place(sports.x()-28,sports.y()+30);
+            Thread.sleep(1500);
             phase("sports-warm",KeyEvent.VK_D,560);
+            trackpadGesture("sports-trackpad-in", -.1);
+            trackpadGesture("sports-trackpad-out", .1);
             edt(game::startSample);
             for (int direction : new int[]{-9,9,-9,9}) {
                 wheel(direction);
                 Thread.sleep(320);
             }
             edt(()->game.report("sports-zoom"));
+            Thread.sleep(1800);
+            settleZoom("sports-zoom-settle", -9);
+            phase("sports-post-zoom", KeyEvent.VK_D, 560);
+            // Restore the previous route's zoom before timing the doors and library.
+            settleZoom(null, 9);
             place(sports.outsideX(), sports.outsideY()+1.2);
             crossDoor("sports-door-in",KeyEvent.VK_W,true);
             crossDoor("sports-door-out",KeyEvent.VK_S,false);

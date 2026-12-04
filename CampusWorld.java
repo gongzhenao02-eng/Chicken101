@@ -2727,11 +2727,6 @@ public class CampusWorld {
     }
 
     void drawTerrain(Graphics2D g, Rectangle2D view, double time, Point2D viewer, double scale, boolean sunset) {
-        drawTerrain(g,view,time,viewer,scale,sunset,view);
-    }
-
-    void drawTerrain(Graphics2D g, Rectangle2D view, double time, Point2D viewer, double scale, boolean sunset,
-                     Rectangle2D repaintArea) {
         drawTerrain(g, view, view, time, viewer, scale, sunset);
     }
 
