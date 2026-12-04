@@ -2,7 +2,7 @@ name: Build playable game
 
 on:
   push:
-    branches: [main, codex/campus-realism-art-pass, codex/campus-model-v3]
+    branches: [main, codex/campus-realism-art-pass, codex/campus-model-v3, codex/terrain-chunks]
   pull_request:
   workflow_dispatch:
     inputs:
