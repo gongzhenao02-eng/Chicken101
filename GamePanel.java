@@ -461,6 +461,7 @@ public class GamePanel extends JPanel {
 
     public void stop() {
         timer.stop();
+        groundCache.pause();
         campusTiles.close();
         chatSidebar.pauseMessages();
         input.clear();
@@ -1582,7 +1583,10 @@ public class GamePanel extends JPanel {
         boolean interactive = !isPaintingForPrint();
 
         if (interior != null) {
-            if (interactive) campusTiles.idle();
+            if (interactive) {
+                campusTiles.idle();
+                groundCache.pause();
+            }
             int left = chatOpen && chatSidebar.isVisible() ? chatSidebar.getX() + chatSidebar.getWidth() : 0;
             int roomWidth = Math.max(1, getWidth() - left);
             if (left > 0) BuildingInterior.drawBackdrop(g,left,getHeight());
@@ -1605,7 +1609,10 @@ public class GamePanel extends JPanel {
         }
 
         if (mapOpen) {
-            if (interactive) campusTiles.idle();
+            if (interactive) {
+                campusTiles.idle();
+                groundCache.pause();
+            }
             drawFullMap(g);
         } else {
             drawWorld(g, interactive);
@@ -1646,9 +1653,13 @@ public class GamePanel extends JPanel {
     }
 
     CampusProjection outdoorCamera() {
+        return outdoorCamera(zoom);
+    }
+
+    private CampusProjection outdoorCamera(double requestedZoom) {
         int left = chatOpen ? chatSidebar.getX() + chatSidebar.getWidth() : 0;
         int right = photoMode ? 0 : MINIMAP_MARGIN + MINIMAP_WIDTH;
-        return CampusProjection.campus(player.x, player.y, zoom, getWidth(), getHeight(), left, right);
+        return CampusProjection.campus(player.x, player.y, requestedZoom, getWidth(), getHeight(), left, right);
     }
 
     private Rectangle2D cameraView(CampusProjection camera) {
@@ -1657,7 +1668,10 @@ public class GamePanel extends JPanel {
 
     private void drawWorld(Graphics2D screen, boolean interactive) {
         if(pedestrianView()) {
-            if (interactive) campusTiles.idle();
+            if (interactive) {
+                campusTiles.idle();
+                groundCache.pause();
+            }
             if(streetScene==null)streetScene=new StreetScene(world);
             double left=chatOpen?chatSidebar.getX()+chatSidebar.getWidth():0;
             double right=photoMode?0:Math.min(getWidth()*.18,MINIMAP_MARGIN+MINIMAP_WIDTH);
@@ -1685,13 +1699,16 @@ public class GamePanel extends JPanel {
         boolean sunset = projection == CampusDepthMode.OBLIQUE && !night && !neutralLight;
         long mark=frameTrace==null?0:System.nanoTime();
         if(frameTrace!=null) frameTrace.sunset=sunset;
-        if (interactive && zoom == targetZoom && projection == CampusDepthMode.OBLIQUE
-                && !world.waterInView(view) && new Rectangle2D.Double(1, 1, CampusWorld.WIDTH - 2,
-                CampusWorld.HEIGHT - 2).contains(view)) {
-            groundCache.draw(screen, camera, view, getWidth(), getHeight(), sceneTime, sunset);
-        } else {
-            world.drawTerrain(g, view, sceneTime, focus, scale, sunset);
+        boolean cachedGround = false;
+        if (interactive) {
+            if (projection == CampusDepthMode.OBLIQUE) {
+                var target = zoom == targetZoom ? camera : outdoorCamera(targetZoom);
+                cachedGround = groundCache.draw(screen, camera, target, view, getWidth(), getHeight(), sceneTime, sunset);
+            } else {
+                groundCache.pause();
+            }
         }
+        if (!cachedGround) world.drawTerrain(g, view, sceneTime, focus, scale, sunset);
         world.drawResidenceCourtyardColors(g, view);
         if(frameTrace!=null) { frameTrace.terrain=System.nanoTime()-mark; mark=System.nanoTime(); }
         if (sunset) {
