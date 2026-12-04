@@ -21,10 +21,10 @@ public final class WheelZoomTest {
 
         try {
             trackpadGesture(1.0, "tiny trackpad noise changed the zoom", -.07);
-            trackpadGesture(1.08, "three trackpad events did not become one zoom step", -.4, -.4, -.4);
+            trackpadGesture(1.14, "three trackpad events did not become one zoom step", -.4, -.4, -.4);
 
             SwingUtilities.invokeAndWait(() -> wheel(9));
-            check(close(targetZoom(), Math.pow(1.08, -3)), "a large wheel event exceeded its four-step limit");
+            check(close(targetZoom(), Math.pow(1.14, -3)), "a large wheel event exceeded its four-step limit");
 
             double expectedZoom = targetZoom();
             SwingUtilities.invokeAndWait(game::start);

@@ -133,6 +133,11 @@ public class BuildingEntranceTest {
         }
 
         var east = world.doors.stream().filter(d -> d.label().equals("图书馆东门")).findFirst().orElseThrow();
+        var doorway = AutomaticDoors.Doorway.outside(east);
+        check(doorway.touches(east.x() + 4, east.y() + 4, east.x() + 2, east.y() + 4),
+                "The player's feet overlap the edge of the opening");
+        check(!doorway.touches(east.x() + 4, east.y() + 7, east.x() + 2, east.y() + 7),
+                "The frame outside the opening does not trigger entry");
         check(renderedDoor(east, false, 0) != renderedDoor(east, false, 1)
                 && renderedDoor(east, true, 0) != renderedDoor(east, true, 1),
                 "The interior and exterior sprites both show the leaves sliding away");

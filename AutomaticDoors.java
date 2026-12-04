@@ -32,7 +32,7 @@ final class AutomaticDoors {
 
         private boolean senses(double px, double py, boolean wasOpen, Player.Collision collision) {
             double radius = scale * (wasOpen ? SENSOR_HOLD_RADIUS : SENSOR_RADIUS);
-            return Point2D.distanceSq(px, py, x, y) <= radius * radius && depth(px, py) > 0
+            return Point2D.distanceSq(px, py, x, y) <= radius * radius && depth(px, py) >= 0
                     && clearApproach(px, py, collision);
         }
 
@@ -44,12 +44,13 @@ final class AutomaticDoors {
             double previous = depth(fromX, fromY);
             double next = depth(toX, toY);
             double threshold = THRESHOLD_DEPTH * scale;
-            if (next <= 0 || next > threshold || previous <= next) return false;
+            if (next < 0 || next > threshold || previous <= next) return false;
 
             // For a diagonal sprint, use the actual crossing of the doorway plane.
             double progress = previous > threshold ? (previous - threshold) / (previous - next) : 1;
             double lateral = offset(fromX + (toX - fromX) * progress, fromY + (toY - fromY) * progress);
-            return Math.abs(lateral) <= HALF_WIDTH * scale;
+            // The player's feet may overlap the opening before their center reaches it.
+            return Math.abs(lateral) <= HALF_WIDTH * scale + Player.RADIUS;
         }
     }
 

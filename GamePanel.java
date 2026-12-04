@@ -52,8 +52,8 @@ public class GamePanel extends JPanel {
     private static final int MINIMAP_MARGIN = 24;
     private static final double MIN_ZOOM = 0.60;
     private static final double MAX_ZOOM = 1.80;
-    private static final double ZOOM_STEP = 1.08;
-    private static final int WHEEL_IDLE_MILLIS = 110;
+    private static final double ZOOM_STEP = 1.14;
+    private static final int WHEEL_IDLE_MILLIS = 45;
     private static final int MAX_WHEEL_STEPS = 4;
 
     /*
@@ -749,7 +749,7 @@ public class GamePanel extends JPanel {
 
         toastTime = Math.max(0, toastTime - dt);
 
-        double zoomResponse = 1 - Math.exp(-18 * dt);
+        double zoomResponse = 1 - Math.exp(-26 * dt);
         zoom += (targetZoom - zoom) * zoomResponse;
         if (Math.abs(targetZoom - zoom) < .0015) zoom = targetZoom;
 
