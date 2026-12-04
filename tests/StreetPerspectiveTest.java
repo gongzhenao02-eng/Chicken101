@@ -25,6 +25,7 @@ public final class StreetPerspectiveTest {
                     if (i == 0) {
                         check(renderer.get(game) != null, "F8 should open the street camera");
                         check(differentSamples(first, frame) > 150, "Street and campus views should differ");
+                        checkQuarterTurns(game);
                     } else if (i == CampusDepthMode.values().length - 1) {
                         check(differentSamples(first, frame) == 0, "F8 cycle should restore the campus framing");
                     }
@@ -39,6 +40,28 @@ public final class StreetPerspectiveTest {
         check(StreetMesh.CELLS.size() > 250 && faces > 650_000, "Offline building mesh is incomplete");
         check(Math.abs(StreetCamera.EYE / ModelCoordinateMapper.SCALE - 1.65) < .001, "Pedestrian eye height");
         System.out.println("PASS: fresh campus view, F8 round trip, distinct street view and bundled mesh");
+    }
+
+    private static void checkQuarterTurns(GamePanel game) throws ReflectiveOperationException {
+        var yaw = GamePanel.class.getDeclaredMethod("streetYaw");
+        yaw.setAccessible(true);
+        var keys = game.getActionMap();
+        var right = keys.get(KeyEvent.VK_X + "_pressed");
+        var releaseRight = keys.get(KeyEvent.VK_X + "_released");
+        for (int turn = 1; turn <= 4; turn++) {
+            right.actionPerformed(null);
+            game.advancePlayer(.016);
+            double expected = (turn % 4) * Math.PI / 2;
+            check(Math.abs((double) yaw.invoke(game) - expected) < .001, "Right turn should snap 90 degrees");
+            right.actionPerformed(null);
+            game.advancePlayer(.016);
+            check(Math.abs((double) yaw.invoke(game) - expected) < .001, "Holding should not turn again");
+            releaseRight.actionPerformed(null);
+        }
+        keys.get(KeyEvent.VK_Z + "_pressed").actionPerformed(null);
+        game.advancePlayer(.016);
+        keys.get(KeyEvent.VK_Z + "_released").actionPerformed(null);
+        check(Math.abs((double) yaw.invoke(game) - 3 * Math.PI / 2) < .001, "Left turn should wrap past north");
     }
 
     private static BufferedImage paint(GamePanel game) {

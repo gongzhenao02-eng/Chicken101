@@ -43,7 +43,7 @@ import java.util.Set;
 public class GamePanel extends JPanel {
     private final OrbitPortal orbitPortal = new OrbitPortal();
     private StreetScene streetScene;
-    private double streetYaw;
+    private int streetDirection;
 
     private static final int MAP_RASTER_WIDTH = 1000;
     private static final double CAT_INTERACTION_DISTANCE = 16;
@@ -652,7 +652,7 @@ public class GamePanel extends JPanel {
         debug = false;
         help = true;
         zoom = 1.0;
-        streetYaw = 0;
+        streetDirection = 0;
         targetZoom = 1.0;
         pendingWheelRotation = 0;
         wheelCommitTimer.stop();
@@ -1368,8 +1368,9 @@ public class GamePanel extends JPanel {
         Player.Collision collision = outside ? world::blocked : interior::blocked;
         double fromX = avatar.x, fromY = avatar.y;
         if(outside && pedestrianView()) {
-            streetYaw+=dt*1.75*((input.down(KeyEvent.VK_X)?1:0)-(input.down(KeyEvent.VK_Z)?1:0));
-            avatar.update(dt,input,collision,streetYaw);
+            int turn = (input.take(KeyEvent.VK_X) ? 1 : 0) - (input.take(KeyEvent.VK_Z) ? 1 : 0);
+            streetDirection = Math.floorMod(streetDirection + turn, 4);
+            avatar.update(dt,input,collision,streetYaw());
         } else avatar.update(dt,input,collision);
         var crossed = automaticDoors.update(fromX, fromY, avatar.x, avatar.y, dt, collision,
                 companion.journal.reduceMotion);
@@ -1700,7 +1701,7 @@ public class GamePanel extends JPanel {
             double left=chatOpen?chatSidebar.getX()+chatSidebar.getWidth():0;
             double right=photoMode?0:Math.min(getWidth()*.18,MINIMAP_MARGIN+MINIMAP_WIDTH);
             double center=(left+getWidth()-right)/(2*Math.max(1,getWidth()));
-            streetScene.draw(screen,getWidth(),getHeight(),center,zoom,streetYaw,player,night,automaticDoors,
+            streetScene.draw(screen,getWidth(),getHeight(),center,zoom,streetYaw(),player,night,automaticDoors,
                     routedRendering && !photoMode ? companion.leg(CampusTargets.OUTSIDE):null);
             return;
         }
@@ -1961,6 +1962,10 @@ public class GamePanel extends JPanel {
         g.drawString(hint, left + 16, y + 24);
     }
 
+    private double streetYaw() {
+        return streetDirection * (Math.PI / 2);
+    }
+
     private boolean pedestrianView(){
         return companion.journal.depthMode == CampusDepthMode.PEDESTRIAN
                 && !(companionDeveloper() && (companionDebug || calibration.active()));
@@ -1984,7 +1989,7 @@ public class GamePanel extends JPanel {
             secondary = "Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  H 帮助";
         }
         if(!chatOpen && pedestrianView()){
-            primary="WASD 移动  ·  Z / X 左右转身  ·  Q 互动  ·  Tab 地图";
+            primary="WASD 移动  ·  Z / X 左右转 90°  ·  Q 互动  ·  Tab 地图";
             secondary="Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  F8 切换视角";
         }
         int y = getHeight() - 67;
@@ -2194,9 +2199,9 @@ public class GamePanel extends JPanel {
         if (interior == null) {
             if(pedestrianView()){
                 var direction=new java.awt.geom.Path2D.Double();
-                direction.moveTo(player.x+42*Math.sin(streetYaw-.60),player.y-42*Math.cos(streetYaw-.60));
+                direction.moveTo(player.x+42*Math.sin(streetYaw()-.60),player.y-42*Math.cos(streetYaw()-.60));
                 direction.lineTo(player.x,player.y);
-                direction.lineTo(player.x+42*Math.sin(streetYaw+.60),player.y-42*Math.cos(streetYaw+.60));
+                direction.lineTo(player.x+42*Math.sin(streetYaw()+.60),player.y-42*Math.cos(streetYaw()+.60));
                 g.draw(direction);
             }else g.draw(cameraView(outdoorCamera()));
             companion.drawPath(g,CampusTargets.OUTSIDE, (full ? 2.05 : 1.1)/sx, (float)time);
