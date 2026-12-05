@@ -33,7 +33,7 @@ h1,h2,h3,p,figure{margin:0}button:disabled{cursor:default;opacity:.5}.sr-only{po
 .planet.sol .orb-face{position:absolute;left:0;top:0;width:calc(2 * var(--sun-radius));will-change:transform}
 .planet.sol .planet-name{left:42%;top:50%;transform:translate(-50%,-50%);color:#381e0e;background:transparent;text-shadow:0 1px 5px #ffd197;font-weight:750;font-size:clamp(15px,1.7vw,24px);display:grid;gap:3px}
 .planet.sol .planet-name small{font-weight:650;font-size:12px}
-.planet.friends{--diam:clamp(42px,min(14vw,11.2dvh),120px)}.planet.club{--diam:clamp(36px,min(12vw,9.2dvh),100px)}.planet.circle{--diam:clamp(32px,min(10.5vw,8dvh),86px)}
+.planet.friends{--diam:clamp(34px,min(11.2vw,9dvh),96px)}.planet.club{--diam:clamp(29px,min(9.6vw,7.4dvh),80px)}.planet.circle{--diam:clamp(26px,min(8.4vw,6.4dvh),69px)}
 .orbit-controls{position:absolute;left:clamp(16px,4vw,50px);bottom:calc(var(--dock) + 10px);display:flex;gap:9px;z-index:2}
 .orbit-control{position:relative;display:flex;align-items:center;gap:2px;background:#101a30e0;border:1px solid #7083aa5b;border-radius:22px;padding:2px 4px;color:#d9e4fc}
 .orbit-control select{position:absolute;inset:0;width:100%;border:0;border-radius:inherit;padding-inline:8px;background:#162440;color:#d9e4fc;font-size:13px}
@@ -95,7 +95,7 @@ dialog{color-scheme:light;border:0;border-radius:18px;padding:20px;color:#192639
  .dock [data-tab] span{bottom:calc(3px + var(--safe));padding:2px 8px 5px}
  .project-button{font-size:12px;gap:1px}.project-button .project-star{width:28px}
  #orbits{top:32%}.orbit-controls{left:12px;bottom:calc(var(--dock) + 2px)}
- .planet.friends{--diam:clamp(35px,10.5dvh,50px)}.planet.club{--diam:clamp(32px,9.1dvh,45px)}.planet.circle{--diam:clamp(28px,8.3dvh,39px)}
+ .planet.friends{--diam:clamp(28px,8.4dvh,40px)}.planet.club{--diam:clamp(26px,7.3dvh,36px)}.planet.circle{--diam:clamp(23px,6.6dvh,32px)}
  .planet .planet-name{font-size:12px;padding-block:1px}.planet.sol .planet-name{left:50%;font-size:13px}.planet.sol .planet-name small{font-size:11px}
 }
 @media(orientation:landscape) and (max-height:370px){
