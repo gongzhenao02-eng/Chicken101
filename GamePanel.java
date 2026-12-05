@@ -1370,7 +1370,17 @@ public class GamePanel extends JPanel {
         if(outside && pedestrianView()) {
             int turn = (input.take(KeyEvent.VK_X) ? 1 : 0) - (input.take(KeyEvent.VK_Z) ? 1 : 0);
             streetDirection = Math.floorMod(streetDirection + turn, 4);
-            avatar.update(dt,input,collision,streetYaw());
+            avatar.update(dt, input, collision);
+            double dx = avatar.x - fromX, dy = avatar.y - fromY;
+            if (Math.hypot(dx, dy) > .0001) {
+                int horizontal = dx > 0 ? 1 : 3, vertical = dy > 0 ? 2 : 0;
+                if (Math.abs(Math.abs(dx) - Math.abs(dy)) < .0001) {
+                    // Keep a compatible heading on a diagonal to avoid frame-to-frame flips.
+                    if (streetDirection != horizontal && streetDirection != vertical) streetDirection = horizontal;
+                } else {
+                    streetDirection = Math.abs(dx) > Math.abs(dy) ? horizontal : vertical;
+                }
+            }
         } else avatar.update(dt,input,collision);
         var crossed = automaticDoors.update(fromX, fromY, avatar.x, avatar.y, dt, collision,
                 companion.journal.reduceMotion);
@@ -1989,7 +1999,7 @@ public class GamePanel extends JPanel {
             secondary = "Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  H 帮助";
         }
         if(!chatOpen && pedestrianView()){
-            primary="WASD 移动  ·  Z / X 左右转 90°  ·  Q 互动  ·  Tab 地图";
+            primary="WASD 按地图方向移动  ·  镜头随行  ·  Z / X 原地转向  ·  Q 互动  ·  Tab 地图";
             secondary="Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  F8 切换视角";
         }
         int y = getHeight() - 67;

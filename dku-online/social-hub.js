@@ -16,12 +16,12 @@
   const fullTurn=Math.PI*2, arc=Math.PI/2;
   const orbitItems={club:[],circle:[]},lanes={};
   const projectNodes=[],starPath=$('.star-track circle').transform.baseVal.getItem(0).matrix;
-  const drift={club:.012,circle:-.0095,project:.026},coast={club:0,circle:0};
+  const drift={club:.055,circle:-.041,project:.026},coast={club:0,circle:0};
   const decayTime=.2; // seconds for flick speed to fall to 1/e
-  let orbitBox,projectBox,starPhase=0,motionFrame=0,lastTick=null;
+  let orbitBox,projectBox,starPhase=0,friendPhase=0,motionFrame=0,lastTick=null;
   // The orbit box ends at the sun's centre, half a radius inside the right edge.
   const tracks={friends:[.56,.57],club:[.70,.82],circle:[.93,1.11]};
-  const center=[1,1],angleStart=Math.PI;
+  const center=[1,1],friendAngle=Math.PI+arc*.43,friendSweep=.10;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let current='',routeToken=0,flight=null,restoreNode='sol',keyboardNavigation=false;
   const roomEntries=[...groups,...projects,...officials];
@@ -126,10 +126,20 @@
     const size=Object.fromEntries(Object.keys(sizes[0]).map(k=>[k,Math.max(...sizes.map(s=>s[k]))]));
     const {points,step}=sampleOrbit(layer,size,reserved,sun),slots=fittedSlots(points,members.length);
     if(!slots.length){lane.picker=true;members.forEach(el=>{el.hidden=true});return}
-    lane.overflow=slots.length<members.length;
+    lane.overflow=members.length>1;
     if(!lane.overflow){
-      members.forEach((el,i)=>items.push({el,label:sizes[i].label,angle:slots[i].a}));
-      reserved.push(...slots.map(p=>p.box));
+      const slot=slots[0];
+      const run=[slot];
+      for(const direction of [-1,1]){
+        for(let i=points.indexOf(slot)+direction;i>=0&&i<points.length;i+=direction){
+          const p=points[i];
+          if(Math.abs(p.a-points[i-direction].a)>step*1.5||Math.abs(p.a-slot.a)>.22)break;
+          run.push(p);
+        }
+      }
+      lane.sweep=Math.min(Math.max(...run.map(p=>p.a-slot.a)),Math.max(...run.map(p=>slot.a-p.a)));
+      items.push({el:members[0],label:sizes[0].label,angle:slot.a});
+      reserved.push(...run.map(p=>p.box));
     }else{
       // The moving lane reserves its whole sweep for the other orbit.
       // Its pitch clears the widest artwork and caption throughout the ellipse.
@@ -162,10 +172,16 @@
         const fade=Math.min(.025,(lane.end-lane.start)/8);
         opacity=Math.min(1,(a-lane.start)/fade,(lane.end-a)/fade);
       }
+      a+=(lane.sweep||0)*Math.sin(rotation[layer]);
       const p=pointOnOrbit(layer,a);
       el.lastElementChild.style.transform='translateX('+(Math.max(label,Math.min(innerWidth-label,p.x))-p.x)+'px)';
       el.style.opacity=opacity;el.style.transform='translate3d('+(p.x-orbitBox.left)+'px,'+(p.y-orbitBox.top)+'px,0) translate(-50%,-50%)';
     }
+  }
+  function renderFriends(){
+    const angle=friendAngle+friendSweep*Math.sin(friendPhase);
+    const [rx,ry]=tracks.friends;
+    position(nodes.querySelector('.friends'),center[0]+rx*Math.cos(angle),center[1]+ry*Math.sin(angle));
   }
   function layout(){
     orbitBox=orbits.getBoundingClientRect();
@@ -177,10 +193,11 @@
     projectBox=$('#projects').getBoundingClientRect();
     renderProjects();
     position(nodes.querySelector('[data-node=sol]'),...center);
-    const fixedAngle=angleStart+arc*.43;
-    position(nodes.querySelector('[data-node=people]'),center[0]+tracks.friends[0]*Math.cos(fixedAngle),center[1]+tracks.friends[1]*Math.sin(fixedAngle));
+    renderFriends();
     const friends=nodes.querySelector('.friends'),sun=nodes.querySelector('.sol').getBoundingClientRect();
-    const reserved=[boxAt(pointOnOrbit('friends',fixedAngle),footprint(friends)),$('.space-title').getBoundingClientRect()];
+    const reserved=Array.from({length:13},(_,i)=>
+      boxAt(pointOnOrbit('friends',friendAngle+friendSweep*(i/6-1)),footprint(friends)));
+    reserved.push($('.space-title').getBoundingClientRect());
     const stars=projectNodes.filter(({el})=>!el.hidden);
     if(stars.length){
       const starSize={body:Math.max(...stars.map(({el})=>el.offsetWidth))/2+2,label:Math.max(...stars.map(({el})=>el.lastElementChild.offsetWidth))/2+2,above:Math.max(...stars.map(({el})=>el.offsetHeight))/2+2,below:Math.max(...stars.map(({el})=>el.offsetHeight/2+el.lastElementChild.offsetHeight))+4};
@@ -226,12 +243,25 @@
     const decay=Math.exp(-dt/decayTime);
     const keyboardFocus=keyboardNavigation?document.activeElement:null;
     for(const layer of layers){
-      if(!lanes[layer]?.overflow||turns[layer]||drag?.layer===layer||keyboardFocus?.classList.contains(layer))continue;
+      const lane=lanes[layer];
+      if(!lane||turns[layer]||drag?.layer===layer||keyboardFocus?.classList.contains(layer)
+          ||drag?.node?.classList.contains(layer))continue;
+      if(!lane.overflow){
+        if(lane.sweep){
+          rotation[layer]=modulo(rotation[layer]+Math.sign(drift[layer])*.24*dt,fullTurn);
+          renderOrbit(layer);
+        }
+        continue;
+      }
       // Integrate the exponential over the frame so the coast distance is refresh-rate independent.
       rotation[layer]=modulo(rotation[layer]+drift[layer]*dt+coast[layer]*decayTime*(1-decay),lanes[layer].period);
       coast[layer]*=decay;
       if(Math.abs(coast[layer])<.006)coast[layer]=0;
       renderOrbit(layer);
+    }
+    if(!drag?.node?.classList.contains('friends')&&!keyboardFocus?.classList.contains('friends')){
+      friendPhase=modulo(friendPhase+.25*dt,fullTurn);
+      renderFriends();
     }
     if(!drag?.node?.classList.contains('project-button')&&!keyboardFocus?.classList.contains('project-button')){
       starPhase=modulo(starPhase+drift.project*dt,fullTurn);

@@ -26,6 +26,7 @@ public final class StreetPerspectiveTest {
                         check(renderer.get(game) != null, "F8 should open the street camera");
                         check(differentSamples(first, frame) > 150, "Street and campus views should differ");
                         checkQuarterTurns(game);
+                        checkMovementHeading(game);
                     } else if (i == CampusDepthMode.values().length - 1) {
                         check(differentSamples(first, frame) == 0, "F8 cycle should restore the campus framing");
                     }
@@ -62,6 +63,30 @@ public final class StreetPerspectiveTest {
         game.advancePlayer(.016);
         keys.get(KeyEvent.VK_Z + "_released").actionPerformed(null);
         check(Math.abs((double) yaw.invoke(game) - 3 * Math.PI / 2) < .001, "Left turn should wrap past north");
+    }
+
+    private static void checkMovementHeading(GamePanel game) throws ReflectiveOperationException {
+        var yaw = GamePanel.class.getDeclaredMethod("streetYaw");
+        yaw.setAccessible(true);
+        var field = GamePanel.class.getDeclaredField("player");
+        field.setAccessible(true);
+        var player = (Player) field.get(game);
+        double x = player.x, y = player.y;
+
+        var keys = game.getActionMap();
+        keys.get(KeyEvent.VK_D + "_pressed").actionPerformed(null);
+        for (int i = 0; i < 3; i++) game.advancePlayer(.016);
+        keys.get(KeyEvent.VK_D + "_released").actionPerformed(null);
+        check(Math.abs((double) yaw.invoke(game) - Math.PI / 2) < .001, "Camera should follow eastward movement");
+        check(player.x > x + 4 && Math.abs(player.y - y) < .001, "Camera turns must not remap a held key");
+
+        keys.get(KeyEvent.VK_W + "_pressed").actionPerformed(null);
+        game.advancePlayer(.016);
+        keys.get(KeyEvent.VK_W + "_released").actionPerformed(null);
+        check(Math.abs((double) yaw.invoke(game)) < .001, "Camera should follow northward movement");
+        player.x = x;
+        player.y = y;
+        player.face(0, -1);
     }
 
     private static BufferedImage paint(GamePanel game) {
