@@ -40,12 +40,11 @@ final class CampusCompanion {
     private boolean collapsed;
     private final java.util.Set<String> shownStamps = new java.util.HashSet<>();
 
-    CampusCompanion(GamePanel game, CampusWorld world, CampusContent content, Path savePath, DeveloperAccess.Role role) {
+    CampusCompanion(GamePanel game, CampusWorld world, CampusContent content, PlayerSession session) {
         this.game = game;
         targets = new CampusTargets(world,content);
-        store = new JournalStore(savePath.resolveSibling(role == DeveloperAccess.Role.DEVELOPER
-                ? "developer-companion.properties" : "companion.properties"));
-        journal = store.load(role.name());
+        store = new JournalStore(session.journal());
+        journal = store.load(session.role().name());
         shownStamps.addAll(journal.stamps.keySet());
         quests = new CampusQuests(journal,targets,this::changed,game::companionToast);
         navigation = new NavigationService(targets);
@@ -88,7 +87,7 @@ final class CampusCompanion {
     }
 
     void afterAnnouncements() {
-        if (journal.welcomed || journal.readOnly || !journal.role.equals("VISITOR")) return;
+        if (journal.welcomed || journal.readOnly || journal.role.equals("DEVELOPER")) return;
         journal.welcomed = true;
         changed();
         message("我的校园一天", "想用几个小任务认识校园吗？你可以随时从任务面板回来。",

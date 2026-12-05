@@ -2,7 +2,7 @@ name: Build playable game
 
 on:
   push:
-    branches: [main, codex/campus-realism-art-pass, codex/campus-model-v3, codex/terrain-chunks]
+    branches: [main, codex/campus-realism-art-pass, codex/campus-model-v3, codex/terrain-chunks, codex/south-gate-player-profiles]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -74,6 +74,7 @@ jobs:
             java -Xmx350m -cp 'DKU-Online.jar;tests' LibraryCompanionTest
             java -Xmx350m -cp 'DKU-Online.jar;tests' CompanionSystemsTest
             java -cp 'DKU-Online.jar;tests' CampusCommunityTest
+            java -cp 'DKU-Online.jar;tests' LocalPlayerTest
             java -cp 'DKU-Online.jar;tests' ClubInteractionTest 0
             java -cp 'DKU-Online.jar;tests' MapReferenceTest
             java -cp 'DKU-Online.jar;tests' CampusExpansionTest
@@ -101,6 +102,7 @@ jobs:
             java -Xmx350m -cp 'DKU-Online.jar:tests' LibraryCompanionTest
             java -Xmx350m -cp 'DKU-Online.jar:tests' CompanionSystemsTest
             java -cp 'DKU-Online.jar:tests' CampusCommunityTest
+            java -cp 'DKU-Online.jar:tests' LocalPlayerTest
             java -cp 'DKU-Online.jar:tests' ClubInteractionTest 0
             java -cp 'DKU-Online.jar:tests' MapReferenceTest
             java -cp 'DKU-Online.jar:tests' CampusExpansionTest
@@ -126,17 +128,23 @@ jobs:
           xvfb-run -a java -cp 'DKU-Online.jar:tests' BuildingEntranceTest --window
           xvfb-run -a java -cp 'DKU-Online.jar:tests' CompanionWindowTest
           xvfb-run -a java -cp 'DKU-Online.jar:tests' CampusCommunityTest --window
+          xvfb-run -a java -Xmx750m -cp 'DKU-Online.jar:tests' PlayerEntryWindowTest
       - name: Preserve launcher permissions in download
-        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && inputs.upload_playable
+        if: >-
+          runner.os == 'Linux' && ((github.event_name == 'workflow_dispatch' && inputs.upload_playable) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/codex/south-gate-player-profiles'))
         run: tar -czf DKU-Online.tar.gz -C dist .
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && inputs.upload_playable
+        if: >-
+          runner.os == 'Linux' && ((github.event_name == 'workflow_dispatch' && inputs.upload_playable) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/codex/south-gate-player-profiles'))
         with:
           name: DKU-Online-playable
           path: |
             dist/DKU-Online.jar
             DKU-Online.tar.gz
           if-no-files-found: error
+          compression-level: 0
           retention-days: 7
       - name: Bundle the tested HD release
         if: runner.os == 'Linux' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Desktop release:')

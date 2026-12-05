@@ -7,6 +7,7 @@ public class Player {
     public static final String NAME = "Agnes Demille";
 
     private String name = NAME;
+    private PlayableAvatar avatar;
 
     public static final double SPAWN_X = CampusPerimeter.SOUTH.x();
     public static final double SPAWN_Y = CampusPerimeter.SOUTH.y() + 25;
@@ -31,6 +32,8 @@ public class Player {
     String name() { return name; }
 
     void setName(String name) { this.name = name == null ? NAME : name; }
+    void setAvatar(PlayableAvatar avatar) { this.avatar = avatar; }
+    CharacterDesign design() { return avatar == null ? CharacterDesign.AGNES : avatar.design; }
 
     public void reset() {
         x = SPAWN_X;
@@ -147,7 +150,7 @@ public class Player {
         Graphics2D g = (Graphics2D) graphics.create();
         g.translate(x, y);
         g.scale(CampusWorld.CHARACTER_SCALE, CampusWorld.CHARACTER_SCALE);
-        CharacterArt.draw(g, CharacterDesign.AGNES, facingX*Math.cos(yaw)+facingY*Math.sin(yaw),
+        CharacterArt.draw(g, design(), facingX*Math.cos(yaw)+facingY*Math.sin(yaw),
                 -facingX*Math.sin(yaw)+facingY*Math.cos(yaw),
                 moving ? animation : idleAnimation, moving, running, false);
         g.dispose();

@@ -2,7 +2,7 @@ import java.util.Arrays;
 
 /** Local role selection with a password supplied only by the launch environment. */
 final class DeveloperAccess {
-    enum Role { VISITOR, DEVELOPER }
+    enum Role { VISITOR, PLAYER, DEVELOPER }
 
     private static final String ACCOUNT = "Worthy";
     private static final String PASSWORD_SETTING = "DKU_DEVELOPER_PASSWORD";

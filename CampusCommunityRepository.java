@@ -16,12 +16,18 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 final class CampusCommunityRepository {
-    record Snapshot(List<CampusCommunityData.Schedule> schedules, List<CampusCommunityData.Post> posts) {
+    record Snapshot(List<CampusCommunityData.Schedule> schedules, List<CampusCommunityData.Post> posts,
+                    List<UUID> favoriteIds) {
         static final Snapshot EMPTY = new Snapshot(List.of(), List.of());
+
+        Snapshot(List<CampusCommunityData.Schedule> schedules, List<CampusCommunityData.Post> posts) {
+            this(schedules, posts, List.of());
+        }
 
         Snapshot {
             schedules = List.copyOf(schedules);
             posts = List.copyOf(posts);
+            favoriteIds = List.copyOf(favoriteIds);
         }
     }
 
@@ -115,8 +121,10 @@ final class CampusCommunityRepository {
                     take(properties, key + "nickname"), Instant.parse(take(properties, key + "publishedAt")),
                     schedule, Boolean.parseBoolean(favorite), comments));
         }
+        var favoriteIds = properties.containsKey("personalFavorites")
+                ? ids(take(properties, "personalFavorites")) : List.<UUID>of();
         if (!properties.isEmpty()) throw new IllegalArgumentException("Unexpected data fields");
-        return new Snapshot(schedules, posts);
+        return new Snapshot(schedules, posts, favoriteIds);
     }
 
     private static Properties encode(Snapshot snapshot) {
@@ -124,6 +132,7 @@ final class CampusCommunityRepository {
         properties.setProperty("version", "1");
         properties.setProperty("schedules", joinIds(snapshot.schedules().stream().map(CampusCommunityData.Schedule::id)));
         properties.setProperty("posts", joinIds(snapshot.posts().stream().map(CampusCommunityData.Post::id)));
+        if (!snapshot.favoriteIds().isEmpty()) properties.setProperty("personalFavorites", joinIds(snapshot.favoriteIds().stream()));
         for (var schedule : snapshot.schedules()) {
             String key = "schedule." + schedule.id() + ".";
             properties.setProperty(key + "title", schedule.title());

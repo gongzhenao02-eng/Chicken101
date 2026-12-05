@@ -81,8 +81,15 @@ public class StartupSmokeTest {
                 visitor.doClick(0);
                 if (!(frame.getContentPane() instanceof GamePanel)) throw new AssertionError("Visitor can enter without credentials");
                 frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING));
-                if (frame.isDisplayable()) throw new AssertionError("Window did not close");
             });
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(12);
+            boolean[] showing = {true};
+            while (showing[0]) {
+                if (System.nanoTime() >= deadline) throw new AssertionError("Window did not close after saving");
+                SwingUtilities.invokeAndWait(() -> showing[0] = java.util.Arrays.stream(JFrame.getFrames())
+                        .anyMatch(frame -> frame.isDisplayable() && frame.getTitle().equals(Main.TITLE)));
+                Thread.sleep(25);
+            }
         }
         System.out.println("PASS: 17 photos, both soundtracks, map and place rendering, save"
                 + (window ? ", actual Main window startup and close" : ""));

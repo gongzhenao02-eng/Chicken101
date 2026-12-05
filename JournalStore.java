@@ -90,6 +90,16 @@ final class JournalStore implements AutoCloseable {
         });
     }
 
+    void finish(PlayerJournal journal, java.util.function.BooleanSupplier legacyWrite, Consumer<Boolean> done) {
+        var snapshot = journal.readOnly ? null : journal.snapshot();
+        if (pending != null) pending.cancel(false);
+        queue.submit(() -> {
+            boolean saved = false;
+            try { saved = combined(snapshot, legacyWrite); }
+            finally { done.accept(saved); }
+        });
+    }
+
     private boolean combined(Properties snapshot, java.util.function.BooleanSupplier legacyWrite) {
         boolean legacy = legacyWrite.getAsBoolean();
         boolean personal = snapshot == null || write(snapshot);
