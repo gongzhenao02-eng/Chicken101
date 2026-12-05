@@ -23,14 +23,13 @@ public class DeveloperModeTest {
 
     private static void verifyLogin() {
         AtomicReference<DeveloperAccess.Role> selected = new AtomicReference<>();
-        LoginPanel login = new LoginPanel(selected::set);
+        LoginPanel login = new LoginPanel(session -> selected.set(session.role()));
+        component(login, "developer-entry", JButton.class).doClick(0);
         component(login, "developer-username", JTextField.class).setText("Worthy");
         var password = component(login, "developer-password", JPasswordField.class);
         password.setText("wrong!");
         component(login, "developer-login", JButton.class).doClick(0);
         check(selected.get() == null && password.getPassword().length == 0, "Reject wrong credentials and clear the field");
-        component(login, "visit-as-visitor", JButton.class).doClick(0);
-        check(selected.get() == DeveloperAccess.Role.VISITOR, "Visitor skips credentials");
         String correct = System.getenv("DKU_TEST_PASSWORD");
         if (correct != null) {
             selected.set(null);
@@ -38,6 +37,8 @@ public class DeveloperModeTest {
             component(login, "developer-login", JButton.class).doClick(0);
             check(selected.get() == DeveloperAccess.Role.DEVELOPER, "The configured developer can sign in");
         }
+        component(login, "visit-as-visitor", JButton.class).doClick(0);
+        check(selected.get() == DeveloperAccess.Role.VISITOR, "Visitor skips credentials");
     }
 
     private static void verifyContent() {

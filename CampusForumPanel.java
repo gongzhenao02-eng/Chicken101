@@ -209,8 +209,9 @@ final class CampusForumPanel extends JPanel {
         CampusCommunityPanel.showText(details, post == null ? "没有可显示的帖子。" :
                 post.title() + "\n" + post.section() + "  ·  " + post.nickname() + "  ·  "
                         + CampusCommunityPanel.publishedAt(post.publishedAt()) + "\n\n" + post.body());
-        var linked = post == null || post.scheduleId() == null ? null : service.schedule(post.scheduleId());
-        openLinked.setEnabled(linked != null);
+        var linked = post == null ? null : service.publishedSchedule(post);
+        openLinked.setEnabled(linked != null && !service.privateCalendar());
+        openLinked.setVisible(!service.privateCalendar());
         activityCard.setVisible(linked != null);
         CampusCommunityPanel.showText(activity, linked == null ? "" :
                 "关联日程：" + linked.title() + "\n" + linked.date() + "  " + linked.timeRange()
@@ -239,7 +240,9 @@ final class CampusForumPanel extends JPanel {
         var linked = new JComboBox<ScheduleChoice>();
         linked.setPrototypeDisplayValue(new ScheduleChoice(null, "2026-11-23  09:00–10:00  校园活动名称"));
         linked.addItem(new ScheduleChoice(null, "不关联日程"));
-        for (var schedule : service.schedules()) {
+        var linkable = service.privateCalendar() ? java.util.Optional.ofNullable(existing)
+                .map(service::publishedSchedule).stream().toList() : service.schedules();
+        for (var schedule : linkable) {
             var choice = new ScheduleChoice(schedule.id(), schedule.date() + "  " + schedule.timeRange()
                     + "  " + schedule.title());
             linked.addItem(choice);
@@ -252,7 +255,8 @@ final class CampusForumPanel extends JPanel {
         form.field("昵称（本地展示）", nickname);
         form.field("分区", group);
         group.setRenderer(CampusCommunityPanel.sectionRenderer());
-        form.field("关联已有日程", linked);
+        if (!service.privateCalendar() || !linkable.isEmpty()) form.field("关联已有日程", linked);
+        else form.section("个人日历仅本档案可见，不能关联到论坛。");
         form.section("帖子内容");
         form.field("正文", new JScrollPane(body));
         Runnable updateLink = () -> linked.setEnabled(group.getSelectedItem() == CampusCommunityData.Section.EVENTS);

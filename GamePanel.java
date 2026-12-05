@@ -30,7 +30,6 @@ import java.io.InputStream;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 
 import java.util.Locale;
@@ -86,6 +85,8 @@ public class GamePanel extends JPanel {
     private long lastProfilePaint, profileTick;
     private final CampusContent content;
     private final DeveloperAccess.Role role;
+    private final PlayerSession session;
+    private PlayableAvatar avatar;
     private final JButton developerButton = new JButton("开发者工作台 · Editor");
     private final JButton signOutButton = new JButton("返回登录页 · Sign out");
     private Runnable reloadContent = () -> { };
@@ -176,16 +177,22 @@ public class GamePanel extends JPanel {
     }
 
     GamePanel(BackgroundMusic music) {
-        this(music, DeveloperAccess.Role.VISITOR, true);
+        this(music, PlayerSession.legacy(DeveloperAccess.Role.VISITOR), true);
     }
 
     GamePanel(DeveloperAccess.Role role, boolean showAnnouncement) {
-        this(new BackgroundMusic(), role, showAnnouncement);
+        this(PlayerSession.legacy(role), showAnnouncement);
     }
 
-    private GamePanel(BackgroundMusic music, DeveloperAccess.Role role, boolean showAnnouncement) {
+    GamePanel(PlayerSession session, boolean showAnnouncement) {
+        this(new BackgroundMusic(), session, showAnnouncement);
+    }
+
+    private GamePanel(BackgroundMusic music, PlayerSession session, boolean showAnnouncement) {
         this.music = music;
-        this.role = role;
+        this.session = session;
+        role = session.role();
+        avatar = session.profile() == null ? null : PlayableAvatar.find(session.profile().avatar());
         CampusTheme.plant(this, BotanicalArt.Plant.GARDEN);
         content = CampusContent.load();
         world = new CampusWorld();
@@ -194,10 +201,8 @@ public class GamePanel extends JPanel {
         automaticDoors = new AutomaticDoors(outsideDoors);
         world.applyContent(content);
         setupPlayer();
-        savePath = Paths.get(System.getProperty("user.home"), ".dku-explorer",
-                role == DeveloperAccess.Role.DEVELOPER ? "developer-save.properties" : "save.properties");
-        community = new CampusCommunityService(new CampusCommunityRepository(
-                savePath.resolveSibling("campus-community.properties")));
+        savePath = session.map();
+        community = session.community();
         setFocusable(true);
         // Let the game canvas receive Tab instead of using it to transfer focus.
         setFocusTraversalKeysEnabled(false);
@@ -377,7 +382,7 @@ public class GamePanel extends JPanel {
         }
         placeInfoPanel.setLocationIllustration(this::locationIllustration);
 
-        companion = new CampusCompanion(this, world, content, savePath, role);
+        companion = new CampusCompanion(this, world, content, session);
         studySpaces = new StudySpacesPanel(uri -> resourcesPanel.openLink(uri, this),
                 space -> companion.recordStudyReservation(space), this::openStudyMap);
         resourcesPanel.setStudySpacesAction(() -> {
@@ -402,6 +407,7 @@ public class GamePanel extends JPanel {
                 place -> companion.addPlan(informationTarget(place)),
                 place -> { var target = informationTarget(place); return target != null && companion.isFavorite(target.id()); });
         loadGame();
+        chatSidebar.setPlayerDesign(player.design());
         orbitPortal.settleAt(player.x, player.y);
         music.setNight(night);
         updateMusicButton();
@@ -952,6 +958,11 @@ public class GamePanel extends JPanel {
 
     private void setupPlayer() {
         player.reset();
+        player.setAvatar(avatar);
+        if (session.profile() != null) {
+            player.setName(session.profile().nickname());
+            return;
+        }
         var edit = content.edit(CampusContent.PLAYER_ID);
         if (edit == null) return;
         player.setName(edit.name());
@@ -966,8 +977,31 @@ public class GamePanel extends JPanel {
         var room = new BuildingInterior(door, world.doors);
         room.applyContent(content);
         room.player.setName(player.name());
+        room.player.setAvatar(avatar);
         return room;
     }
+
+    PlayableAvatar avatar() { return avatar; }
+
+    String localNickname() { return session.profile() == null ? "" : session.profile().nickname(); }
+
+    boolean canSaveAvatar() { return !futureMapSave; }
+
+    void changeAvatar(PlayableAvatar selected) {
+        if (futureMapSave || selected == null) return;
+        applyAvatar(selected);
+        autosaveGame();
+        repaint();
+    }
+
+    private void applyAvatar(PlayableAvatar selected) {
+        avatar = selected;
+        player.setAvatar(avatar);
+        if (interior != null) interior.player.setAvatar(avatar);
+        chatSidebar.setPlayerDesign(player.design());
+    }
+
+    void signOut() { returnToLogin.run(); }
 
     void setSessionActions(Runnable reload, Runnable logout) {
         reloadContent = reload;
@@ -2707,6 +2741,19 @@ public class GamePanel extends JPanel {
         return companion.store.flush(companion.journal,() -> writeLegacy(properties));
     }
 
+    void finishSession(java.util.function.Consumer<Boolean> done) {
+        timer.stop();
+        wheelCommitTimer.stop();
+        pendingWheelRotation = 0;
+        clearInput();
+        var properties = legacySnapshot();
+        companion.capture();
+        companion.store.finish(companion.journal, () -> writeLegacy(properties),
+                saved -> javax.swing.SwingUtilities.invokeLater(() -> done.accept(saved)));
+    }
+
+    void resumeSession() { timer.start(); }
+
     private void autosaveGame() {
         var properties = legacySnapshot();
         companion.capture();
@@ -2718,6 +2765,7 @@ public class GamePanel extends JPanel {
         Properties properties = new Properties();
 
         properties.setProperty("mapVersion", MAP_VERSION);
+        if (avatar != null || session.profile() != null) properties.setProperty("avatar", avatar == null ? "legacy" : avatar.id);
 
         properties.setProperty(
                 "x",
@@ -2823,6 +2871,7 @@ public class GamePanel extends JPanel {
                 properties = readLegacy(backup);
                 showToast("地图档案无法读取，已使用上一份备份。",6);
             }
+            if (properties.containsKey("avatar")) applyAvatar(PlayableAvatar.find(properties.getProperty("avatar")));
 
             double x = readDouble(
                     properties,
@@ -3032,11 +3081,12 @@ public class GamePanel extends JPanel {
         } catch (IOException
                  | IllegalArgumentException
                  | SecurityException e) {
+            if (session.profile() != null) futureMapSave = true;
             System.err.println(
                     "Unable to load save: " + e.getMessage()
             );
 
-            showToast("Unable to load save. Using the current default state.", 5);
+            showToast("无法读取地图进度，原档已保留。当前使用默认位置。", 6);
         }
     }
 
