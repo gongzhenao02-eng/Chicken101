@@ -15,6 +15,7 @@ final class ObliqueBuildings {
     final Rectangle2D bounds;
     private final BufferedImage heights;
     private final double heightCell;
+    private final double modelScale;
     private final AffineTransform placement;
     private final BufferedImage day;
     private final BufferedImage evening;
@@ -42,13 +43,15 @@ final class ObliqueBuildings {
     private ObliqueBuildings(BufferedImage image,BufferedImage depth,double east,double south,double density,String id) {
         day=image;
         var origin=ModelCoordinateMapper.point(east,-south);
-        placement=AffineTransform.getTranslateInstance(origin.x,origin.y);
+        placement = id.equals("11") ? LibraryPaving.assemblyTransform() : new AffineTransform();
+        modelScale = placement.getScaleX();
+        placement.translate(origin.x, origin.y);
         double unit=ModelCoordinateMapper.SCALE/density;
-        tiles=ObliqueTiles.forId(id);
+        tiles=modelScale == 1 ? ObliqueTiles.forId(id) : null;
         heights=tiles==null ? depth : tiles.heights();
-        heightCell=tiles==null ? 4*unit : unit;
+        heightCell=(tiles==null ? 4*unit : unit) * modelScale;
         placement.scale(unit,unit);
-        bounds=new Rectangle2D.Double(origin.x,origin.y,image.getWidth()*unit,image.getHeight()*unit);
+        bounds=placement.createTransformedShape(new Rectangle2D.Double(0,0,image.getWidth(),image.getHeight())).getBounds2D();
         var palette=(IndexColorModel)image.getColorModel();
         int[] colors=new int[palette.getMapSize()];
         palette.getRGBs(colors);
@@ -75,7 +78,7 @@ final class ObliqueBuildings {
             int first=-1;
             for(int x=left;x<=right;x++) {
                 int sample=x<right?heights.getRaster().getSample(x,y,0):0;
-                boolean solid=sample>0 && rowY+heightCell*.5+(sample-1)*.25*CampusDepthMode.OBLIQUE.elevation>feetY;
+                boolean solid=sample>0 && rowY+heightCell*.5+(sample-1)*.25*modelScale*CampusDepthMode.OBLIQUE.elevation>feetY;
                 if(solid && first<0) first=x;
                 if(!solid && first>=0) {
                     runs.append(new Rectangle2D.Double(bounds.getX()+first*heightCell,rowY,

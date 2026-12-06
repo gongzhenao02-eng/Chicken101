@@ -97,6 +97,7 @@ public class CampusWorld {
     public final List<Facility> facilities = new ArrayList<>();
     private final List<Facility> facilitiesByDepth;
     private final CampusGardens gardens;
+    final LibraryPaving libraryPaving = new LibraryPaving();
     public final List<NPC> npcs = new ArrayList<>();
     public final List<CampusCat> cats = new ArrayList<>();
     final List<ClubRepresentative> clubRepresentatives;
@@ -2307,6 +2308,7 @@ public class CampusWorld {
             double angle,
             double radius
     ) {
+        if (libraryPaving.overlaps(x, y, radius)) return;
         facilities.add(new Facility(
                 type, x, y, angle
         ));

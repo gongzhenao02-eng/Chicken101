@@ -11,7 +11,8 @@ final class StreetMesh {
     final int[] colors;
     final double centerX, centerY, radius;
 
-    private StreetMesh(DataInputStream in,int vertices) throws IOException {
+    private StreetMesh(DataInputStream in,int vertices, java.awt.Shape library,
+                       java.awt.geom.AffineTransform libraryTransform) throws IOException {
         int faces=in.readInt();
         if(vertices<1 || vertices>65535 || faces<1 || faces>150000)throw new IOException("Invalid street mesh");
         x=new float[vertices]; y=new float[vertices]; height=new float[vertices];
@@ -19,6 +20,10 @@ final class StreetMesh {
         for(int i=0;i<vertices;i++){
             double east=in.readShort()/48.,up=in.readShort()/48.,south=in.readShort()/48.;
             var p=ModelCoordinateMapper.point(east,-south);
+            if (library.intersects(p.x - .55, p.y - .55, 1.1, 1.1)) {
+                libraryTransform.transform(p, p);
+                up *= libraryTransform.getScaleX();
+            }
             x[i]=(float)p.x; y[i]=(float)p.y; height[i]=(float)(up*ModelCoordinateMapper.SCALE);
             minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);
             minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);
@@ -33,13 +38,15 @@ final class StreetMesh {
     private static List<StreetMesh> load(){
         String root="data/campus-model/street/";
         List<StreetMesh> cells=new ArrayList<>();
+        var library = CampusGeometryData.originalLibraryOutline();
+        var libraryTransform = LibraryPaving.assemblyTransform();
         try(var list=new BufferedReader(new InputStreamReader(GameAssets.open(root+"batches.txt"),StandardCharsets.US_ASCII))){
             for(String name;(name=list.readLine())!=null;){
                 try(var in=new DataInputStream(new BufferedInputStream(new GZIPInputStream(GameAssets.open(root+name))))){
                     while(true){
                         int vertices;
                         try{vertices=in.readInt();}catch(EOFException end){break;}
-                        cells.add(new StreetMesh(in,vertices));
+                        cells.add(new StreetMesh(in,vertices,library,libraryTransform));
                     }
                 }
             }

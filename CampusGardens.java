@@ -11,7 +11,7 @@ final class CampusGardens {
     private static final TexturePaint PAVERS=pavers();
     private record Terrace(Shape surface,boolean timber) {}
     private final ForecourtArt forecourts;
-    private final LibraryPaving libraryPaving = new LibraryPaving();
+    private final LibraryPaving libraryPaving;
     private final List<Terrace> surfaces=new ArrayList<>();
     private final List<CampusWorld.Facility> ground=new ArrayList<>();
 
@@ -39,6 +39,7 @@ final class CampusGardens {
     }
 
     CampusGardens(CampusWorld world,List<Shape> solids) {
+        libraryPaving = world.libraryPaving;
         forecourts = new ForecourtArt(world);
         for(var piece:CampusGeometryData.grounds()){
             if(List.of("plaza","path","boardwalk","pavilion_deck").contains(piece.kind()))
@@ -69,6 +70,7 @@ final class CampusGardens {
     }
     private void add(CampusWorld world,List<Shape> solids,GardenObjects.Kind k,double x,double y,int direction){
         Prop p=new Prop(k,x,y,direction);
+        if(libraryPaving.overlaps(x, y, 0) || libraryPaving.overlaps(p.bounds.getCenterX(), y, p.bounds.getWidth() / 2)) return;
         if(GardenObjects.ground(k)){ground.add(p);return;}
         if(world.blocked(x,y,.30))return;
         Shape foot=p.footing();

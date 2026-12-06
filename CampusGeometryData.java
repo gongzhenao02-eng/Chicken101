@@ -19,6 +19,7 @@ final class CampusGeometryData {
                  List<RoofPart> parts, Point2D.Double center, double angle) { }
     record Ground(String object, String kind, Shape shape) { }
     private static final Map<String, Entry> BUILDINGS = new LinkedHashMap<>();
+    private static Shape originalLibraryOutline;
     private static final Map<String, Ground> GROUNDS = new LinkedHashMap<>();
 
     static {
@@ -47,6 +48,15 @@ final class CampusGeometryData {
                     default -> throw new IOException("Unrecognized campus plan row " + f[0]);
                 }
             }
+            BUILDINGS.computeIfPresent("11", (id, b) -> {
+                originalLibraryOutline = b.outline;
+                var transform = LibraryPaving.assemblyTransform();
+                double scale = transform.getScaleX();
+                var parts = b.parts.stream().map(part -> new RoofPart(part.object, part.material,
+                        part.height * scale, transform.createTransformedShape(part.shape))).toList();
+                return new Entry(id, b.name, transform.createTransformedShape(b.footprint),
+                        transform.createTransformedShape(b.outline), b.height * scale, parts, b.center, b.angle);
+            });
             BUILDINGS.replaceAll((id,b) -> new Entry(id,b.name,b.footprint,b.outline,b.height,List.copyOf(b.parts),b.center,b.angle));
         } catch (IOException | RuntimeException failure) {
             throw new ExceptionInInitializerError(failure);
@@ -83,6 +93,7 @@ final class CampusGeometryData {
         return null;
     }
 
+    static Shape originalLibraryOutline() { return originalLibraryOutline; }
     static Entry entry(String id) { return BUILDINGS.get(id); }
     static List<Entry> entries() { return List.copyOf(BUILDINGS.values()); }
     static List<Ground> grounds() { return List.copyOf(GROUNDS.values()); }
