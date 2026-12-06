@@ -19,7 +19,7 @@ import java.util.Properties;
 final class LibraryPaving {
     private static final String CONFIG = "data/campus-model/library-paving.properties";
     // The surveyed ring stands away from the registered building footprint.
-    private static final double WEST = 36.8, EAST = 127.2, SOUTH = -83.7, NORTH = -23.7;
+    private final double innerWest, innerEast, innerSouth, innerNorth;
     private static final int PIXELS_PER_METRE = 32;
     private static final Color DARK = new Color(112, 119, 123);
     private static final Color LIGHT = new Color(177, 183, 182);
@@ -35,6 +35,11 @@ final class LibraryPaving {
 
     LibraryPaving() {
         Properties settings = load();
+        double clearance = setback(settings, "ring.setback.m", "3.0");
+        innerWest = 36.8 - clearance;
+        innerEast = 127.2 + clearance;
+        innerSouth = -83.7 - clearance;
+        innerNorth = -23.7 + clearance;
         joint = (float) measure(settings, "joint.width.m", "0.035");
         veinAlpha = Math.min(255, Integer.parseInt(settings.getProperty("marble.vein.alpha", "52")));
         if (veinAlpha < 0) throw new IllegalArgumentException("Invalid marble opacity");
@@ -46,8 +51,8 @@ final class LibraryPaving {
 
         // Model measurements follow the registered library footprint in plans.tsv.
         // The north closing stones and west return absorb survey uncertainty.
-        double west = WEST - band, east = EAST + band;
-        double south = SOUTH - band, north = NORTH + band;
+        double west = innerWest - band, east = innerEast + band;
+        double south = innerSouth - band, north = innerNorth + band;
         var southWest = ModelCoordinateMapper.point(west - MARGIN, south - MARGIN);
         var northEast = ModelCoordinateMapper.point(east + MARGIN, north + MARGIN);
         bounds = new Rectangle2D.Double(southWest.x, northEast.y,
@@ -63,38 +68,39 @@ final class LibraryPaving {
 
         // South: southwest -> southeast; place six rows outside the library footprint.
         int southCount = count(settings,"south.count");
-        band(painter, WEST, EAST, SOUTH, SOUTH - band, southCount, rows, DARK, false);
+        band(painter, innerWest, innerEast, innerSouth, innerSouth - band, southCount, rows, DARK, false);
         southDetails(painter, settings, southCount);
         // East: southeast -> northeast. Dark blocks precede the lighter blocks.
         int dark = count(settings,"east.dark.count"), light = count(settings,"east.light.count");
-        double middle = SOUTH + (NORTH - SOUTH) * dark / (dark + light);
-        crosswise(painter, SOUTH, middle, EAST, EAST + band, dark, rows, DARK, true);
-        crosswise(painter, middle, NORTH, EAST, EAST + band, light, rows, LIGHT, true);
+        double middle = innerSouth + (innerNorth - innerSouth) * dark / (dark + light);
+        crosswise(painter, innerSouth, middle, innerEast, innerEast + band, dark, rows, DARK, true);
+        crosswise(painter, middle, innerNorth, innerEast, innerEast + band, light, rows, LIGHT, true);
 
         // North: northeast -> northwest, with distinct crossbars and two short/long groups.
-        double x = EAST;
-        x = northSegment(painter, x, count(settings,"north.regular.count"),length,NORTH,north,rows,DARK);
+        double x = innerEast;
+        x = northSegment(painter, x, count(settings,"north.regular.count"),length,innerNorth,north,rows,DARK);
         x = northBars(painter, x, count(settings,"north.bars.count"),
-                measure(settings,"north.bar.length.m"),NORTH,north);
+                measure(settings,"north.bar.length.m"),innerNorth,north);
         x = northSegment(painter, x, count(settings,"north.firstShort.count"),
-                measure(settings,"north.short.length.m"),NORTH,north,rows,LIGHT);
+                measure(settings,"north.short.length.m"),innerNorth,north,rows,LIGHT);
         x = northSegment(painter, x, count(settings,"north.firstLong.count"),
-                measure(settings,"north.long.length.m"),NORTH,north,rows,DARK);
+                measure(settings,"north.long.length.m"),innerNorth,north,rows,DARK);
         x = northSegment(painter, x, count(settings,"north.secondShort.count"),
-                measure(settings,"north.short.length.m"),NORTH,north,rows,LIGHT);
+                measure(settings,"north.short.length.m"),innerNorth,north,rows,LIGHT);
         x = northSegment(painter, x, count(settings,"north.secondLong.count"),
-                measure(settings,"north.long.length.m"),NORTH,north,rows,DARK);
-        int closing = count(settings,"north.closure.count");
-        if (x - WEST < 0.5) throw new IllegalArgumentException("North library paving exceeds its available length");
-        band(painter, WEST, x, NORTH, north, closing, rows, LIGHT, false);
+                measure(settings,"north.long.length.m"),innerNorth,north,rows,DARK);
+        int closing = count(settings,"north.closure.count")
+                + (int) Math.round(2 * clearance / length);
+        if (x - innerWest < 0.5) throw new IllegalArgumentException("North library paving exceeds its available length");
+        band(painter, innerWest, x, innerNorth, north, closing, rows, LIGHT, false);
 
         // West: northwest -> southwest, distributed between the registered corners.
-        crosswise(painter, NORTH, SOUTH, WEST, west, count(settings,"west.count"), rows, DARK, true);
-        for (double cornerX : new double[]{WEST, EAST}) {
-            double edgeX = cornerX == WEST ? west : east;
-            band(painter, cornerX, edgeX, SOUTH, south, Math.max(1, (int) Math.round(band / length)),
+        crosswise(painter, innerNorth, innerSouth, innerWest, west, count(settings,"west.count"), rows, DARK, true);
+        for (double cornerX : new double[]{innerWest, innerEast}) {
+            double edgeX = cornerX == innerWest ? west : east;
+            band(painter, cornerX, edgeX, innerSouth, south, Math.max(1, (int) Math.round(band / length)),
                     rows, DARK, false);
-            band(painter, cornerX, edgeX, NORTH, north, Math.max(1, (int) Math.round(band / length)),
+            band(painter, cornerX, edgeX, innerNorth, north, Math.max(1, (int) Math.round(band / length)),
                     rows, LIGHT, false);
         }
         painter.dispose();
@@ -103,7 +109,7 @@ final class LibraryPaving {
     private double northSegment(Graphics2D g, double end, int pieces,
                                        double length, double inner, double outer, int rows, Color colour) {
         double start = end - pieces * length;
-        if (start < WEST) throw new IllegalArgumentException("North library paving exceeds its available length");
+        if (start < innerWest) throw new IllegalArgumentException("North library paving exceeds its available length");
         band(g, start, end, inner, outer, pieces, rows, colour, false);
         return start;
     }
@@ -112,7 +118,7 @@ final class LibraryPaving {
     private double northBars(Graphics2D g, double end, int pieces, double length,
                                     double inner, double outer) {
         double start = end - pieces * length;
-        if (start < WEST) throw new IllegalArgumentException("North crossbars exceed available length");
+        if (start < innerWest) throw new IllegalArgumentException("North crossbars exceed available length");
         band(g, start, end, inner, outer, pieces, Math.max(1, (int) Math.round((outer - inner) / this.length)), BAR, false);
         return start;
     }
@@ -123,27 +129,27 @@ final class LibraryPaving {
         int pathIndex = count(settings,"south.path.index");
         if (stopStart >= stopEnd || stopEnd >= pieces || pathIndex >= pieces)
             throw new IllegalArgumentException("South landmark lies beyond the counted stones");
-        double unit = (EAST - WEST) / pieces;
-        double stopX = WEST + (stopStart - 1) * unit, stopWidth = (stopEnd - stopStart + 1) * unit;
+        double unit = (innerEast - innerWest) / pieces;
+        double stopX = innerWest + (stopStart - 1) * unit, stopWidth = (stopEnd - stopStart + 1) * unit;
         double parkingWidth = measure(settings, "south.stop.width.m", "1.20");
-        band(g, stopX, stopX + stopWidth, SOUTH, SOUTH + parkingWidth,
+        band(g, stopX, stopX + stopWidth, innerSouth, innerSouth + parkingWidth,
                 stopEnd - stopStart + 1, Math.max(1, (int) Math.round(parkingWidth / length)), LIGHT, false);
         for (int index = stopStart; index <= stopEnd; index += 2) {
-            double x = WEST + (index - .5) * unit;
-            double y = SOUTH + parkingWidth / 2;
+            double x = innerWest + (index - .5) * unit;
+            double y = innerSouth + parkingWidth / 2;
             g.setColor(new Color(68, 73, 76));
             g.fill(new java.awt.geom.Ellipse2D.Double(x - .07, y - .07, .14, .14));
             g.setColor(new Color(196, 200, 202));
             g.fill(new java.awt.geom.Ellipse2D.Double(x - .04, y - .02, .065, .065));
         }
 
-        double pathX = WEST + (pathIndex - 1) * unit;
+        double pathX = innerWest + (pathIndex - 1) * unit;
         double square = measure(settings, "south.path.square.m", "0.30");
         int columns = 6;
         int depth = 8;
         for (int row = 0; row < depth; row++) {
             for (int col = 0; col < columns; col++) {
-                double x = pathX + col * square, y = SOUTH + row * square;
+                double x = pathX + col * square, y = innerSouth + row * square;
                 Color colour = (col == 1 || col == columns - 2) && row % 2 == 0 ? DARK : LIGHT;
                 band(g, x, x + square, y, y + square, 1, 1, colour, false);
             }
@@ -207,10 +213,14 @@ final class LibraryPaving {
     }
 
     static double gardenSetback() {
-        double setback = Double.parseDouble(load().getProperty("garden.setback.m", "3.0"));
-        if (!Double.isFinite(setback) || setback < 0 || setback > 10)
-            throw new IllegalArgumentException("Library garden setback must be between 0 and 10 metres");
-        return setback;
+        return setback(load(), "garden.setback.m", "3.0");
+    }
+
+    private static double setback(Properties settings, String key, String fallback) {
+        double value = Double.parseDouble(settings.getProperty(key, fallback));
+        if (!Double.isFinite(value) || value < 0 || value > 10)
+            throw new IllegalArgumentException("Invalid paving setback (0–10 metres): " + key);
+        return value;
     }
 
     /** Export the same stones that the game renders, with north at the top. */
