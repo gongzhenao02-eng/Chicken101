@@ -35,7 +35,15 @@ final class CampusGeometryData {
                             -Math.toRadians(Double.parseDouble(f[8]))));
                     case "R" -> BUILDINGS.get(f[1]).parts().add(new RoofPart(f[2], f[3],
                             Double.parseDouble(f[4]), shape(f[5])));
-                    case "G" -> GROUNDS.put(f[1], new Ground(f[1], f[2], shape(f[3])));
+                    case "G" -> {
+                        Shape ground = shape(f[3]);
+                        if (f[1].equals("Library | elliptical garden")) {
+                            double setback = LibraryPaving.gardenSetback() * ModelCoordinateMapper.SCALE;
+                            ground = java.awt.geom.AffineTransform.getTranslateInstance(0, setback)
+                                    .createTransformedShape(ground);
+                        }
+                        GROUNDS.put(f[1], new Ground(f[1], f[2], ground));
+                    }
                     default -> throw new IOException("Unrecognized campus plan row " + f[0]);
                 }
             }

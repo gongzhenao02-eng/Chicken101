@@ -1,7 +1,9 @@
 import java.awt.BasicStroke;
-import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.GradientPaint;
+import java.awt.geom.Path2D;
+import javax.imageio.ImageIO;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
@@ -18,20 +20,27 @@ final class LibraryPaving {
     private static final String CONFIG = "data/campus-model/library-paving.properties";
     // The surveyed ring stands away from the registered building footprint.
     private static final double WEST = 36.8, EAST = 127.2, SOUTH = -83.7, NORTH = -23.7;
-    private static final int PIXELS_PER_METRE = 8;
+    private static final int PIXELS_PER_METRE = 32;
     private static final Color DARK = new Color(112, 119, 123);
     private static final Color LIGHT = new Color(177, 183, 182);
     private static final Color BAR = new Color(132, 139, 143);
-    private static final Color JOINT = new Color(65, 76, 80, 110);
+    private static final Color JOINT = new Color(54, 60, 64);
     private static final double MARGIN = 2.5;
     private final Rectangle2D bounds;
     private final BufferedImage image;
+    private final float joint;
+    private final int veinAlpha;
+    private final double length;
+    private final double width;
 
     LibraryPaving() {
         Properties settings = load();
+        joint = (float) measure(settings, "joint.width.m", "0.035");
+        veinAlpha = Math.min(255, Integer.parseInt(settings.getProperty("marble.vein.alpha", "52")));
+        if (veinAlpha < 0) throw new IllegalArgumentException("Invalid marble opacity");
         int rows = count(settings, "rows");
-        double width = measure(settings, "tile.width.m");
-        double length = measure(settings, "tile.length.m");
+        width = measure(settings, "tile.width.m");
+        length = measure(settings, "tile.length.m");
         double band = rows * width;
         if (rows > 20 || band > 8) throw new IllegalArgumentException("Library paving band is too wide");
 
@@ -55,12 +64,12 @@ final class LibraryPaving {
         // South: southwest -> southeast; place six rows outside the library footprint.
         int southCount = count(settings,"south.count");
         band(painter, WEST, EAST, SOUTH, SOUTH - band, southCount, rows, DARK, false);
-        southDetails(painter, settings, band, southCount);
+        southDetails(painter, settings, southCount);
         // East: southeast -> northeast. Dark blocks precede the lighter blocks.
         int dark = count(settings,"east.dark.count"), light = count(settings,"east.light.count");
         double middle = SOUTH + (NORTH - SOUTH) * dark / (dark + light);
-        band(painter, SOUTH, middle, EAST, EAST + band, dark, rows, DARK, true);
-        band(painter, middle, NORTH, EAST, EAST + band, light, rows, LIGHT, true);
+        crosswise(painter, SOUTH, middle, EAST, EAST + band, dark, rows, DARK, true);
+        crosswise(painter, middle, NORTH, EAST, EAST + band, light, rows, LIGHT, true);
 
         // North: northeast -> northwest, with distinct crossbars and two short/long groups.
         double x = EAST;
@@ -80,11 +89,18 @@ final class LibraryPaving {
         band(painter, WEST, x, NORTH, north, closing, rows, LIGHT, false);
 
         // West: northwest -> southwest, distributed between the registered corners.
-        band(painter, SOUTH, NORTH, WEST, west, count(settings,"west.count"), rows, DARK, true);
+        crosswise(painter, NORTH, SOUTH, WEST, west, count(settings,"west.count"), rows, DARK, true);
+        for (double cornerX : new double[]{WEST, EAST}) {
+            double edgeX = cornerX == WEST ? west : east;
+            band(painter, cornerX, edgeX, SOUTH, south, Math.max(1, (int) Math.round(band / length)),
+                    rows, DARK, false);
+            band(painter, cornerX, edgeX, NORTH, north, Math.max(1, (int) Math.round(band / length)),
+                    rows, LIGHT, false);
+        }
         painter.dispose();
     }
 
-    private static double northSegment(Graphics2D g, double end, int pieces,
+    private double northSegment(Graphics2D g, double end, int pieces,
                                        double length, double inner, double outer, int rows, Color colour) {
         double start = end - pieces * length;
         if (start < WEST) throw new IllegalArgumentException("North library paving exceeds its available length");
@@ -92,51 +108,57 @@ final class LibraryPaving {
         return start;
     }
 
-    /** The north crossbars span the full band rather than repeat six row seams. */
-    private static double northBars(Graphics2D g, double end, int pieces, double length,
+    /** Keep individual crossbars within each course of the walkway. */
+    private double northBars(Graphics2D g, double end, int pieces, double length,
                                     double inner, double outer) {
         double start = end - pieces * length;
         if (start < WEST) throw new IllegalArgumentException("North crossbars exceed available length");
-        band(g, start, end, inner, outer, pieces, 1, BAR, false);
+        band(g, start, end, inner, outer, pieces, Math.max(1, (int) Math.round((outer - inner) / this.length)), BAR, false);
         return start;
     }
 
     /** The pale stop, its iron posts, and the path entering at the 52nd stone. */
-    private static void southDetails(Graphics2D g, Properties settings, double bandWidth, int pieces) {
+    private void southDetails(Graphics2D g, Properties settings, int pieces) {
         int stopStart = count(settings,"south.stop.start"), stopEnd = count(settings,"south.stop.end");
         int pathIndex = count(settings,"south.path.index");
         if (stopStart >= stopEnd || stopEnd >= pieces || pathIndex >= pieces)
             throw new IllegalArgumentException("South landmark lies beyond the counted stones");
         double unit = (EAST - WEST) / pieces;
-        double stopX = WEST + stopStart * unit, stopWidth = (stopEnd - stopStart) * unit;
-        var platform = new Rectangle2D.Double(stopX, SOUTH, stopWidth, 1.15);
-        g.setColor(new Color(173,180,182)); g.fill(platform);
-        g.setColor(new Color(99,111,115));
-        g.setStroke(new BasicStroke(.055f)); g.draw(platform);
-        g.draw(new java.awt.geom.Line2D.Double(stopX,SOUTH+.32,stopX+stopWidth,SOUTH+.32));
-        for (double x = stopX + unit; x < stopX + stopWidth; x += unit * 2) {
-            g.setColor(new Color(123,134,139,90));
-            g.draw(new java.awt.geom.Line2D.Double(x,SOUTH,x,SOUTH+1.15));
-        }
-        for (double x = stopX + unit; x < stopX + stopWidth; x += unit * 2.1) {
-            g.setColor(new Color(84,92,95,120));
-            g.fill(new java.awt.geom.Ellipse2D.Double(x-.13,SOUTH+.54,.26,.26));
-            g.setColor(new Color(203,150,79));
-            g.fill(new java.awt.geom.Ellipse2D.Double(x-.08,SOUTH+.59,.16,.16));
+        double stopX = WEST + (stopStart - 1) * unit, stopWidth = (stopEnd - stopStart + 1) * unit;
+        double parkingWidth = measure(settings, "south.stop.width.m", "1.20");
+        band(g, stopX, stopX + stopWidth, SOUTH, SOUTH + parkingWidth,
+                stopEnd - stopStart + 1, Math.max(1, (int) Math.round(parkingWidth / length)), LIGHT, false);
+        for (int index = stopStart; index <= stopEnd; index += 2) {
+            double x = WEST + (index - .5) * unit;
+            double y = SOUTH + parkingWidth / 2;
+            g.setColor(new Color(68, 73, 76));
+            g.fill(new java.awt.geom.Ellipse2D.Double(x - .07, y - .07, .14, .14));
+            g.setColor(new Color(196, 200, 202));
+            g.fill(new java.awt.geom.Ellipse2D.Double(x - .04, y - .02, .065, .065));
         }
 
-        double pathX = WEST + pathIndex * unit;
-        band(g, SOUTH, SOUTH+2.35, pathX-unit*.30, pathX+unit*2.20,
-                6, 3, LIGHT, true);
-        // Leave the narrow open seam beside the spur visible through the paving.
-        g.setComposite(AlphaComposite.Clear);
-        g.fill(new Rectangle2D.Double(pathX+unit*2.25,SOUTH-bandWidth,
-                unit*1.20,bandWidth+1.55));
-        g.setComposite(AlphaComposite.SrcOver);
+        double pathX = WEST + (pathIndex - 1) * unit;
+        double square = measure(settings, "south.path.square.m", "0.30");
+        int columns = 6;
+        int depth = 8;
+        for (int row = 0; row < depth; row++) {
+            for (int col = 0; col < columns; col++) {
+                double x = pathX + col * square, y = SOUTH + row * square;
+                Color colour = (col == 1 || col == columns - 2) && row % 2 == 0 ? DARK : LIGHT;
+                band(g, x, x + square, y, y + square, 1, 1, colour, false);
+            }
+        }
+    }
+
+    private void crosswise(Graphics2D g, double from, double to, double inner, double outer,
+                           int count, int rows, Color colour, boolean vertical) {
+        int courses = Math.max(1, (int) Math.round(rows * width / length));
+        int columns = Math.max(1, (int) Math.round(Math.abs(to - from) / (count * width)));
+        band(g, from, to, inner, outer, count * columns, courses, colour, vertical);
     }
 
     /** Draw along a line, dividing the measured span evenly into the requested count. */
-    private static void band(Graphics2D g, double from, double to, double inner, double outer,
+    private void band(Graphics2D g, double from, double to, double inner, double outer,
                              int count, int rows, Color colour, boolean vertical) {
         double step = (to - from) / count;
         double cross = (outer - inner) / rows;
@@ -145,11 +167,31 @@ final class LibraryPaving {
             double x = vertical ? b : a, y = vertical ? a : b;
             double w = vertical ? cross : step, h = vertical ? step : cross;
             var cell = new Rectangle2D.Double(Math.min(x,x+w), Math.min(y,y+h), Math.abs(w), Math.abs(h));
-            g.setColor(tone(colour, (index * 7 + row * 11) % 13 - 6));
-            g.fill(cell);
+            double inset = Math.min(joint / 2, Math.min(cell.width, cell.height) * .2);
             g.setColor(JOINT);
-            g.setStroke(new BasicStroke(.015f));
-            g.draw(cell);
+            g.fill(cell);
+            var face = new Rectangle2D.Double(cell.x + inset, cell.y + inset,
+                    cell.width - 2 * inset, cell.height - 2 * inset);
+            int tint = (index * 7 + row * 11) % 15 - 7;
+            g.setPaint(new GradientPaint((float) face.x, (float) face.y, tone(colour, tint + 12),
+                    (float) face.getMaxX(), (float) face.getMaxY(), tone(colour, tint - 8)));
+            g.fill(face);
+
+            var stone = (Graphics2D) g.create();
+            stone.clip(face);
+            stone.setColor(new Color(230, 236, 235, veinAlpha));
+            double phase = ((index * 13 + row * 5) % 19) / 19.0;
+            for (int vein = 0; vein < 2; vein++) {
+                double v = face.y + face.height * (phase - .45 + vein * .42);
+                var line = new Path2D.Double();
+                line.moveTo(face.x, v);
+                line.curveTo(face.x + face.width * .27, v + face.height * .63,
+                        face.x + face.width * .58, v - face.height * .24,
+                        face.getMaxX(), v + face.height * .55);
+                stone.setStroke(new BasicStroke(vein == 0 ? .032f : .017f));
+                stone.draw(line);
+            }
+            stone.dispose();
         }
     }
 
@@ -162,6 +204,39 @@ final class LibraryPaving {
         AffineTransform at = AffineTransform.getTranslateInstance(bounds.getX(),bounds.getY());
         at.scale(bounds.getWidth()/image.getWidth(), bounds.getHeight()/image.getHeight());
         graphics.drawImage(image,at,null);
+    }
+
+    static double gardenSetback() {
+        double setback = Double.parseDouble(load().getProperty("garden.setback.m", "3.0"));
+        if (!Double.isFinite(setback) || setback < 0 || setback > 10)
+            throw new IllegalArgumentException("Library garden setback must be between 0 and 10 metres");
+        return setback;
+    }
+
+    /** Export the same stones that the game renders, with north at the top. */
+    public static void main(String[] args) throws IOException {
+        var paving = new LibraryPaving();
+        var garden = CampusGeometryData.ground("Library | elliptical garden");
+        var building = CampusGeometryData.entry("11").outline();
+        var view = paving.bounds.createUnion(garden.getBounds2D());
+        double scale = PIXELS_PER_METRE / ModelCoordinateMapper.SCALE;
+        int margin = 48;
+        var plan = new BufferedImage((int) Math.ceil(view.getWidth() * scale) + margin * 2,
+                (int) Math.ceil(view.getHeight() * scale) + margin * 2, BufferedImage.TYPE_INT_RGB);
+        var g = plan.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(new Color(233, 235, 226));
+        g.fillRect(0, 0, plan.getWidth(), plan.getHeight());
+        g.translate(margin, margin);
+        g.scale(scale, scale);
+        g.translate(-view.getX(), -view.getY());
+        g.setColor(new Color(173, 195, 157));
+        g.fill(garden);
+        g.setColor(new Color(184, 199, 207));
+        g.fill(building);
+        paving.paint(g, view);
+        g.dispose();
+        ImageIO.write(plan, "png", Path.of(args.length == 0 ? "library-paving-plan.png" : args[0]).toFile());
     }
 
     private static Properties load() {
@@ -188,7 +263,11 @@ final class LibraryPaving {
         return value;
     }
     private static double measure(Properties p, String key) {
-        double value = Double.parseDouble(p.getProperty(key));
+        return measure(p, key, null);
+    }
+
+    private static double measure(Properties p, String key, String fallback) {
+        double value = Double.parseDouble(p.getProperty(key, fallback));
         if (!Double.isFinite(value) || value <= 0 || value > 10) throw new IllegalArgumentException("Invalid paving size: " + key);
         return value;
     }
