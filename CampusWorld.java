@@ -2744,6 +2744,7 @@ public class CampusWorld {
         drawWater(g, view, time, sunset);
         drawBridges(g, view);
         if(viewer!=null) gardens.paving(g,view);
+        LibraryPaving.draw(g, view);
         CampusTerrain.drawFurnitureFront(g, Double.NEGATIVE_INFINITY, view);
         for (CampusDoors.Door door : doors) {
             if (!view.intersects(door.x()-14, door.y()-14, 28,28)) continue;

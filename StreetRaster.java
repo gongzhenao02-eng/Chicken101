@@ -47,6 +47,7 @@ final class StreetRaster {
                 int gx=(int)Math.floor(wx),gy=(int)Math.floor(wy);
                 int color=0x94ac82;
                 if(gx>=0 && gy>=0 && gx<gw && gy<gh)color=ground[gx+gy*gw];
+                color=LibraryPaving.sample(wx,wy,color);
                 // Fine grain anchored to the paving and grass, faded before it aliases.
                 if(d<65) {
                     int seed=((int)Math.floor(wx*6)*73856093)^((int)Math.floor(wy*6)*19349663);

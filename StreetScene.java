@@ -40,6 +40,11 @@ final class StreetScene {
         raster.landscape(terrain,CampusWorld.WIDTH,CampusWorld.HEIGHT,night);
         for(var cell:StreetMesh.CELLS)raster.model(cell,night);
         for(var gate:CampusPerimeter.GATES)gate(gate,night);
+        for (var post : LibraryPaving.postsOnParkingEdge()) {
+            if (!visible(post.x, post.y, 1, 75)) continue;
+            box(post.x, post.y, .24, .24, 0, .09, tone(0x697477, night));
+            box(post.x, post.y, .17, .17, .09, 1.35, tone(0xbfc9cc, night));
+        }
         for(var rail:world.streetRails())rail(rail,night);
         for(var f:world.facilities)furniture(f,night);
         for(var d:world.doors) {
