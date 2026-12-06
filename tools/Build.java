@@ -113,6 +113,10 @@ public class Build {
             Files.copy(root.resolve(file), dist.resolve(file), StandardCopyOption.REPLACE_EXISTING,
                     StandardCopyOption.COPY_ATTRIBUTES);
         }
+        Path pavingSettings = Path.of("data", "library-paving.properties");
+        Path editablePaving = dist.resolve(pavingSettings);
+        Files.createDirectories(editablePaving.getParent());
+        if (Files.notExists(editablePaving)) Files.copy(root.resolve(pavingSettings), editablePaving);
         if (Files.isDirectory(root.resolve("docs"))) {
             Path surveyData = Path.of("data","campus-model","plans.tsv");
             Files.createDirectories(dist.resolve(surveyData).getParent());

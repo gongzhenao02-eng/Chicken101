@@ -8,17 +8,33 @@ import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-/** First perimeter survey, in tile counts. The surveyed runs can be adjusted independently. */
+/** Library perimeter paving shared by the overhead and street renderers. */
 final class LibraryPaving {
-    private static final double TILE = .60 * ModelCoordinateMapper.SCALE;
+    private static final Properties SETTINGS = loadSettings();
+    private static final double TILE = setting("tile.length.m", .60, .15, 1.20) * ModelCoordinateMapper.SCALE;
+    private static final double WIDTH_RATIO = setting("tile.width.m", .30, .08, .80)
+            * ModelCoordinateMapper.SCALE / TILE;
+    private static final int ROWS = count("rows", 6, 12);
+    private static final int SOUTH = count("south.count", 145, 240);
+    private static final int WEST_DARK = count("west.dark.count", 56, 120);
+    private static final int WEST_LIGHT = count("west.light.count", 36, 120);
     private static final int RESOLUTION = 8;
     private static final Point2D.Double START = ModelCoordinateMapper.point(125, -85);
-    private static final Point2D.Double CORNER = new Point2D.Double(START.x - 144.5 * TILE, START.y);
-    private static final int LEFT = (int) Math.floor(CORNER.x - 6 * TILE);
-    private static final int TOP = (int) Math.floor(CORNER.y - 94 * TILE);
-    private static final int RIGHT = (int) Math.ceil(START.x + 2 * TILE);
-    private static final int BOTTOM = (int) Math.ceil(START.y + 5 * TILE);
+    private static final Point2D.Double CORNER = new Point2D.Double(START.x - (SOUTH - .5) * TILE, START.y);
+    private static final double NORTH_Y = Math.min(START.y - (WEST_DARK + WEST_LIGHT) * TILE,
+            ModelCoordinateMapper.point(125, -24).y);
+    private static final double PATH_WIDTH = ROWS * WIDTH_RATIO * TILE;
+    private static final int LEFT = (int) Math.floor(CORNER.x - PATH_WIDTH - TILE);
+    private static final int TOP = (int) Math.floor(NORTH_Y - PATH_WIDTH - TILE);
+    private static final int RIGHT = (int) Math.ceil(START.x + PATH_WIDTH + TILE);
+    private static final int BOTTOM = (int) Math.ceil(START.y + PATH_WIDTH + TILE);
     private static final Rectangle2D BOUNDS = new Rectangle2D.Double(LEFT, TOP, RIGHT - LEFT, BOTTOM - TOP);
     private static final int DARK = 0x777e87, LIGHT = 0xb8bfc6, INSERT = 0x67727d;
     private static final List<Point2D.Double> POSTS = posts();
@@ -27,9 +43,41 @@ final class LibraryPaving {
 
     private LibraryPaving() { }
 
+    private static Properties loadSettings() {
+        var settings = new Properties();
+        Path override = Path.of("data", "library-paving.properties");
+        try (var source = Files.isRegularFile(override) ? Files.newInputStream(override)
+                : LibraryPaving.class.getResourceAsStream("/data/library-paving.properties")) {
+            if (source != null) settings.load(new InputStreamReader(source, StandardCharsets.UTF_8));
+        } catch (IOException | IllegalArgumentException error) {
+            System.err.println("Library paving settings: " + error.getMessage());
+        }
+        return settings;
+    }
+
+    private static double setting(String key, double fallback, double min, double max) {
+        try {
+            double value = Double.parseDouble(SETTINGS.getProperty(key, Double.toString(fallback)).trim());
+            if (value >= min && value <= max) return value;
+        } catch (NumberFormatException ignored) {
+            // An incomplete edit can use the surveyed default.
+        }
+        return fallback;
+    }
+
+    private static int count(String key, int fallback, int max) {
+        try {
+            int value = Integer.parseInt(SETTINGS.getProperty(key, Integer.toString(fallback)).trim());
+            if (value >= 1 && value <= max) return value;
+        } catch (NumberFormatException ignored) {
+            // Counts must be whole numbers.
+        }
+        return fallback;
+    }
+
     private static List<Point2D.Double> posts() {
         var points = new ArrayList<Point2D.Double>();
-        for (int tile = 6; tile <= 44; tile += 2) {
+        for (int tile = 6; tile <= Math.min(44, SOUTH); tile += 2) {
             points.add(new Point2D.Double(START.x - (tile - .5) * TILE, START.y - TILE));
         }
         return List.copyOf(points);
@@ -46,26 +94,26 @@ final class LibraryPaving {
         var side = (Graphics2D) g.create();
         side.translate(START.x, START.y);
         side.scale(-TILE, TILE);
-        for (int n = 1; n <= 145; n++) {
+        for (int n = 1; n <= SOUTH; n++) {
             double length = switch (n) {
                 case 49 -> .8;
-                case 53, 145 -> .5;
+                case 53 -> .5;
                 case 54 -> .7;
-                default -> 1;
+                default -> n == SOUTH ? .5 : 1;
             };
-            for (int row = 0; row < 6; row++) {
+            for (int row = 0; row < ROWS; row++) {
                 boolean accent = n >= 120 && row == 1 && n % 4 == 0;
-                brick(side, n - 1, row * .5, length, .5, accent ? INSERT : DARK);
+                brick(side, n - 1, row * WIDTH_RATIO, length, WIDTH_RATIO, accent ? INSERT : DARK);
             }
         }
-        for (int n = 6; n <= 44; n++) {
+        for (int n = 6; n <= Math.min(44, SOUTH); n++) {
             for (int row = 1; row <= 4; row++) brick(side, n - 1, -row * .5, 1, .5, LIGHT);
         }
         // Side path meets the main paving at the 52–54 transition.
-        for (int row = 0; row < 8; row++) {
+        for (int row = 0; SOUTH >= 54 && row < 8; row++) {
             for (int col = 0; col < 5; col++) {
                 int color = (col == 1 || col == 3) && row % 2 == col / 2 ? INSERT : LIGHT;
-                brick(side, 51.5 + col * .5, -2 - row * .5, .5, .5, color);
+                brick(side, 51.5 + col * .5, -.5 - row * .5, .5, .5, color);
             }
         }
         side.dispose();
@@ -74,16 +122,81 @@ final class LibraryPaving {
         returnWalk.translate(CORNER.x, CORNER.y);
         returnWalk.rotate(-Math.PI / 2);
         returnWalk.scale(TILE, -TILE);
-        for (int n = 0; n < 92; n++) {
-            double length = n == 55 ? .8 : 1;
-            for (int row = 0; row < 6; row++) {
-                int color = n < 56 ? DARK : LIGHT;
-                brick(returnWalk, n, row * .5, length, .5, color);
-            }
+        for (int n = 0; n < WEST_DARK + WEST_LIGHT; n++) {
+            double length = n == WEST_DARK - 1 ? .8 : 1;
+            column(returnWalk, n, length, n < WEST_DARK ? DARK : LIGHT, false);
+        }
+        double westEnd = (START.y - NORTH_Y) / TILE;
+        for (double x = WEST_DARK + WEST_LIGHT; x < westEnd - .001; x++) {
+            column(returnWalk, x, Math.min(1, westEnd - x), LIGHT, false);
         }
         returnWalk.dispose();
+        drawNorth(g);
+        drawEast(g);
+        // Square corner pads link the four strips outside the survey reference lines.
+        double w = ROWS * WIDTH_RATIO;
+        var corners = (Graphics2D) g.create();
+        for (double x : new double[]{CORNER.x, START.x}) {
+            for (double y : new double[]{NORTH_Y, START.y}) {
+                corners.setTransform(g.getTransform());
+                corners.translate(x, y);
+                corners.scale(x == CORNER.x ? -TILE : TILE, y == NORTH_Y ? -TILE : TILE);
+                for (int col = 0; col < ROWS; col++) column(corners, col * w / ROWS, w / ROWS, DARK, false);
+            }
+        }
+        corners.dispose();
         g.dispose();
         return image;
+    }
+
+    private record Run(int count, double length, int color) { }
+
+    private static void drawNorth(Graphics2D target) {
+        double toTiles = ModelCoordinateMapper.SCALE / TILE;
+        double shortTile = setting("north.short.length.m", .30, .08, 1.2) * toTiles;
+        double longTile = setting("north.long.length.m", .60, .08, 1.2) * toTiles;
+        var runs = List.of(
+                new Run(count("north.regular.count", 85, 240), 1, DARK),
+                new Run(count("north.bars.count", 25, 120),
+                        setting("north.bar.length.m", .24, .08, 1.2) * toTiles, INSERT),
+                new Run(count("north.firstShort.count", 2, 120), shortTile, DARK),
+                new Run(count("north.firstLong.count", 13, 120), longTile, DARK),
+                new Run(count("north.secondShort.count", 1, 120), shortTile, DARK),
+                new Run(count("north.secondLong.count", 6, 120), longTile, DARK));
+        var g = (Graphics2D) target.create();
+        g.translate(CORNER.x, NORTH_Y);
+        g.scale(TILE, -TILE);
+        double limit = (START.x - CORNER.x) / TILE, x = 0;
+        for (Run run : runs) {
+            for (int n = 0; n < run.count && x < limit; n++) {
+                double length = Math.min(run.length, limit - x);
+                column(g, x, length, run.color, x < 1);
+                x += length;
+            }
+        }
+        int fill = count("north.closure.count", 29, 120);
+        double rest = (limit - x) / fill;
+        for (int n = 0; n < fill && rest > .001; n++) column(g, x + n * rest, rest, LIGHT, false);
+        g.dispose();
+    }
+
+    private static void drawEast(Graphics2D target) {
+        var g = (Graphics2D) target.create();
+        g.translate(START.x, NORTH_Y);
+        g.rotate(Math.PI / 2);
+        g.scale(TILE, -TILE);
+        int tiles = count("east.count", 72, 240);
+        double length = (START.y - NORTH_Y) / (tiles * TILE);
+        for (int n = 0; n < tiles; n++) {
+            column(g, n * length, length, n == tiles - 1 ? LIGHT : DARK, n < 8);
+        }
+        g.dispose();
+    }
+
+    private static void column(Graphics2D g, double x, double length, int color, boolean edge) {
+        for (int row = 0; row < ROWS; row++) {
+            brick(g, x, row * WIDTH_RATIO, length, WIDTH_RATIO, edge && row == 0 ? INSERT : color);
+        }
     }
 
     private static void brick(Graphics2D g, double x, double y, double length, double width, int color) {
@@ -91,7 +204,8 @@ final class LibraryPaving {
         g.setColor(new Color(0x626972));
         g.fill(new Rectangle2D.Double(x, y, length, width));
         g.setColor(new Color(color + shade * 0x010101));
-        g.fill(new Rectangle2D.Double(x + .026, y + .026, length - .052, width - .052));
+        double seam = Math.min(.026, Math.min(length, width) / 5);
+        g.fill(new Rectangle2D.Double(x + seam, y + seam, length - 2 * seam, width - 2 * seam));
     }
 
     static void draw(Graphics2D target, Rectangle2D view) {
