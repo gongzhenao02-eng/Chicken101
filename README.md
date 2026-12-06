@@ -1,10 +1,12 @@
 # 走进昆杜的一天 · DKU Online V3.0
 
-默认「校园斜俯视」按校园全景构图呈现建筑立面、步道、座椅和树冠。从南门出发可以同时望见广场与地标塔。先前保存为 `OBLIQUE` 的存档也会使用这个视角。在「我的校园 → 设置」可直接选择视角，或按 **F8** 轮换。从校园斜俯视按一次 **F8** 进入「行人视角」，用 **Z / X** 转身。[行人视角操作说明](docs/pedestrian-view.md)
+默认「校园斜俯视」按校园全景构图呈现建筑立面、步道、座椅和树冠。从南门出发可以同时望见广场与地标塔。先前保存为 `OBLIQUE` 的存档也会使用这个视角。在「我的校园 → 设置」可直接选择视角，或按 **F8** 轮换。从校园斜俯视按一次 **F8** 进入「行人视角」，镜头会随角色移动切换朝向，原地可用 **Z / X** 左右转 90°。[行人视角操作说明](docs/pedestrian-view.md)
 
 [查看默认视角下的六处游戏截图](docs/campus-oblique-views.jpg)
 
 小地图下方的「星球讨论区」徽章和南门的星环都可直接打开随包提供的 Space 浏览器页面。切回游戏即可继续原地探索。
+
+图书馆行人视角的入口玻璃与深色竖框参考[校方图书馆指南封面](https://newstatic.dukekunshan.edu.cn/library/2025/01/21145420/Duke-Kunshan-University-Library-Guide-202501.pdf#page=1)和[设计事务所的校园二期实景](https://perkinswill.com/project/duke-kunshan-university-phase-ii-campus/)。阅览区的浅色书架和桌面阅读细节参考[馆内照片](https://newstatic.dukekunshan.edu.cn/library/2026/08/19111542/2026Aug_LibraryBrochure.pdf#page=1)。
 
 新游戏从杜克大道侧的南门步道开始。沿中央通道向北可进入校园，踏入右侧金色椭圆会打开随游戏附带的 Social → Space。图书馆东门、湖心亭石桥、网球场和宿舍门厅均可从步道走到。查看本次的两分钟体验路线、六区同镜头对照与实景资料边界。[校园实景校准](docs/campus-calibration/README.md)
 
@@ -33,7 +35,7 @@ cats, a map, day/night soundtracks and automatic saving.
 
 此仓库提供可离线运行的 Java Swing 桌面版。校方网站链接需要网络。联网版在 [DKU-Online 的 web-cloud 分支](https://github.com/gongzhenao02-eng/DKU-Online/tree/web-cloud)维护。
 
-主角为 **Agnes Demille**，栗色短发搭配青绿色发带、米白衬衣、深蓝裙装与斜挎包。
+旧游客档的默认主角为 **Agnes Demille**。本机玩家可以从六位新主角中选择，游客也可以从「我的校园 → 设置」更换角色。
 室外的 19 位 NPC（含三位校门保安）各有独立的发型、服饰、配色和随身物件；聊天窗口与消息气泡使用对应人物头像。
 人物支持方向变化、行走摆动、跑步与轻微待机动作，保留滑板、跑步和草地阅读等特殊姿态。
 造型由本地矢量代码绘制，离线可用，不需要下载人物图片；移动速度、碰撞和存档兼容性保留。

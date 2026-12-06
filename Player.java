@@ -107,23 +107,40 @@ public class Player {
 
         double startX = x, startY = y;
         for (int i = 0; i < steps; i++) {
-            double nx = x + moveX / steps;
-
-            if (!collision.blocked(nx, y, RADIUS)) {
-                x = nx;
-            }
-
-            double ny = y + moveY / steps;
-
-            if (!collision.blocked(x, ny, RADIUS)) {
-                y = ny;
-            }
+            moveStep(moveX / steps, moveY / steps, collision);
         }
 
         double walked = Math.hypot(x - startX, y - startY);
+        if (walked > 0.0001) {
+            facingX = (x - startX) / walked;
+            facingY = (y - startY) / walked;
+        }
         moving = walked > 0.0001;
         running &= moving;
         animation += walked * CharacterArt.WALK_PHASE_PER_UNIT;
+    }
+
+    private void moveStep(double dx, double dy, Collision collision) {
+        if (tryStep(dx, dy, collision)) return;
+
+        // Keep the closest clear direction and only its share of the intended speed.
+        for (int degrees = 15; degrees <= 75; degrees += 15) {
+            double angle = Math.toRadians(degrees);
+            double forward = Math.cos(angle);
+            double sideways = Math.sin(angle);
+            double alongX = dx * forward, alongY = dy * forward;
+            double sideX = -dy * sideways, sideY = dx * sideways;
+            if (tryStep((alongX + sideX) * forward, (alongY + sideY) * forward, collision)
+                    || tryStep((alongX - sideX) * forward, (alongY - sideY) * forward, collision)) return;
+        }
+    }
+
+    private boolean tryStep(double dx, double dy, Collision collision) {
+        double nx = x + dx, ny = y + dy;
+        if (collision.blocked(nx, ny, RADIUS)) return false;
+        x = nx;
+        y = ny;
+        return true;
     }
 
     public Rectangle2D bodyBounds() {
@@ -143,15 +160,10 @@ public class Player {
     }
 
     public void draw(Graphics2D graphics) {
-        drawFrom(graphics,0);
-    }
-
-    void drawFrom(Graphics2D graphics,double yaw) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.translate(x, y);
         g.scale(CampusWorld.CHARACTER_SCALE, CampusWorld.CHARACTER_SCALE);
-        CharacterArt.draw(g, design(), facingX*Math.cos(yaw)+facingY*Math.sin(yaw),
-                -facingX*Math.sin(yaw)+facingY*Math.cos(yaw),
+        CharacterArt.draw(g, design(), facingX, facingY,
                 moving ? animation : idleAnimation, moving, running, false);
         g.dispose();
     }

@@ -50,7 +50,7 @@ final class StreetScene {
         for(var n:world.npcs)person(n.x,n.y,n::drawBody,night,1);
         for(var n:world.clubRepresentatives)person(n.x,n.y,n::drawBody,night,1);
         for(var n:world.cats)person(n.x,n.y,n::draw,night,.34);
-        if(camera.depth(player.x,player.y)>3.5)person(player.x,player.y,gg->player.drawFrom(gg,yaw),night,1);
+        if(camera.depth(player.x,player.y)>3.5)person(player.x,player.y,player::draw,night,1);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g.drawImage(raster.image,0,0,width,height,null);
     }
@@ -195,6 +195,22 @@ final class StreetScene {
             face(x+r*tx,y+r*ty,x+(r+i*.12)*tx,y+(r+i*.12)*ty,0,4.5,tone(0x394f57,night));
         }
         face(x-3.55*tx,y-3.55*ty,x+3.55*tx,y+3.55*ty,4.5,4.86,tone(0xd8c39a,night));
+        if (library) libraryEntryGlazing(x, y, tx, ty, nx, ny, night);
+    }
+
+    private void libraryEntryGlazing(double x, double y, double tx, double ty, double nx, double ny,
+                                      boolean night) {
+        int glass = tone(0x7296a4, night);
+        int metal = tone(0x465760, night);
+        for (int sign : new int[]{-1, 1}) {
+            double inner = sign * 3.9, outer = sign * 6.2;
+            face(x + inner * tx, y + inner * ty, x + outer * tx, y + outer * ty, .45, 4.9, glass);
+            for (int i = 0; i < 3; i++) {
+                double edge = sign * (4.1 + i * .92);
+                box(x + edge * tx + nx * .19, y + edge * ty + ny * .19,
+                        .18 + Math.abs(nx) * .32, .18 + Math.abs(ny) * .32, .45, 4.94, metal);
+            }
+        }
     }
     private void route(NavigationService.Leg leg){
         var points=leg.points();

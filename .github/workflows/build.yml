@@ -39,6 +39,7 @@ jobs:
       - name: Bake registered HD atlases
         if: runner.os == 'Linux'
         run: |
+          node --check dku-online/social-hub.js
           python -m pip install Pillow==11.3.0
           node tools/bake_oblique.mjs --hd
       - name: Build self-contained resource JAR
@@ -183,6 +184,12 @@ jobs:
           if ! gh release view "$tag" >/dev/null 2>&1; then
             release_flags=()
             title="DKU Online · 高清校园斜俯视 × 落日鎏金"
+            notes="Offline HD Swing desktop package, tested before publishing. Requires Java 17 or newer. Shift+N toggles neutral daylight. N toggles night."
+            if [[ "$GITHUB_REF" == "refs/heads/main" && "$(git log -1 --format=%s)" == "Desktop release: integrate campus profiles and four-direction view" ]]; then
+              release_flags=(--latest)
+              title="DKU Online V3 · 南门登录与四向校园"
+              notes="离线 Java Swing 版，含南门登录、本机档案、六位主角、原地换角、四向行人视角、图书馆细节及星球讨论区。保留高清校园、日历、论坛、个人计划、学校预约入口和旧游客档。需 Java 17 或更新版本，完整解压后按 README 启动。"
+            fi
             if [ "$GITHUB_REF" = "refs/heads/codex/campus-realism-art-pass" ]; then
               release_flags=(--prerelease --latest=false)
               title="走进昆杜的一天 · 校园实景校准"
@@ -191,7 +198,7 @@ jobs:
               release_flags=(--prerelease --latest=false)
               title="DKU Online V3.0 · 模型校准校园"
             fi
-            gh release create "$tag" "${release_flags[@]}" --target "$GITHUB_SHA" --title "$title" --notes "Offline HD Swing desktop package, tested before publishing. Requires Java 17 or newer. Shift+N toggles neutral daylight. N toggles night." "$package.zip"
+            gh release create "$tag" "${release_flags[@]}" --target "$GITHUB_SHA" --title "$title" --notes "$notes" "$package.zip"
           fi
 
   window-performance:

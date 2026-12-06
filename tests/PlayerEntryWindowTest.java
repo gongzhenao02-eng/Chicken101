@@ -43,6 +43,7 @@ public class PlayerEntryWindowTest {
             stopSimulation(first);
             LocalPlayerTest.check(edt(first::avatar) == PlayableAvatar.QINGHE && edt(() -> player(first).y) == Player.SPAWN_Y,
                     "New player did not enter the South Gate with the selected avatar");
+            onEdt(() -> verifyPerspectiveKeepsAvatar(first));
             screenshotRoute(first);
 
             var inside = edt(first::companionRoom);
@@ -110,6 +111,28 @@ public class PlayerEntryWindowTest {
                     window.dispose();
                 }
             });
+        }
+    }
+
+    private static void verifyPerspectiveKeepsAvatar(GamePanel game) {
+        try {
+            var actions = GamePanel.class.getDeclaredMethod("handleActions");
+            actions.setAccessible(true);
+            var keys = game.getActionMap();
+            keys.get(KeyEvent.VK_F8 + "_pressed").actionPerformed(null);
+            actions.invoke(game);
+            keys.get(KeyEvent.VK_F8 + "_released").actionPerformed(null);
+            LocalPlayerTest.check(companion(game).journal.depthMode == CampusDepthMode.PEDESTRIAN,
+                    "F8 did not activate pedestrian view in the new account");
+            keys.get(KeyEvent.VK_X + "_pressed").actionPerformed(null);
+            game.advancePlayer(.016);
+            keys.get(KeyEvent.VK_X + "_released").actionPerformed(null);
+            LocalPlayerTest.check((int) field(game, "streetDirection") == 1
+                    && player(game).design() == PlayableAvatar.QINGHE.design,
+                    "Quarter-turn changed the selected avatar");
+            companion(game).journal.depthMode = CampusDepthMode.OBLIQUE;
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError(failure);
         }
     }
 
