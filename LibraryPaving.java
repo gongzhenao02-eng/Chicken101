@@ -1,4 +1,5 @@
 import java.awt.BasicStroke;
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -15,7 +16,8 @@ import java.util.Properties;
 /** Six rows of library-side stones, counted counterclockwise from the southwest corner. */
 final class LibraryPaving {
     private static final String CONFIG = "data/campus-model/library-paving.properties";
-    private static final double WEST = 37.1, EAST = 126.0, SOUTH = -78.9, NORTH = -26.6;
+    // The surveyed ring stands away from the registered building footprint.
+    private static final double WEST = 36.8, EAST = 127.2, SOUTH = -83.7, NORTH = -23.7;
     private static final int PIXELS_PER_METRE = 8;
     private static final Color DARK = new Color(112, 119, 123);
     private static final Color LIGHT = new Color(177, 183, 182);
@@ -51,7 +53,9 @@ final class LibraryPaving {
         painter.transform(ModelCoordinateMapper.modelToWorld());
 
         // South: southwest -> southeast; place six rows outside the library footprint.
-        band(painter, WEST, EAST, SOUTH, SOUTH - band, count(settings,"south.count"), rows, DARK, false);
+        int southCount = count(settings,"south.count");
+        band(painter, WEST, EAST, SOUTH, SOUTH - band, southCount, rows, DARK, false);
+        southDetails(painter, settings, band, southCount);
         // East: southeast -> northeast. Dark blocks precede the lighter blocks.
         int dark = count(settings,"east.dark.count"), light = count(settings,"east.light.count");
         double middle = SOUTH + (NORTH - SOUTH) * dark / (dark + light);
@@ -61,8 +65,8 @@ final class LibraryPaving {
         // North: northeast -> northwest, with distinct crossbars and two short/long groups.
         double x = EAST;
         x = northSegment(painter, x, count(settings,"north.regular.count"),length,NORTH,north,rows,DARK);
-        x = northSegment(painter, x, count(settings,"north.bars.count"),
-                measure(settings,"north.bar.length.m"),NORTH,north,rows,BAR);
+        x = northBars(painter, x, count(settings,"north.bars.count"),
+                measure(settings,"north.bar.length.m"),NORTH,north);
         x = northSegment(painter, x, count(settings,"north.firstShort.count"),
                 measure(settings,"north.short.length.m"),NORTH,north,rows,LIGHT);
         x = northSegment(painter, x, count(settings,"north.firstLong.count"),
@@ -86,6 +90,49 @@ final class LibraryPaving {
         if (start < WEST) throw new IllegalArgumentException("North library paving exceeds its available length");
         band(g, start, end, inner, outer, pieces, rows, colour, false);
         return start;
+    }
+
+    /** The north crossbars span the full band rather than repeat six row seams. */
+    private static double northBars(Graphics2D g, double end, int pieces, double length,
+                                    double inner, double outer) {
+        double start = end - pieces * length;
+        if (start < WEST) throw new IllegalArgumentException("North crossbars exceed available length");
+        band(g, start, end, inner, outer, pieces, 1, BAR, false);
+        return start;
+    }
+
+    /** The pale stop, its iron posts, and the path entering at the 52nd stone. */
+    private static void southDetails(Graphics2D g, Properties settings, double bandWidth, int pieces) {
+        int stopStart = count(settings,"south.stop.start"), stopEnd = count(settings,"south.stop.end");
+        int pathIndex = count(settings,"south.path.index");
+        if (stopStart >= stopEnd || stopEnd >= pieces || pathIndex >= pieces)
+            throw new IllegalArgumentException("South landmark lies beyond the counted stones");
+        double unit = (EAST - WEST) / pieces;
+        double stopX = WEST + stopStart * unit, stopWidth = (stopEnd - stopStart) * unit;
+        var platform = new Rectangle2D.Double(stopX, SOUTH, stopWidth, 1.15);
+        g.setColor(new Color(173,180,182)); g.fill(platform);
+        g.setColor(new Color(99,111,115));
+        g.setStroke(new BasicStroke(.055f)); g.draw(platform);
+        g.draw(new java.awt.geom.Line2D.Double(stopX,SOUTH+.32,stopX+stopWidth,SOUTH+.32));
+        for (double x = stopX + unit; x < stopX + stopWidth; x += unit * 2) {
+            g.setColor(new Color(123,134,139,90));
+            g.draw(new java.awt.geom.Line2D.Double(x,SOUTH,x,SOUTH+1.15));
+        }
+        for (double x = stopX + unit; x < stopX + stopWidth; x += unit * 2.1) {
+            g.setColor(new Color(84,92,95,120));
+            g.fill(new java.awt.geom.Ellipse2D.Double(x-.13,SOUTH+.54,.26,.26));
+            g.setColor(new Color(203,150,79));
+            g.fill(new java.awt.geom.Ellipse2D.Double(x-.08,SOUTH+.59,.16,.16));
+        }
+
+        double pathX = WEST + pathIndex * unit;
+        band(g, SOUTH, SOUTH+2.35, pathX-unit*.30, pathX+unit*2.20,
+                6, 3, LIGHT, true);
+        // Leave the narrow open seam beside the spur visible through the paving.
+        g.setComposite(AlphaComposite.Clear);
+        g.fill(new Rectangle2D.Double(pathX+unit*2.25,SOUTH-bandWidth,
+                unit*1.20,bandWidth+1.55));
+        g.setComposite(AlphaComposite.SrcOver);
     }
 
     /** Draw along a line, dividing the measured span evenly into the requested count. */

@@ -11,14 +11,17 @@ public final class LibraryPavingTest {
         g.translate(-950, -700);
         new LibraryPaving().paint(g,new Rectangle2D.Double(950,700,300,200));
         g.dispose();
-        check(stone(image,50,-79.8) != 0,"South paving is missing");
-        int eastDark = stone(image,126.7,-65), eastLight = stone(image,126.7,-35);
+        check(stone(image,50,-84.5) != 0,"South paving is missing");
+        check(stone(image,50,-83.15) != 0,"South stop platform is missing");
+        check(stone(image,69.4,-82.4) != 0,"Path from the 52nd south stone is missing");
+        check(stone(image,70.7,-84.5) == 0,"South path seam was paved over");
+        int eastDark = stone(image,127.8,-66), eastLight = stone(image,127.8,-36);
         check(eastDark != 0 && eastLight != 0,"East paving is incomplete");
         check(brightness(eastDark) < brightness(eastLight),"East dark and light paving are reversed");
-        check(stone(image,80,-25.8) != 0,"North paving is missing");
-        check(stone(image,36.2,-50) != 0,"West paving is missing");
+        check(stone(image,80,-22.9) != 0,"North paving is missing");
+        check(stone(image,36,-50) != 0,"West paving is missing");
         check(stone(image,80,-50) == 0,"Paving has covered the library interior");
-        System.out.println("PASS: library paving follows south, east, north and west with separate east tones");
+        System.out.println("PASS: four library sides, east tones, south stop and the small path seam");
     }
 
     private static int stone(BufferedImage image,double x,double y) {
