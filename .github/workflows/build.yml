@@ -87,6 +87,7 @@ jobs:
             java -cp 'DKU-Online.jar;tests' ModelRegistrationTest
             java -cp 'DKU-Online.jar;tests' VegetationRenderTest
             java -cp 'DKU-Online.jar;tests' GardenArtTest
+            java -cp 'DKU-Online.jar;tests' LibraryPavingTest
             java -Xmx500m -cp 'DKU-Online.jar;tests' StreetPerspectiveTest
           else
             java -cp 'DKU-Online.jar:tests' StartupSmokeTest
@@ -115,6 +116,7 @@ jobs:
             java -cp 'DKU-Online.jar:tests' ModelRegistrationTest
             java -cp 'DKU-Online.jar:tests' VegetationRenderTest
             java -cp 'DKU-Online.jar:tests' GardenArtTest
+            java -cp 'DKU-Online.jar:tests' LibraryPavingTest
             java -Xmx500m -cp 'DKU-Online.jar:tests' StreetPerspectiveTest
             if [ "$RUNNER_OS" = Linux ]; then
               java -Xmx600m -cp 'DKU-Online.jar:tests' HdCampusTest
@@ -133,12 +135,12 @@ jobs:
       - name: Preserve launcher permissions in download
         if: >-
           runner.os == 'Linux' && ((github.event_name == 'workflow_dispatch' && inputs.upload_playable) ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/codex/south-gate-player-profiles'))
+          (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/south-gate-player-profiles')))
         run: tar -czf DKU-Online.tar.gz -C dist .
       - uses: actions/upload-artifact@v4
         if: >-
           runner.os == 'Linux' && ((github.event_name == 'workflow_dispatch' && inputs.upload_playable) ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/codex/south-gate-player-profiles'))
+          (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/south-gate-player-profiles')))
         with:
           name: DKU-Online-playable
           path: |

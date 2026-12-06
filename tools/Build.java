@@ -113,6 +113,9 @@ public class Build {
             Files.copy(root.resolve(file), dist.resolve(file), StandardCopyOption.REPLACE_EXISTING,
                     StandardCopyOption.COPY_ATTRIBUTES);
         }
+        Path editablePaving = Path.of("data", "campus-model", "library-paving.properties");
+        Files.createDirectories(dist.resolve(editablePaving).getParent());
+        Files.copy(root.resolve(editablePaving), dist.resolve(editablePaving), StandardCopyOption.REPLACE_EXISTING);
         if (Files.isDirectory(root.resolve("docs"))) {
             Path surveyData = Path.of("data","campus-model","plans.tsv");
             Files.createDirectories(dist.resolve(surveyData).getParent());
@@ -124,7 +127,7 @@ public class Build {
                 Path doc = root.resolve("docs").resolve(file);
                 if (Files.isRegularFile(doc)) Files.copy(doc,dist.resolve("docs").resolve(file),StandardCopyOption.REPLACE_EXISTING);
             }
-            for (String directory : List.of("campus-calibration","model-calibration","campus-walk")) {
+            for (String directory : List.of("campus-calibration","model-calibration","campus-walk","library-paving")) {
                 Path calibration = root.resolve("docs").resolve(directory);
                 if (Files.isDirectory(calibration)) {
                     try (var paths = Files.walk(calibration)) {

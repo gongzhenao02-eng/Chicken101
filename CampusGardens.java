@@ -11,6 +11,7 @@ final class CampusGardens {
     private static final TexturePaint PAVERS=pavers();
     private record Terrace(Shape surface,boolean timber) {}
     private final ForecourtArt forecourts;
+    private final LibraryPaving libraryPaving = new LibraryPaving();
     private final List<Terrace> surfaces=new ArrayList<>();
     private final List<CampusWorld.Facility> ground=new ArrayList<>();
 
@@ -106,6 +107,7 @@ final class CampusGardens {
             }else{pen.setPaint(PAVERS);pen.fill(terrace.surface);}
             pen.setStroke(new BasicStroke(.67f));pen.setColor(new Color(113,120,111,110));pen.draw(terrace.surface);
         }
+        libraryPaving.paint(pen,view);
         // The south forecourt surrounds the fountain. Keep its green island and water clear.
         var court=CampusGeometryData.ground("South entrance | fountain and forecourt").getBounds2D();
         var surround=new Area(court);
