@@ -23,19 +23,21 @@ final class LibraryPaving {
             * ModelCoordinateMapper.SCALE / TILE;
     private static final int ROWS = count("rows", 6, 12);
     private static final int SOUTH = count("south.count", 145, 240);
-    private static final int WEST_DARK = count("west.dark.count", 56, 120);
-    private static final int WEST_LIGHT = count("west.light.count", 36, 120);
+    private static final int EAST_DARK = count("east.dark.count", count("west.dark.count", 56, 120), 120);
+    private static final int EAST_LIGHT = count("east.light.count", count("west.light.count", 36, 120), 120);
     private static final int RESOLUTION = 8;
     private static final Point2D.Double START = ModelCoordinateMapper.point(125, -85);
     private static final Point2D.Double CORNER = new Point2D.Double(START.x - (SOUTH - .5) * TILE, START.y);
-    private static final double NORTH_Y = Math.min(START.y - (WEST_DARK + WEST_LIGHT) * TILE,
+    private static final double NORTH_Y = Math.min(START.y - (EAST_DARK + EAST_LIGHT) * TILE,
             ModelCoordinateMapper.point(125, -24).y);
     private static final double PATH_WIDTH = ROWS * WIDTH_RATIO * TILE;
+    // Reflect the survey's local grid into its counterclockwise world placement.
+    private static final double REFLECTION = 2 * ModelCoordinateMapper.point(81.65, -85).x;
     private static final int LEFT = (int) Math.floor(CORNER.x - PATH_WIDTH - TILE);
     private static final int TOP = (int) Math.floor(NORTH_Y - PATH_WIDTH - TILE);
     private static final int RIGHT = (int) Math.ceil(START.x + PATH_WIDTH + TILE);
     private static final int BOTTOM = (int) Math.ceil(START.y + PATH_WIDTH + TILE);
-    private static final Rectangle2D BOUNDS = new Rectangle2D.Double(LEFT, TOP, RIGHT - LEFT, BOTTOM - TOP);
+    private static final Rectangle2D BOUNDS = new Rectangle2D.Double(REFLECTION - RIGHT, TOP, RIGHT - LEFT, BOTTOM - TOP);
     private static final int DARK = 0x777e87, LIGHT = 0xb8bfc6, INSERT = 0x67727d;
     private static final List<Point2D.Double> POSTS = posts();
     private static final BufferedImage STONE = makeStone();
@@ -78,7 +80,7 @@ final class LibraryPaving {
     private static List<Point2D.Double> posts() {
         var points = new ArrayList<Point2D.Double>();
         for (int tile = 6; tile <= Math.min(44, SOUTH); tile += 2) {
-            points.add(new Point2D.Double(START.x - (tile - .5) * TILE, START.y - TILE));
+            points.add(new Point2D.Double(REFLECTION - START.x + (tile - .5) * TILE, START.y - TILE));
         }
         return List.copyOf(points);
     }
@@ -122,17 +124,17 @@ final class LibraryPaving {
         returnWalk.translate(CORNER.x, CORNER.y);
         returnWalk.rotate(-Math.PI / 2);
         returnWalk.scale(TILE, -TILE);
-        for (int n = 0; n < WEST_DARK + WEST_LIGHT; n++) {
-            double length = n == WEST_DARK - 1 ? .8 : 1;
-            column(returnWalk, n, length, n < WEST_DARK ? DARK : LIGHT, false);
+        for (int n = 0; n < EAST_DARK + EAST_LIGHT; n++) {
+            double length = n == EAST_DARK - 1 ? .8 : 1;
+            column(returnWalk, n, length, n < EAST_DARK ? DARK : LIGHT, false);
         }
-        double westEnd = (START.y - NORTH_Y) / TILE;
-        for (double x = WEST_DARK + WEST_LIGHT; x < westEnd - .001; x++) {
-            column(returnWalk, x, Math.min(1, westEnd - x), LIGHT, false);
+        double eastEnd = (START.y - NORTH_Y) / TILE;
+        for (double x = EAST_DARK + EAST_LIGHT; x < eastEnd - .001; x++) {
+            column(returnWalk, x, Math.min(1, eastEnd - x), LIGHT, false);
         }
         returnWalk.dispose();
         drawNorth(g);
-        drawEast(g);
+        drawWest(g);
         // Square corner pads link the four strips outside the survey reference lines.
         double w = ROWS * WIDTH_RATIO;
         var corners = (Graphics2D) g.create();
@@ -180,12 +182,12 @@ final class LibraryPaving {
         g.dispose();
     }
 
-    private static void drawEast(Graphics2D target) {
+    private static void drawWest(Graphics2D target) {
         var g = (Graphics2D) target.create();
         g.translate(START.x, NORTH_Y);
         g.rotate(Math.PI / 2);
         g.scale(TILE, -TILE);
-        int tiles = count("east.count", 72, 240);
+        int tiles = count("west.count", count("east.count", 72, 240), 240);
         double length = (START.y - NORTH_Y) / (tiles * TILE);
         for (int n = 0; n < tiles; n++) {
             column(g, n * length, length, n == tiles - 1 ? LIGHT : DARK, n < 8);
@@ -212,15 +214,16 @@ final class LibraryPaving {
         if (!view.intersects(BOUNDS)) return;
         var g = (Graphics2D) target.create();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        var at = AffineTransform.getTranslateInstance(LEFT, TOP);
-        at.scale(1.0 / RESOLUTION, 1.0 / RESOLUTION);
+        var at = AffineTransform.getTranslateInstance(REFLECTION - LEFT, TOP);
+        at.scale(-1.0 / RESOLUTION, 1.0 / RESOLUTION);
         g.drawImage(STONE, at, null);
         g.dispose();
     }
 
     static int sample(double x, double y, int ground) {
         if (!BOUNDS.contains(x, y)) return ground;
-        int px = (int) ((x - LEFT) * RESOLUTION), py = (int) ((y - TOP) * RESOLUTION);
+        int px = STONE.getWidth() - 1 - (int) ((x - BOUNDS.getMinX()) * RESOLUTION);
+        int py = (int) ((y - TOP) * RESOLUTION);
         int stone = PIXELS[px + py * STONE.getWidth()];
         return stone == 0 ? ground : stone;
     }
