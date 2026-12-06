@@ -1,114 +1,296 @@
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.*;
 
 final class LoginPanel extends JPanel {
-    private final JPanel form = new JPanel(new GridBagLayout());
-    private final JTextField username = new JTextField(18);
-    private final JPasswordField password = new JPasswordField(18);
-    private final JButton signIn = new JButton("Sign in");
-    private final JButton visit = new JButton("Visit as a visitor");
-    private final JLabel error = CampusTheme.label(" ", 12, CampusTheme.RED, false);
+    private enum Page { LOGIN, REGISTER, DEVELOPER }
 
-    LoginPanel(Consumer<DeveloperAccess.Role> open) {
-        super(new GridBagLayout());
+    private static final BufferedImage SOUTH_GATE = AvatarPicker.read("images/player-selection/south-gate.jpg");
+    private final LocalProfiles profiles = new LocalProfiles(PlayerSession.root());
+    private final Consumer<PlayerSession> open;
+    private final JPanel screens = new JPanel(new CardLayout());
+    private final JPanel formSide = CampusTheme.panel(new GridBagLayout(), CampusTheme.CREAM);
+    private final JTextField username = new JTextField(20);
+    private final JTextField nickname = new JTextField(20);
+    private final JPasswordField password = new JPasswordField(20);
+    private final char echo = password.getEchoChar();
+    private final JCheckBox reveal = new JCheckBox("显示密码");
+    private final JLabel status = CampusTheme.label(" ", 13, CampusTheme.RED, false);
+    private final JButton submit = CampusTheme.button("登录并继续", CampusTheme.Action.PRIMARY, this::submit);
+    private final JButton secondary = CampusTheme.button("创建玩家", CampusTheme.Action.SECONDARY, this::secondary);
+    private final JButton visitor = CampusTheme.button("游客进入", CampusTheme.Action.SECONDARY,
+            () -> enter(PlayerSession.legacy(DeveloperAccess.Role.VISITOR)));
+    private final JButton developer = CampusTheme.button("开发者入口", CampusTheme.Action.SECONDARY,
+            () -> show(Page.DEVELOPER));
+    private Page page = Page.LOGIN;
+    private AvatarPicker picker;
+    private char[] registrationSecret;
+    private boolean busy;
+
+    LoginPanel(Consumer<PlayerSession> open) {
+        super(new BorderLayout());
+        this.open = open;
         CampusTheme.plant(this, BotanicalArt.Plant.CAMELLIA);
-        setBackground(CampusTheme.CREAM);
-        CampusTheme.inset(this, 30);
-
-        var book = new JPanel(new GridLayout(1, 2, 11, 0));
-        book.setOpaque(false);
-        book.setPreferredSize(new Dimension(842, 470));
-        var cover = CampusTheme.panel(new BorderLayout(), CampusTheme.LEAF);
-        CampusTheme.inset(cover, 26);
-        var coverText = CampusTheme.stack();
-        var title = CampusTheme.label("DKU Online", 44, CampusTheme.NAVY, true);
-        title.setFont(CampusTheme.titleFont(44));
-        coverText.add(title);
-        coverText.add(Box.createVerticalStrut(5));
-        coverText.add(CampusTheme.label("走进昆杜的一天", 22, CampusTheme.GREEN, true));
-        cover.add(coverText, BorderLayout.NORTH);
-        var illustration = new JPanel() {
-            @Override protected void paintComponent(Graphics graphics) {
-                var g = CampusTheme.graphics(graphics);
-                BotanicalArt.draw(g, BotanicalArt.Plant.GARDEN, 0, 0, getWidth(), getHeight());
-                BotanicalArt.draw(g, BotanicalArt.Plant.CAMELLIA, getWidth() - 108, getHeight() - 78, 106, 78);
-                g.dispose();
+        screens.add(welcome(), "welcome");
+        add(screens, BorderLayout.CENTER);
+        for (var field : new JTextField[]{username, nickname, password}) {
+            CampusTheme.field(field);
+            field.addActionListener(e -> submit.doClick());
+        }
+        reveal.setOpaque(false);
+        reveal.addActionListener(event -> password.setEchoChar(reveal.isSelected() ? (char)0 : echo));
+        visitor.setName("visit-as-visitor");
+        developer.setName("developer-entry");
+        show(Page.LOGIN);
+        new SwingWorker<String, Void>() {
+            @Override protected String doInBackground() { return profiles.rememberedUsername(); }
+            @Override protected void done() {
+                try {
+                    if (page == Page.LOGIN && username.getText().isBlank() && !busy) username.setText(get());
+                } catch (InterruptedException failure) { Thread.currentThread().interrupt(); }
+                catch (ExecutionException ignored) { /* Remembering the name is optional. */ }
             }
-        };
-        illustration.setOpaque(false);
-        cover.add(illustration, BorderLayout.CENTER);
-        cover.add(CampusTheme.label("昆山杜克大学 · Campus Explorer", 13, CampusTheme.QUIET, false), BorderLayout.SOUTH);
-        book.add(cover);
-
-        var signInPage = CampusTheme.panel(new BorderLayout(), CampusTheme.SURFACE);
-        CampusTheme.inset(signInPage, 24);
-        signInPage.add(new CampusTheme.Header("Developer sign in", "开发者工作台", BotanicalArt.Plant.CAMELLIA, true), BorderLayout.NORTH);
-        form.setOpaque(false);
-        var c = new GridBagConstraints();
-        c.gridx = 0;
-        c.gridy = 0;
-        c.weightx = 1;
-        c.anchor = GridBagConstraints.WEST;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        var userLabel = CampusTheme.label("Username", 13, CampusTheme.INK, true);
-        userLabel.setLabelFor(username);
-        row(form, userLabel, c, 4);
-        username.setName("developer-username");
-        CampusTheme.field(username);
-        row(form, username, c, 13);
-        var passwordLabel = CampusTheme.label("Password", 13, CampusTheme.INK, true);
-        passwordLabel.setLabelFor(password);
-        row(form, passwordLabel, c, 4);
-        password.setName("developer-password");
-        CampusTheme.field(password);
-        row(form, password, c, 4);
-        row(form, error, c, 9);
-        CampusTheme.button(signIn, CampusTheme.Action.PRIMARY);
-        signIn.setName("developer-login");
-        row(form, signIn, c, 8);
-        signInPage.add(form, BorderLayout.CENTER);
-        CampusTheme.button(visit, CampusTheme.Action.SECONDARY);
-        visit.setName("visit-as-visitor");
-        visit.setIcon(BotanicalArt.icon(BotanicalArt.Plant.CAMELLIA, 23));
-        signInPage.add(visit, BorderLayout.SOUTH);
-        book.add(signInPage);
-        add(book);
-
-        signIn.addActionListener(event -> {
-            boolean ok = DeveloperAccess.accepts(username.getText(), password.getPassword());
-            password.setText("");
-            if (ok) open.accept(DeveloperAccess.Role.DEVELOPER);
-            else {
-                error.setText(DeveloperAccess.configured() ? "Incorrect username or password."
-                        : "请设置 DKU_DEVELOPER_PASSWORD。");
-                password.requestFocusInWindow();
-            }
-        });
-        password.addActionListener(event -> signIn.doClick());
-        username.addActionListener(event -> password.requestFocusInWindow());
-        visit.addActionListener(event -> {
-            password.setText("");
-            open.accept(DeveloperAccess.Role.VISITOR);
-        });
-    }
-
-    private static void row(JPanel panel, JComponent component, GridBagConstraints c, int gap) {
-        c.insets = new Insets(0, 0, gap, 0);
-        panel.add(component, c);
-        c.gridy++;
+        }.execute();
     }
 
     void focusForm() { username.requestFocusInWindow(); }
 
-    @Override protected void paintComponent(Graphics graphics) {
-        super.paintComponent(graphics);
-        var g = CampusTheme.graphics(graphics);
-        CampusTheme.paper(g, 0, 0, getWidth(), getHeight(), CampusTheme.CREAM);
-        g.setColor(CampusTheme.NAVY);
-        g.fillRect(0, 0, getWidth(), 8);
-        g.setColor(CampusTheme.GOLD);
-        g.fillRect(0, getHeight() - 3, getWidth(), 3);
-        g.dispose();
+    boolean closePage() {
+        if (busy) return false;
+        clearSecret();
+        password.setText("");
+        return true;
+    }
+
+    private JPanel welcome() {
+        var layout = new JPanel(new GridBagLayout());
+        var cover = new JPanel(new BorderLayout()) {
+            @Override protected void paintComponent(Graphics graphics) {
+                var g = CampusTheme.graphics(graphics);
+                g.setColor(new Color(0x304941));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                if (SOUTH_GATE != null) {
+                    double scale = Math.max(getWidth() / (double)SOUTH_GATE.getWidth(), getHeight() / (double)SOUTH_GATE.getHeight());
+                    int width = (int)Math.ceil(SOUTH_GATE.getWidth() * scale);
+                    int height = (int)Math.ceil(SOUTH_GATE.getHeight() * scale);
+                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    g.drawImage(SOUTH_GATE, (getWidth() - width) / 2, (getHeight() - height) / 2, width, height, null);
+                }
+                g.setPaint(new GradientPaint(0, 0, new Color(11, 31, 37, 224), 0, 200, new Color(11, 31, 37, 0)));
+                g.fillRect(0, 0, getWidth(), 200);
+                g.setPaint(new GradientPaint(0, getHeight() - 115, new Color(11,31,37,0),
+                        0, getHeight(), new Color(11,31,37,204)));
+                g.fillRect(0, getHeight() - 115, getWidth(), 115);
+                g.dispose();
+            }
+        };
+        cover.setPreferredSize(new Dimension(550, 520));
+        CampusTheme.inset(cover, 32);
+        var headline = CampusTheme.stack();
+        headline.setOpaque(false);
+        var title = CampusTheme.label("DKU Online", 44, CampusTheme.CREAM, true);
+        title.setFont(CampusTheme.titleFont(44));
+        headline.add(title);
+        headline.add(CampusTheme.label("从南门出发，走进昆杜。", 20, CampusTheme.CREAM, true));
+        cover.add(headline, BorderLayout.NORTH);
+        cover.add(CampusTheme.label("昆山杜克大学  /  南门", 15, CampusTheme.CREAM, true), BorderLayout.SOUTH);
+
+        var slot = new GridBagConstraints();
+        slot.gridy = 0; slot.weighty = 1; slot.weightx = .55; slot.fill = GridBagConstraints.BOTH;
+        layout.add(cover, slot);
+        slot.gridx = 1; slot.weightx = .45;
+        formSide.setPreferredSize(new Dimension(450, 520));
+        var scroll = new JScrollPane(formSide, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(null);
+        scroll.getVerticalScrollBar().setUnitIncrement(18);
+        layout.add(scroll, slot);
+        return layout;
+    }
+
+    private void show(Page next) {
+        page = next;
+        password.setText("");
+        reveal.setSelected(false);
+        password.setEchoChar(echo);
+        status.setText(" ");
+        boolean registering = page == Page.REGISTER;
+        boolean staff = page == Page.DEVELOPER;
+        username.setName(staff ? "developer-username" : "player-username");
+        nickname.setName("player-nickname");
+        password.setName(staff ? "developer-password" : "player-password");
+        submit.setName(staff ? "developer-login" : registering ? "registration-next" : "player-login");
+        submit.setText(staff ? "开发者登录" : registering ? "继续选角" : "登录并继续");
+        secondary.setName(registering || staff ? "back-to-login" : "create-player");
+        secondary.setText(registering || staff ? "返回登录" : "创建玩家");
+
+        var card = CampusTheme.panel(new GridBagLayout(), CampusTheme.SURFACE);
+        card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(CampusTheme.LINE),
+                BorderFactory.createEmptyBorder(13, 16, 13, 16)));
+        var c = new GridBagConstraints();
+        c.gridx = 0; c.gridy = 0;
+        c.weightx = 1; c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(3, 0, 3, 0);
+        card.add(new CampusTheme.Header(staff ? "开发者工作台" : registering ? "创建玩家" : "欢迎来到昆杜",
+                staff ? "本机编辑" : "本机账号 · 可离线游玩", BotanicalArt.Plant.CAMELLIA, true), c);
+        field(card, c, "用户名", username);
+        if (registering) field(card, c, "昵称", nickname);
+        field(card, c, "密码", password);
+        row(card, c, reveal);
+        row(card, c, status);
+        row(card, c, submit);
+        row(card, c, secondary);
+        row(card, c, visitor);
+        if (!staff && !registering) row(card, c, CampusTheme.flow(FlowLayout.TRAILING, developer));
+        formSide.removeAll();
+        var in = new GridBagConstraints();
+        in.fill = GridBagConstraints.HORIZONTAL;
+        in.insets = new Insets(14, 22, 14, 22); in.weightx = 1;
+        formSide.add(card, in);
+        formSide.revalidate();
+        formSide.repaint();
+        ((CardLayout)screens.getLayout()).show(screens, "welcome");
+        if (getRootPane() != null) getRootPane().setDefaultButton(submit);
+        SwingUtilities.invokeLater(this::focusForm);
+    }
+
+    private static void field(JPanel panel, GridBagConstraints pos, String name, JTextField field) {
+        var label = CampusTheme.label(name, 13, CampusTheme.INK, true);
+        label.setLabelFor(field);
+        row(panel,pos,label);
+        row(panel,pos,field);
+    }
+
+    private static void row(JPanel panel, GridBagConstraints pos, Component component) {
+        pos.gridy++;
+        panel.add(component,pos);
+    }
+
+    private void secondary() {
+        if (page != Page.LOGIN) { show(Page.LOGIN); return; }
+        show(Page.REGISTER);
+        nickname.setText("");
+    }
+
+    private void enter(PlayerSession session) {
+        clearSecret();
+        password.setText("");
+        open.accept(session);
+    }
+
+    private void submit() {
+        if (busy) return;
+        String user = username.getText();
+        char[] supplied = password.getPassword();
+        password.setText("");
+        if (page == Page.DEVELOPER) {
+            if (DeveloperAccess.accepts(user, supplied)) enter(PlayerSession.legacy(DeveloperAccess.Role.DEVELOPER));
+            else notice(DeveloperAccess.configured() ? "用户名或密码有误。" : "请设置 DKU_DEVELOPER_PASSWORD。", false);
+        } else if (page == Page.LOGIN) {
+            work(() -> {
+                var profile = profiles.login(user, supplied);
+                if (profile != null) profiles.remember(user);
+                return profile;
+            }, profile -> {
+                if (profile == null) { notice("用户名或密码有误。", false); password.requestFocusInWindow(); }
+                else enter(PlayerSession.player(profile));
+            }, () -> Arrays.fill(supplied, '\0'));
+        } else {
+            try {
+                var registration = LocalProfiles.registration(user, nickname.getText(), supplied);
+                clearSecret();
+                registrationSecret = supplied;
+                work(() -> {
+                    profiles.checkAvailable(registration);
+                    return profiles.hasGuestProgress();
+                }, canCopy -> chooseAvatar(registration, canCopy), this::clearSecret);
+            } catch (IllegalArgumentException invalid) {
+                Arrays.fill(supplied, '\0');
+                notice(invalid.getMessage(), false);
+            }
+        }
+    }
+
+    private void chooseAvatar(LocalProfiles.Registration registration, boolean canCopy) {
+        var copy = new JCheckBox("复制旧游客进度（保留原档）");
+        copy.setName("copy-guest-progress");
+        copy.setOpaque(false);
+        var pagePanel = CampusTheme.panel(new BorderLayout(6, 6), CampusTheme.CREAM);
+        CampusTheme.inset(pagePanel, 16);
+        picker = new AvatarPicker(PlayableAvatar.QINGHE, "选定并进入校园", avatar -> {
+            char[] draft = registrationSecret.clone();
+            boolean importGuest = copy.isSelected();
+            copy.setEnabled(false);
+            work(() -> {
+                var profile = profiles.create(registration, draft, avatar, importGuest);
+                profiles.remember(registration.username());
+                return profile;
+            }, profile -> enter(PlayerSession.player(profile)), () -> copy.setEnabled(true));
+        }, () -> {
+            clearSecret();
+            screens.remove(pagePanel);
+            picker = null;
+            show(Page.REGISTER);
+        });
+        pagePanel.add(picker, BorderLayout.CENTER);
+        if (canCopy) {
+            var row = CampusTheme.stack();
+            row.add(copy);
+            row.add(CampusTheme.label("复制地图探索、任务、护照、计划及资源收藏。共用日历和论坛留在原处。", 13, CampusTheme.QUIET, false));
+            pagePanel.add(row, BorderLayout.SOUTH);
+        }
+        screens.add(pagePanel, "pick");
+        ((CardLayout)screens.getLayout()).show(screens, "pick");
+        if (getRootPane() != null) getRootPane().setDefaultButton(null);
+        SwingUtilities.invokeLater(picker::focusChoice);
+    }
+
+    private void clearSecret() {
+        if (registrationSecret != null) Arrays.fill(registrationSecret, '\0');
+        registrationSecret = null;
+    }
+
+    private void notice(String message, boolean working) {
+        status.setText(message);
+        status.setForeground(working ? CampusTheme.GREEN : CampusTheme.RED);
+    }
+
+    private void working(boolean working, String message) {
+        busy = working;
+        if (picker != null) picker.busy(working, message);
+        else notice(message, working);
+        for (var c : new JComponent[]{username, nickname, password, reveal, submit, secondary, visitor, developer}) {
+            c.setEnabled(!working);
+        }
+    }
+
+    private <T> void work(Callable<T> action, Consumer<T> success, Runnable onFailure) {
+        working(true, "正在读取或保存本机档案…");
+        new SwingWorker<T, Void>() {
+            @Override protected T doInBackground() throws Exception { return action.call(); }
+            @Override protected void done() {
+                working(false, " ");
+                try { success.accept(get()); }
+                catch (InterruptedException stop) {
+                    Thread.currentThread().interrupt();
+                    onFailure.run();
+                    working(false, "操作已中断，请重试。");
+                } catch (ExecutionException failed) {
+                    onFailure.run();
+                    var cause = failed.getCause();
+                    String message = cause.getMessage();
+                    if (!(cause instanceof IllegalArgumentException || cause instanceof IOException)
+                            || message == null || message.isBlank() || message.matches(".*[A-Za-z/\\\\].*")) {
+                        message = "无法读取或保存本机档案，请检查数据目录权限。";
+                    }
+                    working(false, message);
+                }
+            }
+        }.execute();
     }
 }

@@ -3,10 +3,11 @@ import java.awt.Color;
 /** Authored, stable character appearances, shared by world sprites and dialogue portraits. */
 public record CharacterDesign(Color skin, Color hair, Color top, Color accent, Color bottom,
                               Hair hairstyle, Outfit outfit, Prop prop, boolean glasses, String details) {
-    public enum Hair { CROP, SIDE_PART, BOB, LONG, PONYTAIL, BUN, CURLS, CAP, UNIFORM_CAP, HEADBAND }
+    public enum Hair { CROP, SIDE_PART, BOB, LONG, PONYTAIL, BUN, CURLS, CAP, UNIFORM_CAP, HEADBAND,
+                       BRAID, CURL_BUN, HALF_BUN }
     public enum Outfit { CARDIGAN, SKIRT, HOODIE, VARSITY, BLAZER, OVERALLS, VEST, RUNNER, UNIFORM, COAT }
     public enum Prop { SATCHEL, CAMERA, TAKEOUT, BOOK, RADIO, TABLET, COFFEE, LAPTOP, NOTES, HEADPHONES,
-                       PHONE, WATCH, TOTE, KEYS, BOTTLE }
+                       PHONE, WATCH, TOTE, KEYS, BOTTLE, BACKPACK, PORTFOLIO }
 
     public static final CharacterDesign AGNES = look(0xf0c4a8, 0x613f32, 0x367e81, 0xf7ecd5, 0x203e60,
             Hair.BOB, Outfit.SKIRT, Prop.SATCHEL, false, "Chestnut bob · teal ribbon · crossbody satchel");

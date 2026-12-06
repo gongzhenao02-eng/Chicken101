@@ -305,8 +305,9 @@ final class BuildingInterior {
         g.setColor(ink);
         g.setStroke(new BasicStroke(1.35f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(floor);
+        boolean library = entry.building().name.equals("Library");
         for (var room : rooms) {
-            InteriorRooms.draw(room, g, accent);
+            InteriorRooms.draw(room, g, accent, library);
             if (room.enclosed()) drawRoomSign(g, room);
         }
         if (doorOpenness != null) {

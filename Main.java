@@ -15,6 +15,7 @@ public class Main {
     private static final class Desktop {
         private final JFrame frame = new JFrame(TITLE);
         private GamePanel game;
+        private boolean savingSession;
 
         void open() {
             frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -22,7 +23,8 @@ public class Main {
             sizeForDisplay();
             frame.addWindowListener(new WindowAdapter() {
                 @Override public void windowClosing(WindowEvent event) {
-                    if (finishGame()) frame.dispose();
+                    if (frame.getContentPane() instanceof LoginPanel page && !page.closePage()) return;
+                    finishGame(frame::dispose);
                 }
             });
             frame.addWindowFocusListener(new WindowAdapter() {
@@ -35,21 +37,21 @@ public class Main {
         }
 
         private void login() {
-            if (!finishGame()) return;
-            var page = new LoginPanel(role -> play(role, true, null));
+            var page = new LoginPanel(session -> play(session, true, null));
             frame.setContentPane(page);
             frame.revalidate();
             frame.repaint();
             SwingUtilities.invokeLater(page::focusForm);
         }
 
-        private void play(DeveloperAccess.Role role, boolean announce, GamePanel.IndoorVisit visit) {
-            game = new GamePanel(role, announce);
+        private void play(PlayerSession session, boolean announce, GamePanel.IndoorVisit visit) {
+            game = new GamePanel(session, announce);
+            frame.getRootPane().setDefaultButton(null);
             game.setFullscreenAction(this::toggleFullscreen);
             game.setSessionActions(() -> {
                 var location = game.indoorVisit();
-                if (finishGame()) play(role, false, location);
-            }, this::login);
+                finishGame(() -> play(session, false, location));
+            }, () -> finishGame(this::login));
             frame.setContentPane(game);
             game.restoreIndoorVisit(visit);
             frame.revalidate();
@@ -58,13 +60,20 @@ public class Main {
             game.start();
         }
 
-        private boolean finishGame() {
-            if (game == null) return true;
-            if (!game.saveGame() && !CampusDialogs.confirm(game, "DKU Online",
-                    "最新进度保存失败。仍要退出当前档案吗？", "仍然退出", BotanicalArt.Plant.GARDEN)) return false;
-            game.stop();
-            game = null;
-            return true;
+        private void finishGame(Runnable next) {
+            if (savingSession) return;
+            if (game == null) { next.run(); return; }
+            savingSession = true;
+            GamePanel ending = game;
+            ending.finishSession(saved -> {
+                boolean leave = saved || CampusDialogs.confirm(ending, "DKU Online",
+                        "最新进度保存失败。仍要退出当前档案吗？", "仍然退出", BotanicalArt.Plant.GARDEN);
+                savingSession = false;
+                if (!leave) { ending.resumeSession(); return; }
+                ending.stop();
+                game = null;
+                next.run();
+            });
         }
 
         private void sizeForDisplay() {

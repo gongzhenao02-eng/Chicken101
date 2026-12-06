@@ -3,6 +3,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dialog;
 import java.awt.Window;
+import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -29,8 +32,23 @@ public class CampusCommunityTest {
         System.setProperty("user.home", home.toString());
         verifyStorage(home);
         if (window) {
-            Main.main(new String[0]);
-            SwingUtilities.invokeAndWait(CampusCommunityTest::verifyWindow);
+            var closed = new CountDownLatch(1);
+            try {
+                Main.main(new String[0]);
+                SwingUtilities.invokeAndWait(() -> verifyWindow(closed));
+                check(closed.await(15, TimeUnit.SECONDS), "Main window closes after saving progress");
+                check(Files.isRegularFile(home.resolve(".dku-explorer/save.properties")),
+                        "Closing the main window saves the visitor's map progress");
+            } finally {
+                SwingUtilities.invokeAndWait(() -> {
+                    for (var frame : JFrame.getFrames()) {
+                        if (frame.isDisplayable() && Main.TITLE.equals(frame.getTitle()) && frame instanceof JFrame main) {
+                            if (main.getContentPane() instanceof GamePanel game) game.stop();
+                            main.dispose();
+                        }
+                    }
+                });
+            }
         } else {
             SwingUtilities.invokeAndWait(() -> verifyViews(home));
         }
@@ -177,7 +195,7 @@ public class CampusCommunityTest {
         }
     }
 
-    private static void verifyWindow() {
+    private static void verifyWindow(CountDownLatch closed) {
         var frame = Arrays.stream(JFrame.getFrames()).filter(JFrame.class::isInstance).map(JFrame.class::cast)
                 .filter(Window::isShowing).findFirst().orElseThrow();
         named(frame, JButton.class, "visit-as-visitor").doClick(0);
@@ -190,8 +208,10 @@ public class CampusCommunityTest {
                     try { verifyForms(win); }
                     finally { win.dispose(); }
                 }));
+        frame.addWindowListener(new WindowAdapter() {
+            @Override public void windowClosed(WindowEvent event) { closed.countDown(); }
+        });
         frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING));
-        check(!frame.isDisplayable(), "Main window closes normally");
     }
 
     private static void verifyForms(Window window) {

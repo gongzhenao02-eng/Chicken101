@@ -30,7 +30,6 @@ import java.io.InputStream;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 
 import java.util.Locale;
@@ -43,7 +42,7 @@ import java.util.Set;
 public class GamePanel extends JPanel {
     private final OrbitPortal orbitPortal = new OrbitPortal();
     private StreetScene streetScene;
-    private double streetYaw;
+    private int streetDirection;
 
     private static final int MAP_RASTER_WIDTH = 1000;
     private static final double CAT_INTERACTION_DISTANCE = 16;
@@ -52,8 +51,8 @@ public class GamePanel extends JPanel {
     private static final int MINIMAP_MARGIN = 24;
     private static final double MIN_ZOOM = 0.60;
     private static final double MAX_ZOOM = 1.80;
-    private static final double ZOOM_STEP = 1.08;
-    private static final int WHEEL_IDLE_MILLIS = 110;
+    private static final double ZOOM_STEP = 1.14;
+    private static final int WHEEL_IDLE_MILLIS = 45;
     private static final int MAX_WHEEL_STEPS = 4;
 
     /*
@@ -86,6 +85,8 @@ public class GamePanel extends JPanel {
     private long lastProfilePaint, profileTick;
     private final CampusContent content;
     private final DeveloperAccess.Role role;
+    private final PlayerSession session;
+    private PlayableAvatar avatar;
     private final JButton developerButton = new JButton("开发者工作台 · Editor");
     private final JButton signOutButton = new JButton("返回登录页 · Sign out");
     private Runnable reloadContent = () -> { };
@@ -176,16 +177,22 @@ public class GamePanel extends JPanel {
     }
 
     GamePanel(BackgroundMusic music) {
-        this(music, DeveloperAccess.Role.VISITOR, true);
+        this(music, PlayerSession.legacy(DeveloperAccess.Role.VISITOR), true);
     }
 
     GamePanel(DeveloperAccess.Role role, boolean showAnnouncement) {
-        this(new BackgroundMusic(), role, showAnnouncement);
+        this(PlayerSession.legacy(role), showAnnouncement);
     }
 
-    private GamePanel(BackgroundMusic music, DeveloperAccess.Role role, boolean showAnnouncement) {
+    GamePanel(PlayerSession session, boolean showAnnouncement) {
+        this(new BackgroundMusic(), session, showAnnouncement);
+    }
+
+    private GamePanel(BackgroundMusic music, PlayerSession session, boolean showAnnouncement) {
         this.music = music;
-        this.role = role;
+        this.session = session;
+        role = session.role();
+        avatar = session.profile() == null ? null : PlayableAvatar.find(session.profile().avatar());
         CampusTheme.plant(this, BotanicalArt.Plant.GARDEN);
         content = CampusContent.load();
         world = new CampusWorld();
@@ -194,10 +201,8 @@ public class GamePanel extends JPanel {
         automaticDoors = new AutomaticDoors(outsideDoors);
         world.applyContent(content);
         setupPlayer();
-        savePath = Paths.get(System.getProperty("user.home"), ".dku-explorer",
-                role == DeveloperAccess.Role.DEVELOPER ? "developer-save.properties" : "save.properties");
-        community = new CampusCommunityService(new CampusCommunityRepository(
-                savePath.resolveSibling("campus-community.properties")));
+        savePath = session.map();
+        community = session.community();
         setFocusable(true);
         // Let the game canvas receive Tab instead of using it to transfer focus.
         setFocusTraversalKeysEnabled(false);
@@ -377,7 +382,7 @@ public class GamePanel extends JPanel {
         }
         placeInfoPanel.setLocationIllustration(this::locationIllustration);
 
-        companion = new CampusCompanion(this, world, content, savePath, role);
+        companion = new CampusCompanion(this, world, content, session);
         studySpaces = new StudySpacesPanel(uri -> resourcesPanel.openLink(uri, this),
                 space -> companion.recordStudyReservation(space), this::openStudyMap);
         resourcesPanel.setStudySpacesAction(() -> {
@@ -402,6 +407,7 @@ public class GamePanel extends JPanel {
                 place -> companion.addPlan(informationTarget(place)),
                 place -> { var target = informationTarget(place); return target != null && companion.isFavorite(target.id()); });
         loadGame();
+        chatSidebar.setPlayerDesign(player.design());
         orbitPortal.settleAt(player.x, player.y);
         music.setNight(night);
         updateMusicButton();
@@ -652,7 +658,7 @@ public class GamePanel extends JPanel {
         debug = false;
         help = true;
         zoom = 1.0;
-        streetYaw = 0;
+        streetDirection = 0;
         targetZoom = 1.0;
         pendingWheelRotation = 0;
         wheelCommitTimer.stop();
@@ -749,7 +755,7 @@ public class GamePanel extends JPanel {
 
         toastTime = Math.max(0, toastTime - dt);
 
-        double zoomResponse = 1 - Math.exp(-18 * dt);
+        double zoomResponse = 1 - Math.exp(-26 * dt);
         zoom += (targetZoom - zoom) * zoomResponse;
         if (Math.abs(targetZoom - zoom) < .0015) zoom = targetZoom;
 
@@ -952,6 +958,11 @@ public class GamePanel extends JPanel {
 
     private void setupPlayer() {
         player.reset();
+        player.setAvatar(avatar);
+        if (session.profile() != null) {
+            player.setName(session.profile().nickname());
+            return;
+        }
         var edit = content.edit(CampusContent.PLAYER_ID);
         if (edit == null) return;
         player.setName(edit.name());
@@ -966,8 +977,31 @@ public class GamePanel extends JPanel {
         var room = new BuildingInterior(door, world.doors);
         room.applyContent(content);
         room.player.setName(player.name());
+        room.player.setAvatar(avatar);
         return room;
     }
+
+    PlayableAvatar avatar() { return avatar; }
+
+    String localNickname() { return session.profile() == null ? "" : session.profile().nickname(); }
+
+    boolean canSaveAvatar() { return !futureMapSave; }
+
+    void changeAvatar(PlayableAvatar selected) {
+        if (futureMapSave || selected == null) return;
+        applyAvatar(selected);
+        autosaveGame();
+        repaint();
+    }
+
+    private void applyAvatar(PlayableAvatar selected) {
+        avatar = selected;
+        player.setAvatar(avatar);
+        if (interior != null) interior.player.setAvatar(avatar);
+        chatSidebar.setPlayerDesign(player.design());
+    }
+
+    void signOut() { returnToLogin.run(); }
 
     void setSessionActions(Runnable reload, Runnable logout) {
         reloadContent = reload;
@@ -1368,8 +1402,19 @@ public class GamePanel extends JPanel {
         Player.Collision collision = outside ? world::blocked : interior::blocked;
         double fromX = avatar.x, fromY = avatar.y;
         if(outside && pedestrianView()) {
-            streetYaw+=dt*1.75*((input.down(KeyEvent.VK_X)?1:0)-(input.down(KeyEvent.VK_Z)?1:0));
-            avatar.update(dt,input,collision,streetYaw);
+            int turn = (input.take(KeyEvent.VK_X) ? 1 : 0) - (input.take(KeyEvent.VK_Z) ? 1 : 0);
+            streetDirection = Math.floorMod(streetDirection + turn, 4);
+            avatar.update(dt, input, collision);
+            double dx = avatar.x - fromX, dy = avatar.y - fromY;
+            if (Math.hypot(dx, dy) > .0001) {
+                int horizontal = dx > 0 ? 1 : 3, vertical = dy > 0 ? 2 : 0;
+                if (Math.abs(Math.abs(dx) - Math.abs(dy)) < .0001) {
+                    // Keep a compatible heading on a diagonal to avoid frame-to-frame flips.
+                    if (streetDirection != horizontal && streetDirection != vertical) streetDirection = horizontal;
+                } else {
+                    streetDirection = Math.abs(dx) > Math.abs(dy) ? horizontal : vertical;
+                }
+            }
         } else avatar.update(dt,input,collision);
         var crossed = automaticDoors.update(fromX, fromY, avatar.x, avatar.y, dt, collision,
                 companion.journal.reduceMotion);
@@ -1700,7 +1745,7 @@ public class GamePanel extends JPanel {
             double left=chatOpen?chatSidebar.getX()+chatSidebar.getWidth():0;
             double right=photoMode?0:Math.min(getWidth()*.18,MINIMAP_MARGIN+MINIMAP_WIDTH);
             double center=(left+getWidth()-right)/(2*Math.max(1,getWidth()));
-            streetScene.draw(screen,getWidth(),getHeight(),center,zoom,streetYaw,player,night,automaticDoors,
+            streetScene.draw(screen,getWidth(),getHeight(),center,zoom,streetYaw(),player,night,automaticDoors,
                     routedRendering && !photoMode ? companion.leg(CampusTargets.OUTSIDE):null);
             return;
         }
@@ -1961,6 +2006,10 @@ public class GamePanel extends JPanel {
         g.drawString(hint, left + 16, y + 24);
     }
 
+    private double streetYaw() {
+        return streetDirection * (Math.PI / 2);
+    }
+
     private boolean pedestrianView(){
         return companion.journal.depthMode == CampusDepthMode.PEDESTRIAN
                 && !(companionDeveloper() && (companionDebug || calibration.active()));
@@ -1984,7 +2033,7 @@ public class GamePanel extends JPanel {
             secondary = "Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  H 帮助";
         }
         if(!chatOpen && pedestrianView()){
-            primary="WASD 移动  ·  Z / X 左右转身  ·  Q 互动  ·  Tab 地图";
+            primary="WASD 按地图方向移动  ·  镜头随行  ·  Z / X 原地转向  ·  Q 互动  ·  Tab 地图";
             secondary="Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  F8 切换视角";
         }
         int y = getHeight() - 67;
@@ -2194,9 +2243,9 @@ public class GamePanel extends JPanel {
         if (interior == null) {
             if(pedestrianView()){
                 var direction=new java.awt.geom.Path2D.Double();
-                direction.moveTo(player.x+42*Math.sin(streetYaw-.60),player.y-42*Math.cos(streetYaw-.60));
+                direction.moveTo(player.x+42*Math.sin(streetYaw()-.60),player.y-42*Math.cos(streetYaw()-.60));
                 direction.lineTo(player.x,player.y);
-                direction.lineTo(player.x+42*Math.sin(streetYaw+.60),player.y-42*Math.cos(streetYaw+.60));
+                direction.lineTo(player.x+42*Math.sin(streetYaw()+.60),player.y-42*Math.cos(streetYaw()+.60));
                 g.draw(direction);
             }else g.draw(cameraView(outdoorCamera()));
             companion.drawPath(g,CampusTargets.OUTSIDE, (full ? 2.05 : 1.1)/sx, (float)time);
@@ -2707,6 +2756,19 @@ public class GamePanel extends JPanel {
         return companion.store.flush(companion.journal,() -> writeLegacy(properties));
     }
 
+    void finishSession(java.util.function.Consumer<Boolean> done) {
+        timer.stop();
+        wheelCommitTimer.stop();
+        pendingWheelRotation = 0;
+        clearInput();
+        var properties = legacySnapshot();
+        companion.capture();
+        companion.store.finish(companion.journal, () -> writeLegacy(properties),
+                saved -> javax.swing.SwingUtilities.invokeLater(() -> done.accept(saved)));
+    }
+
+    void resumeSession() { timer.start(); }
+
     private void autosaveGame() {
         var properties = legacySnapshot();
         companion.capture();
@@ -2718,6 +2780,7 @@ public class GamePanel extends JPanel {
         Properties properties = new Properties();
 
         properties.setProperty("mapVersion", MAP_VERSION);
+        if (avatar != null || session.profile() != null) properties.setProperty("avatar", avatar == null ? "legacy" : avatar.id);
 
         properties.setProperty(
                 "x",
@@ -2823,6 +2886,7 @@ public class GamePanel extends JPanel {
                 properties = readLegacy(backup);
                 showToast("地图档案无法读取，已使用上一份备份。",6);
             }
+            if (properties.containsKey("avatar")) applyAvatar(PlayableAvatar.find(properties.getProperty("avatar")));
 
             double x = readDouble(
                     properties,
@@ -3032,11 +3096,12 @@ public class GamePanel extends JPanel {
         } catch (IOException
                  | IllegalArgumentException
                  | SecurityException e) {
+            if (session.profile() != null) futureMapSave = true;
             System.err.println(
                     "Unable to load save: " + e.getMessage()
             );
 
-            showToast("Unable to load save. Using the current default state.", 5);
+            showToast("无法读取地图进度，原档已保留。当前使用默认位置。", 6);
         }
     }
 

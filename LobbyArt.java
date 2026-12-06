@@ -84,9 +84,12 @@ final class LobbyArt {
         box(pane,DARK,-3.5,-4.3,7,4.3);
         box(pane,new Color(118,139,135),-3.25,-4.1,6.5,1.05);
         if(kind==Kind.LIBRARY) {
-            for(double x=-w+2; x < -3.9; x+=1.45) {
-                box(pane,DARK,x+.48,-h+2,.58,h-2.2);
-                box(pane,EDGE,x,-h+2,.53,h-2.2);
+            for (int side : new int[]{-1, 1}) {
+                for (double offset = 4.5; offset < w - 2; offset += 1.45) {
+                    double x = side * offset;
+                    box(pane,DARK,x,-h+2,.58,h-2.2);
+                    box(pane,new Color(157,176,177),x,-h+2.15,.15,h-2.35);
+                }
             }
         }
         pane.dispose();

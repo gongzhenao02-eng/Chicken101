@@ -333,6 +333,20 @@ final class CampusDiary {
 
     private JPanel settings() {
         var body=CompanionView.stack();
+        var profile = CompanionView.row();
+        var avatar = game.avatar();
+        var identity = game.localNickname().isEmpty() ? "当前档案" : game.localNickname() + " · 本机玩家";
+        var portrait = CharacterArt.portrait(avatar == null ? CharacterDesign.AGNES : avatar.design, 48);
+        profile.add(new JLabel(new ImageIcon(portrait)));
+        profile.add(CampusTheme.label(identity + " · " + (avatar == null ? "经典主角" : avatar.label), 15, CampusTheme.NAVY, true));
+        var choose = CompanionView.button("更换主角", this::chooseAvatar);
+        choose.setName("change-avatar");
+        choose.setEnabled(game.canSaveAvatar());
+        profile.add(choose);
+        var signOut = CompanionView.button("返回登录页", game::signOut);
+        signOut.setName("player-sign-out");
+        profile.add(signOut);
+        body.add(profile);
         var zones = new JComboBox<>(ZoneId.getAvailableZoneIds().stream().sorted().toArray(String[]::new));
         zones.setSelectedItem(journal.zone.getId());
         formField(body,"个人时区",zones);
@@ -365,6 +379,22 @@ final class CampusDiary {
                             journal.tracking=""; companion.cancelNavigation(); show(3);
                         }))))));
         return body;
+    }
+
+    private void chooseAvatar() {
+        var dialog = new JDialog(SwingUtilities.getWindowAncestor(game), "DKU Online · 更换主角", Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        var picker = new AvatarPicker(game.avatar(), "选定并返回校园", selected -> {
+            game.changeAvatar(selected);
+            dialog.dispose();
+            companion.closeView();
+        }, dialog::dispose);
+        dialog.setContentPane(picker);
+        dialog.setMinimumSize(new Dimension(590, 470));
+        dialog.setSize(Math.min(game.getWidth() - 36, 880), Math.min(game.getHeight() - 40, 690));
+        dialog.setLocationRelativeTo(game);
+        SwingUtilities.invokeLater(picker::focusChoice);
+        dialog.setVisible(true);
     }
 
     private void note(String heading,String current,int limit,java.util.function.Consumer<String> save,int returnTab) {

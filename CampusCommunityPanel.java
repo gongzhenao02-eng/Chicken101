@@ -28,7 +28,7 @@ final class CampusCommunityPanel extends JPanel {
         tabs.setName("community-tabs");
         tabs.setUI(new CampusTheme.NotebookTabsUI());
         tabs.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
-        tabs.addTab("日历", BotanicalArt.icon(BotanicalArt.Plant.BAMBOO, 23), calendar);
+        tabs.addTab(service.privateCalendar() ? "私人日历" : "日历", BotanicalArt.icon(BotanicalArt.Plant.BAMBOO, 23), calendar);
         tabs.addTab("本地论坛", BotanicalArt.icon(BotanicalArt.Plant.CHRYSANTHEMUM, 23), forum);
         tabs.addChangeListener(event -> {
             if (tabs.getSelectedComponent() == calendar) calendar.refresh();

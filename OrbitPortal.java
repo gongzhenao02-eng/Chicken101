@@ -14,6 +14,8 @@ final class OrbitPortal {
     static final double X = CampusPerimeter.SOUTH.x() + 14, Y = CampusPerimeter.SOUTH.y() - 13;
     private static final double RX = 4.4, RY = 2.3;
     private static final Shape THRESHOLD = new Ellipse2D.Double(X-RX,Y-RY,2*RX,2*RY);
+    private static final double SENSOR_X = RX + Player.RADIUS, SENSOR_Y = RY + Player.RADIUS;
+    private static final Shape SENSOR = new Ellipse2D.Double(X-SENSOR_X,Y-SENSOR_Y,2*SENSOR_X,2*SENSOR_Y);
     private static final Shape FACE = new Ellipse2D.Double(X-4.1,Y-11.8,8.2,11.9);
     private static final Color INDIGO = new Color(36, 39, 80);
     private static final Color GOLD = new Color(245, 205, 131);
@@ -29,13 +31,13 @@ final class OrbitPortal {
     static Shape silhouette() { return FACE; }
     static Shape threshold() { return THRESHOLD; }
 
-    void settleAt(double x, double y) { inside = THRESHOLD.contains(x, y); }
+    void settleAt(double x, double y) { inside = SENSOR.contains(x, y); }
 
     boolean entered(double x, double y) {
-        // An extra shoe-length outside the rim rearms it. Jitter at the rim cannot relaunch.
-        double dx = (x-X)/(RX+1.7), dy = (y-Y)/(RY+1.7);
+        // An extra shoe-length outside the sensor rearms it. Jitter at the rim cannot relaunch.
+        double dx = (x-X)/(SENSOR_X+1.7), dy = (y-Y)/(SENSOR_Y+1.7);
         if (dx*dx + dy*dy > 1) inside = false;
-        if (inside || !THRESHOLD.contains(x,y)) return false;
+        if (inside || !SENSOR.contains(x,y)) return false;
         inside = true;
         return true;
     }

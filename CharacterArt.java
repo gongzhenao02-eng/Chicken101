@@ -31,12 +31,14 @@ public final class CharacterArt {
         // Rear hair and bag are layered behind the body, with distinct front/back silhouettes.
         rearHair(g, look, back, direction, stride);
         if (look.prop() == CharacterDesign.Prop.SATCHEL && back) bag(g, look, true);
+        if (look.prop() == CharacterDesign.Prop.BACKPACK && !back) backpack(g, false);
 
         arms(g, look, stride, running, true);
         torso(g, look, back);
         arms(g, look, stride, running, false);
         head(g, look, facingX, back, side);
         if (!back) accessories(g, look, stride);
+        else if (look.prop() == CharacterDesign.Prop.BACKPACK) backpack(g, true);
         else if (look.prop() == CharacterDesign.Prop.LAPTOP) {
             g.setColor(look.accent().darker());
             g.fill(new RoundRectangle2D.Double(-1.3, -5.0, 2.6, 2.9, 0.6, 0.6));
@@ -176,6 +178,26 @@ public final class CharacterArt {
                 g.setColor(look.accent());
                 g.draw(new Line2D.Double(0.95,-8.85,2.15,-8.8));
             }
+            case BRAID -> {
+                double x = direction < 0 ? -1.75 : 1.5;
+                for (int i = 0; i < 5; i++) {
+                    g.setColor(i % 2 == 0 ? look.hair().brighter() : look.hair());
+                    g.fill(new Ellipse2D.Double(x + i * step * .08, -6.9 + i * .55, .95 - i * .10, .73));
+                }
+                circle(g, x + .22 + step * .33, -4.55, .18, look.accent());
+            }
+            case CURL_BUN -> {
+                for (int i = 0; i < 5; i++) {
+                    circle(g, -.9 + i * .46, -8.85 - Math.sin(i * .75) * .54, .53, look.hair());
+                }
+                circle(g, .89, -8.55, .21, look.accent());
+            }
+            case HALF_BUN -> {
+                g.fill(new RoundRectangle2D.Double(-2.05,-8.3,4.1,4.5,1.8,1.8));
+                circle(g, .84, -9.22, .71, look.hair());
+                g.setColor(look.hair().brighter());
+                g.draw(new Arc2D.Double(.36,-9.72,1.0,1.0,45,130,Arc2D.OPEN));
+            }
             default -> { }
         }
     }
@@ -192,9 +214,11 @@ public final class CharacterArt {
             g.draw(new Arc2D.Double(-1.2,-8.5,2.4,2.1,45,85,Arc2D.OPEN));
         } else {
             g.fill(new Arc2D.Double(-1.72,-8.95,3.44,3.2,0,180,Arc2D.CHORD));
-            if (look.hairstyle() == CharacterDesign.Hair.CURLS) {
+            if (look.hairstyle() == CharacterDesign.Hair.CURLS || look.hairstyle() == CharacterDesign.Hair.CURL_BUN) {
                 for (double[] p : new double[][]{{-1.25,-8.1},{-0.55,-8.65},{0.25,-8.7},{1.05,-8.35}})
                     circle(g,p[0],p[1],0.63,look.hair());
+            } else if (look.hairstyle() == CharacterDesign.Hair.SIDE_PART) {
+                g.fill(path(-1.67,-7.6,-1.5,-8.55,-.25,-8.91,1.56,-8.58,1.72,-7.62,.9,-8.17,.15,-8.38,-.48,-7.86));
             } else {
                 g.fill(path(-1.5,-7.8,-0.7,-8.35,0.9,-8.25,1.5,-7.2,0.9,-7.7,0.2,-7.55,-0.3,-7.9,-1.2,-7.1));
             }
@@ -209,8 +233,13 @@ public final class CharacterArt {
             g.draw(new Arc2D.Double(-0.35+shift,-6.4,0.7,0.45,205,125,Arc2D.OPEN));
             if (look.glasses()) {
                 g.setColor(new Color(59,57,61));
-                g.draw(new Ellipse2D.Double(-1.15+shift,-7.15,1.0,0.86));
-                g.draw(new Ellipse2D.Double(0.14+shift,-7.15,1.0,0.86));
+                if (look.prop() == CharacterDesign.Prop.BACKPACK) {
+                    g.draw(new RoundRectangle2D.Double(-1.15+shift,-7.15,1.0,.86,.24,.24));
+                    g.draw(new RoundRectangle2D.Double(.14+shift,-7.15,1.0,.86,.24,.24));
+                } else {
+                    g.draw(new Ellipse2D.Double(-1.15+shift,-7.15,1.0,0.86));
+                    g.draw(new Ellipse2D.Double(0.14+shift,-7.15,1.0,0.86));
+                }
                 g.draw(new Line2D.Double(-0.15+shift,-6.8,0.14+shift,-6.8));
             }
         }
@@ -218,6 +247,10 @@ public final class CharacterArt {
             g.setColor(new Color(47,134,138));
             g.draw(new Arc2D.Double(-1.7,-8.8,3.4,2.0,20,140,Arc2D.OPEN));
             g.fill(path(1.2,-8.6,1.95,-8.95,1.8,-8.35,2.25,-8.0,1.4,-8.2));
+        }
+        if (look == PlayableAvatar.QINGHE.design && !back) {
+            g.setColor(new Color(111, 191, 157));
+            g.fill(path(1.23,-8.42,1.88,-8.7,1.66,-8.19,1.25,-8.08));
         }
         if (look.hairstyle() == CharacterDesign.Hair.CAP || look.hairstyle() == CharacterDesign.Hair.UNIFORM_CAP) {
             Color cap = look.hairstyle() == CharacterDesign.Hair.CAP ? new Color(159,83,62) : look.top();
@@ -235,6 +268,19 @@ public final class CharacterArt {
     private static void accessories(Graphics2D g, CharacterDesign look, double step) {
         switch (look.prop()) {
             case SATCHEL -> bag(g,look,false);
+            case BACKPACK -> {
+                g.setColor(new Color(49, 105, 105));
+                g.setStroke(new BasicStroke(.29f));
+                g.draw(new Line2D.Double(-1.25,-5.37,-.95,-2.9));
+                g.draw(new Line2D.Double(1.25,-5.37,.97,-2.9));
+                g.setStroke(new BasicStroke(.16f));
+            }
+            case PORTFOLIO -> {
+                g.setColor(new Color(131,65,49));
+                g.fill(new RoundRectangle2D.Double(1.05,-3.5,1.58,2.15,.25,.25));
+                g.setColor(new Color(200,118,76));
+                g.fill(new RoundRectangle2D.Double(1.2,-3.48,1.36,.85,.22,.22));
+            }
             case BOOK, NOTES -> {
                 Color cover = look.prop() == CharacterDesign.Prop.NOTES ? new Color(198,165,107) : look.accent();
                 g.setColor(cover.darker());
@@ -335,6 +381,15 @@ public final class CharacterArt {
                 g.fill(new Rectangle2D.Double(2.0,-3.4,0.5,0.35));
                 g.draw(new Line2D.Double(2.0,-2.2,2.5,-2.2));
             }
+        }
+    }
+
+    private static void backpack(Graphics2D g, boolean back) {
+        g.setColor(new Color(37, 82, 89));
+        g.fill(new RoundRectangle2D.Double(back ? -1.45 : -2.1, -4.92, back ? 2.9 : 4.2, 2.9, .9, .9));
+        if (back) {
+            g.setColor(new Color(91, 148, 143));
+            g.fill(new RoundRectangle2D.Double(-1.08,-3.44,2.16,1.06,.38,.38));
         }
     }
 

@@ -1,10 +1,12 @@
 # 走进昆杜的一天 · DKU Online V3.0
 
-默认「校园斜俯视」按校园全景构图呈现建筑立面、步道、座椅和树冠。从南门出发可以同时望见广场与地标塔。先前保存为 `OBLIQUE` 的存档也会使用这个视角。在「我的校园 → 设置」可直接选择视角，或按 **F8** 轮换。从校园斜俯视按一次 **F8** 进入「行人视角」，用 **Z / X** 转身。[行人视角操作说明](docs/pedestrian-view.md)
+默认「校园斜俯视」按校园全景构图呈现建筑立面、步道、座椅和树冠。从南门出发可以同时望见广场与地标塔。先前保存为 `OBLIQUE` 的存档也会使用这个视角。在「我的校园 → 设置」可直接选择视角，或按 **F8** 轮换。从校园斜俯视按一次 **F8** 进入「行人视角」，镜头会随角色移动切换朝向，原地可用 **Z / X** 左右转 90°。[行人视角操作说明](docs/pedestrian-view.md)
 
 [查看默认视角下的六处游戏截图](docs/campus-oblique-views.jpg)
 
 小地图下方的「星球讨论区」徽章和南门的星环都可直接打开随包提供的 Space 浏览器页面。切回游戏即可继续原地探索。
+
+图书馆行人视角的入口玻璃与深色竖框参考[校方图书馆指南封面](https://newstatic.dukekunshan.edu.cn/library/2025/01/21145420/Duke-Kunshan-University-Library-Guide-202501.pdf#page=1)和[设计事务所的校园二期实景](https://perkinswill.com/project/duke-kunshan-university-phase-ii-campus/)。阅览区的浅色书架和桌面阅读细节参考[馆内照片](https://newstatic.dukekunshan.edu.cn/library/2026/08/19111542/2026Aug_LibraryBrochure.pdf#page=1)。
 
 新游戏从杜克大道侧的南门步道开始。沿中央通道向北可进入校园，踏入右侧金色椭圆会打开随游戏附带的 Social → Space。图书馆东门、湖心亭石桥、网球场和宿舍门厅均可从步道走到。查看本次的两分钟体验路线、六区同镜头对照与实景资料边界。[校园实景校准](docs/campus-calibration/README.md)
 
@@ -33,7 +35,7 @@ cats, a map, day/night soundtracks and automatic saving.
 
 此仓库提供可离线运行的 Java Swing 桌面版。校方网站链接需要网络。联网版在 [DKU-Online 的 web-cloud 分支](https://github.com/gongzhenao02-eng/DKU-Online/tree/web-cloud)维护。
 
-主角为 **Agnes Demille**，栗色短发搭配青绿色发带、米白衬衣、深蓝裙装与斜挎包。
+旧游客档的默认主角为 **Agnes Demille**。本机玩家可以从六位新主角中选择，游客也可以从「我的校园 → 设置」更换角色。
 室外的 19 位 NPC（含三位校门保安）各有独立的发型、服饰、配色和随身物件；聊天窗口与消息气泡使用对应人物头像。
 人物支持方向变化、行走摆动、跑步与轻微待机动作，保留滑板、跑步和草地阅读等特殊姿态。
 造型由本地矢量代码绘制，离线可用，不需要下载人物图片；移动速度、碰撞和存档兼容性保留。
@@ -51,7 +53,11 @@ cats, a map, day/night soundtracks and automatic saving.
 
 ## 登录与本机编辑 / Sign-in and Local Editing
 
-启动后先显示登录页。右下角 **Visit as a visitor** 可直接进入，开发者账号为 **Worthy**。需要开发者工作台时，可在启动 Java 的本机环境中设置 `DKU_DEVELOPER_PASSWORD` 来启用开发者登录。两个身份各有一份游戏进度，游客继续沿用原来的保存记录。开发者可在游戏内点 **开发者工作台**。
+从南门欢迎页选择 **创建玩家**，填写本机用户名、昵称和密码，再从青禾、墨宁、榛书、星苒、林越、闻澈中选择主角。「选定并进入校园」会保存档案并开始游玩。以后用同一用户名登录即可恢复继续。选择 **我的校园 → 设置 → 更换主角** 可以原地换角色；从同一页可以返回登录页。游戏包需完整解压，macOS 打开 `ClickMeToStart.command`，Windows 打开 `Start-DKU.bat`，Linux 可运行 `bash run.sh`。需要 Java 17 或更新版本。
+
+**游客进入**仍沿用原游客档。创建玩家时可主动复制游客的地图进度、任务、护照、计划和资源收藏，原档保持完整。**开发者入口**保留账号 **Worthy** 和 `DKU_DEVELOPER_PASSWORD` 环境变量。普通注册只创建本机玩家。
+
+本机资料目录为 Java 用户目录下的 `.dku-explorer`。新账号索引在 `players.properties`，每位玩家的数据位于 `players/<UUID>/`。密码以独立加盐的 PBKDF2-HMAC-SHA-256 哈希保存。注册账号用于区分游戏档案，机器账户可直接访问自己的存档文件。备份前先退出游戏，可以复制整个 `.dku-explorer` 目录。
 
 公告可自定义标题和正文，并在发布前预览。人物页覆盖主角出生点、室内外 NPC、校门保安与社团代表，可改名称和站位。在同一场景走到目标位置后点 **使用我的站位**，或直接填 X、Y。改位置的巡游 NPC 会改为驻留。可以恢复某个角色或公告的内置内容。点 **加入本次修改** 暂存当前角色，再编辑下一位，用 **保存并生效** 发布全部更改。
 
@@ -159,7 +165,7 @@ cats, a map, day/night soundtracks and automatic saving.
 - **本地论坛**支持按分区与标题查找帖子、只看收藏、发帖、编辑、删除以及管理评论。昵称仅用于本机展示。内容仅保存在当前电脑，不会发送给其他用户。
 - 在「活动发布」分区发帖时可关联一条已有日程。帖子与日程详情可以互相跳转，修改日程后帖子展示最新信息。删除日程会保留帖子并解除关联。
 
-数据保存在 `~/.dku-explorer/campus-community.properties`，游客和开发者在同一系统用户下共用这份本机数据。原有「我的校园」计划仍在原入口管理。遇到文件损坏时，应用保留该文件并在日历与论坛窗口显示读取错误。
+共用帖子及原游客／开发者日历仍保存在 `~/.dku-explorer/campus-community.properties`。普通玩家的私人日历和论坛收藏写入自己的 `players/<UUID>/private-calendar.properties`。原有帖子可继续展示已经公开关联的旧活动。新玩家的私人日程不能挂到共用帖子。遇到文件损坏，窗口会显示读取错误并保留原数据。「我的校园」计划仍使用原入口。
 
 ## DKU 校园植物手记
 

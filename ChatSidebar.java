@@ -36,6 +36,9 @@ public class ChatSidebar extends JPanel {
     private final Runnable closeAction;
     private final Runnable releaseGameKeys;
     private String playerName = Player.NAME;
+    private CharacterDesign playerDesign = CharacterDesign.AGNES;
+
+    void setPlayerDesign(CharacterDesign design) { playerDesign = design; }
     private int selectedIndex = -1;
     private Timer messageTimer;
     private long messageGeneration;
@@ -439,7 +442,7 @@ public class ChatSidebar extends JPanel {
 
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel avatar = createAvatar(self ? CharacterDesign.AGNES : npc.design,
+        JLabel avatar = createAvatar(self ? playerDesign : npc.design,
                 self ? playerName : npc.name);
 
         JPanel content = new JPanel();
