@@ -3,6 +3,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -49,6 +50,7 @@ final class ClubRepresentative {
     CampusWorld.Place information;
     double x, y;
     private String customName;
+    private String customSummary;
     private final CampusContent.Position home;
     final Ellipse2D collision;
     private final CharacterDesign design;
@@ -77,10 +79,12 @@ final class ClubRepresentative {
     }
 
     String label() { return customName == null ? profile.label() : customName; }
+    BufferedImage portrait() { return CharacterArt.portrait(design, 64); }
     CampusContent.Position homePosition() { return home; }
 
     void applyContent(CampusContent.Edit edit, boolean allowMove) {
         if (edit.name() != null) customName = edit.name();
+        customSummary = edit.text();
         if (allowMove && edit.position() != null) {
             bounds.setRect(bounds.getX() + edit.position().x() - x, bounds.getY() + edit.position().y() - y,
                     bounds.getWidth(), bounds.getHeight());
@@ -94,7 +98,7 @@ final class ClubRepresentative {
     private void updateInformation() {
         String location = home.x() != x || home.y() != y ? "自定义站位" :
                 CCTE_ENTRANCE.equals(profile.location()) ? "CCTE 附近步道" : profile.location() + " 附近步道";
-        String description = "**社团介绍**\n" + profile.summary()
+        String description = "**社团介绍**\n" + (customSummary == null ? profile.summary() : customSummary)
                 + "\n\n**游戏内位置**\n" + location
                 + "\n\n**报名与联系**\n最新招募和联络方式请看学生整理的原表。"
                 + "\n[DKU Clubs List (2026 Fall)](" + SOURCE + ") · 原表第 " + profile.rows() + " 行";

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>南门 Orbital · DKU Online</title>
+<link rel="stylesheet" href="campus-space.css">
+<main>
+  <header><p>DKU Online · 南门</p><h1>Orbital</h1></header>
+  <nav class="orbit" aria-label="校园星球">
+    <a class="planet" href="/campus/go/point:south-gate-space">问组织者</a>
+    <a class="planet" href="/campus/go/place:library">问图书馆</a>
+  </nav>
+  <section aria-labelledby="entries">
+    <h2 id="entries">校园入口</h2>
+    <label for="filter">查找地点或讨论</label>
+    <input id="filter" type="search" placeholder="例如：图书馆">
+    <ul id="links">
+      <li><a href="/campus/go/directory">在线频道目录</a></li>
+      <li><a href="/campus/notices">校务公告</a></li>
+      <li><a href="/campus/go/point:south-gate-space">南门 · 问组织者</a></li>
+      <li><a href="/campus/go/place:library">图书馆 · 问这里的人</a></li>
+    </ul>
+    <p id="empty" role="status" hidden>没有匹配的入口。<button type="button" id="clear">清除搜索</button></p>
+  </section>
+  <footer><p>进入网站后，使用浏览器中的在线账号。切回游戏即可回到原站位。</p>
+    <details><summary>本机原型与旧记录</summary><p>旧星图、示例内容和此浏览器保存的帖子在本机原型中查看。</p>
+      <a href="social.html">打开本机原型</a></details>
+  </footer>
+</main>
+<script src="campus-space.js"></script>
+</html>

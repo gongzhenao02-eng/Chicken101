@@ -24,6 +24,7 @@ public class NPC {
     public final String id;
     public final String role;
     public final java.util.List<DialogueNode> dialogue;
+    final String originalGreeting;
 
     private final double homeX;
     private final double homeY;
@@ -53,7 +54,8 @@ public class NPC {
         this.name = profile.name;
         this.originalName = profile.name;
         this.role = profile.role;
-        this.dialogue = DialogueLibrary.dialogue(profile);
+        this.dialogue = new java.util.ArrayList<>(DialogueLibrary.dialogue(profile));
+        this.originalGreeting = profile.greeting;
         this.female = female;
         this.design = CharacterDesign.forNPC(id, female);
         this.homeX = x;
@@ -110,6 +112,8 @@ public class NPC {
 
     void applyContent(CampusContent.Edit edit, boolean allowMove) {
         if (edit.name() != null) name = edit.name();
+        if (edit.text() != null) dialogue.replaceAll(node -> node.id.equals("start")
+                ? new DialogueNode(node.id, edit.text(), node.options.toArray(DialogueOption[]::new)) : node);
         if (allowMove && edit.position() != null) {
             editedPosition = edit.position();
             reading = false;

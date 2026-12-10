@@ -26,7 +26,25 @@ public class PlaceInfoPanel extends JPanel {
     private final GuidePhotoGallery photo = new GuidePhotoGallery();
     private final ReadingContent content = new ReadingContent();
     private final JScrollPane scroll = new JScrollPane(content);
-    private final JButton closeButton = new JButton("Close");
+    private final JButton closeButton = new JButton("返回 · Esc");
+    private final JButton ask = new JButton("问这里的人");
+    private final DoorSketch sketch = new DoorSketch();
+    private final JComboBox<String> entrance = new JComboBox<>();
+    private final JButton clubStory = new JButton("翻开社团手记");
+    private final JPanel footer = new JPanel(new FlowLayout(FlowLayout.TRAILING, 6, 3));
+    private List<CampusDoors.Door> doors = List.of();
+    private boolean clubDetails;
+    private String fullText = "";
+    private String activity = "";
+    private BufferedImage portrait;
+    private long openedAt;
+    private final Timer reveal = new Timer(16,e->{
+        repaintCover();
+        if(System.nanoTime()-openedAt>=180_000_000L)((Timer)e.getSource()).stop();
+    });
+
+    private void repaintCover(){ repaint(cardX,cardY,cardWidth,headerHeight); }
+    private java.util.function.Consumer<CampusWorld.Place> askAction;
     private final JButton addPlan = CompanionView.button("加入计划", () -> runAction(3));
     private java.util.function.Consumer<CampusWorld.Place> planAction = item -> {};
     private java.util.function.Predicate<CampusWorld.Place> favoriteState = item -> false;
@@ -79,6 +97,11 @@ public class PlaceInfoPanel extends JPanel {
         content.setLayout(null);
         content.add(photo);
         content.add(description);
+        CampusTheme.button(ask, CampusTheme.Action.PRIMARY);
+        ask.setName("ask-campus-community");
+        ask.setVisible(false);
+        ask.addActionListener(e -> { if (place != null && askAction != null) askAction.accept(place); });
+        content.add(ask);
         photo.setVisible(false);
         CampusTheme.styleScroll(scroll);
         scroll.setOpaque(false);
@@ -92,13 +115,25 @@ public class PlaceInfoPanel extends JPanel {
 
         CampusTheme.button(closeButton, CampusTheme.Action.SECONDARY);
         closeButton.addActionListener(event -> closeAction.run());
-        add(closeButton);
+        footer.setOpaque(false);
+        add(footer);
         CampusTheme.button(resourceButton, CampusTheme.Action.PRIMARY);
         resourceButton.addActionListener(event -> { if(place!=null) resourceAction.accept(place); });
         resourceButton.setVisible(false);
-        add(resourceButton);
-        for (var button : List.of(campusRoute,campusSave,clubRead,addPlan)) { add(button); button.setVisible(false); }
-        bindKey(KeyEvent.VK_ESCAPE, "close-place", closeAction);
+        for (var button : List.of(campusRoute,campusSave,clubRead,addPlan,resourceButton,closeButton)) footer.add(button);
+        entrance.setName("place-entrance");
+        entrance.getAccessibleContext().setAccessibleName("选择入口并在地图上高亮");
+        entrance.addActionListener(e -> sketch.showDoors(doors, entrance.getSelectedIndex()));
+        clubStory.setName("club-story");
+        CampusTheme.button(clubStory, CampusTheme.Action.PRIMARY);
+        clubStory.addActionListener(e -> showClubDetails(!clubDetails));
+        content.add(entrance);
+        content.add(sketch);
+        content.add(clubStory);
+        bindKey(KeyEvent.VK_ESCAPE, "close-place", () -> {
+            if (clubDetails) { showClubDetails(false); clubStory.requestFocusInWindow(); }
+            else closeAction.run();
+        });
         bindKey(KeyEvent.VK_PAGE_DOWN, "page-down", () -> scrollBy(scroll.getViewport().getHeight() - 36));
         bindKey(KeyEvent.VK_PAGE_UP, "page-up", () -> scrollBy(-scroll.getViewport().getHeight() + 36));
         bindKey(KeyEvent.VK_DOWN, "scroll-down", () -> scrollBy(28));
@@ -122,6 +157,10 @@ public class PlaceInfoPanel extends JPanel {
 
     public void showPlace(CampusWorld.Place place) {
         this.place = place;
+        portrait = null;
+        activity = "";
+        ask.setVisible(askAction != null);
+        ask.setText(place.promotionalImages ? "问组织者" : "问这里的人");
         CampusTheme.plant(this, place.promotionalImages ? BotanicalArt.Plant.OSMANTHUS : BotanicalArt.Plant.IVY);
         campusRoute.setVisible(companionEnabled);
         campusSave.setVisible(companionEnabled);
@@ -140,21 +179,63 @@ public class PlaceInfoPanel extends JPanel {
         photo.getAccessibleContext().setAccessibleDescription(place.name
                 + (map != null ? " location on the game map" : place.promotionalImages ? " promotional images" : " photograph"));
         description.getAccessibleContext().setAccessibleName(place.displayTitle + " information and links");
-        description.setText(formatDescription(guide == null ? place.description
-                : guide.introduction() + "\n\n" + place.description));
+        fullText = guide == null ? place.description : guide.introduction() + "\n\n" + place.description;
+        clubStory.setVisible(club);
+        showClubDetails(false);
         measuredWidth = -1;
         description.setCaretPosition(0);
         scroll.getViewport().setViewPosition(new Point());
         scroll.getVerticalScrollBar().setValue(0);
         setVisible(true);
+        if(!Boolean.getBoolean("dku.reduceMotion")&&isShowing()){
+            openedAt=System.nanoTime();
+            reveal.restart();
+        }
         revalidate();
         repaint();
     }
 
+    void showDoors(List<CampusDoors.Door> choices) {
+        doors = choices;
+        entrance.setModel(new DefaultComboBoxModel<>(choices.stream().map(CampusDoors.Door::label).toArray(String[]::new)));
+        entrance.setVisible(!choices.isEmpty());
+        sketch.setVisible(!choices.isEmpty());
+        sketch.showDoors(choices, 0);
+    }
+
+    void showPortrait(BufferedImage image) {
+        portrait = image;
+        revalidate();
+        repaintCover();
+    }
+
+    void showActivity(String text) {
+        activity = text;
+        showClubDetails(clubDetails);
+    }
+
+    private void showClubDetails(boolean open) {
+        clubDetails = open;
+        clubStory.setText(open ? "返回原对话" : "翻开社团手记");
+        String conversation = "欢迎来我们的展位。想了解我们平时做什么，还是想问最近的活动？";
+        String copy=place != null && place.promotionalImages && !open ? conversation : fullText;
+        description.setText(formatDescription(activity.isBlank()?copy:activity+"\n\n"+copy));
+        description.setCaretPosition(0);
+        measuredWidth = -1;
+        content.revalidate();
+        content.repaint();
+    }
+
     public void closePlace() {
+        reveal.stop();
         setVisible(false);
         place = null;
         photo.setPhotos(List.of(), false);
+    }
+
+    @Override public void removeNotify() {
+        reveal.stop();
+        super.removeNotify();
     }
 
     public void focusCloseButton() {
@@ -187,29 +268,26 @@ public class PlaceInfoPanel extends JPanel {
         if(place!=null) resourceButton.setVisible(SchoolResources.hasPlace(place.name));
     }
 
+    void setAskAction(java.util.function.Consumer<CampusWorld.Place> action) { askAction = action; }
+
     void setLocationIllustration(Function<CampusWorld.Place, BufferedImage> renderer) {
         locationIllustration = renderer;
     }
 
     @Override public void doLayout() {
         if (place == null) return;
-        cardWidth = Math.min(960, Math.max(280, getWidth() - 64));
-        cardHeight = Math.min(720, Math.max(260, getHeight() - 64));
-        titleLines = wrapTitle(cardWidth - 130);
+        cardWidth = Math.min(960, Math.max(1, getWidth() - (getWidth() < 600 ? 24 : 64)));
+        cardHeight = Math.min(720, Math.max(1, getHeight() - (getHeight() < 520 ? 24 : 64)));
+        titleLines = wrapTitle(cardWidth - (portrait == null ? 96 : 156));
         headerHeight = 50 + titleLines.size() * 30;
         cardX = (getWidth() - cardWidth) / 2;
         cardY = (getHeight() - cardHeight) / 2;
-        scroll.setBounds(cardX + 28, cardY + headerHeight, cardWidth - 56,
-                Math.max(1, cardHeight - headerHeight - FOOTER_HEIGHT));
+        int footerHeight = cardWidth < 710 ? 90 : FOOTER_HEIGHT;
+        scroll.setBounds(cardX + 24, cardY + headerHeight, Math.max(1,cardWidth - 48),
+                Math.max(1, cardHeight - headerHeight - footerHeight));
         // Recalculate the reading height as the viewport width changes during resizing.
         content.revalidate();
-        closeButton.setBounds(cardX + cardWidth - 132, cardY + cardHeight - 52, 100, 34);
-        resourceButton.setBounds(cardX + cardWidth - 312, cardY + cardHeight - 52, 168, 34);
-        int offset = resourceButton.isVisible() ? 312 : 132;
-        campusRoute.setBounds(cardX + cardWidth - offset - 104,cardY+cardHeight-52,98,36);
-        campusSave.setBounds(cardX + cardWidth - offset - 222,cardY+cardHeight-52,110,36);
-        clubRead.setBounds(cardX + cardWidth - offset - 330,cardY+cardHeight-52,100,36);
-        addPlan.setBounds(cardX + cardWidth - offset - (clubRead.isVisible() ? 438 : 330),cardY+cardHeight-52,100,36);
+        footer.setBounds(cardX + 18, cardY + cardHeight - footerHeight + 8, Math.max(1,cardWidth - 36),footerHeight - 12);
     }
 
     private int descriptionHeight(int width) {
@@ -245,6 +323,20 @@ public class PlaceInfoPanel extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         CampusTheme.overlay(g, getWidth(), getHeight(), cardX, cardY, cardWidth, cardHeight, CampusTheme.plantOf(this));
+        float opacity=reveal.isRunning()?Math.min(1,.55f+.45f*(System.nanoTime()-openedAt)/180_000_000f):1;
+        g.setComposite(AlphaComposite.SrcOver.derive(opacity));
+        g.setPaint(new GradientPaint(cardX, cardY, place.promotionalImages ? new Color(227, 211, 231) : new Color(200, 228, 236),
+                cardX + cardWidth, cardY + headerHeight, CampusTheme.CREAM));
+        g.fillRoundRect(cardX + 12, cardY + 8, Math.max(1, cardWidth - 24), headerHeight - 13, 34, 34);
+        g.setComposite(AlphaComposite.SrcOver);
+        if (portrait != null) {
+            int width = 58;
+            int x = cardX + cardWidth - 89;
+            int y = cardY + 12;
+            g.setColor(new Color(255,249,237));
+            g.fillOval(x,y,width,width);
+            g.drawImage(portrait,x+2,y+2,width-4,width-4,null);
+        }
         g.setFont(TITLE_FONT);
         g.setColor(CampusTheme.NAVY);
         for (int i = 0; i < titleLines.size(); i++) {
@@ -257,7 +349,6 @@ public class PlaceInfoPanel extends JPanel {
                 cardX + cardWidth - 28, cardY + cardHeight - FOOTER_HEIGHT + 2);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
         g.setColor(CampusTheme.QUIET);
-        g.drawString("Scroll to read · PgUp / PgDn · Esc: close", cardX + 32, cardY + cardHeight - 30);
         g.dispose();
     }
 
@@ -353,14 +444,21 @@ public class PlaceInfoPanel extends JPanel {
             int width = readingWidth();
             int imageHeight = photoHeight(width);
             int gap = imageHeight > 0 ? 24 : 0;
-            return new Dimension(width + 24, 24 + imageHeight + gap + descriptionHeight(width));
+            return new Dimension(width + 24, 24 + imageHeight + gap + descriptionHeight(width)
+                    + (ask.isVisible() || clubStory.isVisible() ? 46 : 0) + (entrance.isVisible() ? 130 : 0));
         }
 
         @Override public void doLayout() {
             int width = readingWidth();
             int imageHeight = photoHeight(width);
-            photo.setBounds(12, 8, width, imageHeight);
-            description.setBounds(12, 12 + imageHeight + (imageHeight > 0 ? 24 : 0),
+            int start = ask.isVisible() || clubStory.isVisible() ? 46 : 0;
+            ask.setBounds(12, 4, Math.min(clubStory.isVisible() ? width / 2 - 4 : width, 180), 36);
+            clubStory.setBounds(12 + (ask.isVisible() ? Math.min(width / 2 + 4,188) : 0), 4, Math.min(168, width/2), 36);
+            photo.setBounds(12, start + 8, width, imageHeight);
+            int contentTop = start + 12 + imageHeight + (imageHeight > 0 ? 24 : 0);
+            entrance.setBounds(12, contentTop, width, 30);
+            sketch.setBounds(12, contentTop + 35, width, 88);
+            description.setBounds(12, contentTop + (entrance.isVisible() ? 130 : 0),
                     width, descriptionHeight(width));
         }
 

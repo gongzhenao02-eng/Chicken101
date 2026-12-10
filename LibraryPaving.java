@@ -328,9 +328,13 @@ final class LibraryPaving {
         Path editable = Path.of(CONFIG);
         if (Files.isRegularFile(editable)) return Files.newInputStream(editable);
         try {
-            Path executable = Path.of(LibraryPaving.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-            Path besideJar = executable.getParent().resolve(CONFIG);
-            if (Files.isRegularFile(besideJar)) return Files.newInputStream(besideJar);
+            var location = LibraryPaving.class.getProtectionDomain().getCodeSource().getLocation().toURI();
+            if (!"file".equals(location.getScheme())) return GameAssets.open(CONFIG);
+            Path executable = Path.of(location);
+            Path directory = executable.getParent();
+            if (directory != null && Files.isRegularFile(directory.resolve(CONFIG))) {
+                return Files.newInputStream(directory.resolve(CONFIG));
+            }
         } catch (java.net.URISyntaxException ignored) { }
         return GameAssets.open(CONFIG);
     }

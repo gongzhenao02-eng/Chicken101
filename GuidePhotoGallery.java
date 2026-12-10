@@ -3,6 +3,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingWorker;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -23,6 +24,7 @@ final class GuidePhotoGallery extends JPanel {
 
     private List<String> paths = List.of();
     private BufferedImage image;
+    private SwingWorker<BufferedImage,Void> loader;
     private int index;
     private boolean promotional;
     private boolean illustration;
@@ -31,7 +33,7 @@ final class GuidePhotoGallery extends JPanel {
     GuidePhotoGallery() {
         setLayout(null);
         setOpaque(false);
-        counter.setForeground(new Color(224, 233, 223));
+        counter.setForeground(CampusTheme.INK);
         previous.getAccessibleContext().setAccessibleName("Previous image");
         next.getAccessibleContext().setAccessibleName("Next image");
         previous.addActionListener(event -> show(index - 1));
@@ -54,6 +56,7 @@ final class GuidePhotoGallery extends JPanel {
     }
 
     void setIllustration(BufferedImage map) {
+        cancelLoad();
         paths = List.of();
         index = 0;
         promotional = false;
@@ -64,10 +67,36 @@ final class GuidePhotoGallery extends JPanel {
     }
 
     private void show(int nextIndex) {
+        cancelLoad();
         index = nextIndex;
-        replaceImage(paths.isEmpty() ? null : read(paths.get(index)));
+        replaceImage(null);
+        if (!paths.isEmpty()) {
+            String path = paths.get(index);
+            loader = new SwingWorker<>() {
+                @Override protected BufferedImage doInBackground() { return read(path); }
+                @Override protected void done() {
+                    if (loader != this) return;
+                    loader = null;
+                    try { replaceImage(get()); }
+                    catch (java.util.concurrent.ExecutionException e) { replaceImage(null); }
+                    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                    updateControls();
+                }
+            };
+            loader.execute();
+        }
         updateControls();
     }
+
+    private void cancelLoad() {
+        if (loader != null) {
+            var old = loader;
+            loader = null;
+            old.cancel(true);
+        }
+    }
+
+    boolean loading() { return loader != null; }
 
     private void replaceImage(BufferedImage replacement) {
         if (image != null) image.flush();
@@ -84,7 +113,7 @@ final class GuidePhotoGallery extends JPanel {
         next.setEnabled(index + 1 < paths.size());
         counter.setVisible(hasMedia);
         String label = promotional ? "原表宣传图" : caption;
-        if (image == null) label = "图片暂不可用";
+        if (image == null) label = loading() ? "图片加载中…" : "图片暂不可用";
         if (multiple || promotional && hasMedia) {
             String count = (index + 1) + " / " + paths.size();
             label = label.isEmpty() ? count : label + " · " + count;

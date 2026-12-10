@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>校园手记 · DKU Online</title>
+    <link rel="stylesheet" href="/book.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#channels">DKU <span>Online</span></a>
+      <nav aria-label="校园导航">
+        <a href="#channels">频道</a><a href="#events">活动日历</a
+        ><a href="#notices">校务公告</a
+        ><a id="work" hidden href="#work">工作台</a
+        ><button id="identity"></button>
+      </nav>
+    </header>
+    <main id="page" tabindex="-1"></main>
+    <p id="status" role="status"></p>
+    <dialog id="auth">
+      <form id="authForm">
+        <h2>登录在线校园</h2>
+        <label
+          >用户名<input
+            name="username"
+            required
+            autocomplete="username" /></label
+        ><label
+          >密码<input
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password" /></label
+        ><label hidden id="nickLabel"
+          >昵称<input name="nickname" maxlength="64"
+        /></label>
+        <p id="authError" role="alert"></p>
+        <div class="actions">
+          <button class="primary" id="submitAuth">登录</button
+          ><button type="button" id="toggleAuth">创建账号</button
+          ><button type="button" id="cancelAuth">返回</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

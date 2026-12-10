@@ -27,6 +27,7 @@ final class CampusForumPanel extends JPanel {
                     CampusTheme.wash(CampusCommunityPanel.sectionPlant(post.section())),
                     post.favorite() ? BotanicalArt.Plant.OSMANTHUS : CampusCommunityPanel.sectionPlant(post.section())), 5, 85);
     private final JTextArea details = CampusCommunityPanel.text();
+    private final NotebookHeading story = new NotebookHeading(new java.awt.Color(215,230,204));
     private final JTextArea activity = CampusCommunityPanel.text();
     private final JScrollPane activityScroll = new JScrollPane(activity);
     private final JPanel activityCard = CampusTheme.panel(new BorderLayout(0, 6), CampusTheme.LEAF);
@@ -96,7 +97,7 @@ final class CampusForumPanel extends JPanel {
         var postView = CampusTheme.panel(new BorderLayout(0, 5), CampusTheme.SURFACE);
         CampusTheme.inset(postView, 10);
         CampusTheme.plant(postView, BotanicalArt.Plant.GINKGO);
-        postView.add(CampusTheme.section("帖子详情", BotanicalArt.Plant.GINKGO), BorderLayout.NORTH);
+        postView.add(story, BorderLayout.NORTH);
         var reading = new JPanel(new BorderLayout(8, 0));
         reading.setOpaque(false);
         reading.add(CampusTheme.scroll(details), BorderLayout.CENTER);
@@ -206,6 +207,7 @@ final class CampusForumPanel extends JPanel {
         favorite.setEnabled(editable);
         addComment.setEnabled(editable);
         favorite.setText(post != null && post.favorite() ? "取消收藏" : "收藏帖子");
+        story.update(post==null?"帖子详情":post.title(),post==null?"":post.nickname()+" · "+CampusCommunityPanel.publishedAt(post.publishedAt()));
         CampusCommunityPanel.showText(details, post == null ? "没有可显示的帖子。" :
                 post.title() + "\n" + post.section() + "  ·  " + post.nickname() + "  ·  "
                         + CampusCommunityPanel.publishedAt(post.publishedAt()) + "\n\n" + post.body());

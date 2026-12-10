@@ -90,15 +90,19 @@ final class OrbitPortal {
     }
 
     void open(Consumer<String> notify) {
+        open(null, notify);
+    }
+
+    void open(String target, Consumer<String> notify) {
         if (opening) return;
         opening = true;
         Thread worker = new Thread(() -> {
             String result;
             try {
-                URI uri = address();
+                URI uri = target == null ? address() : address().resolve("/campus/go/" + target);
                 try {
                     Desktop.getDesktop().browse(uri);
-                    result = "已打开星球讨论区 · 切回游戏可继续探索";
+                    result = "已打开校园入口 · 切回游戏可从原处继续探索";
                 } catch (IOException | UnsupportedOperationException | SecurityException ex) {
                     result = "请在浏览器打开 " + uri;
                 }
@@ -119,19 +123,34 @@ final class OrbitPortal {
             local.start();
             server = local;
         }
-        return URI.create("http://127.0.0.1:"+PORT+"/social.html");
+        return URI.create("http://127.0.0.1:"+PORT+"/campus-space.html");
     }
 
     private static void serve(HttpExchange request) throws IOException {
         try (request) {
             String path = request.getRequestURI().getPath();
             if (!"127.0.0.1:4174".equals(request.getRequestHeaders().getFirst("Host"))
-                    || !path.matches("/[A-Za-z0-9_./ -]*") || path.contains("..")) {
+                    || path.contains("..")) {
                 request.sendResponseHeaders(404,-1); return;
             }
             if (!request.getRequestMethod().equals("GET") && !request.getRequestMethod().equals("HEAD")) {
                 request.sendResponseHeaders(405,-1); return;
             }
+            if (path.startsWith("/campus/go/")) {
+                channelLink(request, path.substring("/campus/go/".length()));
+                return;
+            }
+            if (path.equals("/campus/notices")) {
+                URI origin;
+                try { origin = CampusChannelLinks.server(); }
+                catch (IllegalArgumentException badOrigin) { origin = null; }
+                if (origin == null) { channelLink(request, "notices"); return; }
+                request.getResponseHeaders().set("Location", origin.resolve("/#notices").toASCIIString());
+                request.getResponseHeaders().set("Cache-Control", "no-store");
+                request.sendResponseHeaders(302, -1);
+                return;
+            }
+            if (!path.matches("/[A-Za-z0-9_./ -]*")) { request.sendResponseHeaders(404,-1); return; }
             if (path.endsWith("/")) path += "index.html";
             String type = TYPES.get(path.substring(path.lastIndexOf('.')+1));
             try (InputStream body = type == null ? null : OrbitPortal.class.getResourceAsStream("/dku-online"+path)) {
@@ -143,5 +162,35 @@ final class OrbitPortal {
                 if (!head) body.transferTo(request.getResponseBody());
             }
         }
+    }
+
+    private static void channelLink(HttpExchange request, String key) throws IOException {
+        var headers = request.getResponseHeaders();
+        headers.set("Cache-Control", "no-store");
+        headers.set("Referrer-Policy", "no-referrer");
+        String explanation;
+        int status;
+        try {
+            URI target = CampusChannelLinks.resolve(CampusChannelLinks.path(), key);
+            if (target != null) {
+                headers.set("Location", target.toASCIIString());
+                request.sendResponseHeaders(302, -1);
+                return;
+            }
+            status = 404;
+            explanation = "这个校园入口尚未绑定讨论。你可以返回南门查看其他入口，或切回游戏继续探索。";
+        } catch (IOException | IllegalArgumentException | SecurityException e) {
+            status = 503;
+            explanation = "无法读取频道入口配置。请联系维护者，或切回游戏继续探索。";
+        }
+        headers.set("Content-Type", "text/html; charset=utf-8");
+        byte[] body = ("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><meta name='viewport' "
+                + "content='width=device-width,initial-scale=1'><title>校园频道入口</title>"
+                + "<link rel='stylesheet' href='/campus-space.css'><main><h1>校园频道入口</h1><p>"
+                + explanation + "</p><a href='/campus-space.html'>返回南门 Orbital</a></main></html>")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        boolean head = "HEAD".equals(request.getRequestMethod());
+        request.sendResponseHeaders(status, head ? -1 : body.length);
+        if (!head) request.getResponseBody().write(body);
     }
 }

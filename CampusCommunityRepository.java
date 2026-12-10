@@ -83,7 +83,7 @@ final class CampusCommunityRepository {
         }
     }
 
-    private static Snapshot decode(Properties properties) {
+    static Snapshot decode(Properties properties) {
         if (!take(properties, "version").equals("1")) throw new IllegalArgumentException("Unsupported version");
         var scheduleIds = ids(take(properties, "schedules"));
         var knownSchedules = new HashSet<>(scheduleIds);

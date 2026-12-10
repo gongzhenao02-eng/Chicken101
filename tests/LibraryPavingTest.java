@@ -11,21 +11,23 @@ public final class LibraryPavingTest {
         g.translate(-950, -700);
         new LibraryPaving().paint(g,new Rectangle2D.Double(950,700,300,200));
         g.dispose();
-        check(stone(image,50,-84.5) != 0,"South paving is missing");
-        check(stone(image,50,-83.15) != 0,"South stop platform is missing");
-        check(stone(image,69.4,-82.4) != 0,"Path from the 52nd south stone is missing");
-        check(stone(image,70.7,-84.5) == 0,"South path seam was paved over");
-        int eastDark = stone(image,127.8,-66), eastLight = stone(image,127.8,-36);
+        // The shipped survey sets the four inner edges back 3 m. The six-square
+        // spur starts at south tile 52, just east of x=67.7 in model metres.
+        check(stone(image,50,-87.6) != 0,"South paving is missing");
+        check(stone(image,50,-86.1) != 0,"South stop platform is missing");
+        check(stone(image,68.6,-85.2) != 0,"Path from the 52nd south stone is missing");
+        check(stone(image,71.0,-85.2) == 0,"South path seam was paved over");
+        int eastDark = stone(image,131.2,-66), eastLight = stone(image,131.2,-36);
         check(eastDark != 0 && eastLight != 0,"East paving is incomplete");
         check(brightness(eastDark) < brightness(eastLight),"East dark and light paving are reversed");
-        check(stone(image,80,-22.9) != 0,"North paving is missing");
-        check(stone(image,36,-50) != 0,"West paving is missing");
+        check(stone(image,80,-19.8) != 0,"North paving is missing");
+        check(stone(image,32.9,-50) != 0,"West paving is missing");
         check(stone(image,80,-50) == 0,"Paving has covered the library interior");
         System.out.println("PASS: four library sides, east tones, south stop and the small path seam");
     }
 
     private static int stone(BufferedImage image,double x,double y) {
-        Point2D point=ModelCoordinateMapper.point(x,y);
+        Point2D point=LibraryPaving.assemblyTransform().transform(ModelCoordinateMapper.point(x,y),null);
         return image.getRGB((int)Math.round(point.getX()-950),(int)Math.round(point.getY()-700));
     }
     private static int brightness(int argb) {

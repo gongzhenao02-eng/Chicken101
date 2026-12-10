@@ -118,6 +118,47 @@
     finally{submit.disabled=false}
   });
   $('#create-post').onclick=openEditor;
+  $('#export-local-posts').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    const encodeImage = blob => new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1]);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+    try {
+      let posts = [];
+      let part = 0;
+      const download = batch => {
+        const copy = new Blob([JSON.stringify({format:'dku-orbital-archive-v1',posts:batch})],{type:'application/json'});
+        const url = URL.createObjectURL(copy);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'dku-orbital-backup-' + ++part + '.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      const snapshot = await db();
+      const request = snapshot.transaction('posts').objectStore('posts').getAll();
+      const localPosts = await new Promise((resolve,reject)=>{
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
+      });
+      for (const p of localPosts) {
+        const item = {id:p.id,title:p.title,body:p.body,author:p.author,owner:p.owner,
+          circle:p.circle,created:p.created,favorite:Boolean(liked[p.id])};
+        if(p.photo)item.image=await encodeImage(p.photo);
+        const size = batch => new Blob([JSON.stringify(batch)]).size;
+        if(size([item])>4_100_000)throw Error('有一张旧图片过大，请先缩小后再备份。');
+        if(posts.length===500 || (posts.length && size([...posts,item])>4_100_000)){ download(posts);posts=[]; }
+        posts.push(item);
+      }
+      if(posts.length)download(posts);
+      $('#feedback').textContent=localPosts.length?'备份已下载。旧记录仍保存在本机。':'本机暂无自建帖子。';
+    } catch(error) { $('#feedback').textContent=error.message||'读取备份失败。'; }
+    finally { button.disabled = false; }
+  });
   window.addEventListener('storage',e=>{if(e.key==='dku-social-hearts-v1')loadPosts()});
   window.addEventListener('focus',()=>{if(!activePost&&!editor.open)loadPosts()});
   detail.addEventListener('close',()=>{activePost=null});

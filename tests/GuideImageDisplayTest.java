@@ -48,6 +48,13 @@ public class GuideImageDisplayTest {
                 var guide = CampusGuide.entry(place);
                 check(guide != null && !guide.summary().isBlank(), "Missing campus guide for " + place.name);
                 show.invoke(game, place);
+                awaitPhoto(gallery);
+                if (place.name.equals("Library")) {
+                    var entrances = (javax.swing.JComboBox<?>)field(card,"entrance");
+                    check(entrances.getItemCount()>=2,"Library has a selectable multi-door map");
+                    entrances.setSelectedIndex(1);
+                    check((Integer) field(field(card,"sketch"),"selected")==1,"Door list changes the map marker");
+                }
                 check(description.getText().contains("href=\"" + guide.source() + "\""),
                         "Official link must be visible for " + place.name);
                 if (place.imagePaths.isEmpty()) {
@@ -70,11 +77,9 @@ public class GuideImageDisplayTest {
                             "The image and caption must be laid out for " + place.name);
                     check(hasPaintedImage(gallery, caption.getY() - 4), "Image was not painted for " + place.name);
                 }
-                if (previewDirectory != null && place.name.equals("Library")) {
-                    snapshot(game, previewDirectory.resolve("DKU-Library-Guide.png"));
-                }
-                if (previewDirectory != null && place.name.equals("South Gate")) {
-                    snapshot(game, previewDirectory.resolve("DKU-South-Gate-Guide.png"));
+                if (previewDirectory != null) {
+                    String name=place.name.replaceAll("[^A-Za-z0-9_-]+","-");
+                    snapshot(game, previewDirectory.resolve("locations").resolve(name+".png"));
                 }
                 card.getActionMap().get("close-place").actionPerformed(null);
                 check(field(gallery, "image") == null && !gallery.isVisible(), "Media must be released on close");
@@ -93,6 +98,7 @@ public class GuideImageDisplayTest {
         gallery.setPhotos(List.of("images/library.png", "images/guide-image-test-missing.png",
                 "images/academic-building.png"), false, "校园实景");
         for (int page = 1; page <= 3; page++) {
+            awaitPhoto(gallery);
             gallery.setSize(480, gallery.heightFor(480));
             gallery.doLayout();
             check(caption.getText().contains(page + " / 3"), "Gallery must show current page");
@@ -111,6 +117,18 @@ public class GuideImageDisplayTest {
         }
         previous.doClick(0);
         check(caption.getText().contains("2 / 3"), "Previous image button must navigate back");
+    }
+
+    static void awaitPhoto(GuidePhotoGallery gallery) {
+        if (!gallery.loading()) return;
+        var loop = java.awt.Toolkit.getDefaultToolkit().getSystemEventQueue().createSecondaryLoop();
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(8);
+        var timer = new javax.swing.Timer(10, e -> {
+            if (!gallery.loading() || System.nanoTime() > deadline) loop.exit();
+        });
+        timer.start();
+        try { loop.enter(); } finally { timer.stop(); }
+        check(!gallery.loading(), "Timed out waiting for the gallery");
     }
 
     private static boolean hasPaintedImage(GuidePhotoGallery gallery, int photoHeight) {

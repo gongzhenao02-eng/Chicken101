@@ -19,6 +19,13 @@ final class ContentEditor extends JPanel {
     private final DefaultListModel<CampusContent.Actor> matches = new DefaultListModel<>();
     private final JList<CampusContent.Actor> list = new JList<>(matches);
     private final JTextField name = new JTextField();
+    private final JTextArea actorText = new JTextArea(3, 22);
+    private final JLabel textLabel = new JLabel();
+    private final JButton previewClub = new JButton("按学生视角预览社团卡");
+    private java.util.function.BiConsumer<CampusContent.Actor, CampusContent.Edit> clubPreview;
+    private final JTabbedPane tabs = new JTabbedPane();
+    private final JButton onlineNotice = new JButton("全校公告 · 浏览器确认");
+    private Runnable noticeUpdated = () -> {};
     private final JTextField x = new JTextField();
     private final JTextField y = new JTextField();
     private final JLabel location = new JLabel(" ");
@@ -46,9 +53,8 @@ final class ContentEditor extends JPanel {
         setBorder(new EmptyBorder(18, 19, 18, 19));
         setBackground(CampusTheme.CREAM);
         CampusTheme.plant(this, BotanicalArt.Plant.IVY);
-        add(new CampusTheme.Header("开发者工作台", "公告、人物和校园伴侣设置", BotanicalArt.Plant.IVY, false), BorderLayout.NORTH);
+        add(new CampusTheme.Header("开发者工作台", "本机草稿 · 保存后用于本机校园", BotanicalArt.Plant.IVY, false), BorderLayout.NORTH);
 
-        JTabbedPane tabs = new JTabbedPane();
         tabs.setUI(new CampusTheme.NotebookTabsUI());
         tabs.addTab("公告", BotanicalArt.icon(BotanicalArt.Plant.WILLOW, 23), notice());
         tabs.addTab("人物", BotanicalArt.icon(BotanicalArt.Plant.FERN, 23), characters());
@@ -62,7 +68,7 @@ final class ContentEditor extends JPanel {
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 0));
         actions.setOpaque(false);
         JButton cancelButton = new JButton("取消");
-        JButton saveButton = new JButton("保存并生效");
+        JButton saveButton = new JButton("保存到本机");
         saveButton.setName("publish-campus-content");
         CampusTheme.button(saveButton, CampusTheme.Action.PRIMARY);
         CampusTheme.button(cancelButton, CampusTheme.Action.SECONDARY);
@@ -137,6 +143,21 @@ final class ContentEditor extends JPanel {
         reset.addActionListener(event -> { title.setText(CampusContent.DEFAULT_TITLE); body.setText(""); });
         actions.add(preview);
         actions.add(reset);
+        onlineNotice.setVisible(OnlineCampus.origin()!=null);
+        onlineNotice.addActionListener(e -> {
+            try {
+                stageNotice();
+                if(draft.body().isBlank())throw new IllegalArgumentException("请填写公告正文。");
+                String username=JOptionPane.showInputDialog(this,"用于确认发布的在线开发者用户名");
+                if(username==null||username.isBlank())return;
+                onlineNotice.setEnabled(false);
+                OnlineCampus.confirmNotice(username.strip(),draft.title(),draft.body(),message -> {
+                    status.setText(message);
+                    if(!message.startsWith("正在")&&!message.startsWith("请"))onlineNotice.setEnabled(true);
+                },noticeUpdated);
+            } catch (IllegalArgumentException invalid) { status.setText(invalid.getMessage()); }
+        });
+        actions.add(onlineNotice);
         panel.add(actions, BorderLayout.SOUTH);
         return panel;
     }
@@ -176,6 +197,13 @@ final class ContentEditor extends JPanel {
         c.gridy++;
         fields.add(name, c);
         c.gridy++;
+        textLabel.setLabelFor(actorText);
+        fields.add(textLabel, c);
+        c.gridy++;
+        actorText.setLineWrap(true);
+        actorText.setWrapStyleWord(true);
+        fields.add(CampusTheme.scroll(actorText), c);
+        c.gridy++;
         fields.add(new JLabel("场景坐标  X / Y"), c);
         c.gridy++;
         c.gridwidth = 1;
@@ -212,6 +240,14 @@ final class ContentEditor extends JPanel {
         });
         fields.add(restore, c);
         c.gridy++;
+        previewClub.addActionListener(e -> {
+            try {
+                stageActor();
+                clubPreview.accept(selected, draft.edit(selected.id()));
+            } catch (IllegalArgumentException ex) { status.setText(ex.getMessage()); }
+        });
+        fields.add(previewClub, c);
+        c.gridy++;
         c.weighty = 1;
         var instructions = new JTextArea("主角坐标决定新档出生点。\n修改 NPC 位置后，该角色在新位置驻留。\n可以先走到同一场景的目标点，再打开工作台。", 4, 24);
         instructions.setEditable(false);
@@ -219,7 +255,7 @@ final class ContentEditor extends JPanel {
         instructions.setLineWrap(true);
         instructions.setWrapStyleWord(true);
         fields.add(instructions, c);
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, fields);
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, CampusTheme.scroll(fields));
         split.setResizeWeight(.52);
         split.setDividerLocation(370);
         return split;
@@ -238,6 +274,10 @@ final class ContentEditor extends JPanel {
 
     private void select(CampusContent.Actor actor) {
         selected = actor;
+        previewClub.setVisible(clubPreview != null && actor != null && actor.id().startsWith("club:"));
+        actorText.setEnabled(actor != null && actor.defaultText() != null);
+        textLabel.setText(actor != null && actor.id().startsWith("club:") ? "社团简介" : "首次对话");
+        actorText.setText("");
         location.setText(actor == null ? "选择一位人物" : actor.scene());
         name.setEnabled(actor != null);
         x.setEnabled(actor != null);
@@ -249,8 +289,25 @@ final class ContentEditor extends JPanel {
             return;
         }
         CampusContent.Edit edit = draft.edit(actor.id());
+        actorText.setText(edit == null || edit.text() == null ? actor.defaultText() : edit.text());
         name.setText(edit == null || edit.name() == null ? actor.name() : edit.name());
         fillPosition(edit == null || edit.position() == null ? actor.position() : edit.position());
+    }
+
+    void setClubPreview(java.util.function.BiConsumer<CampusContent.Actor, CampusContent.Edit> action) {
+        clubPreview = action;
+        previewClub.setVisible(selected != null && selected.id().startsWith("club:"));
+    }
+
+    void focusActor(String id) {
+        for (int i = 0; i < matches.size(); i++) {
+            if (matches.get(i).id().equals(id)) {
+                tabs.setSelectedIndex(1);
+                list.setSelectedIndex(i);
+                list.ensureIndexIsVisible(i);
+                return;
+            }
+        }
     }
 
     private void fillPosition(CampusContent.Position pos) {
@@ -269,6 +326,8 @@ final class ContentEditor extends JPanel {
 
     private void stageNotice() { draft.setNotice(title.getText(), body.getText()); }
 
+    void onNoticePublished(Runnable refresh) { noticeUpdated=refresh; }
+
     private void stageActor() {
         String display = name.getText().strip();
         CampusContent.Position position;
@@ -283,6 +342,8 @@ final class ContentEditor extends JPanel {
             throw new IllegalArgumentException("请输入有效的 X 和 Y 坐标。");
         }
         draft.setEdit(selected.id(), new CampusContent.Edit(display.equals(selected.name()) ? null : display,
-                position.equals(selected.position()) ? null : position));
+                position.equals(selected.position()) ? null : position,
+                actorText.isEnabled() && !actorText.getText().strip().equals(selected.defaultText())
+                        ? actorText.getText().strip() : null));
     }
 }

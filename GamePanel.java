@@ -87,7 +87,7 @@ public class GamePanel extends JPanel {
     private final DeveloperAccess.Role role;
     private final PlayerSession session;
     private PlayableAvatar avatar;
-    private final JButton developerButton = new JButton("开发者工作台 · Editor");
+    private final JButton developerButton = new JButton("工作台 · 编辑眼前对象");
     private final JButton signOutButton = new JButton("返回登录页 · Sign out");
     private Runnable reloadContent = () -> { };
     private Runnable returnToLogin = () -> { };
@@ -199,7 +199,7 @@ public class GamePanel extends JPanel {
         groundCache = new CampusGroundCache(world);
         outsideDoors = world.doors.stream().map(AutomaticDoors.Doorway::outside).toList();
         automaticDoors = new AutomaticDoors(outsideDoors);
-        world.applyContent(content);
+        world.applyContent(OnlineCampus.applyPublishedActors(content,OnlineCampus.content()));
         setupPlayer();
         savePath = session.map();
         community = session.community();
@@ -308,6 +308,7 @@ public class GamePanel extends JPanel {
 
         announcementPanel = new AnnouncementPanel(this::closeAnnouncements);
         announcementPanel.updateNotice(content.title(), content.body());
+        showPublishedNotice(OnlineCampus.content());
         announcementPanel.setVisible(false);
         add(announcementPanel);
         setComponentZOrder(announcementPanel, 0);
@@ -316,6 +317,7 @@ public class GamePanel extends JPanel {
         add(resourcesPanel);
         setComponentZOrder(resourcesPanel,1);
         placeInfoPanel.setResourceAction(place -> openResources(place.name,"",place.displayTitle));
+        placeInfoPanel.setAskAction(place -> openDiscussion(informationTarget(place)));
         chatSidebar.setResourceAction(npc -> openResources("",npc.id,npc.name));
 
         configureCatButton(petCatButton, this::petNearbyCat);
@@ -383,6 +385,8 @@ public class GamePanel extends JPanel {
         placeInfoPanel.setLocationIllustration(this::locationIllustration);
 
         companion = new CampusCompanion(this, world, content, session);
+        chatSidebar.setAskAction(npc -> openDiscussion(companion.targets.person(npc)));
+        developerButton.setToolTipText("编辑眼前对象 · 靠近人物后打开，可直接修改该人物");
         studySpaces = new StudySpacesPanel(uri -> resourcesPanel.openLink(uri, this),
                 space -> companion.recordStudyReservation(space), this::openStudyMap);
         resourcesPanel.setStudySpacesAction(() -> {
@@ -461,6 +465,7 @@ public class GamePanel extends JPanel {
     }
 
     public void start() {
+        OnlineCampus.refresh(this::showPublishedNotice);
         previousNanos = System.nanoTime();
         timer.start();
         if (!announcementPanel.isVisible() && !resourcesPanel.isVisible()) chatSidebar.resumeMessages();
@@ -470,6 +475,11 @@ public class GamePanel extends JPanel {
         music.setNight(night);
         musicErrorShown = false;
         if (musicRequested && !music.isMuted()) music.start();
+    }
+
+    private void showPublishedNotice(java.util.Properties published) {
+        announcementPanel.updateNotice(published.getProperty("announcement.title",content.title()),
+                published.getProperty("announcement.body",content.body()));
     }
 
     public void stop() {
@@ -975,7 +985,7 @@ public class GamePanel extends JPanel {
 
     private BuildingInterior loadInterior(CampusDoors.Door door) {
         var room = new BuildingInterior(door, world.doors);
-        room.applyContent(content);
+        room.applyContent(OnlineCampus.applyPublishedActors(content,OnlineCampus.content()));
         room.player.setName(player.name());
         room.player.setAvatar(avatar);
         return room;
@@ -1287,16 +1297,16 @@ public class GamePanel extends JPanel {
         actors.add(new CampusContent.Actor(CampusContent.PLAYER_ID, CampusContent.OUTDOOR, Player.NAME,
                 new CampusContent.Position(Player.SPAWN_X, Player.SPAWN_Y)));
         for (NPC npc : world.npcs) {
-            actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), CampusContent.OUTDOOR, npc.originalName(), npc.homePosition()));
+            actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), CampusContent.OUTDOOR, npc.originalName(), npc.homePosition(), npc.originalGreeting));
         }
         for (var club : world.clubRepresentatives) {
             actors.add(new CampusContent.Actor(CampusContent.club(club.profile.id()), CampusContent.OUTDOOR,
-                    club.profile.label(), club.homePosition()));
+                    club.profile.label(), club.homePosition(), club.profile.summary()));
         }
         for (var entry : buildingEntrances(world)) {
             var room = new BuildingInterior(entry, world.doors);
             for (NPC npc : room.people) {
-                actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), indoorScene(room), npc.originalName(), npc.homePosition()));
+                actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), indoorScene(room), npc.originalName(), npc.homePosition(), npc.originalGreeting));
             }
         }
         return List.copyOf(actors);
@@ -1343,6 +1353,25 @@ public class GamePanel extends JPanel {
         orbitPortal.open(message -> showToast(message, 10));
     }
 
+    private void openDiscussion(CampusTargets.Target target) {
+        if (target == null) { showToast("此对象尚未绑定校园入口。可关闭卡片继续探索。", 8); return; }
+        clearInput();
+        orbitPortal.open(target.id(), message -> showToast(message, 8));
+    }
+
+    String nearbyEditorActor() {
+        if (role != DeveloperAccess.Role.DEVELOPER) return null;
+        if (interior != null) {
+            var person = interior.nearbyPerson();
+            return person == null ? null : CampusContent.npc(person.id);
+        }
+        var npc = world.nearestNPC(player.x, player.y, INTERACTION_DISTANCE);
+        var club = world.nearestClubRepresentative(player.x, player.y, INTERACTION_DISTANCE);
+        if (club != null && (npc == null || Point2D.distanceSq(player.x, player.y, club.x, club.y)
+                < Point2D.distanceSq(player.x, player.y, npc.x, npc.y))) return CampusContent.club(club.profile.id());
+        return npc == null ? null : CampusContent.npc(npc.id);
+    }
+
     private void openCommunity() {
         if (communityOpen || editorOpen || !companionHud()) return;
         clearInput();
@@ -1377,6 +1406,25 @@ public class GamePanel extends JPanel {
             window.dispose();
             reloadContent.run();
         }, window::dispose, draft -> new CompanionEditor(companion,this,draft));
+        panel.onNoticePublished(() -> OnlineCampus.refresh(this::showPublishedNotice));
+        panel.focusActor(nearbyEditorActor());
+        panel.setClubPreview((actor, edit) -> world.clubRepresentatives.stream()
+                .filter(club -> CampusContent.club(club.profile.id()).equals(actor.id())).findFirst().ifPresent(club -> {
+                    if (edit != null && edit.position() != null && !world.canPlaceActor(edit.position(), club.collision)) {
+                        throw new IllegalArgumentException("此站位被占用、超出场景或挡住入口。请调整坐标。");
+                    }
+                    var preview = new ClubRepresentative(club.profile, club.homePosition().x(), club.homePosition().y());
+                    if (edit != null) preview.applyContent(edit, true);
+                    var dialog = new javax.swing.JDialog(window, "学生视角 · 本机草稿", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
+                    dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+                    var card = new PlaceInfoPanel(dialog::dispose);
+                    card.setAskAction(place -> openDiscussion(companion.targets.get(actor.id())));
+                    card.showPlace(preview.information);
+                    dialog.setContentPane(card);
+                    dialog.setSize(window.getSize());
+                    dialog.setLocationRelativeTo(window);
+                    dialog.setVisible(true);
+                }));
         window.setContentPane(panel);
         window.setMinimumSize(new Dimension(780, 560));
         window.setSize(850, 640);
@@ -1522,6 +1570,13 @@ public class GamePanel extends JPanel {
         dialog = place;
         input.clear();
         placeInfoPanel.showPlace(place);
+        var target = informationTarget(place);
+        placeInfoPanel.showDoors(target == null ? List.of() : target.doors());
+        if(place.promotionalImages)world.clubRepresentatives.stream().filter(rep->rep.information==place)
+                .findFirst().ifPresent(rep->placeInfoPanel.showPortrait(rep.portrait()));
+        if(target!=null)OnlineCampus.activity(target.id(),text->{
+            if(dialog==place)placeInfoPanel.showActivity(text);
+        });
         companion.updateControls();
         placeInfoPanel.focusCloseButton();
         revalidate();

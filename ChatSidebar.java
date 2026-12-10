@@ -98,6 +98,7 @@ public class ChatSidebar extends JPanel {
         var links = new JPanel(new GridLayout(0,1,0,4));
         links.setOpaque(false);
         links.add(resourceButton);
+        links.add(askCommunity);
         links.add(campusTopic);
         links.add(campusNavigate);
         campusTopic.setVisible(false);
@@ -285,6 +286,12 @@ public class ChatSidebar extends JPanel {
         campusLocation = location;
         campusTopic.addActionListener(e -> { if (selectedIndex >= 0) topic.accept(npcs.get(selectedIndex)); });
         campusNavigate.addActionListener(e -> { if (selectedIndex >= 0) navigate.accept(npcs.get(selectedIndex)); });
+    }
+
+    private final JButton askCommunity = new JButton("问这里的人");
+
+    void setAskAction(java.util.function.Consumer<NPC> action) {
+        askCommunity.addActionListener(e -> { if (selectedIndex >= 0) action.accept(npcs.get(selectedIndex)); });
     }
 
     public void setResourceAction(java.util.function.Consumer<NPC> action) {

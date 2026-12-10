@@ -196,9 +196,9 @@ public class ResourcePanel extends JPanel {
         detailCategory.setText(entry == null ? "资源检索" : entry.category());
         String body;
         if(entry==null) body="<h2>没有匹配的资源</h2><p>试试：选课、写作、打印、报修、Canvas、WLS。</p>";
-        else body="<h2>"+escape(entry.title())
-                +"</h2><p>"+escape(entry.summary())+"</p><h3>相关地点</h3><p>"
-                +escape(String.join(" · ",entry.places()))+"</p>"
+        else body="<table width='100%' cellpadding='9' bgcolor='#dcebdd'><tr><td><h2>"+escape(entry.title())
+                +"</h2></td></tr></table><p>"+escape(entry.summary())+"</p>"
+                +(entry.places().isEmpty()?"":"<h3>相关地点</h3><p>"+escape(String.join(" · ",entry.places()))+"</p>")
                 +(entry.email().isEmpty()?"":"<h3>联系部门</h3><p><a href='mailto:"+escape(entry.email())+"'>"
                     +escape(entry.email())+"</a></p>")
                 +"<h3>官方入口</h3><p><a href='"+escape(entry.website().toString())+"'>"

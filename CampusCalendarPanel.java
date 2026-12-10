@@ -25,6 +25,7 @@ final class CampusCalendarPanel extends JPanel {
                     schedule.date() + "  " + schedule.timeRange(), schedule.category().toString(),
                     CampusCommunityPanel.categoryTone(schedule.category()), null), 4, 66);
     private final JTextArea details = CampusCommunityPanel.text();
+    private final NotebookHeading ticket = new NotebookHeading(new java.awt.Color(244,218,175));
     private final JList<CampusCommunityData.Post> linkedPosts = CampusCommunityPanel.list(
             post -> new CampusCommunityPanel.Row(post.title(), "", "", "", CampusTheme.GOLD_WASH,
                     BotanicalArt.Plant.CHRYSANTHEMUM), 1, 33);
@@ -119,7 +120,7 @@ final class CampusCalendarPanel extends JPanel {
         var scheduleDetails = CampusTheme.panel(new BorderLayout(0, 3), CampusTheme.SURFACE);
         CampusTheme.plant(scheduleDetails, BotanicalArt.Plant.PLUM);
         CampusTheme.inset(scheduleDetails, 10);
-        scheduleDetails.add(CampusTheme.section("日程详情", BotanicalArt.Plant.PLUM), BorderLayout.NORTH);
+        scheduleDetails.add(ticket, BorderLayout.NORTH);
         var description = CampusTheme.scroll(details);
         description.setMinimumSize(new Dimension(120, 55));
         scheduleDetails.add(description, BorderLayout.CENTER);
@@ -307,6 +308,8 @@ final class CampusCalendarPanel extends JPanel {
         CampusCommunityPanel.replaceRows(linkedPosts, links);
         if (!links.isEmpty()) linkedPosts.setSelectedIndex(0);
         openLinked.setEnabled(linkedPosts.getSelectedValue() != null);
+        ticket.update(schedule==null?"日程详情":schedule.title(),schedule==null?"":schedule.date()+" · "+schedule.timeRange()
+                +(schedule.location().isBlank()?"":" · "+schedule.location()));
         CampusCommunityPanel.showText(details, schedule == null ? "没有可显示的日程。" :
                 schedule.title() + "\n" + schedule.date() + "  " + schedule.timeRange() +
                         "\n类别：" + schedule.category() +

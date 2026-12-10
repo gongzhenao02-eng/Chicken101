@@ -24,9 +24,11 @@ import java.util.function.Consumer;
 public class CampusCommunityTest {
     private static final LocalDate DAY = LocalDate.of(2028, 2, 29);
     private static final CampusCommunityData.Section EVENTS = CampusCommunityData.Section.EVENTS;
+    private static Path evidence;
 
     public static void main(String[] args) throws Exception {
         boolean window = Arrays.asList(args).contains("--window");
+        for(String arg:args)if(arg.startsWith("--evidence="))evidence=Files.createDirectories(Path.of(arg.substring(11)));
         if (!window) System.setProperty("java.awt.headless", "true");
         Path home = Files.createTempDirectory("dku-community-test-");
         System.setProperty("user.home", home.toString());
@@ -271,7 +273,9 @@ public class CampusCommunityTest {
         }));
         check(named(forum, JList.class, "forum-comments").getModel().getSize() == 1, "Comment appears");
         button(forum, "收藏帖子").doClick(0);
+        snapshot(window,"desktop-local-forum");
         button(forum, "查看关联日程").doClick(0);
+        snapshot(window,"desktop-local-calendar");
         dialogs(() -> button(calendar, "编辑").doClick(0), new Step("编辑日程", dialog -> {
             field(dialog, "开始时间（HH:mm）", JTextField.class).setText("11:00");
             field(dialog, "结束时间（HH:mm）", JTextField.class).setText("12:00");
@@ -294,6 +298,16 @@ public class CampusCommunityTest {
     }
 
     private record Step(String title, Consumer<Window> action) { }
+
+    private static void snapshot(Window window,String name) {
+        if(evidence==null)return;
+        var image=new java.awt.image.BufferedImage(window.getWidth(),window.getHeight(),java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var graphics=image.createGraphics();
+        window.printAll(graphics);
+        graphics.dispose();
+        try { javax.imageio.ImageIO.write(image,"png",evidence.resolve(name+".png").toFile()); }
+        catch(java.io.IOException failure) { throw new AssertionError(failure); }
+    }
 
     private static void dialogs(Runnable open, Step... steps) {
         var pending = new ArrayDeque<>(List.of(steps));

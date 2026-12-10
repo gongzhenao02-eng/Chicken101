@@ -82,6 +82,7 @@ jobs:
             java -cp 'DKU-Online.jar;tests' CampusCourtsTest
             java -cp 'DKU-Online.jar;tests' StudySpacesTest
             java -cp 'DKU-Online.jar;tests' GateWalkTest
+            java -cp 'DKU-Online.jar;tests' ChannelEntryTest
             java -cp 'DKU-Online.jar;tests' CampusCalibrationTest
             java -cp 'DKU-Online.jar;tests' DistrictCalibrationTest
             java -cp 'DKU-Online.jar;tests' ModelRegistrationTest
@@ -111,6 +112,7 @@ jobs:
             java -cp 'DKU-Online.jar:tests' CampusCourtsTest
             java -cp 'DKU-Online.jar:tests' StudySpacesTest
             java -cp 'DKU-Online.jar:tests' GateWalkTest
+            java -cp 'DKU-Online.jar:tests' ChannelEntryTest
             java -cp 'DKU-Online.jar:tests' CampusCalibrationTest
             java -cp 'DKU-Online.jar:tests' DistrictCalibrationTest
             java -cp 'DKU-Online.jar:tests' ModelRegistrationTest

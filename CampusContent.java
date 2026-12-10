@@ -20,15 +20,21 @@ final class CampusContent {
         }
     }
 
-    record Edit(String name, Position position) {
+    record Edit(String name, Position position, String text) {
+        Edit(String name, Position position) { this(name, position, null); }
         Edit {
+            if (text != null && (text.isBlank() || text.length() > 2400 ||
+                    text.codePoints().anyMatch(c -> Character.isISOControl(c) && c != '\n' && c != '\t'))) {
+                throw new IllegalArgumentException("人物文字须为 1 至 2400 字。");
+            }
             if (name != null && (name.isBlank() || name.length() > 48 || name.codePoints().anyMatch(Character::isISOControl))) {
                 throw new IllegalArgumentException("名称须为 1 至 48 个字符，保持为一行。");
             }
         }
     }
 
-    record Actor(String id, String scene, String name, Position position) {
+    record Actor(String id, String scene, String name, Position position, String defaultText) {
+        Actor(String id, String scene, String name, Position position) { this(id, scene, name, position, null); }
         @Override public String toString() { return scene + "  ·  " + name; }
     }
 
@@ -60,7 +66,7 @@ final class CampusContent {
     }
 
     void setEdit(String id, Edit edit) {
-        if (edit == null || (edit.name == null && edit.position == null)) edits.remove(id);
+        if (edit == null || (edit.name == null && edit.position == null && edit.text == null)) edits.remove(id);
         else edits.put(id, edit);
     }
 
@@ -103,7 +109,7 @@ final class CampusContent {
                 String name = cache.getProperty(prefix + "name");
                 String x = cache.getProperty(prefix + "x"), y = cache.getProperty(prefix + "y");
                 Position position = x == null || y == null ? null : new Position(Double.parseDouble(x), Double.parseDouble(y));
-                result.setEdit(id, new Edit(name, position));
+                result.setEdit(id, new Edit(name, position, cache.getProperty(prefix + "text")));
             } catch (IllegalArgumentException ignored) {
                 // Ignore a single malformed entry without dropping the other actors.
             }
@@ -124,6 +130,7 @@ final class CampusContent {
                 String prefix = "actor." + entry.getKey() + ".";
                 var edit = entry.getValue();
                 if (edit.name != null) data.setProperty(prefix + "name", edit.name);
+                if (edit.text != null) data.setProperty(prefix + "text", edit.text);
                 if (edit.position != null) {
                     data.setProperty(prefix + "x", Double.toString(edit.position.x));
                     data.setProperty(prefix + "y", Double.toString(edit.position.y));

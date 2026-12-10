@@ -4,13 +4,13 @@
 
 [查看默认视角下的六处游戏截图](docs/campus-oblique-views.jpg)
 
-小地图下方的「星球讨论区」徽章和南门的星环都可直接打开随包提供的 Space 浏览器页面。切回游戏即可继续原地探索。
+小地图下方的「星球讨论区」徽章和南门星环打开 Orbital。可以点星球或搜索校园入口。社团卡上的「问组织者」和地点卡上的「问这里的人」使用同一套网站链接配置。切回游戏即可继续原地探索。[频道入口配置、本机编辑与验收记录](docs/channel-handoff.md)
 
 图书馆行人视角的入口玻璃与深色竖框参考[校方图书馆指南封面](https://newstatic.dukekunshan.edu.cn/library/2025/01/21145420/Duke-Kunshan-University-Library-Guide-202501.pdf#page=1)和[设计事务所的校园二期实景](https://perkinswill.com/project/duke-kunshan-university-phase-ii-campus/)。阅览区的浅色书架和桌面阅读细节参考[馆内照片](https://newstatic.dukekunshan.edu.cn/library/2026/08/19111542/2026Aug_LibraryBrochure.pdf#page=1)。
 
 图书馆外侧按南→东→北→西逆时针绘制六排可校准的地砖，东侧分深浅两段，北侧包含横条与长短砖。[铺砖示意与参数说明](docs/library-paving/README.md)。下载的桌面包可直接修改 `data/campus-model/library-paving.properties`，重启后查看变化。
 
-新游戏从杜克大道侧的南门步道开始。沿中央通道向北可进入校园，踏入右侧金色椭圆会打开随游戏附带的 Social → Space。图书馆东门、湖心亭石桥、网球场和宿舍门厅均可从步道走到。查看本次的两分钟体验路线、六区同镜头对照与实景资料边界。[校园实景校准](docs/campus-calibration/README.md)
+新游戏从杜克大道侧的南门步道开始。沿中央通道向北可进入校园，踏入右侧金色椭圆会打开随游戏附带的 Orbital。图书馆东门、湖心亭石桥、网球场和宿舍门厅均可从步道走到。查看本次的两分钟体验路线、六区同镜头对照与实景资料边界。[校园实景校准](docs/campus-calibration/README.md)
 
 本地版校园场景按两轮实拍绘制。[第二轮同机位画面对比与资料缺口](docs/campus-survey.md)。
 
@@ -35,7 +35,7 @@
 A Java Swing campus exploration game with building photographs, NPC conversations,
 cats, a map, day/night soundtracks and automatic saving.
 
-此仓库提供可离线运行的 Java Swing 桌面版。校方网站链接需要网络。联网版在 [DKU-Online 的 web-cloud 分支](https://github.com/gongzhenao02-eng/DKU-Online/tree/web-cloud)维护。
+DKU Online 在 GitHub 上的仓库名为 [Chicken101](https://github.com/gongzhenao02-eng/Chicken101)。开发分支中的 `server/` 提供 Spring Boot 校园频道、活动和在线工作台。桌面端可以独立离线探索，也可以配置同一个服务器地址。首次启动、开发者初始化、验收命令和接口示例见[联网版运行与验收](docs/cloud-campus.md)。
 
 旧游客档的默认主角为 **Agnes Demille**。本机玩家可以从六位新主角中选择，游客也可以从「我的校园 → 设置」更换角色。
 室外的 19 位 NPC（含三位校门保安）各有独立的发型、服饰、配色和随身物件；聊天窗口与消息气泡使用对应人物头像。

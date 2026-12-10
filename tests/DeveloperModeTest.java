@@ -55,10 +55,10 @@ public class DeveloperModeTest {
         CampusWorld world = (CampusWorld) field(developer, "world");
         var outdoor = world.npcs.stream().filter(person -> person.id.equals("conference_1")).findFirst().orElseThrow();
         var outdoorPosition = outsidePosition(world, outdoor.homePosition(), outdoor.collisionShape());
-        draft.setEdit(CampusContent.npc(outdoor.id), new CampusContent.Edit("校园向导", outdoorPosition));
+        draft.setEdit(CampusContent.npc(outdoor.id), new CampusContent.Edit("校园向导", outdoorPosition, "请从东门集合。"));
         var club = world.clubRepresentatives.get(0);
         var clubPosition = outsidePosition(world, club.homePosition(), club.collision);
-        draft.setEdit(CampusContent.club(club.profile.id()), new CampusContent.Edit("社团小李", clubPosition));
+        draft.setEdit(CampusContent.club(club.profile.id()), new CampusContent.Edit("社团小李", clubPosition, "开放日请来社团展位。"));
         var lib = world.doors.stream().filter(door -> door.label().equals("图书馆东门")).findFirst().orElseThrow();
         var room = new BuildingInterior(lib, world.doors);
         NPC librarian = room.people.get(0);
@@ -89,6 +89,9 @@ public class DeveloperModeTest {
         updatedOutdoor.reset();
         check(updatedOutdoor.x == outdoorPosition.x(), "New game keeps an edited NPC position");
         var updatedClub = updatedWorld.clubRepresentatives.get(0);
+        check(updatedClub.information.description.contains("开放日请来社团展位。"), "Club card loads the saved introduction");
+        var start = updatedOutdoor.dialogue.stream().filter(node -> node.id.equals("start")).findFirst().orElseThrow();
+        check(start.text.equals("请从东门集合。") && !start.options.isEmpty(), "New greeting keeps original dialogue choices");
         check(updatedClub.label().equals("社团小李") && updatedClub.information.displayTitle.equals("社团小李")
                 && updatedClub.y == clubPosition.y(), "Club representative label, panel, and position update together");
         var player = (Player) field(freshGuest, "player");
@@ -109,6 +112,11 @@ public class DeveloperModeTest {
         var editor = new ContentEditor(saved, catalog, actor -> null, developer::commitCampusContent,
                 () -> { didSave.set(true); eventLoop.exit(); }, () -> { });
         ((JTextField) field(editor, "title")).setText("工作台保存测试");
+        editor.focusActor(CampusContent.club(club.profile.id()));
+        ((javax.swing.JTextArea) field(editor, "actorText")).setText("社团卡预览草稿");
+        editor.setClubPreview((actor, edit) -> check(edit.text().equals("社团卡预览草稿")
+                && !updatedClub.information.description.contains(edit.text()), "Isolated preview"));
+        ((JButton) field(editor, "previewClub")).doClick(0);
         component(editor, "publish-campus-content", JButton.class).doClick(0);
         wait.start(); eventLoop.enter(); wait.stop();
         check(didSave.get() && CampusContent.load().title().equals("工作台保存测试"), "Editor Save commits changes");

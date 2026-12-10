@@ -1,7 +1,5 @@
 import java.awt.Component;
 import java.awt.Container;
-import java.awt.Rectangle;
-import java.awt.Robot;
 import java.awt.Window;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
@@ -102,6 +100,7 @@ public class PlayerEntryWindowTest {
             LocalPlayerTest.check(edt(second::avatar) == PlayableAvatar.WENCHE && edt(second::indoorVisit) == null
                     && edt(() -> companion(second).journal.plans.isEmpty()), "Player B received A's role, location or plans");
             onEdt(() -> addPlan(companion(second).journal, "B 体育馆计划"));
+            verifyFieldNotebookRoute(restarted, second);
             close(restarted);
             System.out.println("PASS: Main window registration, cancel and wrong password, South Gate to library by movement, room entry, same-position avatar change, logout and two independent player saves");
         } finally {
@@ -112,6 +111,81 @@ public class PlayerEntryWindowTest {
                 }
             });
         }
+    }
+
+    private static void verifyFieldNotebookRoute(JFrame frame, GamePanel game) throws Exception {
+        var world = edt(() -> (CampusWorld) field(game, "world"));
+        var targets = edt(() -> companion(game).targets);
+        var library = world.places.stream().filter(place -> place.name.equals("Library")).findFirst().orElseThrow();
+        var club = world.clubRepresentatives.stream().filter(rep -> rep.profile.id().equals("heart")).findFirst().orElseThrow();
+        var outline = targets.get(CampusTargets.LIBRARY).doors().get(0).building().shape.getBounds2D();
+        var libraryApproach = java.util.stream.IntStream.rangeClosed((int)outline.getMinY()-20,(int)outline.getMaxY()+20)
+                .filter(y->y%3==0).boxed()
+                .flatMap(y->java.util.stream.IntStream.rangeClosed((int)outline.getMinX()-20,(int)outline.getMaxX()+20)
+                        .filter(x->x%3==0).mapToObj(x->new CampusTargets.Point(x,y)))
+                .filter(p -> library.interactionDistance(p.x(),p.y()) <= 18
+                        && !world.blocked(p.x(), p.y(), Player.RADIUS + .6)
+                        && world.nearestPlace(p.x(), p.y(), 20) == library
+                        && world.nearestNPC(p.x(), p.y(), 20) == null
+                        && world.nearestCat(p.x(), p.y(), 16) == null
+                        && world.nearestClubRepresentative(p.x(), p.y(), 20) == null)
+                .min(java.util.Comparator.comparingDouble(p->p.distance(new CampusTargets.Point(Player.SPAWN_X,Player.SPAWN_Y))))
+                .orElseThrow(() -> new AssertionError("No library detail approach"));
+        followOutdoorRoute(game, libraryApproach);
+        press(game, KeyEvent.VK_Q);
+        var panel = (PlaceInfoPanel) field(game, "placeInfoPanel");
+        LocalPlayerTest.check(edt(() -> field(game,"dialog")) == library,"Q did not open the Library card");
+        onEdt(() -> named(panel, "place-entrance", JComboBox.class).setSelectedIndex(1));
+        shot(frame, "07-library-entrance-card");
+        press(game, KeyEvent.VK_ESCAPE);
+        LocalPlayerTest.check(edt(() -> !panel.isVisible()), "Library card did not close with Esc");
+        var candidates = new java.util.ArrayList<CampusTargets.Point>();
+        for (int degrees = 0; degrees < 360; degrees += 30) {
+            double angle = Math.toRadians(degrees);
+            var p = new CampusTargets.Point(club.x + 5 * Math.cos(angle), club.y + 5 * Math.sin(angle));
+            var person = world.nearestNPC(p.x(), p.y(), 20);
+            var cat = world.nearestCat(p.x(), p.y(), 16);
+            if (!world.blocked(p.x(), p.y(), Player.RADIUS + .32)
+                    && world.nearestClubRepresentative(p.x(), p.y(), 20)==club
+                    && (person==null || p.distance(new CampusTargets.Point(person.x,person.y))>5)
+                    && (cat==null || p.distance(new CampusTargets.Point(cat.x,cat.y))>5)) candidates.add(p);
+        }
+        LocalPlayerTest.check(!candidates.isEmpty(),"No CCTE representative approach");
+        followOutdoorRoute(game, candidates.get(0));
+        press(game, KeyEvent.VK_Q);
+        LocalPlayerTest.check(edt(() -> field(game,"dialog")) == club.information,"Q did not open the CCTE conversation");
+        shot(frame, "08-ccte-conversation");
+        click(frame,"club-story");
+        LocalPlayerTest.check(edt(() -> named(panel,"club-story",JButton.class).getText()).equals("返回原对话"), "Club page did not open");
+        shot(frame, "09-ccte-club-notebook");
+        onEdt(() -> panel.getActionMap().get("close-place").actionPerformed(null));
+        LocalPlayerTest.check(edt(() -> named(panel,"club-story",JButton.class).getText()).equals("翻开社团手记"), "Esc did not restore the conversation");
+        press(game, KeyEvent.VK_ESCAPE);
+        LocalPlayerTest.check(edt(() -> !panel.isVisible()), "Esc did not restore the map");
+        System.out.println("PASS: South Gate → Library (Q, door selection, Esc) → CCTE (Q, notebook, conversation, map) in one Swing window");
+    }
+
+    private static void followOutdoorRoute(GamePanel game, CampusTargets.Point location) throws Exception {
+        var targets = edt(() -> companion(game).targets);
+        var from = edt(() -> new CampusTargets.Point(player(game).x,player(game).y));
+        var target = new CampusTargets.Target("test-approach",CampusTargets.Kind.POINT,"Approach",CampusTargets.OUTSIDE,location,"");
+        try(var navigation = new NavigationService(targets)){
+            var blocked = targets.world.navigationCollision();
+            var route = navigation.plan(from,null,target,(x,y,r)->blocked.blocked(x,y,r+.32));
+            LocalPlayerTest.check(route.first()!=null,"Could not walk to "+location);
+            onEdt(() -> walkOutdoor(game, route.first().points()));
+        }
+    }
+
+    private static void press(GamePanel game,int key) throws Exception {
+        var method=GamePanel.class.getDeclaredMethod("handleActions");
+        method.setAccessible(true);
+        onEdt(() -> {
+            game.getActionMap().get(key+"_"+ "pressed").actionPerformed(null);
+            try { method.invoke(game); }
+            catch(ReflectiveOperationException e){throw new AssertionError(e);}
+            finally { game.clearInput(); }
+        });
     }
 
     private static void verifyPerspectiveKeepsAvatar(GamePanel game) {
@@ -155,8 +229,17 @@ public class PlayerEntryWindowTest {
         var leg = route.first();
         LocalPlayerTest.check(leg != null && leg.door() != null, "Can't plan a path from South Gate to library: " + route.problem());
         onEdt(() -> {
-            Player outside = player(game);
-            for (var point : leg.points()) {
+            walkOutdoor(game, leg.points());
+            var side = leg.door().side();
+            int h = side.dx == 0 ? 0 : side.dx > 0 ? KeyEvent.VK_A : KeyEvent.VK_D;
+            int v = side.dy == 0 ? 0 : side.dy > 0 ? KeyEvent.VK_W : KeyEvent.VK_S;
+            for (int i = 0; i < 20 && game.companionRoom() == null; i++) move(game, h, v, .035);
+        });
+    }
+
+    private static void walkOutdoor(GamePanel game, java.util.List<CampusTargets.Point> path) {
+        Player outside = player(game);
+        for (var point : path) {
                 double sx = outside.x, sy = outside.y;
                 int count = Math.max(1, (int)Math.ceil(Math.hypot(point.x() - sx, point.y() - sy) / .27));
                 for (int step = 1; step <= count && game.companionRoom() == null; step++) {
@@ -171,12 +254,7 @@ public class PlayerEntryWindowTest {
                 if (game.companionRoom() == null && Math.hypot(point.x() - outside.x, point.y() - outside.y) > .6) {
                     throw new AssertionError("Walk stalled at " + outside.x + "," + outside.y + " toward " + point);
                 }
-            }
-            var side = leg.door().side();
-            int h = side.dx == 0 ? 0 : side.dx > 0 ? KeyEvent.VK_A : KeyEvent.VK_D;
-            int v = side.dy == 0 ? 0 : side.dy > 0 ? KeyEvent.VK_W : KeyEvent.VK_S;
-            for (int i = 0; i < 20 && game.companionRoom() == null; i++) move(game, h, v, .035);
-        });
+        }
     }
 
     private static void move(GamePanel game, int h, int v, double dt) {
@@ -231,12 +309,15 @@ public class PlayerEntryWindowTest {
 
     private static void shot(Window window, String name) throws Exception {
         if (evidence == null) return;
-        onEdt(() -> { window.repaint(); java.awt.Toolkit.getDefaultToolkit().sync(); });
-        var robot = new Robot();
-        robot.waitForIdle();
-        robot.delay(220);
-        Rectangle bounds = edt(() -> new Rectangle(window.getLocationOnScreen(), window.getSize()));
-        ImageIO.write(robot.createScreenCapture(bounds), "png", evidence.resolve(name + ".png").toFile());
+        var canvas = edt(() -> {
+            var image = new java.awt.image.BufferedImage(window.getWidth(),window.getHeight(),
+                    java.awt.image.BufferedImage.TYPE_INT_RGB);
+            var graphics = image.createGraphics();
+            window.printAll(graphics);
+            graphics.dispose();
+            return image;
+        });
+        ImageIO.write(canvas, "png", evidence.resolve(name + ".png").toFile());
     }
 
     private static <T extends Component> T named(Container parent, String name, Class<T> type) {
