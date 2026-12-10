@@ -319,12 +319,43 @@ function controls(e, room, refresh, extra = []) {
     );
   return ops;
 }
+function locationNotes(description) {
+  const notes = el("section", "", "body");
+  const tokens = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*/g;
+  for (const section of description.trim().split(/\n\s*\n/)) {
+    const [first, ...rest] = section.split("\n");
+    const heading = /^\*\*(.+)\*\*$/.exec(first.trim());
+    if (heading) notes.append(el("h2", heading[1]));
+    const text = heading ? rest.join("\n") : section;
+    if (!text.trim()) continue;
+    const paragraph = el("p");
+    let offset = 0;
+    for (const match of text.matchAll(tokens)) {
+      paragraph.append(text.slice(offset, match.index));
+      if (match[3]) paragraph.append(el("strong", match[3]));
+      else {
+        const anchor = el("a", match[1]);
+        anchor.href = match[2];
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        paragraph.append(anchor);
+      }
+      offset = match.index + match[0].length;
+    }
+    paragraph.append(text.slice(offset));
+    notes.append(paragraph);
+  }
+  return notes;
+}
+
 async function render() {
   const g = ++generation;
   stream?.close();
   stream = null;
   clearTimeout(timer);
   const current = path();
+  if (activePath && activePath !== current)
+    document.querySelector("#status").textContent = "";
   if (activePath && activePath !== current) positions.set(activePath, scrollY);
   activePath = current;
   const [type, id] = current.split("/");
@@ -665,7 +696,7 @@ async function render() {
         building.prepend(image);
       }
       building.append(link("问这里的人", "go/" + id));
-      view.append(building, el("p", item.fields.description, "body"));
+      view.append(building, locationNotes(item.fields.description));
     } else if (type === "events") {
       await calendar(view, render, guarded);
       await archiveCalendar(view);

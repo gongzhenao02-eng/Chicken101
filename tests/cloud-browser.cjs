@@ -181,6 +181,7 @@ async function main() {
         await fs.mkdir(evidence, { recursive: true });
         await page.screenshot({
           path: path.join(evidence, name + ".png"),
+          animations: "disabled",
           fullPage: true,
         });
       }
@@ -676,13 +677,11 @@ async function main() {
       await prototype.getByRole("button", { name: "Create a post" }).click();
       await prototype.getByLabel("Title").fill("旧星图手记");
       await prototype.getByLabel("Story").fill("旧 Orbital 正文");
-      await prototype
-        .locator('input[name="photo"]')
-        .setInputFiles({
-          name: "old.png",
-          mimeType: "image/png",
-          buffer: Buffer.from(photo, "base64"),
-        });
+      await prototype.locator('input[name="photo"]').setInputFiles({
+        name: "old.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(photo, "base64"),
+      });
       await prototype.getByRole("button", { name: "Publish post" }).click();
       await prototype.getByRole("heading", { name: "旧星图手记" }).waitFor();
       const download = prototype.waitForEvent("download");
@@ -727,6 +726,16 @@ async function main() {
         .getByRole("heading", { name: new RegExp(heading, "i") })
         .first()
         .waitFor();
+      if (route === "place/place:library") {
+        const hours = cloudArchive.getByRole("link", {
+          name: "official library hours",
+          exact: true,
+        });
+        assert.match(
+          await hours.getAttribute("href"),
+          /^https:\/\/library\.dukekunshan\.edu\.cn\//,
+        );
+      }
       await capture(cloudArchive, file);
     }
     await browser.close();
