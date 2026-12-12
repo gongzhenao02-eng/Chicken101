@@ -1,0 +1,1019 @@
+diff --git a/CampusCalendarPanel.java b/CampusCalendarPanel.java
+index c94d03a..d2022b5 100644
+--- a/CampusCalendarPanel.java
++++ b/CampusCalendarPanel.java
+@@ -28 +27,0 @@ final class CampusCalendarPanel extends JPanel {
+-    private final NotebookHeading ticket = new NotebookHeading(new java.awt.Color(244,218,175));
+@@ -123 +122 @@ final class CampusCalendarPanel extends JPanel {
+-        scheduleDetails.add(ticket, BorderLayout.NORTH);
++        scheduleDetails.add(CampusTheme.section("日程详情", BotanicalArt.Plant.PLUM), BorderLayout.NORTH);
+@@ -311,2 +309,0 @@ final class CampusCalendarPanel extends JPanel {
+-        ticket.update(schedule==null?"日程详情":schedule.title(),schedule==null?"":schedule.date()+" · "+schedule.timeRange()
+-                +(schedule.location().isBlank()?"":" · "+schedule.location()));
+diff --git a/CampusChannelLinks.java b/CampusChannelLinks.java
+deleted file mode 100644
+index 072f80f..0000000
+--- a/CampusChannelLinks.java
++++ /dev/null
+@@ -1,52 +0,0 @@
+-import java.io.IOException;
+-import java.net.URI;
+-import java.nio.charset.StandardCharsets;
+-import java.nio.file.Files;
+-import java.nio.file.Path;
+-import java.util.Properties;
+-
+-/** Public entry addresses only. The destination website owns its session and access decisions. */
+-final class CampusChannelLinks {
+-    static Path path() {
+-        return Path.of(System.getProperty("user.home"), ".dku-explorer", "channel-links.properties");
+-    }
+-
+-    static URI resolve(Path file, String target) throws IOException {
+-        if (!target.matches("directory|(?:point|club|place|npc):[a-zA-Z0-9_-]+")) {
+-            throw new IllegalArgumentException("校园入口无效。");
+-        }
+-        if (Files.notExists(file)) {
+-            URI origin = server();
+-            if (origin == null) return null;
+-            return origin.resolve(target.equals("directory") ? "/#channels" : "/#go/" + target);
+-        }
+-        Properties links = new Properties();
+-        try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+-            links.load(reader);
+-        }
+-        String path = links.getProperty(target.replace(':', '.'));
+-        if (path == null || path.isBlank()) return null;
+-        URI origin = checkedOrigin(links.getProperty("origin", ""));
+-        if (!path.matches("/[a-zA-Z0-9/_~.:-]*") || path.startsWith("//") || path.contains("..")) {
+-            throw new IllegalArgumentException("请填写同站的公开入口路径。");
+-        }
+-        return origin.resolve(path);
+-    }
+-
+-    static URI server() {
+-        String configured = System.getenv("DKU_SERVER_ORIGIN");
+-        return configured == null || configured.isBlank() ? null : checkedOrigin(configured.strip());
+-    }
+-
+-    private static URI checkedOrigin(String value) {
+-        URI origin = URI.create(value);
+-        boolean local = "127.0.0.1".equals(origin.getHost()) || "localhost".equals(origin.getHost());
+-        if (origin.getHost() == null || origin.getUserInfo() != null ||
+-                !("https".equals(origin.getScheme()) || local && "http".equals(origin.getScheme())) ||
+-                origin.getRawQuery() != null || origin.getRawFragment() != null ||
+-                !(origin.getPath().isEmpty() || origin.getPath().equals("/"))) {
+-            throw new IllegalArgumentException("请检查网站地址配置。");
+-        }
+-        return origin;
+-    }
+-}
+diff --git a/CampusCommunityRepository.java b/CampusCommunityRepository.java
+index fa3d9e2..ac2d29f 100644
+--- a/CampusCommunityRepository.java
++++ b/CampusCommunityRepository.java
+@@ -86 +86 @@ final class CampusCommunityRepository {
+-    static Snapshot decode(Properties properties) {
++    private static Snapshot decode(Properties properties) {
+diff --git a/CampusContent.java b/CampusContent.java
+index 5b7f2e0..6e8158e 100644
+--- a/CampusContent.java
++++ b/CampusContent.java
+@@ -23,2 +23 @@ final class CampusContent {
+-    record Edit(String name, Position position, String text) {
+-        Edit(String name, Position position) { this(name, position, null); }
++    record Edit(String name, Position position) {
+@@ -26,4 +24,0 @@ final class CampusContent {
+-            if (text != null && (text.isBlank() || text.length() > 2400 ||
+-                    text.codePoints().anyMatch(c -> Character.isISOControl(c) && c != '\n' && c != '\t'))) {
+-                throw new IllegalArgumentException("人物文字须为 1 至 2400 字。");
+-            }
+@@ -36,2 +31 @@ final class CampusContent {
+-    record Actor(String id, String scene, String name, Position position, String defaultText) {
+-        Actor(String id, String scene, String name, Position position) { this(id, scene, name, position, null); }
++    record Actor(String id, String scene, String name, Position position) {
+@@ -69 +63 @@ final class CampusContent {
+-        if (edit == null || (edit.name == null && edit.position == null && edit.text == null)) edits.remove(id);
++        if (edit == null || (edit.name == null && edit.position == null)) edits.remove(id);
+@@ -112 +106 @@ final class CampusContent {
+-                result.setEdit(id, new Edit(name, position, cache.getProperty(prefix + "text")));
++                result.setEdit(id, new Edit(name, position));
+@@ -133 +126,0 @@ final class CampusContent {
+-                if (edit.text != null) data.setProperty(prefix + "text", edit.text);
+diff --git a/CampusForumPanel.java b/CampusForumPanel.java
+index e9eab6c..2fd9d1f 100644
+--- a/CampusForumPanel.java
++++ b/CampusForumPanel.java
+@@ -30 +29,0 @@ final class CampusForumPanel extends JPanel {
+-    private final NotebookHeading story = new NotebookHeading(new java.awt.Color(215,230,204));
+@@ -100 +99 @@ final class CampusForumPanel extends JPanel {
+-        postView.add(story, BorderLayout.NORTH);
++        postView.add(CampusTheme.section("帖子详情", BotanicalArt.Plant.GINKGO), BorderLayout.NORTH);
+@@ -210 +208,0 @@ final class CampusForumPanel extends JPanel {
+-        story.update(post==null?"帖子详情":post.title(),post==null?"":post.nickname()+" · "+CampusCommunityPanel.publishedAt(post.publishedAt()));
+diff --git a/ChatSidebar.java b/ChatSidebar.java
+index b198901..6dddc3e 100644
+--- a/ChatSidebar.java
++++ b/ChatSidebar.java
+@@ -101 +100,0 @@ public class ChatSidebar extends JPanel {
+-        links.add(askCommunity);
+@@ -291,6 +289,0 @@ public class ChatSidebar extends JPanel {
+-    private final JButton askCommunity = new JButton("问这里的人");
+-
+-    void setAskAction(java.util.function.Consumer<NPC> action) {
+-        askCommunity.addActionListener(e -> { if (selectedIndex >= 0) action.accept(npcs.get(selectedIndex)); });
+-    }
+-
+diff --git a/ClubRepresentative.java b/ClubRepresentative.java
+index b5e9793..09106f9 100644
+--- a/ClubRepresentative.java
++++ b/ClubRepresentative.java
+@@ -6 +5,0 @@ import java.awt.geom.Rectangle2D;
+-import java.awt.image.BufferedImage;
+@@ -53 +51,0 @@ final class ClubRepresentative {
+-    private String customSummary;
+@@ -82 +79,0 @@ final class ClubRepresentative {
+-    BufferedImage portrait() { return CharacterArt.portrait(design, 64); }
+@@ -87 +83,0 @@ final class ClubRepresentative {
+-        customSummary = edit.text();
+@@ -101 +97 @@ final class ClubRepresentative {
+-        String description = "**社团介绍**\n" + (customSummary == null ? profile.summary() : customSummary)
++        String description = "**社团介绍**\n" + profile.summary()
+diff --git a/ContentEditor.java b/ContentEditor.java
+index bf40996..6b52972 100644
+--- a/ContentEditor.java
++++ b/ContentEditor.java
+@@ -22,7 +21,0 @@ final class ContentEditor extends JPanel {
+-    private final JTextArea actorText = new JTextArea(3, 22);
+-    private final JLabel textLabel = new JLabel();
+-    private final JButton previewClub = new JButton("按学生视角预览社团卡");
+-    private java.util.function.BiConsumer<CampusContent.Actor, CampusContent.Edit> clubPreview;
+-    private final JTabbedPane tabs = new JTabbedPane();
+-    private final JButton onlineNotice = new JButton("全校公告 · 浏览器确认");
+-    private Runnable noticeUpdated = () -> {};
+@@ -56 +49 @@ final class ContentEditor extends JPanel {
+-        add(new CampusTheme.Header("开发者工作台", "本机草稿 · 保存后用于本机校园", BotanicalArt.Plant.IVY, false), BorderLayout.NORTH);
++        add(new CampusTheme.Header("开发者工作台", "公告、人物和校园伴侣设置", BotanicalArt.Plant.IVY, false), BorderLayout.NORTH);
+@@ -57,0 +51 @@ final class ContentEditor extends JPanel {
++        JTabbedPane tabs = new JTabbedPane();
+@@ -71 +65 @@ final class ContentEditor extends JPanel {
+-        JButton saveButton = new JButton("保存到本机");
++        JButton saveButton = new JButton("保存并生效");
+@@ -146,15 +139,0 @@ final class ContentEditor extends JPanel {
+-        onlineNotice.setVisible(OnlineCampus.origin()!=null);
+-        onlineNotice.addActionListener(e -> {
+-            try {
+-                stageNotice();
+-                if(draft.body().isBlank())throw new IllegalArgumentException("请填写公告正文。");
+-                String username=JOptionPane.showInputDialog(this,"用于确认发布的在线开发者用户名");
+-                if(username==null||username.isBlank())return;
+-                onlineNotice.setEnabled(false);
+-                OnlineCampus.confirmNotice(username.strip(),draft.title(),draft.body(),message -> {
+-                    status.setText(message);
+-                    if(!message.startsWith("正在")&&!message.startsWith("请"))onlineNotice.setEnabled(true);
+-                },noticeUpdated);
+-            } catch (IllegalArgumentException invalid) { status.setText(invalid.getMessage()); }
+-        });
+-        actions.add(onlineNotice);
+@@ -200,7 +178,0 @@ final class ContentEditor extends JPanel {
+-        textLabel.setLabelFor(actorText);
+-        fields.add(textLabel, c);
+-        c.gridy++;
+-        actorText.setLineWrap(true);
+-        actorText.setWrapStyleWord(true);
+-        fields.add(CampusTheme.scroll(actorText), c);
+-        c.gridy++;
+@@ -243,8 +214,0 @@ final class ContentEditor extends JPanel {
+-        previewClub.addActionListener(e -> {
+-            try {
+-                stageActor();
+-                clubPreview.accept(selected, draft.edit(selected.id()));
+-            } catch (IllegalArgumentException ex) { status.setText(ex.getMessage()); }
+-        });
+-        fields.add(previewClub, c);
+-        c.gridy++;
+@@ -258 +222 @@ final class ContentEditor extends JPanel {
+-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, CampusTheme.scroll(fields));
++        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, fields);
+@@ -277,4 +240,0 @@ final class ContentEditor extends JPanel {
+-        previewClub.setVisible(clubPreview != null && actor != null && actor.id().startsWith("club:"));
+-        actorText.setEnabled(actor != null && actor.defaultText() != null);
+-        textLabel.setText(actor != null && actor.id().startsWith("club:") ? "社团简介" : "首次对话");
+-        actorText.setText("");
+@@ -292 +251,0 @@ final class ContentEditor extends JPanel {
+-        actorText.setText(edit == null || edit.text() == null ? actor.defaultText() : edit.text());
+@@ -297,16 +255,0 @@ final class ContentEditor extends JPanel {
+-    void setClubPreview(java.util.function.BiConsumer<CampusContent.Actor, CampusContent.Edit> action) {
+-        clubPreview = action;
+-        previewClub.setVisible(selected != null && selected.id().startsWith("club:"));
+-    }
+-
+-    void focusActor(String id) {
+-        for (int i = 0; i < matches.size(); i++) {
+-            if (matches.get(i).id().equals(id)) {
+-                tabs.setSelectedIndex(1);
+-                list.setSelectedIndex(i);
+-                list.ensureIndexIsVisible(i);
+-                return;
+-            }
+-        }
+-    }
+-
+@@ -329,2 +271,0 @@ final class ContentEditor extends JPanel {
+-    void onNoticePublished(Runnable refresh) { noticeUpdated=refresh; }
+-
+@@ -345,3 +286 @@ final class ContentEditor extends JPanel {
+-                position.equals(selected.position()) ? null : position,
+-                actorText.isEnabled() && !actorText.getText().strip().equals(selected.defaultText())
+-                        ? actorText.getText().strip() : null));
++                position.equals(selected.position()) ? null : position));
+diff --git a/DoorSketch.java b/DoorSketch.java
+deleted file mode 100644
+index 99c7808..0000000
+--- a/DoorSketch.java
++++ /dev/null
+@@ -1,51 +0,0 @@
+-import java.awt.*;
+-import java.awt.geom.*;
+-import java.util.List;
+-
+-import javax.swing.*;
+-
+-/** The markers use the same compass and coordinates as the playable doors. */
+-final class DoorSketch extends JComponent {
+-    private List<CampusDoors.Door> doors = List.of();
+-    private int selected;
+-
+-    void showDoors(List<CampusDoors.Door> doors, int selected) {
+-        this.doors = doors;
+-        this.selected = selected;
+-        repaint();
+-    }
+-
+-    @Override
+-    protected void paintComponent(Graphics graphics) {
+-        if (doors.isEmpty() || getWidth() < 65 || getHeight() < 48) return;
+-        var g = CampusTheme.graphics(graphics);
+-        g.setColor(new Color(223, 238, 242));
+-        g.fillRoundRect(0, 0, getWidth(), getHeight(), 24, 24);
+-        var bounds = new Rectangle2D.Double();
+-        bounds.setRect(doors.get(0).building().shape.getBounds2D());
+-        for (var door : doors) {
+-            bounds.add(door.building().shape.getBounds2D());
+-            bounds.add(door.outsideX(), door.outsideY());
+-        }
+-        double scale =
+-                Math.min(
+-                        (getWidth() - 54) / Math.max(1, bounds.width),
+-                        (getHeight() - 38) / Math.max(1, bounds.height));
+-        var transform = AffineTransform.getTranslateInstance(getWidth() * .5, getHeight() * .5);
+-        transform.scale(scale, scale);
+-        transform.translate(-bounds.getCenterX(), -bounds.getCenterY());
+-        g.setColor(new Color(151, 195, 209));
+-        for (var door : doors) g.fill(transform.createTransformedShape(door.building().shape));
+-        for (int i = 0; i < doors.size(); i++) {
+-            var door = doors.get(i);
+-            var p = transform.transform(new Point2D.Double(door.outsideX(), door.outsideY()), null);
+-            int r = i == selected ? 8 : 4;
+-            g.setColor(i == selected ? CampusTheme.NAVY : CampusTheme.GREEN);
+-            g.fill(new Ellipse2D.Double(p.getX() - r, p.getY() - r, r * 2, r * 2));
+-        }
+-        g.setColor(CampusTheme.NAVY);
+-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+-        g.drawString("↑ N", 12, 18);
+-        g.dispose();
+-    }
+-}
+diff --git a/GamePanel.java b/GamePanel.java
+index 299c454..63a3b3b 100644
+--- a/GamePanel.java
++++ b/GamePanel.java
+@@ -90 +90 @@ public class GamePanel extends JPanel {
+-    private final JButton developerButton = new JButton("工作台 · 编辑眼前对象");
++    private final JButton developerButton = new JButton("开发者工作台 · Editor");
+@@ -202 +202 @@ public class GamePanel extends JPanel {
+-        world.applyContent(OnlineCampus.applyPublishedActors(content,OnlineCampus.content()));
++        world.applyContent(content);
+@@ -311 +310,0 @@ public class GamePanel extends JPanel {
+-        showPublishedNotice(OnlineCampus.content());
+@@ -320 +318,0 @@ public class GamePanel extends JPanel {
+-        placeInfoPanel.setAskAction(place -> openDiscussion(informationTarget(place)));
+@@ -388,2 +385,0 @@ public class GamePanel extends JPanel {
+-        chatSidebar.setAskAction(npc -> openDiscussion(companion.targets.person(npc)));
+-        developerButton.setToolTipText("编辑眼前对象 · 靠近人物后打开，可直接修改该人物");
+@@ -468 +463,0 @@ public class GamePanel extends JPanel {
+-        OnlineCampus.refresh(this::showPublishedNotice);
+@@ -480,5 +474,0 @@ public class GamePanel extends JPanel {
+-    private void showPublishedNotice(java.util.Properties published) {
+-        announcementPanel.updateNotice(published.getProperty("announcement.title",content.title()),
+-                published.getProperty("announcement.body",content.body()));
+-    }
+-
+@@ -988 +978 @@ public class GamePanel extends JPanel {
+-        room.applyContent(OnlineCampus.applyPublishedActors(content,OnlineCampus.content()));
++        room.applyContent(content);
+@@ -1300 +1290 @@ public class GamePanel extends JPanel {
+-            actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), CampusContent.OUTDOOR, npc.originalName(), npc.homePosition(), npc.originalGreeting));
++            actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), CampusContent.OUTDOOR, npc.originalName(), npc.homePosition()));
+@@ -1304 +1294 @@ public class GamePanel extends JPanel {
+-                    club.profile.label(), club.homePosition(), club.profile.summary()));
++                    club.profile.label(), club.homePosition()));
+@@ -1309 +1299 @@ public class GamePanel extends JPanel {
+-                actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), indoorScene(room), npc.originalName(), npc.homePosition(), npc.originalGreeting));
++                actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), indoorScene(room), npc.originalName(), npc.homePosition()));
+@@ -1356,19 +1345,0 @@ public class GamePanel extends JPanel {
+-    private void openDiscussion(CampusTargets.Target target) {
+-        if (target == null) { showToast("此对象尚未绑定校园入口。可关闭卡片继续探索。", 8); return; }
+-        clearInput();
+-        orbitPortal.open(target.id(), message -> showToast(message, 8));
+-    }
+-
+-    String nearbyEditorActor() {
+-        if (role != DeveloperAccess.Role.DEVELOPER) return null;
+-        if (interior != null) {
+-            var person = interior.nearbyPerson();
+-            return person == null ? null : CampusContent.npc(person.id);
+-        }
+-        var npc = world.nearestNPC(player.x, player.y, INTERACTION_DISTANCE);
+-        var club = world.nearestClubRepresentative(player.x, player.y, INTERACTION_DISTANCE);
+-        if (club != null && (npc == null || Point2D.distanceSq(player.x, player.y, club.x, club.y)
+-                < Point2D.distanceSq(player.x, player.y, npc.x, npc.y))) return CampusContent.club(club.profile.id());
+-        return npc == null ? null : CampusContent.npc(npc.id);
+-    }
+-
+@@ -1409,19 +1379,0 @@ public class GamePanel extends JPanel {
+-        panel.onNoticePublished(() -> OnlineCampus.refresh(this::showPublishedNotice));
+-        panel.focusActor(nearbyEditorActor());
+-        panel.setClubPreview((actor, edit) -> world.clubRepresentatives.stream()
+-                .filter(club -> CampusContent.club(club.profile.id()).equals(actor.id())).findFirst().ifPresent(club -> {
+-                    if (edit != null && edit.position() != null && !world.canPlaceActor(edit.position(), club.collision)) {
+-                        throw new IllegalArgumentException("此站位被占用、超出场景或挡住入口。请调整坐标。");
+-                    }
+-                    var preview = new ClubRepresentative(club.profile, club.homePosition().x(), club.homePosition().y());
+-                    if (edit != null) preview.applyContent(edit, true);
+-                    var dialog = new javax.swing.JDialog(window, "学生视角 · 本机草稿", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
+-                    dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+-                    var card = new PlaceInfoPanel(dialog::dispose);
+-                    card.setAskAction(place -> openDiscussion(companion.targets.get(actor.id())));
+-                    card.showPlace(preview.information);
+-                    dialog.setContentPane(card);
+-                    dialog.setSize(window.getSize());
+-                    dialog.setLocationRelativeTo(window);
+-                    dialog.setVisible(true);
+-                }));
+@@ -1573,7 +1524,0 @@ public class GamePanel extends JPanel {
+-        var target = informationTarget(place);
+-        placeInfoPanel.showDoors(target == null ? List.of() : target.doors());
+-        if(place.promotionalImages)world.clubRepresentatives.stream().filter(rep->rep.information==place)
+-                .findFirst().ifPresent(rep->placeInfoPanel.showPortrait(rep.portrait()));
+-        if(target!=null)OnlineCampus.activity(target.id(),text->{
+-            if(dialog==place)placeInfoPanel.showActivity(text);
+-        });
+diff --git a/GuidePhotoGallery.java b/GuidePhotoGallery.java
+index b663d36..bd06fec 100644
+--- a/GuidePhotoGallery.java
++++ b/GuidePhotoGallery.java
+@@ -6 +5,0 @@ import javax.swing.SwingConstants;
+-import javax.swing.SwingWorker;
+@@ -27 +25,0 @@ final class GuidePhotoGallery extends JPanel {
+-    private SwingWorker<BufferedImage,Void> loader;
+@@ -36 +34 @@ final class GuidePhotoGallery extends JPanel {
+-        counter.setForeground(CampusTheme.INK);
++        counter.setForeground(new Color(224, 233, 223));
+@@ -59 +56,0 @@ final class GuidePhotoGallery extends JPanel {
+-        cancelLoad();
+@@ -70 +66,0 @@ final class GuidePhotoGallery extends JPanel {
+-        cancelLoad();
+@@ -72,16 +68 @@ final class GuidePhotoGallery extends JPanel {
+-        replaceImage(null);
+-        if (!paths.isEmpty()) {
+-            String path = paths.get(index);
+-            loader = new SwingWorker<>() {
+-                @Override protected BufferedImage doInBackground() { return read(path); }
+-                @Override protected void done() {
+-                    if (loader != this) return;
+-                    loader = null;
+-                    try { replaceImage(get()); }
+-                    catch (java.util.concurrent.ExecutionException e) { replaceImage(null); }
+-                    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+-                    updateControls();
+-                }
+-            };
+-            loader.execute();
+-        }
++        replaceImage(paths.isEmpty() ? null : read(paths.get(index)));
+@@ -91,10 +71,0 @@ final class GuidePhotoGallery extends JPanel {
+-    private void cancelLoad() {
+-        if (loader != null) {
+-            var old = loader;
+-            loader = null;
+-            old.cancel(true);
+-        }
+-    }
+-
+-    boolean loading() { return loader != null; }
+-
+@@ -116 +87 @@ final class GuidePhotoGallery extends JPanel {
+-        if (image == null) label = loading() ? "图片加载中…" : "图片暂不可用";
++        if (image == null) label = "图片暂不可用";
+diff --git a/LibraryPaving.java b/LibraryPaving.java
+index d178389..31f273e 100644
+--- a/LibraryPaving.java
++++ b/LibraryPaving.java
+@@ -331,7 +331,3 @@ final class LibraryPaving {
+-            var location = LibraryPaving.class.getProtectionDomain().getCodeSource().getLocation().toURI();
+-            if (!"file".equals(location.getScheme())) return GameAssets.open(CONFIG);
+-            Path executable = Path.of(location);
+-            Path directory = executable.getParent();
+-            if (directory != null && Files.isRegularFile(directory.resolve(CONFIG))) {
+-                return Files.newInputStream(directory.resolve(CONFIG));
+-            }
++            Path executable = Path.of(LibraryPaving.class.getProtectionDomain().getCodeSource().getLocation().toURI());
++            Path besideJar = executable.getParent().resolve(CONFIG);
++            if (Files.isRegularFile(besideJar)) return Files.newInputStream(besideJar);
+diff --git a/NPC.java b/NPC.java
+index 12f9870..b247b40 100644
+--- a/NPC.java
++++ b/NPC.java
+@@ -27 +26,0 @@ public class NPC {
+-    final String originalGreeting;
+@@ -57,2 +56 @@ public class NPC {
+-        this.dialogue = new java.util.ArrayList<>(DialogueLibrary.dialogue(profile));
+-        this.originalGreeting = profile.greeting;
++        this.dialogue = DialogueLibrary.dialogue(profile);
+@@ -115,2 +112,0 @@ public class NPC {
+-        if (edit.text() != null) dialogue.replaceAll(node -> node.id.equals("start")
+-                ? new DialogueNode(node.id, edit.text(), node.options.toArray(DialogueOption[]::new)) : node);
+diff --git a/NotebookHeading.java b/NotebookHeading.java
+deleted file mode 100644
+index 30080bf..0000000
+--- a/NotebookHeading.java
++++ /dev/null
+@@ -1,53 +0,0 @@
+-import java.awt.*;
+-
+-import javax.swing.*;
+-
+-/** A compact cover above a detail pane, with wrapping independent of the body scroll. */
+-final class NotebookHeading extends JPanel {
+-    private final JTextArea title = line();
+-    private final JTextArea detail = line();
+-    private final Color accent;
+-
+-    NotebookHeading(Color accent) {
+-        this.accent = accent;
+-        setOpaque(false);
+-        setLayout(new BorderLayout(0, 3));
+-        setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 13));
+-        title.setFont(CampusTheme.titleFont(20));
+-        title.setForeground(CampusTheme.NAVY);
+-        detail.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
+-        detail.setForeground(CampusTheme.INK);
+-        add(title, BorderLayout.CENTER);
+-        add(detail, BorderLayout.SOUTH);
+-    }
+-
+-    void update(String heading, String meta) {
+-        title.setText(heading);
+-        detail.setText(meta);
+-        detail.setVisible(!meta.isEmpty());
+-        getAccessibleContext().setAccessibleName(heading + " " + meta);
+-        revalidate();
+-        repaint();
+-    }
+-
+-    private static JTextArea line() {
+-        var area = new JTextArea(1, 1);
+-        area.setEditable(false);
+-        area.setFocusable(false);
+-        area.setLineWrap(true);
+-        area.setWrapStyleWord(true);
+-        area.setOpaque(false);
+-        return area;
+-    }
+-
+-    @Override
+-    protected void paintComponent(Graphics graphics) {
+-        var g = CampusTheme.graphics(graphics);
+-        g.setPaint(
+-                new GradientPaint(0, 0, accent, getWidth(), getHeight(), new Color(255, 249, 237)));
+-        g.fillRoundRect(0, 0, getWidth(), getHeight(), 24, 24);
+-        g.setColor(accent.darker());
+-        g.fillRoundRect(3, 8, 3, Math.max(1, getHeight() - 16), 3, 3);
+-        g.dispose();
+-    }
+-}
+diff --git a/OnlineCampus.java b/OnlineCampus.java
+deleted file mode 100644
+index b936b53..0000000
+--- a/OnlineCampus.java
++++ /dev/null
+@@ -1,263 +0,0 @@
+-import java.awt.Desktop;
+-import java.io.*;
+-import java.net.*;
+-import java.net.http.*;
+-import java.nio.charset.StandardCharsets;
+-import java.nio.file.*;
+-import java.time.Duration;
+-import java.util.*;
+-import java.util.function.Consumer;
+-
+-import javax.swing.*;
+-
+-final class OnlineCampus {
+-    private static Properties snapshot = new Properties();
+-    private static boolean loaded;
+-
+-    private OnlineCampus() {}
+-
+-    static URI origin() {
+-        try {
+-            return CampusChannelLinks.server();
+-        } catch (IllegalArgumentException invalid) {
+-            return null;
+-        }
+-    }
+-
+-    static synchronized Properties content() {
+-        if (!loaded) {
+-            loaded = true;
+-            URI server = origin();
+-            if (server != null) {
+-                try (var reader = Files.newBufferedReader(cache(), StandardCharsets.UTF_8)) {
+-                    snapshot.load(reader);
+-                    if (!server.toString().equals(snapshot.getProperty("origin"))) snapshot.clear();
+-                } catch (IOException | IllegalArgumentException ignored) {
+-                    snapshot.clear();
+-                }
+-            }
+-        }
+-        Properties copy = new Properties();
+-        copy.putAll(snapshot);
+-        return copy;
+-    }
+-
+-    private static Path cache() {
+-        return PlayerSession.root().resolve("online-campus.properties");
+-    }
+-
+-    static CampusContent applyPublishedActors(CampusContent local, Properties data) {
+-        CampusContent result = local.copy();
+-        var ids = new TreeSet<String>();
+-        for (String key : data.stringPropertyNames()) {
+-            if (key.startsWith("official.npc:") || key.startsWith("official.club:"))
+-                ids.add(key.substring(9, key.lastIndexOf('.')));
+-        }
+-        for (String id : ids) {
+-            String prefix = "official." + id + ".";
+-            CampusContent.Edit old = local.edit(id);
+-            String name = data.getProperty(prefix + "name", old == null ? null : old.name());
+-            String text = data.getProperty(prefix + "text", old == null ? null : old.text());
+-            String x = data.getProperty(prefix + "x"), y = data.getProperty(prefix + "y");
+-            CampusContent.Position point = old == null ? null : old.position();
+-            try {
+-                if (x != null && y != null)
+-                    point =
+-                            new CampusContent.Position(
+-                                    Double.parseDouble(x), Double.parseDouble(y));
+-                result.setEdit(id, new CampusContent.Edit(name, point, text));
+-            } catch (IllegalArgumentException ignored) {
+-                /* Keep the current local actor for an invalid snapshot. */
+-            }
+-        }
+-        return result;
+-    }
+-
+-    static void refresh(Consumer<Properties> refreshed) {
+-        URI server = origin();
+-        if (server == null) return;
+-        new SwingWorker<Properties, Void>() {
+-            @Override
+-            protected Properties doInBackground() throws Exception {
+-                String reply =
+-                        request(client(), server.resolve("/api/desktop/content"), null, null);
+-                Properties next = new Properties();
+-                next.load(new StringReader(reply));
+-                next.setProperty("origin", server.toString());
+-                next.setProperty("updated", java.time.Instant.now().toString());
+-                Path output = cache();
+-                Files.createDirectories(output.getParent());
+-                Path temp = Files.createTempFile(output.getParent(), "online-content-", ".tmp");
+-                try {
+-                    try (var writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
+-                        next.store(writer, "DKU Online");
+-                    }
+-                    try {
+-                        Files.move(
+-                                temp,
+-                                output,
+-                                StandardCopyOption.ATOMIC_MOVE,
+-                                StandardCopyOption.REPLACE_EXISTING);
+-                    } catch (AtomicMoveNotSupportedException e) {
+-                        Files.move(temp, output, StandardCopyOption.REPLACE_EXISTING);
+-                    }
+-                } finally {
+-                    Files.deleteIfExists(temp);
+-                }
+-                synchronized (OnlineCampus.class) {
+-                    snapshot = next;
+-                    loaded = true;
+-                }
+-                return next;
+-            }
+-
+-            @Override
+-            protected void done() {
+-                try {
+-                    refreshed.accept(get());
+-                } catch (java.util.concurrent.ExecutionException ignored) {
+-                    /* Keep the last complete snapshot. */
+-                } catch (InterruptedException e) {
+-                    Thread.currentThread().interrupt();
+-                }
+-            }
+-        }.execute();
+-    }
+-
+-    static void activity(String target, Consumer<String> display) {
+-        URI server = origin();
+-        if (server == null || !target.matches("(place|club|npc|point):[A-Za-z0-9_-]+")) return;
+-        new SwingWorker<String, Void>() {
+-            @Override
+-            protected String doInBackground() throws Exception {
+-                return request(
+-                        client(), server.resolve("/api/desktop/activity/" + target), null, null);
+-            }
+-
+-            @Override
+-            protected void done() {
+-                try {
+-                    display.accept(get());
+-                } catch (java.util.concurrent.ExecutionException e) {
+-                    display.accept("暂时无法更新活动，可从讨论入口重试。");
+-                } catch (InterruptedException e) {
+-                    Thread.currentThread().interrupt();
+-                }
+-            }
+-        }.execute();
+-    }
+-
+-    static void confirmNotice(
+-            String user, String title, String body, Consumer<String> notice, Runnable updated) {
+-        URI server = origin();
+-        if (server == null) {
+-            notice.accept("未配置 DKU_SERVER_ORIGIN。草稿仍在工作台。");
+-            return;
+-        }
+-        notice.accept("正在向校务服务提交草稿…");
+-        var worker =
+-                new SwingWorker<String, String>() {
+-                    @Override
+-                    protected String doInBackground() throws Exception {
+-                        var client = client();
+-                        String csrf =
+-                                request(
+-                                        client,
+-                                        server.resolve("/api/desktop/drafts/session"),
+-                                        null,
+-                                        null);
+-                        String[] tickets =
+-                                request(
+-                                                client,
+-                                                server.resolve("/api/desktop/drafts"),
+-                                                "username="
+-                                                        + encode(user)
+-                                                        + "&title="
+-                                                        + encode(title)
+-                                                        + "&body="
+-                                                        + encode(body),
+-                                                csrf)
+-                                        .strip()
+-                                        .split("\\R");
+-                        UUID id = UUID.fromString(tickets[0]),
+-                                receipt = UUID.fromString(tickets[1]);
+-                        URI review = server.resolve("/#confirm/" + id);
+-                        try {
+-                            Desktop.getDesktop().browse(review);
+-                            publish("请在浏览器核对并确认公告。");
+-                        } catch (IOException | UnsupportedOperationException e) {
+-                            publish("请打开 " + review);
+-                        }
+-                        for (int i = 0; i < 65 && !isCancelled(); i++) {
+-                            String result =
+-                                    request(
+-                                                    client,
+-                                                    server.resolve(
+-                                                            "/api/desktop/drafts/"
+-                                                                    + id
+-                                                                    + "/status"),
+-                                                    "receipt=" + receipt,
+-                                                    csrf)
+-                                            .strip();
+-                            if (!result.equals("PENDING")) return result;
+-                            Thread.sleep(4800);
+-                        }
+-                        return "EXPIRED";
+-                    }
+-
+-                    @Override
+-                    protected void process(List<String> items) {
+-                        notice.accept(items.get(items.size() - 1));
+-                    }
+-
+-                    @Override
+-                    protected void done() {
+-                        try {
+-                            String state = get();
+-                            notice.accept(
+-                                    switch (state) {
+-                                        case "PUBLISHED" -> "全校公告已发布。";
+-                                        case "CANCELLED" -> "已取消发布。本机草稿保留。";
+-                                        case "EXPIRED" -> "确认已过期。本机草稿保留。";
+-                                        default -> "发布失败。本机草稿保留。";
+-                                    });
+-                            if (state.equals("PUBLISHED")) updated.run();
+-                        } catch (java.util.concurrent.ExecutionException e) {
+-                            notice.accept("线上确认连接失败。请检查浏览器结果，本机草稿保留。");
+-                        } catch (InterruptedException e) {
+-                            Thread.currentThread().interrupt();
+-                        }
+-                    }
+-                };
+-        Thread thread = new Thread(worker, "campus-announcement-confirmation");
+-        thread.setDaemon(true);
+-        thread.start();
+-    }
+-
+-    private static String encode(String text) {
+-        return URLEncoder.encode(text, StandardCharsets.UTF_8);
+-    }
+-
+-    private static HttpClient client() {
+-        return HttpClient.newBuilder()
+-                .cookieHandler(new CookieManager())
+-                .connectTimeout(Duration.ofSeconds(3))
+-                .build();
+-    }
+-
+-    private static String request(HttpClient client, URI uri, String form, String csrf)
+-            throws IOException, InterruptedException {
+-        var builder = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(6));
+-        if (form != null)
+-            builder.header("X-CSRF-TOKEN", csrf)
+-                    .header("Content-Type", "application/x-www-form-urlencoded")
+-                    .POST(HttpRequest.BodyPublishers.ofString(form));
+-        var response =
+-                client.send(
+-                        builder.build(),
+-                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+-        if (response.statusCode() != 200 || response.body().length() > 2_000_000)
+-            throw new IOException("校园服务请求失败");
+-        return response.body();
+-    }
+-}
+diff --git a/OrbitPortal.java b/OrbitPortal.java
+index 591d320..56e9496 100644
+--- a/OrbitPortal.java
++++ b/OrbitPortal.java
+@@ -93,4 +92,0 @@ final class OrbitPortal {
+-        open(null, notify);
+-    }
+-
+-    void open(String target, Consumer<String> notify) {
+@@ -102 +98 @@ final class OrbitPortal {
+-                URI uri = target == null ? address() : address().resolve("/campus/go/" + target);
++                URI uri = address();
+@@ -105 +101 @@ final class OrbitPortal {
+-                    result = "已打开校园入口 · 切回游戏可从原处继续探索";
++                    result = "已打开星球讨论区 · 切回游戏可继续探索";
+@@ -126 +122 @@ final class OrbitPortal {
+-        return URI.create("http://127.0.0.1:"+PORT+"/campus-space.html");
++        return URI.create("http://127.0.0.1:"+PORT+"/social.html");
+@@ -133 +129 @@ final class OrbitPortal {
+-                    || path.contains("..")) {
++                    || !path.matches("/[A-Za-z0-9_./ -]*") || path.contains("..")) {
+@@ -139,15 +134,0 @@ final class OrbitPortal {
+-            if (path.startsWith("/campus/go/")) {
+-                channelLink(request, path.substring("/campus/go/".length()));
+-                return;
+-            }
+-            if (path.equals("/campus/notices")) {
+-                URI origin;
+-                try { origin = CampusChannelLinks.server(); }
+-                catch (IllegalArgumentException badOrigin) { origin = null; }
+-                if (origin == null) { channelLink(request, "notices"); return; }
+-                request.getResponseHeaders().set("Location", origin.resolve("/#notices").toASCIIString());
+-                request.getResponseHeaders().set("Cache-Control", "no-store");
+-                request.sendResponseHeaders(302, -1);
+-                return;
+-            }
+-            if (!path.matches("/[A-Za-z0-9_./ -]*")) { request.sendResponseHeaders(404,-1); return; }
+@@ -166,30 +146,0 @@ final class OrbitPortal {
+-
+-    private static void channelLink(HttpExchange request, String key) throws IOException {
+-        var headers = request.getResponseHeaders();
+-        headers.set("Cache-Control", "no-store");
+-        headers.set("Referrer-Policy", "no-referrer");
+-        String explanation;
+-        int status;
+-        try {
+-            URI target = CampusChannelLinks.resolve(CampusChannelLinks.path(), key);
+-            if (target != null) {
+-                headers.set("Location", target.toASCIIString());
+-                request.sendResponseHeaders(302, -1);
+-                return;
+-            }
+-            status = 404;
+-            explanation = "这个校园入口尚未绑定讨论。你可以返回南门查看其他入口，或切回游戏继续探索。";
+-        } catch (IOException | IllegalArgumentException | SecurityException e) {
+-            status = 503;
+-            explanation = "无法读取频道入口配置。请联系维护者，或切回游戏继续探索。";
+-        }
+-        headers.set("Content-Type", "text/html; charset=utf-8");
+-        byte[] body = ("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><meta name='viewport' "
+-                + "content='width=device-width,initial-scale=1'><title>校园频道入口</title>"
+-                + "<link rel='stylesheet' href='/campus-space.css'><main><h1>校园频道入口</h1><p>"
+-                + explanation + "</p><a href='/campus-space.html'>返回南门 Orbital</a></main></html>")
+-                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+-        boolean head = "HEAD".equals(request.getRequestMethod());
+-        request.sendResponseHeaders(status, head ? -1 : body.length);
+-        if (!head) request.getResponseBody().write(body);
+-    }
+diff --git a/PlaceInfoPanel.java b/PlaceInfoPanel.java
+index f04dffb..f25e3cb 100644
+--- a/PlaceInfoPanel.java
++++ b/PlaceInfoPanel.java
+@@ -29,19 +29 @@ public class PlaceInfoPanel extends JPanel {
+-    private final JButton closeButton = new JButton("返回 · Esc");
+-    private final JButton ask = new JButton("问这里的人");
+-    private final DoorSketch sketch = new DoorSketch();
+-    private final JComboBox<String> entrance = new JComboBox<>();
+-    private final JButton clubStory = new JButton("翻开社团手记");
+-    private final JPanel footer = new JPanel(new FlowLayout(FlowLayout.TRAILING, 6, 3));
+-    private List<CampusDoors.Door> doors = List.of();
+-    private boolean clubDetails;
+-    private String fullText = "";
+-    private String activity = "";
+-    private BufferedImage portrait;
+-    private long openedAt;
+-    private final Timer reveal = new Timer(16,e->{
+-        repaintCover();
+-        if(System.nanoTime()-openedAt>=180_000_000L)((Timer)e.getSource()).stop();
+-    });
+-
+-    private void repaintCover(){ repaint(cardX,cardY,cardWidth,headerHeight); }
+-    private java.util.function.Consumer<CampusWorld.Place> askAction;
++    private final JButton closeButton = new JButton("Close");
+@@ -100,5 +81,0 @@ public class PlaceInfoPanel extends JPanel {
+-        CampusTheme.button(ask, CampusTheme.Action.PRIMARY);
+-        ask.setName("ask-campus-community");
+-        ask.setVisible(false);
+-        ask.addActionListener(e -> { if (place != null && askAction != null) askAction.accept(place); });
+-        content.add(ask);
+@@ -118,2 +95 @@ public class PlaceInfoPanel extends JPanel {
+-        footer.setOpaque(false);
+-        add(footer);
++        add(closeButton);
+@@ -123,14 +99,3 @@ public class PlaceInfoPanel extends JPanel {
+-        for (var button : List.of(campusRoute,campusSave,clubRead,addPlan,resourceButton,closeButton)) footer.add(button);
+-        entrance.setName("place-entrance");
+-        entrance.getAccessibleContext().setAccessibleName("选择入口并在地图上高亮");
+-        entrance.addActionListener(e -> sketch.showDoors(doors, entrance.getSelectedIndex()));
+-        clubStory.setName("club-story");
+-        CampusTheme.button(clubStory, CampusTheme.Action.PRIMARY);
+-        clubStory.addActionListener(e -> showClubDetails(!clubDetails));
+-        content.add(entrance);
+-        content.add(sketch);
+-        content.add(clubStory);
+-        bindKey(KeyEvent.VK_ESCAPE, "close-place", () -> {
+-            if (clubDetails) { showClubDetails(false); clubStory.requestFocusInWindow(); }
+-            else closeAction.run();
+-        });
++        add(resourceButton);
++        for (var button : List.of(campusRoute,campusSave,clubRead,addPlan)) { add(button); button.setVisible(false); }
++        bindKey(KeyEvent.VK_ESCAPE, "close-place", closeAction);
+@@ -160,4 +124,0 @@ public class PlaceInfoPanel extends JPanel {
+-        portrait = null;
+-        activity = "";
+-        ask.setVisible(askAction != null);
+-        ask.setText(place.promotionalImages ? "问组织者" : "问这里的人");
+@@ -182,3 +143,2 @@ public class PlaceInfoPanel extends JPanel {
+-        fullText = guide == null ? place.description : guide.introduction() + "\n\n" + place.description;
+-        clubStory.setVisible(club);
+-        showClubDetails(false);
++        description.setText(formatDescription(guide == null ? place.description
++                : guide.introduction() + "\n\n" + place.description));
+@@ -190,4 +149,0 @@ public class PlaceInfoPanel extends JPanel {
+-        if(!Boolean.getBoolean("dku.reduceMotion")&&isShowing()){
+-            openedAt=System.nanoTime();
+-            reveal.restart();
+-        }
+@@ -198,31 +153,0 @@ public class PlaceInfoPanel extends JPanel {
+-    void showDoors(List<CampusDoors.Door> choices) {
+-        doors = choices;
+-        entrance.setModel(new DefaultComboBoxModel<>(choices.stream().map(CampusDoors.Door::label).toArray(String[]::new)));
+-        entrance.setVisible(!choices.isEmpty());
+-        sketch.setVisible(!choices.isEmpty());
+-        sketch.showDoors(choices, 0);
+-    }
+-
+-    void showPortrait(BufferedImage image) {
+-        portrait = image;
+-        revalidate();
+-        repaintCover();
+-    }
+-
+-    void showActivity(String text) {
+-        activity = text;
+-        showClubDetails(clubDetails);
+-    }
+-
+-    private void showClubDetails(boolean open) {
+-        clubDetails = open;
+-        clubStory.setText(open ? "返回原对话" : "翻开社团手记");
+-        String conversation = "欢迎来我们的展位。想了解我们平时做什么，还是想问最近的活动？";
+-        String copy=place != null && place.promotionalImages && !open ? conversation : fullText;
+-        description.setText(formatDescription(activity.isBlank()?copy:activity+"\n\n"+copy));
+-        description.setCaretPosition(0);
+-        measuredWidth = -1;
+-        content.revalidate();
+-        content.repaint();
+-    }
+-
+@@ -230 +154,0 @@ public class PlaceInfoPanel extends JPanel {
+-        reveal.stop();
+@@ -236,5 +159,0 @@ public class PlaceInfoPanel extends JPanel {
+-    @Override public void removeNotify() {
+-        reveal.stop();
+-        super.removeNotify();
+-    }
+-
+@@ -271,2 +189,0 @@ public class PlaceInfoPanel extends JPanel {
+-    void setAskAction(java.util.function.Consumer<CampusWorld.Place> action) { askAction = action; }
+-
+@@ -279,3 +196,3 @@ public class PlaceInfoPanel extends JPanel {
+-        cardWidth = Math.min(960, Math.max(1, getWidth() - (getWidth() < 600 ? 24 : 64)));
+-        cardHeight = Math.min(720, Math.max(1, getHeight() - (getHeight() < 520 ? 24 : 64)));
+-        titleLines = wrapTitle(cardWidth - (portrait == null ? 96 : 156));
++        cardWidth = Math.min(960, Math.max(280, getWidth() - 64));
++        cardHeight = Math.min(720, Math.max(260, getHeight() - 64));
++        titleLines = wrapTitle(cardWidth - 130);
+@@ -285,3 +202,2 @@ public class PlaceInfoPanel extends JPanel {
+-        int footerHeight = cardWidth < 710 ? 90 : FOOTER_HEIGHT;
+-        scroll.setBounds(cardX + 24, cardY + headerHeight, Math.max(1,cardWidth - 48),
+-                Math.max(1, cardHeight - headerHeight - footerHeight));
++        scroll.setBounds(cardX + 28, cardY + headerHeight, cardWidth - 56,
++                Math.max(1, cardHeight - headerHeight - FOOTER_HEIGHT));
+@@ -290 +206,7 @@ public class PlaceInfoPanel extends JPanel {
+-        footer.setBounds(cardX + 18, cardY + cardHeight - footerHeight + 8, Math.max(1,cardWidth - 36),footerHeight - 12);
++        closeButton.setBounds(cardX + cardWidth - 132, cardY + cardHeight - 52, 100, 34);
++        resourceButton.setBounds(cardX + cardWidth - 312, cardY + cardHeight - 52, 168, 34);
++        int offset = resourceButton.isVisible() ? 312 : 132;
++        campusRoute.setBounds(cardX + cardWidth - offset - 104,cardY+cardHeight-52,98,36);
++        campusSave.setBounds(cardX + cardWidth - offset - 222,cardY+cardHeight-52,110,36);
++        clubRead.setBounds(cardX + cardWidth - offset - 330,cardY+cardHeight-52,100,36);
++        addPlan.setBounds(cardX + cardWidth - offset - (clubRead.isVisible() ? 438 : 330),cardY+cardHeight-52,100,36);
+@@ -326,14 +247,0 @@ public class PlaceInfoPanel extends JPanel {
+-        float opacity=reveal.isRunning()?Math.min(1,.55f+.45f*(System.nanoTime()-openedAt)/180_000_000f):1;
+-        g.setComposite(AlphaComposite.SrcOver.derive(opacity));
+-        g.setPaint(new GradientPaint(cardX, cardY, place.promotionalImages ? new Color(227, 211, 231) : new Color(200, 228, 236),
+-                cardX + cardWidth, cardY + headerHeight, CampusTheme.CREAM));
+-        g.fillRoundRect(cardX + 12, cardY + 8, Math.max(1, cardWidth - 24), headerHeight - 13, 34, 34);
+-        g.setComposite(AlphaComposite.SrcOver);
+-        if (portrait != null) {
+-            int width = 58;
+-            int x = cardX + cardWidth - 89;
+-            int y = cardY + 12;
+-            g.setColor(new Color(255,249,237));
+-            g.fillOval(x,y,width,width);
+-            g.drawImage(portrait,x+2,y+2,width-4,width-4,null);
+-        }
+@@ -351,0 +260 @@ public class PlaceInfoPanel extends JPanel {
++        g.drawString("Scroll to read · PgUp / PgDn · Esc: close", cardX + 32, cardY + cardHeight - 30);
+@@ -447,2 +356 @@ public class PlaceInfoPanel extends JPanel {
+-            return new Dimension(width + 24, 24 + imageHeight + gap + descriptionHeight(width)
+-                    + (ask.isVisible() || clubStory.isVisible() ? 46 : 0) + (entrance.isVisible() ? 130 : 0));
++            return new Dimension(width + 24, 24 + imageHeight + gap + descriptionHeight(width));
+@@ -454,8 +362,2 @@ public class PlaceInfoPanel extends JPanel {
+-            int start = ask.isVisible() || clubStory.isVisible() ? 46 : 0;
+-            ask.setBounds(12, 4, Math.min(clubStory.isVisible() ? width / 2 - 4 : width, 180), 36);
+-            clubStory.setBounds(12 + (ask.isVisible() ? Math.min(width / 2 + 4,188) : 0), 4, Math.min(168, width/2), 36);
+-            photo.setBounds(12, start + 8, width, imageHeight);
+-            int contentTop = start + 12 + imageHeight + (imageHeight > 0 ? 24 : 0);
+-            entrance.setBounds(12, contentTop, width, 30);
+-            sketch.setBounds(12, contentTop + 35, width, 88);
+-            description.setBounds(12, contentTop + (entrance.isVisible() ? 130 : 0),
++            photo.setBounds(12, 8, width, imageHeight);
++            description.setBounds(12, 12 + imageHeight + (imageHeight > 0 ? 24 : 0),
+diff --git a/ResourcePanel.java b/ResourcePanel.java
+index 8d1a224..0348b58 100644
+--- a/ResourcePanel.java
++++ b/ResourcePanel.java
+@@ -199,3 +199,3 @@ public class ResourcePanel extends JPanel {
+-        else body="<table width='100%' cellpadding='9' bgcolor='#dcebdd'><tr><td><h2>"+escape(entry.title())
+-                +"</h2></td></tr></table><p>"+escape(entry.summary())+"</p>"
+-                +(entry.places().isEmpty()?"":"<h3>相关地点</h3><p>"+escape(String.join(" · ",entry.places()))+"</p>")
++        else body="<h2>"+escape(entry.title())
++                +"</h2><p>"+escape(entry.summary())+"</p><h3>相关地点</h3><p>"
++                +escape(String.join(" · ",entry.places()))+"</p>"

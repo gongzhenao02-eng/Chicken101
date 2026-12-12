@@ -1,0 +1,375 @@
+stableId	旧入口或类	来源文件	触发条件	可见内容或动作	落盘位置	权限	Web	Godot	服务	测试	验证步骤	证据	状态	差异原因
+camera:01-south	GamePanel	tools/CampusWalkSurvey.java	1269.50, 1188.73	南门	无	游客	通过	通过	不适用	逐像素	运行 cameras.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:02-plaza	GamePanel	tools/CampusWalkSurvey.java	1269.00, 981.00	中央广场	无	游客	通过	通过	不适用	逐像素	运行 cameras.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:03-library	GamePanel	tools/CampusWalkSurvey.java	1088.88, 848.14	图书馆	无	游客	通过	通过	不适用	逐像素	运行 cameras.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:04-innovation	GamePanel	tools/CampusWalkSurvey.java	640.21, 1001.18	创新楼	无	游客	通过	通过	不适用	逐像素	运行 cameras.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:05-sports	GamePanel	tools/CampusWalkSurvey.java	1549.37, 668.04	体育馆	无	游客	通过	通过	不适用	逐像素	运行 cameras.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:06-residence	GamePanel	tools/CampusWalkSurvey.java	1359.18, 534.72	宿舍	无	游客	通过	通过	不适用	逐像素	运行 cameras.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:08-waterfront	GamePanel	tools/CampusWalkSurvey.java	480.00, 592.00	滨水	无	游客	通过	通过	不适用	逐像素	运行 cameras.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:07-water	GamePanel	tools/CampusWalkSurvey.java	504.03, 623.78	湖心亭	无	游客	通过	通过	不适用	逐像素	运行 cameras.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:extra-1	GamePanel	tools/flat/CameraAgent.java	1088.64, 851.36	图书馆 · 原坐标	无	游客	通过	通过	不适用	逐像素	运行 extra.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:extra-2	GamePanel	tools/flat/CameraAgent.java	1269.50, 1188.73	南门夜景	无	游客	通过	通过	不适用	逐像素	运行 extra.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:extra-3	GamePanel	tools/flat/CameraAgent.java	1088.88, 848.14	图书馆夜景	无	游客	通过	通过	不适用	逐像素	运行 extra.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:extra-4	GamePanel	tools/flat/CameraAgent.java	1269.00, 981.00	总图	无	游客	通过	通过	不适用	逐像素	运行 extra.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:extra-5	GamePanel	tools/flat/CameraAgent.java	1269.00, 981.00	资源	无	游客	通过	通过	不适用	逐像素	运行 extra.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+camera:extra-6	GamePanel	tools/flat/CameraAgent.java	南门内侧	图书馆室内	无	游客	通过	通过	不适用	逐像素	运行 extra.sh	evidence/index.html	通过	固定时间和脚点，未填充地面缓存
+cat-0	CampusCat	CampusCat.java	campus	Mochi	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+cat-1	CampusCat	CampusCat.java	campus	Pepper	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+cat-2	CampusCat	CampusCat.java	campus	Snow	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+cat-3	CampusCat	CampusCat.java	campus	Socks	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:a-cappella	ClubRepresentative	ClubRepresentative.java	campus	DKU A Cappella Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:acg	ClubRepresentative	ClubRepresentative.java	campus	DKU ACG Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:acoustic-guitar	ClubRepresentative	ClubRepresentative.java	campus	DKU Acoustic Guitar Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:ai	ClubRepresentative	ClubRepresentative.java	campus	DKU AI Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:animal-protection	ClubRepresentative	ClubRepresentative.java	campus	DKU Animal Protection Academy	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:astronomy	ClubRepresentative	ClubRepresentative.java	campus	DKU Astronomy Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:badminton	ClubRepresentative	ClubRepresentative.java	campus	DKU Badminton Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:bakery	ClubRepresentative	ClubRepresentative.java	campus	DKU Bakery Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:ballet	ClubRepresentative	ClubRepresentative.java	campus	DKU Ballet Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:board-game	ClubRepresentative	ClubRepresentative.java	campus	DKU Board Game Club 桌游社	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:computer-science	ClubRepresentative	ClubRepresentative.java	campus	DKU Computer Science Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:consulting	ClubRepresentative	ClubRepresentative.java	campus	DKU Consulting Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:cooking	ClubRepresentative	ClubRepresentative.java	campus	DKU Cooking Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:curtain-call	ClubRepresentative	ClubRepresentative.java	campus	DKU Curtain Call Drama Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:digital-illustration	ClubRepresentative	ClubRepresentative.java	campus	DKU Digital Illustration Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:fantasy-athletics	ClubRepresentative	ClubRepresentative.java	campus	DKU Fantasy Athletic Community	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:fencing	ClubRepresentative	ClubRepresentative.java	campus	DKU fencing club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:finance	ClubRepresentative	ClubRepresentative.java	campus	DKU Finance Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:folk-music	ClubRepresentative	ClubRepresentative.java	campus	DKU Chinese Folk Music Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:football	ClubRepresentative	ClubRepresentative.java	campus	DKU Football Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:glorys	ClubRepresentative	ClubRepresentative.java	campus	Duke China-US Global Health Research Association （GLORYS）	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:hand-x-hand	ClubRepresentative	ClubRepresentative.java	campus	DKU Hand x Hand crafting club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:heart	ClubRepresentative	ClubRepresentative.java	campus	HEART- DKU clinical psychology club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:ios	ClubRepresentative	ClubRepresentative.java	campus	DKU iOS Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:jazz	ClubRepresentative	ClubRepresentative.java	campus	DKU Jazz Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:kendo	ClubRepresentative	ClubRepresentative.java	campus	Kendo club剑道社	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:kunqu	ClubRepresentative	ClubRepresentative.java	campus	DKU Kunqu Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:medic-mindset	ClubRepresentative	ClubRepresentative.java	campus	DKU Medic Mindset	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:muddy-water	ClubRepresentative	ClubRepresentative.java	campus	Muddy Water	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:original-music	ClubRepresentative	ClubRepresentative.java	campus	DKU Original Music Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:peer-for-you	ClubRepresentative	ClubRepresentative.java	campus	DKU-Peer For You Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:physics-journal	ClubRepresentative	ClubRepresentative.java	campus	Physics Journal Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:piano	ClubRepresentative	ClubRepresentative.java	campus	DKU Piano Society	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:pop-music	ClubRepresentative	ClubRepresentative.java	campus	DKU Pop Music Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:reach	ClubRepresentative	ClubRepresentative.java	campus	DKU REACH Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:running	ClubRepresentative	ClubRepresentative.java	campus	DKU Running Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:skating	ClubRepresentative	ClubRepresentative.java	campus	DKU Skating Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:stock	ClubRepresentative	ClubRepresentative.java	campus	DKU Stock Group	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:street-dance	ClubRepresentative	ClubRepresentative.java	campus	DKU Street Dance Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:swimming	ClubRepresentative	ClubRepresentative.java	campus	DKU Swimming Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:table-tennis	ClubRepresentative	ClubRepresentative.java	campus	DKU table tennis club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:taichi	ClubRepresentative	ClubRepresentative.java	campus	DKU Taichi Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:tennis	ClubRepresentative	ClubRepresentative.java	campus	DKU Tennis Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:volleyball	ClubRepresentative	ClubRepresentative.java	campus	DKU Volleyball Club	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:wildlife	ClubRepresentative	ClubRepresentative.java	campus	Wildlife Observers Society	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+club:youngsters	ClubRepresentative	ClubRepresentative.java	campus	DKU Youngsters	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+door:academic-building-east-fnyrvj	CampusDoors	CampusDoors.java	campus	学术楼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:academic-building-north-fnzmdg	CampusDoors	CampusDoors.java	campus	学术楼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:academic-building-south-fnznwk	CampusDoors	CampusDoors.java	campus	学术楼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:academic-building-west-fo8vj0	CampusDoors	CampusDoors.java	campus	学术楼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:administration-building-south-1cwu2l6	CampusDoors	CampusDoors.java	campus	行政楼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:administration-building-west-1cx3a7m	CampusDoors	CampusDoors.java	campus	行政楼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:community-center-e-east-2mgcv2	CampusDoors	CampusDoors.java	campus	社区中心东楼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:community-center-e-north-2mh7cz	CampusDoors	CampusDoors.java	campus	社区中心东楼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:community-center-e-south-2mh8w3	CampusDoors	CampusDoors.java	campus	社区中心东楼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:community-center-w-north-a44oxs	CampusDoors	CampusDoors.java	campus	社区中心西楼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:community-center-w-south-a44qgw	CampusDoors	CampusDoors.java	campus	社区中心西楼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:community-center-w-west-a4dy3c	CampusDoors	CampusDoors.java	campus	社区中心西楼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:conference-center-east-1luzzyu	CampusDoors	CampusDoors.java	campus	会议中心东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:conference-center-north-1lv0ugr	CampusDoors	CampusDoors.java	campus	会议中心北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:conference-center-south-1lv0vzv	CampusDoors	CampusDoors.java	campus	会议中心南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:conference-center-west-1lva3mb	CampusDoors	CampusDoors.java	campus	会议中心西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:duke-kunshan-observatory-north-1x68z49	CampusDoors	CampusDoors.java	campus	昆山杜克天文台北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:duke-kunshan-observatory-south-1x690nd	CampusDoors	CampusDoors.java	campus	昆山杜克天文台南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:employee-center-courtyard-i-east-qifinl	CampusDoors	CampusDoors.java	campus	员工中心一院东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:employee-center-courtyard-i-north-1cv4pfa	CampusDoors	CampusDoors.java	campus	员工中心一院东翼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:employee-center-courtyard-i-north-1kcs703	CampusDoors	CampusDoors.java	campus	员工中心一院西翼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:employee-center-courtyard-i-west-qipmb2	CampusDoors	CampusDoors.java	campus	员工中心一院西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:employee-center-courtyard-ii-north-qkxrbe	CampusDoors	CampusDoors.java	campus	员工中心二院北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:employee-center-courtyard-ii-south-qkxsui	CampusDoors	CampusDoors.java	campus	员工中心二院南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:faculty-residence-quad-north-east-kxg0cn	CampusDoors	CampusDoors.java	campus	教师公寓北翼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:faculty-residence-quad-north-north-kxguuk	CampusDoors	CampusDoors.java	campus	教师公寓北翼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:faculty-residence-quad-west-east-katw2q	CampusDoors	CampusDoors.java	campus	教师公寓东翼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:faculty-residence-quad-west-east-kykvif	CampusDoors	CampusDoors.java	campus	教师公寓南翼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:faculty-residence-quad-west-north-kauqkn	CampusDoors	CampusDoors.java	campus	教师公寓东翼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:faculty-residence-quad-west-north-rsi85g	CampusDoors	CampusDoors.java	campus	教师公寓西翼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:faculty-residence-quad-west-south-kylrjg	CampusDoors	CampusDoors.java	campus	教师公寓南翼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:faculty-residence-quad-west-south-rsi9ok	CampusDoors	CampusDoors.java	campus	教师公寓西翼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:graduate-student-center-south-17s2pes	CampusDoors	CampusDoors.java	campus	研究生中心南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:graduate-student-center-west-17sbx18	CampusDoors	CampusDoors.java	campus	研究生中心西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:innovation-building-north-1e68krc	CampusDoors	CampusDoors.java	campus	创新楼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:innovation-building-south-1e68mag	CampusDoors	CampusDoors.java	campus	创新楼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:innovation-building-west-1e6htww	CampusDoors	CampusDoors.java	campus	创新楼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:library-east-1ujcrvu	CampusDoors	CampusDoors.java	campus	图书馆东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:library-south-1ujdnwv	CampusDoors	CampusDoors.java	campus	图书馆南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:residence-hall-north-13xg05t	CampusDoors	CampusDoors.java	campus	学生公寓北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:residence-hall-south-13xg1ox	CampusDoors	CampusDoors.java	campus	学生公寓南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:residence-hall-west-13xp9bd	CampusDoors	CampusDoors.java	campus	学生公寓西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:service-building-i-north-1uzl58a	CampusDoors	CampusDoors.java	campus	一期服务楼北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:service-building-i-south-1uzl6re	CampusDoors	CampusDoors.java	campus	一期服务楼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:service-building-ii-south-1pyvcp2	CampusDoors	CampusDoors.java	campus	二期服务楼南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:service-building-ii-west-1pz4kbi	CampusDoors	CampusDoors.java	campus	二期服务楼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:sports-complex-east-rib0o7	CampusDoors	CampusDoors.java	campus	综合体育馆东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:sports-complex-south-ribwp8	CampusDoors	CampusDoors.java	campus	综合体育馆南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:sports-complex-west-ril4bo	CampusDoors	CampusDoors.java	campus	综合体育馆西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-i-east-1biof3v	CampusDoors	CampusDoors.java	campus	本科生宿舍一院北翼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-i-north-1h6ylej	CampusDoors	CampusDoors.java	campus	本科生宿舍一院北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-i-south-1h6ymxn	CampusDoors	CampusDoors.java	campus	本科生宿舍一院南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-i-west-1bk3dx4	CampusDoors	CampusDoors.java	campus	本科生宿舍一院南翼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-ii-east-16t0bhr	CampusDoors	CampusDoors.java	campus	本科生宿舍二院南翼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-ii-north-1h9fzkf	CampusDoors	CampusDoors.java	campus	本科生宿舍二院北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-ii-south-1h9g13j	CampusDoors	CampusDoors.java	campus	本科生宿舍二院南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-ii-west-16s5jzg	CampusDoors	CampusDoors.java	campus	本科生宿舍二院北翼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-iii-east-1ft7vte	CampusDoors	CampusDoors.java	campus	本科生宿舍三院南翼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-iii-north-1h74caa	CampusDoors	CampusDoors.java	campus	本科生宿舍三院北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-iii-south-1h74dte	CampusDoors	CampusDoors.java	campus	本科生宿舍三院南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-iii-west-1fsd4b3	CampusDoors	CampusDoors.java	campus	本科生宿舍三院北翼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-iv-east-1jg9ohs	CampusDoors	CampusDoors.java	campus	本科生宿舍四院南翼东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-iv-north-1ib64o0	CampusDoors	CampusDoors.java	campus	本科生宿舍四院北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-iv-south-1ib6674	CampusDoors	CampusDoors.java	campus	本科生宿舍四院南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:undergraduate-student-residence-courtyard-iv-west-1jfewzh	CampusDoors	CampusDoors.java	campus	本科生宿舍四院北翼西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:visitor-center-north-1ak4fxm	CampusDoors	CampusDoors.java	campus	访客中心北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:visitor-center-south-1ak4hgq	CampusDoors	CampusDoors.java	campus	访客中心南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:water-pavilion-north-hmvky9	CampusDoors	CampusDoors.java	campus	湖心亭北门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:water-pavilion-west-hn4u3t	CampusDoors	CampusDoors.java	campus	湖心亭西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:whu-duke-research-institute-east-x0slcb	CampusDoors	CampusDoors.java	campus	武大–杜克研究院东门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:whu-duke-research-institute-south-x0thdc	CampusDoors	CampusDoors.java	campus	武大–杜克研究院南门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+door:whu-duke-research-institute-west-x12ozs	CampusDoors	CampusDoors.java	campus	武大–杜克研究院西门	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	自动门双向进入退出	evidence/primary.log	待验	桌面 72 门通过。独立界面未逐门重走
+facility:cctw	IndoorActivities	IndoorActivities.java	community-center-w	生活服务点	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+facility:innovation	IndoorActivities	IndoorActivities.java	innovation-building	项目信息板	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+facility:library-booking	IndoorActivities	IndoorActivities.java	library	小组学习区 · 游戏中的学习空间	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+facility:library-it	IndoorActivities	IndoorActivities.java	library	图书馆服务台	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:academic_1	DialogueLibrary	DialogueLibrary.java	campus	Ryan	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:ccte-reception	DialogueLibrary	DialogueLibrary.java	community-center-e	活动志愿者	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:ccte_1	DialogueLibrary	DialogueLibrary.java	campus	Zack	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:cctw-services	DialogueLibrary	DialogueLibrary.java	community-center-w	邮件领取处工作人员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:community_west_1	DialogueLibrary	DialogueLibrary.java	campus	Wang	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:conference_1	DialogueLibrary	DialogueLibrary.java	campus	Alex	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:delivery_1	DialogueLibrary	DialogueLibrary.java	campus	Jiang	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:employee_1	DialogueLibrary	DialogueLibrary.java	campus	Ms. Yang	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:field_1	DialogueLibrary	DialogueLibrary.java	campus	Jason	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Academic_Building_565_0	DialogueLibrary	DialogueLibrary.java	academic-building	教学楼助教	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Academic_Building_565_1	DialogueLibrary	DialogueLibrary.java	academic-building	课后留堂的学生	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Administration_Building_1336_0	DialogueLibrary	DialogueLibrary.java	administration-building	行政接待员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Community_Center_E_1170_1	DialogueLibrary	DialogueLibrary.java	community-center-e	社团活动协助员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Community_Center_W_1008_0	DialogueLibrary	DialogueLibrary.java	community-center-w	食堂工作人员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Conference_Center_251_0	DialogueLibrary	DialogueLibrary.java	conference-center	会议接待员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Conference_Center_251_1	DialogueLibrary	DialogueLibrary.java	conference-center	会议志愿者	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Duke_Kunshan_Observatory_292_0	DialogueLibrary	DialogueLibrary.java	duke-kunshan-observatory	观测活动志愿者	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Employee_Center_Courtyard_II_1462_0	DialogueLibrary	DialogueLibrary.java	employee-center-courtyard-ii	住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Employee_Center_Courtyard_I_1461_0	DialogueLibrary	DialogueLibrary.java	employee-center-courtyard-i	住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Faculty_Residence_Quad_155_0	DialogueLibrary	DialogueLibrary.java	faculty-residence-quad-west	住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Faculty_Residence_Quad_193_0	DialogueLibrary	DialogueLibrary.java	faculty-residence-quad-north	住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Graduate_Student_Center_860_0	DialogueLibrary	DialogueLibrary.java	graduate-student-center	研究生住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Innovation_Building_424_1	DialogueLibrary	DialogueLibrary.java	innovation-building	项目导师	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Residence_Hall_315_0	DialogueLibrary	DialogueLibrary.java	residence-hall	宿舍助理	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Residence_Hall_315_1	DialogueLibrary	DialogueLibrary.java	residence-hall	在公共客厅的住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Service_Building_II_858_0	DialogueLibrary	DialogueLibrary.java	service-building-ii	后勤值班员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Service_Building_I_621_0	DialogueLibrary	DialogueLibrary.java	service-building-i	后勤值班员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Sports_Complex_1364_0	DialogueLibrary	DialogueLibrary.java	sports-complex	场馆工作人员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Sports_Complex_1364_1	DialogueLibrary	DialogueLibrary.java	sports-complex	运动活动协助员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_0	DialogueLibrary	DialogueLibrary.java	undergraduate-student-residence-courtyard-iii	宿舍助理	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_1	DialogueLibrary	DialogueLibrary.java	undergraduate-student-residence-courtyard-iii	在公共客厅的住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_0	DialogueLibrary	DialogueLibrary.java	undergraduate-student-residence-courtyard-ii	宿舍助理	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_1	DialogueLibrary	DialogueLibrary.java	undergraduate-student-residence-courtyard-ii	在公共客厅的住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_0	DialogueLibrary	DialogueLibrary.java	undergraduate-student-residence-courtyard-iv	宿舍助理	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_1	DialogueLibrary	DialogueLibrary.java	undergraduate-student-residence-courtyard-iv	在公共客厅的住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_0	DialogueLibrary	DialogueLibrary.java	undergraduate-student-residence-courtyard-i	宿舍助理	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_1	DialogueLibrary	DialogueLibrary.java	undergraduate-student-residence-courtyard-i	在公共客厅的住户	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Visitor_Center_1335_0	DialogueLibrary	DialogueLibrary.java	visitor-center	校园导览员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_WHU-DUKE_Research_Institute_859_0	DialogueLibrary	DialogueLibrary.java	whu-duke-research-institute	研究助理	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:indoor_Water_Pavilion_446_0	DialogueLibrary	DialogueLibrary.java	water-pavilion	湖边写生的学生	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:innovation-project	DialogueLibrary	DialogueLibrary.java	innovation-building	项目学生	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:innovation_1	DialogueLibrary	DialogueLibrary.java	campus	Prof. Tian	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:innovation_2	DialogueLibrary	DialogueLibrary.java	campus	Gong	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:lake_1	DialogueLibrary	DialogueLibrary.java	campus	Leo	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:landmark_1	DialogueLibrary	DialogueLibrary.java	campus	Ethan	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:library-it	DialogueLibrary	DialogueLibrary.java	library	IT 服务台工作人员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:library-librarian	DialogueLibrary	DialogueLibrary.java	library	图书馆馆员	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:library_1	DialogueLibrary	DialogueLibrary.java	campus	Tina	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:library_2	DialogueLibrary	DialogueLibrary.java	campus	Lynn	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:residence_1	DialogueLibrary	DialogueLibrary.java	campus	Maya	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:security_1	DialogueLibrary	DialogueLibrary.java	campus	Officer Chen	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:security_west	DialogueLibrary	DialogueLibrary.java	campus	西门保安	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:south-guard	DialogueLibrary	DialogueLibrary.java	campus	南门保安	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:sports_1	DialogueLibrary	DialogueLibrary.java	campus	Alicia	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+npc:wdr_1	DialogueLibrary	DialogueLibrary.java	campus	Ashley	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:academic-building	CampusGuide	CampusGuide.java	campus	Academic Building	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:administration-building	CampusGuide	CampusGuide.java	campus	Administration Building	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:community-center-e	CampusGuide	CampusGuide.java	campus	Community Center E	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:community-center-w	CampusGuide	CampusGuide.java	campus	Community Center W	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:conference-center	CampusGuide	CampusGuide.java	campus	Conference Center	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:duke-kunshan-observatory	CampusGuide	CampusGuide.java	campus	Duke Kunshan Observatory	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:duke-kunshan-square	CampusGuide	CampusGuide.java	campus	Duke Kunshan Square	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:employee-center-courtyard	CampusGuide	CampusGuide.java	campus	Employee Center Courtyard	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:faculty-residence-quad	CampusGuide	CampusGuide.java	campus	Faculty Residence Quad	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:food-pickup-locker	CampusGuide	CampusGuide.java	campus	Food Pickup Locker	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:graduate-student-center	CampusGuide	CampusGuide.java	campus	Graduate Student Center	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:innovation-building	CampusGuide	CampusGuide.java	campus	Innovation Building	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:library	CampusGuide	CampusGuide.java	campus	Library	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:north-gate	CampusGuide	CampusGuide.java	campus	North Gate	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:outdoor-basketball-court	CampusGuide	CampusGuide.java	campus	Outdoor Basketball Court	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:residence-hall	CampusGuide	CampusGuide.java	campus	Residence Hall	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:service-building	CampusGuide	CampusGuide.java	campus	Service Building	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:soccer-field	CampusGuide	CampusGuide.java	campus	Soccer Field	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:south-gate	CampusGuide	CampusGuide.java	campus	South Gate	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:sports-complex	CampusGuide	CampusGuide.java	campus	Sports Complex	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:tennis-courts	CampusGuide	CampusGuide.java	campus	Tennis Courts	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:undergraduate-student-residence-courtyard	CampusGuide	CampusGuide.java	campus	Undergraduate Student Residence Courtyard	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:visitor-center	CampusGuide	CampusGuide.java	campus	Visitor Center	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:water-pavilion	CampusGuide	CampusGuide.java	campus	Water Pavilion	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:west-gate	CampusGuide	CampusGuide.java	campus	West Gate	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+place:whu-duke-research-institute	CampusGuide	CampusGuide.java	campus	WHU-DUKE Research Institute	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+point:clubs	CampusTargets	CampusTargets.java	campus	社团代表步道	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+point:lake	CampusTargets	CampusTargets.java	campus	湖边观察点	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+point:south-gate-space	CampusTargets	CampusTargets.java	campus	南门星轨 · Space	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+point:tower	CampusTargets	CampusTargets.java	campus	地标塔观察点	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:academic-policies	SchoolResources	SchoolResources.java	R	Academic Policies · 学业政策	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:advising	SchoolResources	SchoolResources.java	R	Academic Advising · 学业咨询	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:bulletin	SchoolResources	SchoolResources.java	R	Undergraduate Bulletin · 本科手册	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:calendar	SchoolResources	SchoolResources.java	R	Academic Calendar · 学年校历	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:campus-card	SchoolResources	SchoolResources.java	R	DKUID · 校园卡遗失与补办	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:canvas	SchoolResources	SchoolResources.java	R	Canvas · 课程与作业	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:career	SchoolResources	SchoolResources.java	R	Career Services · 生涯与实习	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:career-coaching	SchoolResources	SchoolResources.java	R	Career Coaching · 一对一生涯服务	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:caws	SchoolResources	SchoolResources.java	R	CAWS · 心理与身心支持	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:clinic	SchoolResources	SchoolResources.java	R	Campus Clinic · 校园健康服务	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:clubs	SchoolResources	SchoolResources.java	R	Clubs · 学生社团与组织	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:conference-center	SchoolResources	SchoolResources.java	R	Conference Center · 会议与住宿	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:dining	SchoolResources	SchoolResources.java	R	Campus Dining · 校园餐饮	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:directory	SchoolResources	SchoolResources.java	R	Campus Directory · 学生服务导航	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:dkuhub	SchoolResources	SchoolResources.java	R	DKUHub · 选课与学籍	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:engagement	SchoolResources	SchoolResources.java	R	Campus Engagement · 校园参与	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:eprint	SchoolResources	SchoolResources.java	R	ePrint · 校园打印	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:first-year	SchoolResources	SchoolResources.java	R	First-year Students · 新生学业指南	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:floor-plan	SchoolResources	SchoolResources.java	R	Library Floor Plan · 图书馆楼层图	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:game-studio	SchoolResources	SchoolResources.java	R	Game Studio · 游戏与交互创作	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:housing-help	SchoolResources	SchoolResources.java	R	Housing · 宿舍设施与报修	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:innovation-hub	SchoolResources	SchoolResources.java	R	Innovation Hub · 创客与原型制作	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:international-help	SchoolResources	SchoolResources.java	R	International Student Services · 国际学生支持	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:it-help	SchoolResources	SchoolResources.java	R	IT Service Desk · 技术支持	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:it-start	SchoolResources	SchoolResources.java	R	IT · 新生设置指南	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:library	SchoolResources	SchoolResources.java	R	Library · 图书与电子资源	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:library-borrow	SchoolResources	SchoolResources.java	R	Borrowing · 借阅规则	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:library-equipment	SchoolResources	SchoolResources.java	R	Equipment Lending · 设备借用	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:library-hours	SchoolResources	SchoolResources.java	R	Library Hours · 图书馆开放时间	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:library-request	SchoolResources	SchoolResources.java	R	Document Delivery · 文献传递	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:library-study	SchoolResources	SchoolResources.java	R	Library Spaces · 学习空间与预约	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:mail-center	SchoolResources	SchoolResources.java	R	Campus Mail Center · 邮件与包裹	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:majors	SchoolResources	SchoolResources.java	R	Majors · 本科专业与方向	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:mercury	SchoolResources	SchoolResources.java	R	Mercury · 住宿申请与管理	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:network-vpn	SchoolResources	SchoolResources.java	R	DKU VPN · 校园网络远程连接	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:observatory	SchoolResources	SchoolResources.java	R	Observatory · 昆杜天文台	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:official-campus-map	SchoolResources	SchoolResources.java	R	Campus Map · 校园地图与公交	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:photo-gallery	SchoolResources	SchoolResources.java	R	Photo Gallery · 学校实景图库	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:registrar	SchoolResources	SchoolResources.java	R	Registrar · 学籍与申请表格	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:residence-guide	SchoolResources	SchoolResources.java	R	Residence Life · 住区服务	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:room-booking	SchoolResources	SchoolResources.java	R	Campus Room Booking · 校园空间预约	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:saso	SchoolResources	SchoolResources.java	R	SASO · 无障碍与学习支持	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:signature-work	SchoolResources	SchoolResources.java	R	Signature Work · 标志性成果项目	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:sport-clubs	SchoolResources	SchoolResources.java	R	Sport Clubs · 体育社团	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:sports	SchoolResources	SchoolResources.java	R	Athletics · 体育设施与运动	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:sports-hours	SchoolResources	SchoolResources.java	R	Sports Hours · 场馆开放安排	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:student-research	SchoolResources	SchoolResources.java	R	Undergraduate Research · 本科生研究	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:study-away	SchoolResources	SchoolResources.java	R	Global Education · 交流与 Study Away	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:study-spaces	SchoolResources	SchoolResources.java	R	自习空间 · Library Study Spaces	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:support-contacts	SchoolResources	SchoolResources.java	R	Campus Support · 校园安全与求助	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:transport	SchoolResources	SchoolResources.java	R	Maps & Directions · 到校交通	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:tutoring	SchoolResources	SchoolResources.java	R	ARC · 同伴辅导与学习支持	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:visit-campus	SchoolResources	SchoolResources.java	R	Campus Visits · 参观预约	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:visitor-access	SchoolResources	SchoolResources.java	R	Visitor Access · 访客入校指引	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:wls-language	SchoolResources	SchoolResources.java	R	WLS · 语言与交流支持	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+resource:wls-writing	SchoolResources	SchoolResources.java	R	WLS · 写作辅导	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:cctw-1	IndoorActivities	IndoorActivities.java	community-center-w	座位 1	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:cctw-2	IndoorActivities	IndoorActivities.java	community-center-w	座位 2	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:cctw-3	IndoorActivities	IndoorActivities.java	community-center-w	座位 3	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:cctw-4	IndoorActivities	IndoorActivities.java	community-center-w	座位 4	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:cctw-5	IndoorActivities	IndoorActivities.java	community-center-w	座位 5	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:cctw-6	IndoorActivities	IndoorActivities.java	community-center-w	座位 6	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:innovation-1	IndoorActivities	IndoorActivities.java	innovation-building	座位 1	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:innovation-2	IndoorActivities	IndoorActivities.java	innovation-building	座位 2	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:library-1	IndoorActivities	IndoorActivities.java	library	座位 1	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:library-2	IndoorActivities	IndoorActivities.java	library	座位 2	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:library-3	IndoorActivities	IndoorActivities.java	library	座位 3	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+seat:library-4	IndoorActivities	IndoorActivities.java	library	座位 4	玩家档案	本机玩家或游客	待验	待验	见服务测试	原版程序检查	核对运行时条目与客户端入口	migration/catalog.tsv	待验	同一 JAR。未逐个目标验证界面
+avatars:01-qinghe	PlayableAvatar	PlayableAvatar.java	手记或选角	青禾	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+avatars:02-moning	PlayableAvatar	PlayableAvatar.java	手记或选角	墨宁	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+avatars:03-zhenshu	PlayableAvatar	PlayableAvatar.java	手记或选角	榛书	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+avatars:04-xingran	PlayableAvatar	PlayableAvatar.java	手记或选角	星苒	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+avatars:05-linyue	PlayableAvatar	PlayableAvatar.java	手记或选角	林越	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+avatars:06-wenche	PlayableAvatar	PlayableAvatar.java	手记或选角	闻澈	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+quests:first-day	CampusQuests	CampusQuests.java	手记或选角	第一天的校园脚步 · First Footsteps	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+quests:study-corner	CampusQuests	CampusQuests.java	手记或选角	找到你的学习角落 · Find Your Study Corner	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+quests:beyond-classroom	CampusQuests	CampusQuests.java	手记或选角	课堂之外 · Beyond the Classroom	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+stamps:first-footsteps	CampusQuests	CampusQuests.java	手记或选角	初见昆杜	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+stamps:study-explorer	CampusQuests	CampusQuests.java	手记或选角	学习角落	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+stamps:beyond-classroom	CampusQuests	CampusQuests.java	手记或选角	课外的一小时	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+stamps:library-visitor	CampusQuests	CampusQuests.java	手记或选角	书页之间	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+stamps:lake-observer	CampusQuests	CampusQuests.java	手记或选角	湖边停一会儿	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+stamps:night-walk	CampusQuests	CampusQuests.java	手记或选角	夜色校园	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+study:lib-1124	StudySpaces	StudySpaces.java	手记或选角	图书馆 1124 研讨室	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+study:lib-2008	StudySpaces	StudySpaces.java	手记或选角	图书馆 2008 研讨室	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+study:lib-open-tables	StudySpaces	StudySpaces.java	手记或选角	图书馆开放长桌	个人档案	本机玩家或游客	待验	待验	不适用	原版程序检查	从菜单使用	evidence/primary.log	待验	未逐端跑完全部流程
+club:heart:heart-3-4.jpg	ClubRepresentative	images/clubs/heart-3-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:consulting:consulting-4-4.jpg	ClubRepresentative	images/clubs/consulting-4-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:curtain-call:curtain-call-5-4.jpg	ClubRepresentative	images/clubs/curtain-call-5-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:youngsters:youngsters-7-4.jpg	ClubRepresentative	images/clubs/youngsters-7-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:reach:reach-8-4.jpg	ClubRepresentative	images/clubs/reach-8-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:glorys:glorys-9-4.jpg	ClubRepresentative	images/clubs/glorys-9-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:cooking:cooking-10-4.jpg	ClubRepresentative	images/clubs/cooking-10-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:tennis:tennis-11-4.jpg	ClubRepresentative	images/clubs/tennis-11-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:wildlife:wildlife-12-4.jpg	ClubRepresentative	images/clubs/wildlife-12-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:wildlife:wildlife-12-5.jpg	ClubRepresentative	images/clubs/wildlife-12-5.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:a-cappella:a-cappella-13-4.jpg	ClubRepresentative	images/clubs/a-cappella-13-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:a-cappella:a-cappella-13-5.jpg	ClubRepresentative	images/clubs/a-cappella-13-5.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:board-game:board-game-15-3.jpg	ClubRepresentative	images/clubs/board-game-15-3.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:board-game:board-game-15-4.jpg	ClubRepresentative	images/clubs/board-game-15-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:board-game:board-game-15-5.jpg	ClubRepresentative	images/clubs/board-game-15-5.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:acg:acg-16-4.jpg	ClubRepresentative	images/clubs/acg-16-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:acg:acg-16-5.jpg	ClubRepresentative	images/clubs/acg-16-5.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:original-music:original-music-17-4.jpg	ClubRepresentative	images/clubs/original-music-17-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:football:football-19-4.jpg	ClubRepresentative	images/clubs/football-19-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:street-dance:street-dance-22-4.jpg	ClubRepresentative	images/clubs/street-dance-22-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:computer-science:computer-science-23-4.jpg	ClubRepresentative	images/clubs/computer-science-23-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:piano:piano-25-4.jpg	ClubRepresentative	images/clubs/piano-25-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:hand-x-hand:hand-x-hand-27-4.jpg	ClubRepresentative	images/clubs/hand-x-hand-27-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:astronomy:astronomy-30-4.jpg	ClubRepresentative	images/clubs/astronomy-30-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:acoustic-guitar:acoustic-guitar-41-4.jpg	ClubRepresentative	images/clubs/acoustic-guitar-41-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:volleyball:volleyball-46-4.jpg	ClubRepresentative	images/clubs/volleyball-46-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:volleyball:volleyball-46-5.jpg	ClubRepresentative	images/clubs/volleyball-46-5.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:stock:stock-47-4.jpg	ClubRepresentative	images/clubs/stock-47-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:jazz:jazz-48-4.jpg	ClubRepresentative	images/clubs/jazz-48-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:jazz:jazz-48-5.jpg	ClubRepresentative	images/clubs/jazz-48-5.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:taichi:taichi-50-4.jpg	ClubRepresentative	images/clubs/taichi-50-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:table-tennis:table-tennis-51-4.jpg	ClubRepresentative	images/clubs/table-tennis-51-4.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:table-tennis:table-tennis-51-5.jpg	ClubRepresentative	images/clubs/table-tennis-51-5.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+club:medic-mindset:medic-mindset-58-3.jpg	ClubRepresentative	images/clubs/medic-mindset-58-3.jpg	社团资料	宣传图	无	公开	缺源资产	缺源资产	不适用	原表核对	核对 clubs.tsv	migration/missing.json	缺源资产	基线未收录
+key:H	GamePanel	Input.java	按键	界面切换	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:F2	GamePanel	Input.java	按键	拍照	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:F3	GamePanel	Input.java	按键	调试信息	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:F4	GamePanel	Input.java	按键	开发者导航	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:F6	GamePanel	Input.java	按键	菜单焦点	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:F7	GamePanel	Input.java	按键	开发者校准	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:F8	GamePanel	Input.java	按键	四种平面视角	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	第一版不提供行人视角
+key:F11	GamePanel	Input.java	按键	全屏	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:B	GamePanel	Input.java	按键	音乐	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:N	GamePanel	Input.java	按键	昼夜	无	随场景	通过	通过	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	通过	—
+key:Q	GamePanel	Input.java	按键	互动	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:R	GamePanel	Input.java	按键	资源	无	随场景	通过	通过	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	通过	—
+key:Tab	GamePanel	Input.java	按键	地图	无	随场景	通过	通过	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	通过	—
+key:G	GamePanel	Input.java	按键	标注	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:Esc	GamePanel	Input.java	按键	返回	无	随场景	通过	通过	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	通过	—
+key:Enter	GamePanel	Input.java	按键	确认	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:Home/End	GamePanel	Input.java	按键	阅读	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:PageUp/PageDown	GamePanel	Input.java	按键	阅读	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	—
+key:Z/X	GamePanel	Input.java	按键	3D 行人转镜已停用	无	随场景	待验	待验	不适用	快捷键	进入校园后操作	evidence/web/ · evidence/godot/	待验	第一版不提供行人视角
+flow:guest	入口验收	migration/V1.md	正常启动	游客登录、南门和自由行走	见说明	按会话	通过	通过	不适用	流程	从正常入口复核	evidence/web/ · godot/	通过	常规入口
+flow:mobile	入口验收	migration/V1.md	正常启动	触屏、横竖屏和返回总图	见说明	按会话	通过	原平台独有	不适用	流程	从正常入口复核	evidence/touch.log	通过	Chromium 触摸模拟
+flow:profiles	入口验收	migration/V1.md	正常启动	本机账号隔离与重启	见说明	按会话	待验	待验	不适用	流程	从正常入口复核	evidence/primary.log	待验	桌面窗口测试通过
+flow:import	入口验收	migration/V1.md	正常启动	旧档导入与重复导入	见说明	按会话	待验	待验	不适用	流程	从正常入口复核	evidence/transfer.log	待验	测试隔离游客、两个账号、私人日历和共享论坛，未逐端手动复现
+flow:channels	入口验收	migration/V1.md	正常启动	四账号跨会话、频道与实时回复	见说明	按会话	待验	待验	通过	流程	从正常入口复核	evidence/cloud-final.log	待验	浏览器已验。游戏双端未全量验收
+flow:recovery	入口验收	migration/V1.md	正常启动	备份、旧版服务回退、新版恢复	见说明	按会话	原平台独有	原平台独有	通过	流程	从正常入口复核	evidence/recovery.log	通过	同机临时数据库
+flow:market	入口验收	migration/V1.md	正常启动	市场发布、搜索、下架和删除	见说明	按会话	待验	原平台独有	不适用	流程	从正常入口复核	evidence/home-390.png	待验	保留旧本机原型
+flow:hardware	入口验收	migration/V1.md	正常启动	实体手机和双机互访	见说明	按会话	待验	待验	待验	流程	从正常入口复核	evidence/touch.log	待验	仅同机模拟
+flow:stories	入口验收	migration/V1.md	正常启动	全剧情、六枚章和拍照回读	见说明	按会话	待验	待验	不适用	流程	从正常入口复核	evidence/primary.log	待验	待连续实走
+flow:editor	入口验收	migration/V1.md	正常启动	编辑、发布、撤权和两端回读	见说明	按会话	待验	待验	通过	流程	从正常入口复核	evidence/cloud-final.log	待验	服务授权检查通过，完整旅程待验

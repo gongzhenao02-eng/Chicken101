@@ -6,3 +6,9 @@ __pycache__/
 .DS_Store
 /images/clubs/
 /data/campus-model/oblique-hd/
+/godot/.godot/
+/godot/pack/
+/dku-online/pack/
+/shared/pack/
+/tools/migration/node_modules/
+/tools/migration/node_modules

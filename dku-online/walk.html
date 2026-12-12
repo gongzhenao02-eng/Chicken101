@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>走进昆杜的一天 · DKU Online</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172531;color:#fff9ed;font-family:system-ui;display:grid;height:100dvh;place-content:center;overflow:hidden}
+canvas{display:block;width:min(100vw,157.894737dvh);height:auto;touch-action:none;outline:0}
+#state{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:92vw;padding:18px;background:#fff9ed;color:#003a70;border-radius:14px;line-height:1.6}
+nav{display:none;max-width:100vw;padding:8px;gap:6px;justify-content:center;flex-wrap:wrap}
+button,a{display:inline-grid;place-items:center;color:#003a70;text-decoration:none;background:#fff9ed;min-width:44px;min-height:44px;border:none;border-radius:12px;font:600 15px system-ui;touch-action:none;user-select:none;-webkit-user-select:none}
+button:active{background:#b6dfc1}#ime{position:fixed;opacity:0;top:0;left:0;width:1px;height:1px;font-size:16px}
+@media(pointer:coarse),(max-width:780px){nav{display:flex}canvas{width:min(100vw,calc((100dvh - 118px)*1.57894737))}}
+@media(pointer:coarse) and (orientation:landscape){canvas{width:min(100vw,calc((100dvh - 60px)*1.57894737))}}
+</style></head>
+<body><canvas tabindex="0" width="1200" height="760" aria-label="DKU Online 2.5D · WASD 移动，Q 互动，Tab 校园地图，Esc 逐层返回"></canvas>
+<input id="ime" aria-label="游戏文字输入" autocomplete="off" autocapitalize="off" spellcheck="false">
+<nav><a href="./world.html" aria-label="总图">↩</a></nav>
+<div id="state">正在打开南门…</div>
+<script src="walk.js"></script></body></html>

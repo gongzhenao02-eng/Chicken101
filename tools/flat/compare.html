@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DKU Online · 2.5D 画面对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4e9;color:#153551;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;line-height:1.55}main{max-width:1260px;margin:auto;padding:30px}header{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap}small{font:600 12px ui-monospace,monospace;letter-spacing:2px;color:#246b52}h1{font:600 clamp(25px,3vw,40px) serif;margin:6px 0 0}p{margin:7px 0 14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,select{font:inherit;color:#183c50;border:1px solid #c4cdbf;border-radius:9px;padding:9px 15px;background:#fffdf7;cursor:pointer}nav button:nth-child(n+8){font-size:14px;padding:6px 10px}button[aria-pressed=true]{background:#135547;color:white;border-color:#135547}section{position:relative;aspect-ratio:1200/760;overflow:hidden;border-radius:10px;background:#e4e1d4}img{position:absolute;inset:0;display:block;width:100%;height:100%}#candidate{clip-path:inset(0 0 0 var(--x))}i{position:absolute;top:0;bottom:0;width:2px;left:var(--x);background:#fff;box-shadow:0 0 2px #112e3b}section b{position:absolute;bottom:12px;background:#0b2f42df;color:#fff;padding:4px 12px;border-radius:5px;font-size:14px}#tag{right:14px}#left{left:14px}input{width:100%;accent-color:#1a614c}footer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin:7px 0 20px}h2{font-size:20px;margin:16px 0 4px}a{color:#17644d}#result{font-size:16px;color:#17644d}article{border-top:1px solid #bacabc;padding-top:6px;margin-top:16px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #d8d8c9}code{overflow-wrap:anywhere}@media(max-width:650px){main{padding:14px}button{padding:7px 9px}body{font-size:14px}table{font-size:12px}section b{font-size:11px}}
+</style></head><body><main><header><div><small>DKU ONLINE　 /　 2.5D　 /　 V1</small><h1>七机位画面对照</h1></div><select aria-label="选择对照端"><option value="desktop">macOS 桌面包</option><option value="web-cameras">Web · Chromium</option><option value="godot-cameras">Godot 2D 工程</option></select></header>
+<nav></nav><section style="--x:50%"><img id="ref" alt="GitHub main 原版实拍"><img id="candidate" alt="第一版实拍"><i></i><b id="left">GitHub main</b><b id="tag">V1</b></section>
+<input id="reveal" type="range" aria-label="拖动对比原版和第一版" min="0" max="100" value="50"><footer><span id="coords"></span><strong id="result"></strong></footer>
+<p>前七个按钮是标准机位，另有湖心亭、任务单图书馆坐标、昼夜及界面复核。拖动滑块可对照两张独立采集的画面。固定时间、脚点、斜俯视和 1200 × 760 画布，按 RGB 三通道逐像素比较。网页和 Godot 工程的测试脚本延后了地面缓存填充，用于复现原版采集器的首次绘制条件。正常运行时缓存、动态人物、系统字体和缩放可能改变像素。</p>
+<article><h2>桌面版行走回放</h2>
+<p>将进度条拖到图书馆路线末尾，可检查进门时的画面。两条路线各有两个分辨率，逐帧比对 PNG 的 SHA-256。这里展示桌面发行包的实测帧。</p>
+<header><div><select id="route" aria-label="行走路线"><option value="walk">图书馆南门</option><option value="fence">沿围栏行走</option></select> <select id="pixels" aria-label="行走画面分辨率"><option value="">1200 × 760</option><option value="-1080">1920 × 1080</option></select></div><span id="framenum"></span></header>
+<input id="time" type="range" aria-label="逐帧检查" min="0" max="44" value="0">
+<section id="sequence"><img id="still" alt="桌面发行包行走采样帧" loading="lazy"></section>
+<footer><a id="original" target="_blank" rel="noopener">查看相同帧的 GitHub 原版</a><a href="motion.tsv">核对全部 126 帧哈希</a></footer>
+</article>
+<article><h2>结果与复核</h2>
+<table><thead><tr><th>场景</th><th>原版脚点</th><th>桌面差异</th><th>网页差异</th><th>Godot 差异</th></tr></thead><tbody></tbody></table>
+<p>参考版本来自 <a href="https://github.com/gongzhenao02-eng/Chicken101/tree/3176853fc7b144188b717e1da2c020103c523841">GitHub main</a>。默认游戏使用 main，单独的联机入口使用 <a href="https://github.com/gongzhenao02-eng/Chicken101/tree/222483e5996a188b8d63902d278b85596330e137">feature/campus-channels</a>。图书馆默认取原版采样程序的南门外落点，任务单坐标也单独采集。第七处采用滨水步道，另保留湖心亭取景。</p>
+<p>原始数据　<a href="main-pixels.tsv">主分支</a>　<a href="desktop-pixels.tsv">桌面</a>　<a href="web-pixels.tsv">网页</a>　<a href="godot-pixels.tsv">Godot</a>　<a href="primary.log">游戏测试</a>　<a href="additional/web-pixels.tsv">补充画面</a>　<a href="desktop-1080-pixels.tsv">1080p</a>　<a href="motion.tsv">行走逐帧</a>　<a href="cloud-final.log">社区测试</a></p></article>
+</main><script>
+const rows=__DATA__,q=s=>document.querySelector(s),select=q('select');let index=0;
+const types=['desktop','web-cameras','godot-cameras'];
+function show(){
+ const [name,key,xy,...counts]=rows[index];const ext=key.startsWith('extra-'),prefix=ext?'additional/':'';
+ q('#ref').src=prefix+(ext?'survey':'main')+'/'+key+'.png';q('#candidate').src=prefix+select.value+'/'+key+'.png';
+ q('#coords').textContent=name+'　·　'+xy;q('#tag').textContent=select.selectedOptions[0].textContent;
+ q('#result').textContent='差异像素　'+counts[types.indexOf(select.value)]+' / 912,000';
+ [...q('nav').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+}
+rows.forEach(([name,k,xy,...counts],i)=>{
+ let b=document.createElement('button');b.textContent=name;b.onclick=()=>{index=i;show()};q('nav').append(b);
+ let tr=q('tbody').insertRow();for(const value of [name,xy,...counts])tr.insertCell().textContent=value
+});
+select.onchange=show;q('input').oninput=e=>q('section').style.setProperty('--x',e.target.value+'%');show()
+function scrub(){
+ const walk=q('#route').value==='walk',suffix=q('#pixels').value,s=q('#time');
+ s.max=walk?44:17;const n=Number(s.value),no=walk?Math.min(87,n*2):n;
+ const file=suffix+'/'+q('#route').value+'/'+String(no).padStart(walk?3:2,'0')+'.png';
+ q('#sequence').style.aspectRatio=suffix?'1920/1080':'1200/760';
+ q('#still').src='desktop'+file;q('#original').href='main'+file;
+ q('#framenum').textContent='第 '+(n+1)+' / '+(Number(s.max)+1)+' 帧　·　原始文件一致'
+}
+q('#time').oninput=scrub;q('#pixels').onchange=scrub;q('#route').onchange=()=>{q('#time').value=0;scrub()};scrub()
+</script></body></html>
