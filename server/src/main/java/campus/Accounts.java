@@ -30,7 +30,15 @@ class Accounts {
         out.put("csrf", token.getToken());
         out.put("role", p.role());
         out.put("id", p.id());
-        if (p.id() != 0) out.put("profile", profile(p.id()));
+        out.put("now", Landmarks.now());
+        if (p.id() != 0) {
+            out.put("profile", s.one("""
+                select id,nickname,bio,avatar_type is not null as has_avatar,home,important_only,show_bio,character_key,
+                exists(select 1 from channel where owner_id=? and not archived) as organizes,
+                exists(select 1 from campus_event where creator_id=?) as has_events
+                from account where id=?
+                """,p.id(),p.id(),p.id()));
+        }
         return out;
     }
 
@@ -56,7 +64,7 @@ class Accounts {
     @GetMapping("/accounts/{id}")
     Map<String, Object> profile(@PathVariable long id) {
         return s.one(
-                "select id,nickname,bio,avatar_type is not null as has_avatar from account where"
+                "select id,nickname,case when show_bio then bio else '' end as bio,character_key,avatar_type is not null as has_avatar from account where"
                     + " id=?",
                 id);
     }
@@ -100,6 +108,42 @@ class Accounts {
         return profile(p.id());
     }
 
+    @PutMapping("/me/settings")
+    void preferences(Authentication auth,@RequestBody Map<String,Object> b) {
+        var p=s.who(auth);s.login(p);
+        String home=field(b,"home",16,true),character=field(b,"character_key",40,false);
+        if(!Set.of("today","notices","channels","events","map").contains(home) ||
+           !Set.of("","01-qinghe","02-moning","03-zhenshu","04-xingran","05-linyue","06-wenche").contains(character))
+            throw error(400,"请选择有效的首页和角色");
+        s.db.update("update account set home=?,important_only=?,show_bio=?,character_key=? where id=?",
+            home,Boolean.TRUE.equals(b.get("important_only")),Boolean.TRUE.equals(b.get("show_bio")),character,p.id());
+    }
+
+    @PutMapping("/me/security")
+    @org.springframework.transaction.annotation.Transactional
+    void password(Authentication auth,jakarta.servlet.http.HttpServletRequest req,@RequestBody Map<String,Object> b) {
+        var p=s.who(auth);s.login(p);
+        var account=s.one("select password_hash,session_epoch from account where id=? for update",p.id());
+        if(!(b.get("current") instanceof String pass) || pass.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72 ||
+                !hash.matches(pass,(String)account.get("password_hash")))throw error(403,"当前密码不正确");
+        String encoded=(String)account.get("password_hash");
+        if(!Boolean.TRUE.equals(b.get("sessionsOnly"))) {
+            if(!(b.get("password") instanceof String next) || next.length()<10 ||
+                next.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)
+                throw error(400,"新密码至少 10 字符，最多 72 字节");
+            encoded=hash.encode(next);
+        }
+        s.db.update("update account set session_epoch=session_epoch+1,password_hash=? where id=?",encoded,p.id());
+        req.changeSessionId();
+        req.getSession().setAttribute("session_epoch",id(account,"session_epoch")+1);
+    }
+
+    @GetMapping("/blocks")
+    List<Map<String,Object>> blocked(Authentication auth) {
+        var p=s.who(auth);s.login(p);
+        return s.db.queryForList("select a.id,a.nickname from blocked b join account a on b.other_id=a.id where b.account_id=?",p.id());
+    }
+
     @PutMapping("/blocks/{id}")
     void block(Authentication auth, @PathVariable long id, @RequestBody Map<String, Object> b) {
         var p = s.who(auth);
@@ -127,6 +171,7 @@ class Errors {
 
     @ExceptionHandler({
         IllegalArgumentException.class,
+        java.time.DateTimeException.class,
         org.springframework.dao.DataIntegrityViolationException.class
     })
     ResponseEntity<?> invalid() {

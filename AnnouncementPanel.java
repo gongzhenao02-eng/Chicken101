@@ -22,6 +22,7 @@ public class AnnouncementPanel extends JPanel {
     private static final Color BLUE = CampusTheme.NAVY;
     private final BufferedImage emblem;
     private final JButton closeButton = new JButton("×");
+    private final JButton noticesButton = new JButton("全部公告 ↗");
     private final JButton enterButton = new JButton("Enter Campus");
     private final javax.swing.JTextArea bodyView = new javax.swing.JTextArea();
     private final javax.swing.JScrollPane bodyScroll = new javax.swing.JScrollPane(bodyView);
@@ -65,6 +66,21 @@ public class AnnouncementPanel extends JPanel {
         CampusTheme.button(enterButton, CampusTheme.Action.PRIMARY);
         enterButton.addActionListener(event -> closeAction.run());
         add(enterButton);
+        var site = OnlineCampus.origin();
+        if (site != null) {
+            noticesButton.setName("announcement-all");
+            CampusTheme.button(noticesButton, CampusTheme.Action.SECONDARY);
+            noticesButton.addActionListener(event -> {
+                try {
+                    if (!java.awt.Desktop.isDesktopSupported()) throw new java.io.IOException();
+                    java.awt.Desktop.getDesktop().browse(site.resolve("/#notices"));
+                } catch (Exception unavailable) {
+                    noticesButton.setText("请从社区打开公告");
+                    noticesButton.setToolTipText(site.resolve("/#notices").toString());
+                }
+            });
+            add(noticesButton);
+        }
         bodyView.setEditable(false);
         bodyView.setFocusable(false);
         bodyView.setOpaque(false);
@@ -115,6 +131,11 @@ public class AnnouncementPanel extends JPanel {
         closeButton.setBounds(cardX + cardWidth - 64, cardY + 24, 36, 32);
         enterButton.setBounds(cardX + (cardWidth - 180) / 2,
                 cardY + cardHeight - 82, 180, 40);
+        if (noticesButton.getParent() != null) {
+            int middle = cardX + cardWidth / 2;
+            noticesButton.setBounds(middle - 178, cardY + cardHeight - 84, 170, 44);
+            enterButton.setBounds(middle + 8, cardY + cardHeight - 84, 170, 44);
+        }
         bodyScroll.setBounds(cardX + 58, cardY + 173, cardWidth - 116, cardHeight - 274);
     }
 

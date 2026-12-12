@@ -1,0 +1,10 @@
+[gd_resource type="Theme" format=3]
+
+[resource]
+default_font_size = 18
+Label/colors/font_color = Color("faf9f3")
+Label/colors/font_shadow_color = Color("123b45")
+Button/colors/font_color = Color("123b45")
+Button/colors/font_hover_color = Color("176457")
+Button/colors/font_focus_color = Color("003a70")
+Button/colors/font_pressed_color = Color("ad482d")

@@ -23,14 +23,14 @@ java -jar dist/DKU-Online.jar
 
 ## 首次初始化和演示
 
-1. 在网页创建四个测试账号 D、A、B、C，注册页只会建立 USER。通过个人资料页查看账号 ID。退出服务后，在第一次启动使用的同一个工作目录运行以下命令。参数是刚注册的 D 的用户名。
+1. 在网页创建四个测试账号 D、A、B、C，注册页只会建立 USER。在工作台用昵称查找账号。退出服务后，在第一次启动使用的同一个工作目录运行以下命令。参数是刚注册的 D 的用户名。
 
    ```powershell
    java -jar server/target/dku-campus-1.0.0.jar --promote-developer --account=dku-dev
    java -jar server/target/dku-campus-1.0.0.jar --server.address=127.0.0.1
    ```
 
-2. D 在网页工作台创建两个频道，把所有权交给 A、B。选择 `club:heart` 并授予 A 的 `text` 字段权限。D 在工作台可给 `notice:campus` 添加正文并将状态设为 `PUBLISHED`。
+2. D 在工作台的「维护校园资料」中创建两个频道，把所有权交给 A、B。选择 `club:heart` 并授予 A 的 `text` 字段权限。D 在工作台可给 `notice:campus` 添加正文并将状态设为 `PUBLISHED`。
 3. A 在活动日历创建一场公开活动，再在话题分区发布引用该活动 ID 的帖子。D 将 `point:south-gate-space` 和 `club:heart` 都绑定到该帖子及其分区。图书馆入口使用 `place:library`，可以指向话题分区而不指定帖子。
 4. 进入南门星环，浏览校务公告和「问组织者」。在帖子中写下问题后点登录，以 C 身份回来继续。A 用独立会话回复。A 修改活动时间、集合门口或状态，查看原帖、C 的活动收藏和自动生成的更正记录。
 5. 游戏中用本机开发者工作台起草公告，点「全校公告 · 浏览器确认」，输入 D 的在线用户名。浏览器以 D 登录，核对差异再确认。桌面端会显示处理结果。草稿确认窗口为五分钟。地点门卡可用下拉框高亮门口，社团手记按 Esc 回到原对话。浏览器遵循系统的减少动态效果设置，桌面端也可加 `-Ddku.reduceMotion=true`。

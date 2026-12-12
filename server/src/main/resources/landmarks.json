@@ -1,0 +1,4230 @@
+{
+  "club:a-cappella": {
+    "id": "club:a-cappella",
+    "kind": "CLUB",
+    "title": "DKU A Cappella Club",
+    "doors": [],
+    "keywords": "A Cappella 社团开放日怎么参加",
+    "x": 314.77,
+    "y": 671.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "a-cappella",
+      "label": "A Cappella",
+      "location": "Conference Center",
+      "name": "DKU A Cappella Club",
+      "posters": [],
+      "rows": "13",
+      "summary": "每周排练无伴奏合唱，一起编排和声，也在校园及社区演出。没有无伴奏合唱经验的同学也可以参加。",
+      "theme": "MUSIC"
+    }
+  },
+  "club:acg": {
+    "id": "club:acg",
+    "kind": "CLUB",
+    "title": "DKU ACG Club",
+    "doors": [],
+    "keywords": "ACG 社团开放日怎么参加",
+    "x": 1070.77,
+    "y": 875.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "acg",
+      "label": "ACG",
+      "location": "Library",
+      "name": "DKU ACG Club",
+      "posters": [],
+      "rows": "16",
+      "summary": "围绕动画、漫画、游戏和相关文化组织放映、讨论与主题活动。",
+      "theme": "ARTS"
+    }
+  },
+  "club:acoustic-guitar": {
+    "id": "club:acoustic-guitar",
+    "kind": "CLUB",
+    "title": "DKU Acoustic Guitar Club",
+    "doors": [],
+    "keywords": "Acoustic Guitar 社团开放日怎么参加",
+    "x": 350.77,
+    "y": 689.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "acoustic-guitar",
+      "label": "Acoustic Guitar",
+      "location": "Conference Center",
+      "name": "DKU Acoustic Guitar Club",
+      "posters": [],
+      "rows": "41",
+      "summary": "原表提供了原声吉他社的宣传图，训练、演出与招募详情可查看原表。",
+      "theme": "MUSIC"
+    }
+  },
+  "club:ai": {
+    "id": "club:ai",
+    "kind": "CLUB",
+    "title": "DKU AI Club",
+    "doors": [],
+    "keywords": "AI 社团开放日怎么参加",
+    "x": 644.77,
+    "y": 1037.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "ai",
+      "label": "AI",
+      "location": "Innovation Building",
+      "name": "DKU AI Club",
+      "posters": [],
+      "rows": "40",
+      "summary": "面向对人工智能感兴趣的学生。原表未填写活动介绍，详情请查看社团记录。",
+      "theme": "TECH"
+    }
+  },
+  "club:animal-protection": {
+    "id": "club:animal-protection",
+    "kind": "CLUB",
+    "title": "DKU Animal Protection Academy",
+    "doors": [],
+    "keywords": "Animal Protection 社团开放日怎么参加",
+    "x": 470.79,
+    "y": 580.33,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "animal-protection",
+      "label": "Animal Protection",
+      "location": "Water Pavilion",
+      "name": "DKU Animal Protection Academy",
+      "posters": [],
+      "rows": "33",
+      "summary": "面向关注动物保护的同学。原表提供社团的宣传与联络入口。",
+      "theme": "NATURE"
+    }
+  },
+  "club:astronomy": {
+    "id": "club:astronomy",
+    "kind": "CLUB",
+    "title": "DKU Astronomy Club",
+    "doors": [],
+    "keywords": "Astronomy 社团开放日怎么参加",
+    "x": 416.77,
+    "y": 1055.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "astronomy",
+      "label": "Astronomy",
+      "location": "Duke Kunshan Observatory",
+      "name": "DKU Astronomy Club",
+      "posters": [],
+      "rows": "30",
+      "summary": "组织观星活动，分享望远镜使用方法与天文知识，欢迎初学者参与。",
+      "theme": "SCIENCE"
+    }
+  },
+  "club:badminton": {
+    "id": "club:badminton",
+    "kind": "CLUB",
+    "title": "DKU Badminton Club",
+    "doors": [],
+    "keywords": "Badminton 社团开放日怎么参加",
+    "x": 1604.77,
+    "y": 725.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "badminton",
+      "label": "Badminton",
+      "location": "Sports Complex",
+      "name": "DKU Badminton Club",
+      "posters": [],
+      "rows": "56",
+      "summary": "面向羽毛球爱好者。原表未填写活动介绍，详情请查看社团记录。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:bakery": {
+    "id": "club:bakery",
+    "kind": "CLUB",
+    "title": "DKU Bakery Club",
+    "doors": [],
+    "keywords": "Bakery 社团开放日怎么参加",
+    "x": 1052.77,
+    "y": 671.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "bakery",
+      "label": "Bakery",
+      "location": "Community Center W",
+      "name": "DKU Bakery Club",
+      "posters": [],
+      "rows": "26",
+      "summary": "以集体烘焙工作坊分享食谱，制作纸杯蛋糕、姜饼等甜点。",
+      "theme": "LIFE"
+    }
+  },
+  "club:ballet": {
+    "id": "club:ballet",
+    "kind": "CLUB",
+    "title": "DKU Ballet Club",
+    "doors": [],
+    "keywords": "Ballet 社团开放日怎么参加",
+    "x": 1550.77,
+    "y": 725.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "ballet",
+      "label": "Ballet",
+      "location": "Sports Complex",
+      "name": "DKU Ballet Club",
+      "posters": [],
+      "rows": "35",
+      "summary": "欢迎有或没有舞蹈基础的同学，探索古典与当代编舞，也练习比赛选段。",
+      "theme": "ARTS"
+    }
+  },
+  "club:board-game": {
+    "id": "club:board-game",
+    "kind": "CLUB",
+    "title": "DKU Board Game Club 桌游社",
+    "doors": [],
+    "keywords": "Board Games 社团开放日怎么参加",
+    "x": 1094.77,
+    "y": 863.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "board-game",
+      "label": "Board Games",
+      "location": "Library",
+      "name": "DKU Board Game Club 桌游社",
+      "posters": [],
+      "rows": "15",
+      "summary": "原表用招新资料和活动照片介绍桌游社。图集中可以看到社团活动现场以及《璀璨宝石》（Splendor）等桌游。",
+      "theme": "LIFE"
+    }
+  },
+  "club:computer-science": {
+    "id": "club:computer-science",
+    "kind": "CLUB",
+    "title": "DKU Computer Science Club",
+    "doors": [],
+    "keywords": "Computer Science 社团开放日怎么参加",
+    "x": 650.77,
+    "y": 1001.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "computer-science",
+      "label": "Computer Science",
+      "location": "Innovation Building",
+      "name": "DKU Computer Science Club",
+      "posters": [],
+      "rows": "23, 57",
+      "summary": "为不同专业和经验水平的学生提供计算机交流与项目实践，活动包括 HackDKU、工作坊和分享会。",
+      "theme": "TECH"
+    }
+  },
+  "club:consulting": {
+    "id": "club:consulting",
+    "kind": "CLUB",
+    "title": "DKU Consulting Club",
+    "doors": [],
+    "keywords": "Consulting 社团开放日怎么参加",
+    "x": 1265.37,
+    "y": 692.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "consulting",
+      "label": "Consulting",
+      "location": "CCTE entrance",
+      "name": "DKU Consulting Club",
+      "posters": [],
+      "rows": "4",
+      "summary": "面向对咨询、商业和战略感兴趣的学生，组织案例练习、行业分享与职业发展活动。",
+      "theme": "BUSINESS"
+    }
+  },
+  "club:cooking": {
+    "id": "club:cooking",
+    "kind": "CLUB",
+    "title": "DKU Cooking Club",
+    "doors": [],
+    "keywords": "Cooking 社团开放日怎么参加",
+    "x": 1082.77,
+    "y": 671.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "cooking",
+      "label": "Cooking",
+      "location": "Community Center W",
+      "name": "DKU Cooking Club",
+      "posters": [],
+      "rows": "10",
+      "summary": "与同伴制作世界各地的菜品、甜点和饮品，了解食物背后的文化。",
+      "theme": "LIFE"
+    }
+  },
+  "club:curtain-call": {
+    "id": "club:curtain-call",
+    "kind": "CLUB",
+    "title": "DKU Curtain Call Drama Club",
+    "doors": [],
+    "keywords": "Curtain Call 社团开放日怎么参加",
+    "x": 296.77,
+    "y": 641.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "curtain-call",
+      "label": "Curtain Call",
+      "location": "Conference Center",
+      "name": "DKU Curtain Call Drama Club",
+      "posters": [],
+      "rows": "5",
+      "summary": "学生戏剧团体，曾演出《阮玲玉》和原创剧目 Will you be 51 Forever?，也与 Re:Form 合作做过沉浸式剧本读演。活动包括表演与形体剧场工作坊。",
+      "theme": "ARTS"
+    }
+  },
+  "club:digital-illustration": {
+    "id": "club:digital-illustration",
+    "kind": "CLUB",
+    "title": "DKU Digital Illustration Club",
+    "doors": [],
+    "keywords": "Digital Illustration 社团开放日怎么参加",
+    "x": 1118.77,
+    "y": 875.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "digital-illustration",
+      "label": "Digital Illustration",
+      "location": "Library",
+      "name": "DKU Digital Illustration Club",
+      "posters": [],
+      "rows": "31",
+      "summary": "为数字绘画爱好者提供一起画画、学习和创作的社区。",
+      "theme": "ARTS"
+    }
+  },
+  "club:fantasy-athletics": {
+    "id": "club:fantasy-athletics",
+    "kind": "CLUB",
+    "title": "DKU Fantasy Athletic Community",
+    "doors": [],
+    "keywords": "Fantasy Athletics 社团开放日怎么参加",
+    "x": 1247.37,
+    "y": 710.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "fantasy-athletics",
+      "label": "Fantasy Athletics",
+      "location": "CCTE entrance",
+      "name": "DKU Fantasy Athletic Community",
+      "posters": [],
+      "rows": "34",
+      "summary": "原表未提供文字简介。具体活动与加入方式请查看社团记录。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:fencing": {
+    "id": "club:fencing",
+    "kind": "CLUB",
+    "title": "DKU fencing club",
+    "doors": [],
+    "keywords": "Fencing 社团开放日怎么参加",
+    "x": 1538.77,
+    "y": 677.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "fencing",
+      "label": "Fencing",
+      "location": "Sports Complex",
+      "name": "DKU fencing club",
+      "posters": [],
+      "rows": "18",
+      "summary": "面向初学者和有经验的参与者，组织击剑基础练习、训练与比赛。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:finance": {
+    "id": "club:finance",
+    "kind": "CLUB",
+    "title": "DKU Finance Club",
+    "doors": [],
+    "keywords": "Finance 社团开放日怎么参加",
+    "x": 1223.37,
+    "y": 698.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "finance",
+      "label": "Finance",
+      "location": "CCTE entrance",
+      "name": "DKU Finance Club",
+      "posters": [],
+      "rows": "43",
+      "summary": "组织金融主题的工作坊、分享与行业交流，帮助成员探索相关领域。",
+      "theme": "BUSINESS"
+    }
+  },
+  "club:folk-music": {
+    "id": "club:folk-music",
+    "kind": "CLUB",
+    "title": "DKU Chinese Folk Music Club",
+    "doors": [],
+    "keywords": "Chinese Folk Music 社团开放日怎么参加",
+    "x": 248.77,
+    "y": 623.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "folk-music",
+      "label": "Chinese Folk Music",
+      "location": "Conference Center",
+      "name": "DKU Chinese Folk Music Club",
+      "posters": [],
+      "rows": "39",
+      "summary": "面向对中国民乐感兴趣的同学。具体活动与加入方式请查看原表。",
+      "theme": "MUSIC"
+    }
+  },
+  "club:football": {
+    "id": "club:football",
+    "kind": "CLUB",
+    "title": "DKU Football Club",
+    "doors": [],
+    "keywords": "Football 社团开放日怎么参加",
+    "x": 1676.77,
+    "y": 389.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "football",
+      "label": "Football",
+      "location": "Soccer Field",
+      "name": "DKU Football Club",
+      "posters": [],
+      "rows": "19",
+      "summary": "原表列出每周约球、校内联赛和不定期友谊赛。球迷也可以参加观赛聚会或给校队助威，想参与宣传设计的同学也有机会加入。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:glorys": {
+    "id": "club:glorys",
+    "kind": "CLUB",
+    "title": "Duke China-US Global Health Research Association （GLORYS）",
+    "doors": [],
+    "keywords": "GLORYS 社团开放日怎么参加",
+    "x": 632.77,
+    "y": 695.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "glorys",
+      "label": "GLORYS",
+      "location": "Academic Building",
+      "name": "Duke China-US Global Health Research Association （GLORYS）",
+      "posters": [],
+      "rows": "9",
+      "summary": "面向关注全球健康、公共卫生与健康创新的本科生。社团组织流行病学与健康数据分析交流，并帮助同学从入门学习过渡到实际研究项目。",
+      "theme": "SCIENCE"
+    }
+  },
+  "club:hand-x-hand": {
+    "id": "club:hand-x-hand",
+    "kind": "CLUB",
+    "title": "DKU Hand x Hand crafting club",
+    "doors": [],
+    "keywords": "Hand × Hand 社团开放日怎么参加",
+    "x": 1088.77,
+    "y": 893.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "hand-x-hand",
+      "label": "Hand × Hand",
+      "location": "Library",
+      "name": "DKU Hand x Hand crafting club",
+      "posters": [],
+      "rows": "27",
+      "summary": "组织手工制作活动，并与其他社团合作开展创作。",
+      "theme": "ARTS"
+    }
+  },
+  "club:heart": {
+    "id": "club:heart",
+    "kind": "CLUB",
+    "title": "HEART- DKU clinical psychology club",
+    "doors": [],
+    "keywords": "HEART 社团开放日怎么参加",
+    "x": 1289.37,
+    "y": 680.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "heart",
+      "label": "HEART",
+      "location": "CCTE entrance",
+      "name": "HEART- DKU clinical psychology club",
+      "posters": [],
+      "rows": "3",
+      "summary": "开展临床心理理论学习和艺术疗愈活动。原表也介绍了与当地社区合作，为孤独症儿童提供陪伴的活动。该社团在原表发布时为学生自发组织。",
+      "theme": "SERVICE"
+    }
+  },
+  "club:ios": {
+    "id": "club:ios",
+    "kind": "CLUB",
+    "title": "DKU iOS Club",
+    "doors": [],
+    "keywords": "iOS 社团开放日怎么参加",
+    "x": 620.77,
+    "y": 1007.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "ios",
+      "label": "iOS",
+      "location": "Innovation Building",
+      "name": "DKU iOS Club",
+      "posters": [],
+      "rows": "24",
+      "summary": "通过 Cyber Zone 等分享活动交流软件、硬件、游戏与人工智能话题。",
+      "theme": "TECH"
+    }
+  },
+  "club:jazz": {
+    "id": "club:jazz",
+    "kind": "CLUB",
+    "title": "DKU Jazz Club",
+    "doors": [],
+    "keywords": "Jazz 社团开放日怎么参加",
+    "x": 260.77,
+    "y": 689.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "jazz",
+      "label": "Jazz",
+      "location": "Conference Center",
+      "name": "DKU Jazz Club",
+      "posters": [],
+      "rows": "48",
+      "summary": "社团通过每周 Music Night 和学期内的主题活动组织现场爵士演出。同学可以到场听音乐、加入已有乐队，或准备自己的作品上台。",
+      "theme": "MUSIC"
+    }
+  },
+  "club:kendo": {
+    "id": "club:kendo",
+    "kind": "CLUB",
+    "title": "Kendo club剑道社",
+    "doors": [],
+    "keywords": "Kendo 社团开放日怎么参加",
+    "x": 1604.77,
+    "y": 677.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "kendo",
+      "label": "Kendo",
+      "location": "Sports Complex",
+      "name": "Kendo club剑道社",
+      "posters": [],
+      "rows": "42",
+      "summary": "面向对剑道感兴趣的学生。具体训练安排和加入方式请查看原表。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:kunqu": {
+    "id": "club:kunqu",
+    "kind": "CLUB",
+    "title": "DKU Kunqu Club",
+    "doors": [],
+    "keywords": "Kunqu 社团开放日怎么参加",
+    "x": 326.77,
+    "y": 641.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "kunqu",
+      "label": "Kunqu",
+      "location": "Conference Center",
+      "name": "DKU Kunqu Club",
+      "posters": [],
+      "rows": "6",
+      "summary": "为喜欢昆曲唱腔、表演与欣赏的同学提供交流机会，也会组织观演。",
+      "theme": "ARTS"
+    }
+  },
+  "club:medic-mindset": {
+    "id": "club:medic-mindset",
+    "kind": "CLUB",
+    "title": "DKU Medic Mindset",
+    "doors": [],
+    "keywords": "Medic Mindset 社团开放日怎么参加",
+    "x": 644.77,
+    "y": 719.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "medic-mindset",
+      "label": "Medic Mindset",
+      "location": "Academic Building",
+      "name": "DKU Medic Mindset",
+      "posters": [],
+      "rows": "58",
+      "summary": "面向有志于医学和健康职业的学生。原表介绍了医学英语、志愿服务和临床观摩项目，也提到与当地医院和医疗人员建立联系。",
+      "theme": "SCIENCE"
+    }
+  },
+  "club:muddy-water": {
+    "id": "club:muddy-water",
+    "kind": "CLUB",
+    "title": "Muddy Water",
+    "doors": [],
+    "keywords": "Muddy Water 社团开放日怎么参加",
+    "x": 1313.37,
+    "y": 692.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "muddy-water",
+      "label": "Muddy Water",
+      "location": "CCTE entrance",
+      "name": "Muddy Water",
+      "posters": [],
+      "rows": "28",
+      "summary": "围绕咖啡与可持续农业开展探索。原表的详细信息请见社团记录。",
+      "theme": "NATURE"
+    }
+  },
+  "club:original-music": {
+    "id": "club:original-music",
+    "kind": "CLUB",
+    "title": "DKU Original Music Club",
+    "doors": [],
+    "keywords": "Original Music 社团开放日怎么参加",
+    "x": 344.77,
+    "y": 659.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "original-music",
+      "label": "Original Music",
+      "location": "Conference Center",
+      "name": "DKU Original Music Club",
+      "posters": [],
+      "rows": "17",
+      "summary": "分享音乐创作方法，并为同学的原创作品提供交流和表演机会。",
+      "theme": "MUSIC"
+    }
+  },
+  "club:peer-for-you": {
+    "id": "club:peer-for-you",
+    "kind": "CLUB",
+    "title": "DKU-Peer For You Club",
+    "doors": [],
+    "keywords": "Peer For You 社团开放日怎么参加",
+    "x": 1307.37,
+    "y": 722.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "peer-for-you",
+      "label": "Peer For You",
+      "location": "CCTE entrance",
+      "name": "DKU-Peer For You Club",
+      "posters": [],
+      "rows": "38",
+      "summary": "由学生运营的同伴支持团体。受过 CAWS 培训的同伴可以倾听学业压力、想家和校园生活方面的烦恼，必要时帮助同学了解其他支持资源。",
+      "theme": "SERVICE"
+    }
+  },
+  "club:physics-journal": {
+    "id": "club:physics-journal",
+    "kind": "CLUB",
+    "title": "Physics Journal Club",
+    "doors": [],
+    "keywords": "Physics Journal 社团开放日怎么参加",
+    "x": 440.77,
+    "y": 1067.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "physics-journal",
+      "label": "Physics Journal",
+      "location": "Duke Kunshan Observatory",
+      "name": "Physics Journal Club",
+      "posters": [],
+      "rows": "54",
+      "summary": "由学生组织物理论文交流与学术讨论，连接对不同物理方向感兴趣的同学。",
+      "theme": "SCIENCE"
+    }
+  },
+  "club:piano": {
+    "id": "club:piano",
+    "kind": "CLUB",
+    "title": "DKU Piano Society",
+    "doors": [],
+    "keywords": "Piano 社团开放日怎么参加",
+    "x": 266.77,
+    "y": 641.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "piano",
+      "label": "Piano",
+      "location": "Conference Center",
+      "name": "DKU Piano Society",
+      "posters": [],
+      "rows": "25",
+      "summary": "为钢琴爱好者提供演出、学习交流和钢琴沙龙，欢迎不同演奏水平。",
+      "theme": "MUSIC"
+    }
+  },
+  "club:pop-music": {
+    "id": "club:pop-music",
+    "kind": "CLUB",
+    "title": "DKU Pop Music Club",
+    "doors": [],
+    "keywords": "Pop Music 社团开放日怎么参加",
+    "x": 290.77,
+    "y": 683.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "pop-music",
+      "label": "Pop Music",
+      "location": "Conference Center",
+      "name": "DKU Pop Music Club",
+      "posters": [],
+      "rows": "32",
+      "summary": "面向对流行音乐感兴趣的同学。活动和加入方式请查看原表。",
+      "theme": "MUSIC"
+    }
+  },
+  "club:reach": {
+    "id": "club:reach",
+    "kind": "CLUB",
+    "title": "DKU REACH Club",
+    "doors": [],
+    "keywords": "REACH 社团开放日怎么参加",
+    "x": 1241.37,
+    "y": 680.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "reach",
+      "label": "REACH",
+      "location": "CCTE entrance",
+      "name": "DKU REACH Club",
+      "posters": [],
+      "rows": "8",
+      "summary": "一部分活动关注无障碍，包括手语工作坊和盲文体验。另一部分关注可持续生活，包括校园捐赠、旧物循环和面向当地学校的社区课堂。",
+      "theme": "SERVICE"
+    }
+  },
+  "club:running": {
+    "id": "club:running",
+    "kind": "CLUB",
+    "title": "DKU Running Club",
+    "doors": [],
+    "keywords": "Running 社团开放日怎么参加",
+    "x": 1490.77,
+    "y": 389.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "running",
+      "label": "Running",
+      "location": "Soccer Field",
+      "name": "DKU Running Club",
+      "posters": [],
+      "rows": "14",
+      "summary": "欢迎不同配速与经验的跑者，组织跑步、短跑活动和徒步等集体运动。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:skating": {
+    "id": "club:skating",
+    "kind": "CLUB",
+    "title": "DKU Skating Club",
+    "doors": [],
+    "keywords": "Skating 社团开放日怎么参加",
+    "x": 1265.37,
+    "y": 728.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "skating",
+      "label": "Skating",
+      "location": "CCTE entrance",
+      "name": "DKU Skating Club",
+      "posters": [],
+      "rows": "36",
+      "summary": "面向对滑行运动感兴趣的同学。活动安排和适用场地请查看原表。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:stock": {
+    "id": "club:stock",
+    "kind": "CLUB",
+    "title": "DKU Stock Group",
+    "doors": [],
+    "keywords": "Stock Group 社团开放日怎么参加",
+    "x": 1337.37,
+    "y": 680.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "stock",
+      "label": "Stock Group",
+      "location": "CCTE entrance",
+      "name": "DKU Stock Group",
+      "posters": [],
+      "rows": "47",
+      "summary": "学生发起的金融市场交流团体，讨论行业、公司与投资主题。",
+      "theme": "BUSINESS"
+    }
+  },
+  "club:street-dance": {
+    "id": "club:street-dance",
+    "kind": "CLUB",
+    "title": "DKU Street Dance Club",
+    "doors": [],
+    "keywords": "Street Dance 社团开放日怎么参加",
+    "x": 1568.77,
+    "y": 677.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "street-dance",
+      "label": "Street Dance",
+      "location": "Sports Complex",
+      "name": "DKU Street Dance Club",
+      "posters": [],
+      "rows": "22",
+      "summary": "开展街舞训练、工作坊与演出，涵盖 Hip-hop、Jazz、K-pop 等风格。",
+      "theme": "ARTS"
+    }
+  },
+  "club:swimming": {
+    "id": "club:swimming",
+    "kind": "CLUB",
+    "title": "DKU Swimming Club",
+    "doors": [],
+    "keywords": "Swimming 社团开放日怎么参加",
+    "x": 1508.77,
+    "y": 677.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "swimming",
+      "label": "Swimming",
+      "location": "Sports Complex",
+      "name": "DKU Swimming Club",
+      "posters": [],
+      "rows": "29",
+      "summary": "欢迎不同水平的游泳爱好者，组织游泳训练和集体活动。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:table-tennis": {
+    "id": "club:table-tennis",
+    "kind": "CLUB",
+    "title": "DKU table tennis club",
+    "doors": [],
+    "keywords": "Table Tennis 社团开放日怎么参加",
+    "x": 1478.77,
+    "y": 677.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "table-tennis",
+      "label": "Table Tennis",
+      "location": "Sports Complex",
+      "name": "DKU table tennis club",
+      "posters": [],
+      "rows": "51",
+      "summary": "社团组织每周练习、主题球赛与每月积分赛事，欢迎不同水平的同学参加。原表也提到部分成员有机会参加校队训练。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:taichi": {
+    "id": "club:taichi",
+    "kind": "CLUB",
+    "title": "DKU Taichi Club",
+    "doors": [],
+    "keywords": "Taichi 社团开放日怎么参加",
+    "x": 1331.37,
+    "y": 710.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "taichi",
+      "label": "Taichi",
+      "location": "CCTE entrance",
+      "name": "DKU Taichi Club",
+      "posters": [],
+      "rows": "50",
+      "summary": "此条以原表的社团名称和活动照片展示。具体活动安排以社团说明为准。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:tennis": {
+    "id": "club:tennis",
+    "kind": "CLUB",
+    "title": "DKU Tennis Club",
+    "doors": [],
+    "keywords": "Tennis 社团开放日怎么参加",
+    "x": 1484.77,
+    "y": 257.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "tennis",
+      "label": "Tennis",
+      "location": "Tennis Courts",
+      "name": "DKU Tennis Club",
+      "posters": [],
+      "rows": "11",
+      "summary": "欢迎不同水平的网球爱好者，组织练习，也会一起观看和讨论比赛。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:volleyball": {
+    "id": "club:volleyball",
+    "kind": "CLUB",
+    "title": "DKU Volleyball Club",
+    "doors": [],
+    "keywords": "Volleyball 社团开放日怎么参加",
+    "x": 1520.77,
+    "y": 725.38,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "volleyball",
+      "label": "Volleyball",
+      "location": "Sports Complex",
+      "name": "DKU Volleyball Club",
+      "posters": [],
+      "rows": "46",
+      "summary": "欢迎各技术水平的排球爱好者一起学习、练习与打球。",
+      "theme": "SPORTS"
+    }
+  },
+  "club:wildlife": {
+    "id": "club:wildlife",
+    "kind": "CLUB",
+    "title": "Wildlife Observers Society",
+    "doors": [],
+    "keywords": "Wildlife 社团开放日怎么参加",
+    "x": 498.95,
+    "y": 582.77,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "wildlife",
+      "label": "Wildlife",
+      "location": "Water Pavilion",
+      "name": "Wildlife Observers Society",
+      "posters": [],
+      "rows": "12",
+      "summary": "通过观鸟、夜间自然观察和公民科学活动记录昆山的野生动物与生物多样性。",
+      "theme": "NATURE"
+    }
+  },
+  "club:youngsters": {
+    "id": "club:youngsters",
+    "kind": "CLUB",
+    "title": "DKU Youngsters",
+    "doors": [],
+    "keywords": "Youngsters 社团开放日怎么参加",
+    "x": 1283.37,
+    "y": 710.44,
+    "scene": "campus",
+    "source_url": "https://docs.qq.com/sheet/DTGtNaE9VYWVabGpH?tab=BB08J2",
+    "profile": {
+      "id": "youngsters",
+      "label": "Youngsters",
+      "location": "CCTE entrance",
+      "name": "DKU Youngsters",
+      "posters": [],
+      "rows": "7",
+      "summary": "以校园公益为出发点，参与教育公益项目，并尝试联系其他学校与社会组织。",
+      "theme": "SERVICE"
+    }
+  },
+  "door:academic-building-east-fnyrvj": {
+    "id": "door:academic-building-east-fnyrvj",
+    "kind": "GATE",
+    "title": "学术楼东门",
+    "doors": [
+      "door:academic-building-east-fnyrvj"
+    ],
+    "keywords": "AB 学术楼",
+    "x": 778.12,
+    "y": 614.72,
+    "scene": "campus"
+  },
+  "door:academic-building-north-fnzmdg": {
+    "id": "door:academic-building-north-fnzmdg",
+    "kind": "GATE",
+    "title": "学术楼北门",
+    "doors": [
+      "door:academic-building-north-fnzmdg"
+    ],
+    "keywords": "AB 学术楼",
+    "x": 682.06,
+    "y": 529.79,
+    "scene": "campus"
+  },
+  "door:academic-building-south-fnznwk": {
+    "id": "door:academic-building-south-fnznwk",
+    "kind": "GATE",
+    "title": "学术楼南门",
+    "doors": [
+      "door:academic-building-south-fnznwk"
+    ],
+    "keywords": "AB 学术楼",
+    "x": 732.68,
+    "y": 838.46,
+    "scene": "campus"
+  },
+  "door:academic-building-west-fo8vj0": {
+    "id": "door:academic-building-west-fo8vj0",
+    "kind": "GATE",
+    "title": "学术楼西门",
+    "doors": [
+      "door:academic-building-west-fo8vj0"
+    ],
+    "keywords": "AB 学术楼",
+    "x": 698.16,
+    "y": 727.58,
+    "scene": "campus"
+  },
+  "door:administration-building-south-1cwu2l6": {
+    "id": "door:administration-building-south-1cwu2l6",
+    "kind": "GATE",
+    "title": "行政楼南门",
+    "doors": [
+      "door:administration-building-south-1cwu2l6"
+    ],
+    "keywords": "Administration Building",
+    "x": 1399.65,
+    "y": 864.62,
+    "scene": "campus"
+  },
+  "door:administration-building-west-1cx3a7m": {
+    "id": "door:administration-building-west-1cx3a7m",
+    "kind": "GATE",
+    "title": "行政楼西门",
+    "doors": [
+      "door:administration-building-west-1cx3a7m"
+    ],
+    "keywords": "Administration Building",
+    "x": 1351.78,
+    "y": 801.15,
+    "scene": "campus"
+  },
+  "door:community-center-e-east-2mgcv2": {
+    "id": "door:community-center-e-east-2mgcv2",
+    "kind": "GATE",
+    "title": "社区中心东楼东门",
+    "doors": [
+      "door:community-center-e-east-2mgcv2"
+    ],
+    "keywords": "CCTE 社区中心东楼",
+    "x": 1350.39,
+    "y": 632.06,
+    "scene": "campus"
+  },
+  "door:community-center-e-north-2mh7cz": {
+    "id": "door:community-center-e-north-2mh7cz",
+    "kind": "GATE",
+    "title": "社区中心东楼北门",
+    "doors": [
+      "door:community-center-e-north-2mh7cz"
+    ],
+    "keywords": "CCTE 社区中心东楼",
+    "x": 1256.08,
+    "y": 579.27,
+    "scene": "campus"
+  },
+  "door:community-center-e-south-2mh8w3": {
+    "id": "door:community-center-e-south-2mh8w3",
+    "kind": "GATE",
+    "title": "社区中心东楼南门",
+    "doors": [
+      "door:community-center-e-south-2mh8w3"
+    ],
+    "keywords": "CCTE 社区中心东楼",
+    "x": 1284.63,
+    "y": 666.94,
+    "scene": "campus"
+  },
+  "door:community-center-w-north-a44oxs": {
+    "id": "door:community-center-w-north-a44oxs",
+    "kind": "GATE",
+    "title": "社区中心西楼北门",
+    "doors": [
+      "door:community-center-w-north-a44oxs"
+    ],
+    "keywords": "CCTW 社区中心西楼",
+    "x": 1093.07,
+    "y": 600.16,
+    "scene": "campus"
+  },
+  "door:community-center-w-south-a44qgw": {
+    "id": "door:community-center-w-south-a44qgw",
+    "kind": "GATE",
+    "title": "社区中心西楼南门",
+    "doors": [
+      "door:community-center-w-south-a44qgw"
+    ],
+    "keywords": "CCTW 社区中心西楼",
+    "x": 1080.24,
+    "y": 661.44,
+    "scene": "campus"
+  },
+  "door:community-center-w-west-a4dy3c": {
+    "id": "door:community-center-w-west-a4dy3c",
+    "kind": "GATE",
+    "title": "社区中心西楼西门",
+    "doors": [
+      "door:community-center-w-west-a4dy3c"
+    ],
+    "keywords": "CCTW 社区中心西楼",
+    "x": 1000.6,
+    "y": 632.31,
+    "scene": "campus"
+  },
+  "door:conference-center-east-1luzzyu": {
+    "id": "door:conference-center-east-1luzzyu",
+    "kind": "GATE",
+    "title": "会议中心东门",
+    "doors": [
+      "door:conference-center-east-1luzzyu"
+    ],
+    "keywords": "Conference Center",
+    "x": 540.06,
+    "y": 829.46,
+    "scene": "campus"
+  },
+  "door:conference-center-north-1lv0ugr": {
+    "id": "door:conference-center-north-1lv0ugr",
+    "kind": "GATE",
+    "title": "会议中心北门",
+    "doors": [
+      "door:conference-center-north-1lv0ugr"
+    ],
+    "keywords": "Conference Center",
+    "x": 312.56,
+    "y": 569.37,
+    "scene": "campus"
+  },
+  "door:conference-center-south-1lv0vzv": {
+    "id": "door:conference-center-south-1lv0vzv",
+    "kind": "GATE",
+    "title": "会议中心南门",
+    "doors": [
+      "door:conference-center-south-1lv0vzv"
+    ],
+    "keywords": "Conference Center",
+    "x": 475.67,
+    "y": 864.84,
+    "scene": "campus"
+  },
+  "door:conference-center-west-1lva3mb": {
+    "id": "door:conference-center-west-1lva3mb",
+    "kind": "GATE",
+    "title": "会议中心西门",
+    "doors": [
+      "door:conference-center-west-1lva3mb"
+    ],
+    "keywords": "Conference Center",
+    "x": 251.84,
+    "y": 608.74,
+    "scene": "campus"
+  },
+  "door:duke-kunshan-observatory-north-1x68z49": {
+    "id": "door:duke-kunshan-observatory-north-1x68z49",
+    "kind": "GATE",
+    "title": "昆山杜克天文台北门",
+    "doors": [
+      "door:duke-kunshan-observatory-north-1x68z49"
+    ],
+    "keywords": "Duke Kunshan Observatory",
+    "x": 426.88,
+    "y": 1026.66,
+    "scene": "campus"
+  },
+  "door:duke-kunshan-observatory-south-1x690nd": {
+    "id": "door:duke-kunshan-observatory-south-1x690nd",
+    "kind": "GATE",
+    "title": "昆山杜克天文台南门",
+    "doors": [
+      "door:duke-kunshan-observatory-south-1x690nd"
+    ],
+    "keywords": "Duke Kunshan Observatory",
+    "x": 426.89,
+    "y": 1051.23,
+    "scene": "campus"
+  },
+  "door:employee-center-courtyard-i-east-qifinl": {
+    "id": "door:employee-center-courtyard-i-east-qifinl",
+    "kind": "GATE",
+    "title": "员工中心一院东门",
+    "doors": [
+      "door:employee-center-courtyard-i-east-qifinl"
+    ],
+    "keywords": "Employee Center Courtyard I",
+    "x": 1711.5,
+    "y": 971.28,
+    "scene": "campus"
+  },
+  "door:employee-center-courtyard-i-north-1cv4pfa": {
+    "id": "door:employee-center-courtyard-i-north-1cv4pfa",
+    "kind": "GATE",
+    "title": "员工中心一院东翼北门",
+    "doors": [
+      "door:employee-center-courtyard-i-north-1cv4pfa"
+    ],
+    "keywords": "Employee Center Courtyard I",
+    "x": 1637.31,
+    "y": 886.82,
+    "scene": "campus"
+  },
+  "door:employee-center-courtyard-i-north-1kcs703": {
+    "id": "door:employee-center-courtyard-i-north-1kcs703",
+    "kind": "GATE",
+    "title": "员工中心一院西翼北门",
+    "doors": [
+      "door:employee-center-courtyard-i-north-1kcs703"
+    ],
+    "keywords": "Employee Center Courtyard I",
+    "x": 1552.0,
+    "y": 897.17,
+    "scene": "campus"
+  },
+  "door:employee-center-courtyard-i-west-qipmb2": {
+    "id": "door:employee-center-courtyard-i-west-qipmb2",
+    "kind": "GATE",
+    "title": "员工中心一院西门",
+    "doors": [
+      "door:employee-center-courtyard-i-west-qipmb2"
+    ],
+    "keywords": "Employee Center Courtyard I",
+    "x": 1480.42,
+    "y": 969.4,
+    "scene": "campus"
+  },
+  "door:employee-center-courtyard-ii-north-qkxrbe": {
+    "id": "door:employee-center-courtyard-ii-north-qkxrbe",
+    "kind": "GATE",
+    "title": "员工中心二院北门",
+    "doors": [
+      "door:employee-center-courtyard-ii-north-qkxrbe"
+    ],
+    "keywords": "Employee Center Courtyard II",
+    "x": 1591.36,
+    "y": 726.78,
+    "scene": "campus"
+  },
+  "door:employee-center-courtyard-ii-south-qkxsui": {
+    "id": "door:employee-center-courtyard-ii-south-qkxsui",
+    "kind": "GATE",
+    "title": "员工中心二院南门",
+    "doors": [
+      "door:employee-center-courtyard-ii-south-qkxsui"
+    ],
+    "keywords": "Employee Center Courtyard II",
+    "x": 1578.35,
+    "y": 860.3,
+    "scene": "campus"
+  },
+  "door:faculty-residence-quad-north-east-kxg0cn": {
+    "id": "door:faculty-residence-quad-north-east-kxg0cn",
+    "kind": "GATE",
+    "title": "教师公寓北翼东门",
+    "doors": [
+      "door:faculty-residence-quad-north-east-kxg0cn"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 262.99,
+    "y": 394.23,
+    "scene": "campus"
+  },
+  "door:faculty-residence-quad-north-north-kxguuk": {
+    "id": "door:faculty-residence-quad-north-north-kxguuk",
+    "kind": "GATE",
+    "title": "教师公寓北翼北门",
+    "doors": [
+      "door:faculty-residence-quad-north-north-kxguuk"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 229.27,
+    "y": 374.77,
+    "scene": "campus"
+  },
+  "door:faculty-residence-quad-west-east-katw2q": {
+    "id": "door:faculty-residence-quad-west-east-katw2q",
+    "kind": "GATE",
+    "title": "教师公寓东翼东门",
+    "doors": [
+      "door:faculty-residence-quad-west-east-katw2q"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 289.38,
+    "y": 424.51,
+    "scene": "campus"
+  },
+  "door:faculty-residence-quad-west-east-kykvif": {
+    "id": "door:faculty-residence-quad-west-east-kykvif",
+    "kind": "GATE",
+    "title": "教师公寓南翼东门",
+    "doors": [
+      "door:faculty-residence-quad-west-east-kykvif"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 268.49,
+    "y": 476.94,
+    "scene": "campus"
+  },
+  "door:faculty-residence-quad-west-north-kauqkn": {
+    "id": "door:faculty-residence-quad-west-north-kauqkn",
+    "kind": "GATE",
+    "title": "教师公寓东翼北门",
+    "doors": [
+      "door:faculty-residence-quad-west-north-kauqkn"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 262.75,
+    "y": 392.36,
+    "scene": "campus"
+  },
+  "door:faculty-residence-quad-west-north-rsi85g": {
+    "id": "door:faculty-residence-quad-west-north-rsi85g",
+    "kind": "GATE",
+    "title": "教师公寓西翼北门",
+    "doors": [
+      "door:faculty-residence-quad-west-north-rsi85g"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 201.38,
+    "y": 390.16,
+    "scene": "campus"
+  },
+  "door:faculty-residence-quad-west-south-kylrjg": {
+    "id": "door:faculty-residence-quad-west-south-kylrjg",
+    "kind": "GATE",
+    "title": "教师公寓南翼南门",
+    "doors": [
+      "door:faculty-residence-quad-west-south-kylrjg"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 257.81,
+    "y": 497.61,
+    "scene": "campus"
+  },
+  "door:faculty-residence-quad-west-south-rsi9ok": {
+    "id": "door:faculty-residence-quad-west-south-rsi9ok",
+    "kind": "GATE",
+    "title": "教师公寓西翼南门",
+    "doors": [
+      "door:faculty-residence-quad-west-south-rsi9ok"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 201.32,
+    "y": 497.61,
+    "scene": "campus"
+  },
+  "door:graduate-student-center-south-17s2pes": {
+    "id": "door:graduate-student-center-south-17s2pes",
+    "kind": "GATE",
+    "title": "研究生中心南门",
+    "doors": [
+      "door:graduate-student-center-south-17s2pes"
+    ],
+    "keywords": "Graduate Student Center",
+    "x": 911.47,
+    "y": 552.52,
+    "scene": "campus"
+  },
+  "door:graduate-student-center-west-17sbx18": {
+    "id": "door:graduate-student-center-west-17sbx18",
+    "kind": "GATE",
+    "title": "研究生中心西门",
+    "doors": [
+      "door:graduate-student-center-west-17sbx18"
+    ],
+    "keywords": "Graduate Student Center",
+    "x": 841.08,
+    "y": 525.17,
+    "scene": "campus"
+  },
+  "door:innovation-building-north-1e68krc": {
+    "id": "door:innovation-building-north-1e68krc",
+    "kind": "GATE",
+    "title": "创新楼北门",
+    "doors": [
+      "door:innovation-building-north-1e68krc"
+    ],
+    "keywords": "IB 创新楼",
+    "x": 612.5,
+    "y": 917.91,
+    "scene": "campus"
+  },
+  "door:innovation-building-south-1e68mag": {
+    "id": "door:innovation-building-south-1e68mag",
+    "kind": "GATE",
+    "title": "创新楼南门",
+    "doors": [
+      "door:innovation-building-south-1e68mag"
+    ],
+    "keywords": "IB 创新楼",
+    "x": 640.21,
+    "y": 1001.18,
+    "scene": "campus"
+  },
+  "door:innovation-building-west-1e6htww": {
+    "id": "door:innovation-building-west-1e6htww",
+    "kind": "GATE",
+    "title": "创新楼西门",
+    "doors": [
+      "door:innovation-building-west-1e6htww"
+    ],
+    "keywords": "IB 创新楼",
+    "x": 498.57,
+    "y": 961.58,
+    "scene": "campus"
+  },
+  "door:library-east-1ujcrvu": {
+    "id": "door:library-east-1ujcrvu",
+    "kind": "GATE",
+    "title": "图书馆东门",
+    "doors": [
+      "door:library-east-1ujcrvu"
+    ],
+    "keywords": "LIB 图书馆",
+    "x": 1182.37,
+    "y": 790.38,
+    "scene": "campus"
+  },
+  "door:library-south-1ujdnwv": {
+    "id": "door:library-south-1ujdnwv",
+    "kind": "GATE",
+    "title": "图书馆南门",
+    "doors": [
+      "door:library-south-1ujdnwv"
+    ],
+    "keywords": "LIB 图书馆",
+    "x": 1088.88,
+    "y": 848.14,
+    "scene": "campus"
+  },
+  "door:residence-hall-north-13xg05t": {
+    "id": "door:residence-hall-north-13xg05t",
+    "kind": "GATE",
+    "title": "学生公寓北门",
+    "doors": [
+      "door:residence-hall-north-13xg05t"
+    ],
+    "keywords": "Residence Hall",
+    "x": 470.22,
+    "y": 372.57,
+    "scene": "campus"
+  },
+  "door:residence-hall-south-13xg1ox": {
+    "id": "door:residence-hall-south-13xg1ox",
+    "kind": "GATE",
+    "title": "学生公寓南门",
+    "doors": [
+      "door:residence-hall-south-13xg1ox"
+    ],
+    "keywords": "Residence Hall",
+    "x": 564.88,
+    "y": 492.12,
+    "scene": "campus"
+  },
+  "door:residence-hall-west-13xp9bd": {
+    "id": "door:residence-hall-west-13xp9bd",
+    "kind": "GATE",
+    "title": "学生公寓西门",
+    "doors": [
+      "door:residence-hall-west-13xp9bd"
+    ],
+    "keywords": "Residence Hall",
+    "x": 312.76,
+    "y": 468.71,
+    "scene": "campus"
+  },
+  "door:service-building-i-north-1uzl58a": {
+    "id": "door:service-building-i-north-1uzl58a",
+    "kind": "GATE",
+    "title": "一期服务楼北门",
+    "doors": [
+      "door:service-building-i-north-1uzl58a"
+    ],
+    "keywords": "Service Building I",
+    "x": 771.42,
+    "y": 241.94,
+    "scene": "campus"
+  },
+  "door:service-building-i-south-1uzl6re": {
+    "id": "door:service-building-i-south-1uzl6re",
+    "kind": "GATE",
+    "title": "一期服务楼南门",
+    "doors": [
+      "door:service-building-i-south-1uzl6re"
+    ],
+    "keywords": "Service Building I",
+    "x": 713.83,
+    "y": 338.68,
+    "scene": "campus"
+  },
+  "door:service-building-ii-south-1pyvcp2": {
+    "id": "door:service-building-ii-south-1pyvcp2",
+    "kind": "GATE",
+    "title": "二期服务楼南门",
+    "doors": [
+      "door:service-building-ii-south-1pyvcp2"
+    ],
+    "keywords": "Service Building II",
+    "x": 911.16,
+    "y": 346.98,
+    "scene": "campus"
+  },
+  "door:service-building-ii-west-1pz4kbi": {
+    "id": "door:service-building-ii-west-1pz4kbi",
+    "kind": "GATE",
+    "title": "二期服务楼西门",
+    "doors": [
+      "door:service-building-ii-west-1pz4kbi"
+    ],
+    "keywords": "Service Building II",
+    "x": 850.41,
+    "y": 302.66,
+    "scene": "campus"
+  },
+  "door:sports-complex-east-rib0o7": {
+    "id": "door:sports-complex-east-rib0o7",
+    "kind": "GATE",
+    "title": "综合体育馆东门",
+    "doors": [
+      "door:sports-complex-east-rib0o7"
+    ],
+    "keywords": "Sports Complex",
+    "x": 1724.21,
+    "y": 618.64,
+    "scene": "campus"
+  },
+  "door:sports-complex-south-ribwp8": {
+    "id": "door:sports-complex-south-ribwp8",
+    "kind": "GATE",
+    "title": "综合体育馆南门",
+    "doors": [
+      "door:sports-complex-south-ribwp8"
+    ],
+    "keywords": "Sports Complex",
+    "x": 1549.37,
+    "y": 668.04,
+    "scene": "campus"
+  },
+  "door:sports-complex-west-ril4bo": {
+    "id": "door:sports-complex-west-ril4bo",
+    "kind": "GATE",
+    "title": "综合体育馆西门",
+    "doors": [
+      "door:sports-complex-west-ril4bo"
+    ],
+    "keywords": "Sports Complex",
+    "x": 1384.76,
+    "y": 620.33,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-i-east-1biof3v": {
+    "id": "door:undergraduate-student-residence-courtyard-i-east-1biof3v",
+    "kind": "GATE",
+    "title": "本科生宿舍一院北翼东门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-i-east-1biof3v"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard I",
+    "x": 1479.03,
+    "y": 403.55,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-i-north-1h6ylej": {
+    "id": "door:undergraduate-student-residence-courtyard-i-north-1h6ylej",
+    "kind": "GATE",
+    "title": "本科生宿舍一院北门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-i-north-1h6ylej"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard I",
+    "x": 1362.06,
+    "y": 371.47,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-i-south-1h6ymxn": {
+    "id": "door:undergraduate-student-residence-courtyard-i-south-1h6ymxn",
+    "kind": "GATE",
+    "title": "本科生宿舍一院南门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-i-south-1h6ymxn"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard I",
+    "x": 1359.18,
+    "y": 534.72,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-i-west-1bk3dx4": {
+    "id": "door:undergraduate-student-residence-courtyard-i-west-1bk3dx4",
+    "kind": "GATE",
+    "title": "本科生宿舍一院南翼西门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-i-west-1bk3dx4"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard I",
+    "x": 1248.61,
+    "y": 503.89,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-ii-east-16t0bhr": {
+    "id": "door:undergraduate-student-residence-courtyard-ii-east-16t0bhr",
+    "kind": "GATE",
+    "title": "本科生宿舍二院南翼东门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-ii-east-16t0bhr"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard II",
+    "x": 1482.32,
+    "y": 338.71,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-ii-north-1h9fzkf": {
+    "id": "door:undergraduate-student-residence-courtyard-ii-north-1h9fzkf",
+    "kind": "GATE",
+    "title": "本科生宿舍二院北门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-ii-north-1h9fzkf"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard II",
+    "x": 1351.83,
+    "y": 205.9,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-ii-south-1h9g13j": {
+    "id": "door:undergraduate-student-residence-courtyard-ii-south-1h9g13j",
+    "kind": "GATE",
+    "title": "本科生宿舍二院南门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-ii-south-1h9g13j"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard II",
+    "x": 1351.83,
+    "y": 367.56,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-ii-west-16s5jzg": {
+    "id": "door:undergraduate-student-residence-courtyard-ii-west-16s5jzg",
+    "kind": "GATE",
+    "title": "本科生宿舍二院北翼西门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-ii-west-16s5jzg"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard II",
+    "x": 1247.33,
+    "y": 239.68,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-iii-east-1ft7vte": {
+    "id": "door:undergraduate-student-residence-courtyard-iii-east-1ft7vte",
+    "kind": "GATE",
+    "title": "本科生宿舍三院南翼东门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iii-east-1ft7vte"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard III",
+    "x": 1214.05,
+    "y": 512.2,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-iii-north-1h74caa": {
+    "id": "door:undergraduate-student-residence-courtyard-iii-north-1h74caa",
+    "kind": "GATE",
+    "title": "本科生宿舍三院北门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iii-north-1h74caa"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard III",
+    "x": 1106.38,
+    "y": 387.96,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-iii-south-1h74dte": {
+    "id": "door:undergraduate-student-residence-courtyard-iii-south-1h74dte",
+    "kind": "GATE",
+    "title": "本科生宿舍三院南门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iii-south-1h74dte"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard III",
+    "x": 1108.25,
+    "y": 553.69,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-iii-west-1fsd4b3": {
+    "id": "door:undergraduate-student-residence-courtyard-iii-west-1fsd4b3",
+    "kind": "GATE",
+    "title": "本科生宿舍三院北翼西门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iii-west-1fsd4b3"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard III",
+    "x": 980.15,
+    "y": 429.44,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-iv-east-1jg9ohs": {
+    "id": "door:undergraduate-student-residence-courtyard-iv-east-1jg9ohs",
+    "kind": "GATE",
+    "title": "本科生宿舍四院南翼东门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iv-east-1jg9ohs"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard IV",
+    "x": 1212.77,
+    "y": 364.5,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-iv-north-1ib64o0": {
+    "id": "door:undergraduate-student-residence-courtyard-iv-north-1ib64o0",
+    "kind": "GATE",
+    "title": "本科生宿舍四院北门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iv-north-1ib64o0"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard IV",
+    "x": 1103.4,
+    "y": 226.79,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-iv-south-1ib6674": {
+    "id": "door:undergraduate-student-residence-courtyard-iv-south-1ib6674",
+    "kind": "GATE",
+    "title": "本科生宿舍四院南门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iv-south-1ib6674"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard IV",
+    "x": 1117.15,
+    "y": 390.9,
+    "scene": "campus"
+  },
+  "door:undergraduate-student-residence-courtyard-iv-west-1jfewzh": {
+    "id": "door:undergraduate-student-residence-courtyard-iv-west-1jfewzh",
+    "kind": "GATE",
+    "title": "本科生宿舍四院北翼西门",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iv-west-1jfewzh"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard IV",
+    "x": 1005.44,
+    "y": 259.57,
+    "scene": "campus"
+  },
+  "door:visitor-center-north-1ak4fxm": {
+    "id": "door:visitor-center-north-1ak4fxm",
+    "kind": "GATE",
+    "title": "访客中心北门",
+    "doors": [
+      "door:visitor-center-north-1ak4fxm"
+    ],
+    "keywords": "Visitor Center",
+    "x": 1401.43,
+    "y": 931.11,
+    "scene": "campus"
+  },
+  "door:visitor-center-south-1ak4hgq": {
+    "id": "door:visitor-center-south-1ak4hgq",
+    "kind": "GATE",
+    "title": "访客中心南门",
+    "doors": [
+      "door:visitor-center-south-1ak4hgq"
+    ],
+    "keywords": "Visitor Center",
+    "x": 1399.82,
+    "y": 973.69,
+    "scene": "campus"
+  },
+  "door:water-pavilion-north-hmvky9": {
+    "id": "door:water-pavilion-north-hmvky9",
+    "kind": "GATE",
+    "title": "湖心亭北门",
+    "doors": [
+      "door:water-pavilion-north-hmvky9"
+    ],
+    "keywords": "Water Pavilion",
+    "x": 509.76,
+    "y": 627.92,
+    "scene": "campus"
+  },
+  "door:water-pavilion-west-hn4u3t": {
+    "id": "door:water-pavilion-west-hn4u3t",
+    "kind": "GATE",
+    "title": "湖心亭西门",
+    "doors": [
+      "door:water-pavilion-west-hn4u3t"
+    ],
+    "keywords": "Water Pavilion",
+    "x": 475.08,
+    "y": 648.94,
+    "scene": "campus"
+  },
+  "door:whu-duke-research-institute-east-x0slcb": {
+    "id": "door:whu-duke-research-institute-east-x0slcb",
+    "kind": "GATE",
+    "title": "武大–杜克研究院东门",
+    "doors": [
+      "door:whu-duke-research-institute-east-x0slcb"
+    ],
+    "keywords": "WHU-DUKE Research Institute",
+    "x": 982.06,
+    "y": 949.96,
+    "scene": "campus"
+  },
+  "door:whu-duke-research-institute-south-x0thdc": {
+    "id": "door:whu-duke-research-institute-south-x0thdc",
+    "kind": "GATE",
+    "title": "武大–杜克研究院南门",
+    "doors": [
+      "door:whu-duke-research-institute-south-x0thdc"
+    ],
+    "keywords": "WHU-DUKE Research Institute",
+    "x": 879.59,
+    "y": 1018.77,
+    "scene": "campus"
+  },
+  "door:whu-duke-research-institute-west-x12ozs": {
+    "id": "door:whu-duke-research-institute-west-x12ozs",
+    "kind": "GATE",
+    "title": "武大–杜克研究院西门",
+    "doors": [
+      "door:whu-duke-research-institute-west-x12ozs"
+    ],
+    "keywords": "WHU-DUKE Research Institute",
+    "x": 848.21,
+    "y": 889.13,
+    "scene": "campus"
+  },
+  "npc:academic_1": {
+    "id": "npc:academic_1",
+    "kind": "NPC",
+    "title": "Ryan",
+    "doors": [],
+    "keywords": "Student",
+    "x": 848.69,
+    "y": 612.65,
+    "scene": "campus"
+  },
+  "npc:ccte-reception": {
+    "id": "npc:ccte-reception",
+    "kind": "NPC",
+    "title": "活动志愿者",
+    "doors": [],
+    "keywords": "一层 · 活动大厅",
+    "x": 126.6,
+    "y": 87.2,
+    "scene": "community-center-e",
+    "legacy": "npc:indoor_Community_Center_E_1170_0"
+  },
+  "npc:ccte_1": {
+    "id": "npc:ccte_1",
+    "kind": "NPC",
+    "title": "Zack",
+    "doors": [],
+    "keywords": "Student",
+    "x": 1298.23,
+    "y": 692.79,
+    "scene": "campus"
+  },
+  "npc:cctw-services": {
+    "id": "npc:cctw-services",
+    "kind": "NPC",
+    "title": "邮件领取处工作人员",
+    "doors": [],
+    "keywords": "一层 · 一楼用餐大厅",
+    "x": 122.6,
+    "y": 16.4,
+    "scene": "community-center-w",
+    "legacy": "npc:indoor_Community_Center_W_1008_1"
+  },
+  "npc:community_west_1": {
+    "id": "npc:community_west_1",
+    "kind": "NPC",
+    "title": "Wang",
+    "doors": [],
+    "keywords": "Student",
+    "x": 1031.68,
+    "y": 689.43,
+    "scene": "campus"
+  },
+  "npc:conference_1": {
+    "id": "npc:conference_1",
+    "kind": "NPC",
+    "title": "Alex",
+    "doors": [],
+    "keywords": "Student",
+    "x": 307.53,
+    "y": 546.7,
+    "scene": "campus"
+  },
+  "npc:delivery_1": {
+    "id": "npc:delivery_1",
+    "kind": "NPC",
+    "title": "Jiang",
+    "doors": [],
+    "keywords": "Game Author",
+    "x": 1211.0,
+    "y": 243.0,
+    "scene": "campus"
+  },
+  "npc:employee_1": {
+    "id": "npc:employee_1",
+    "kind": "NPC",
+    "title": "Ms. Yang",
+    "doors": [],
+    "keywords": "DKU Faculty",
+    "x": 1596.79,
+    "y": 957.46,
+    "scene": "campus"
+  },
+  "npc:field_1": {
+    "id": "npc:field_1",
+    "kind": "NPC",
+    "title": "Jason",
+    "doors": [],
+    "keywords": "Student",
+    "x": 1512.07,
+    "y": 301.81,
+    "scene": "campus"
+  },
+  "npc:indoor_Academic_Building_565_0": {
+    "id": "npc:indoor_Academic_Building_565_0",
+    "kind": "NPC",
+    "title": "教学楼助教",
+    "doors": [],
+    "keywords": "一层 · 教学楼门厅",
+    "x": 145.0,
+    "y": 16.4,
+    "scene": "academic-building"
+  },
+  "npc:indoor_Academic_Building_565_1": {
+    "id": "npc:indoor_Academic_Building_565_1",
+    "kind": "NPC",
+    "title": "课后留堂的学生",
+    "doors": [],
+    "keywords": "一层 · 教学楼门厅",
+    "x": 270.6,
+    "y": 87.6,
+    "scene": "academic-building"
+  },
+  "npc:indoor_Administration_Building_1336_0": {
+    "id": "npc:indoor_Administration_Building_1336_0",
+    "kind": "NPC",
+    "title": "行政接待员",
+    "doors": [],
+    "keywords": "一层 · 行政接待大厅",
+    "x": 65.0,
+    "y": 144.6,
+    "scene": "administration-building"
+  },
+  "npc:indoor_Community_Center_E_1170_1": {
+    "id": "npc:indoor_Community_Center_E_1170_1",
+    "kind": "NPC",
+    "title": "社团活动协助员",
+    "doors": [],
+    "keywords": "一层 · 活动大厅",
+    "x": 192.2,
+    "y": 55.4,
+    "scene": "community-center-e"
+  },
+  "npc:indoor_Community_Center_W_1008_0": {
+    "id": "npc:indoor_Community_Center_W_1008_0",
+    "kind": "NPC",
+    "title": "食堂工作人员",
+    "doors": [],
+    "keywords": "一层 · 一楼用餐大厅",
+    "x": 121.0,
+    "y": 55.0,
+    "scene": "community-center-w"
+  },
+  "npc:indoor_Conference_Center_251_0": {
+    "id": "npc:indoor_Conference_Center_251_0",
+    "kind": "NPC",
+    "title": "会议接待员",
+    "doors": [],
+    "keywords": "一层 · 会议中心门厅",
+    "x": 16.4,
+    "y": 59.4,
+    "scene": "conference-center"
+  },
+  "npc:indoor_Conference_Center_251_1": {
+    "id": "npc:indoor_Conference_Center_251_1",
+    "kind": "NPC",
+    "title": "会议志愿者",
+    "doors": [],
+    "keywords": "一层 · 会议中心门厅",
+    "x": 365.8,
+    "y": 335.4,
+    "scene": "conference-center"
+  },
+  "npc:indoor_Duke_Kunshan_Observatory_292_0": {
+    "id": "npc:indoor_Duke_Kunshan_Observatory_292_0",
+    "kind": "NPC",
+    "title": "观测活动志愿者",
+    "doors": [],
+    "keywords": "一层 · 观测准备区",
+    "x": 34.2,
+    "y": 6.0,
+    "scene": "duke-kunshan-observatory"
+  },
+  "npc:indoor_Employee_Center_Courtyard_II_1462_0": {
+    "id": "npc:indoor_Employee_Center_Courtyard_II_1462_0",
+    "kind": "NPC",
+    "title": "住户",
+    "doors": [],
+    "keywords": "一层 · 住户公共门厅",
+    "x": 117.0,
+    "y": 134.8,
+    "scene": "employee-center-courtyard-ii"
+  },
+  "npc:indoor_Employee_Center_Courtyard_I_1461_0": {
+    "id": "npc:indoor_Employee_Center_Courtyard_I_1461_0",
+    "kind": "NPC",
+    "title": "住户",
+    "doors": [],
+    "keywords": "一层 · 住户公共门厅",
+    "x": 16.4,
+    "y": 107.0,
+    "scene": "employee-center-courtyard-i"
+  },
+  "npc:indoor_Faculty_Residence_Quad_155_0": {
+    "id": "npc:indoor_Faculty_Residence_Quad_155_0",
+    "kind": "NPC",
+    "title": "住户",
+    "doors": [],
+    "keywords": "一层 · 住户公共门厅",
+    "x": 51.0,
+    "y": 98.4,
+    "scene": "faculty-residence-quad-west"
+  },
+  "npc:indoor_Faculty_Residence_Quad_193_0": {
+    "id": "npc:indoor_Faculty_Residence_Quad_193_0",
+    "kind": "NPC",
+    "title": "住户",
+    "doors": [],
+    "keywords": "一层 · 住户公共门厅",
+    "x": 23.2,
+    "y": 16.4,
+    "scene": "faculty-residence-quad-north"
+  },
+  "npc:indoor_Graduate_Student_Center_860_0": {
+    "id": "npc:indoor_Graduate_Student_Center_860_0",
+    "kind": "NPC",
+    "title": "研究生住户",
+    "doors": [],
+    "keywords": "一层 · 研究生公共客厅",
+    "x": 90.2,
+    "y": 43.8,
+    "scene": "graduate-student-center"
+  },
+  "npc:indoor_Innovation_Building_424_1": {
+    "id": "npc:indoor_Innovation_Building_424_1",
+    "kind": "NPC",
+    "title": "项目导师",
+    "doors": [],
+    "keywords": "一层 · 创新楼走廊",
+    "x": 279.4,
+    "y": 29.0,
+    "scene": "innovation-building"
+  },
+  "npc:indoor_Residence_Hall_315_0": {
+    "id": "npc:indoor_Residence_Hall_315_0",
+    "kind": "NPC",
+    "title": "宿舍助理",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 202.4,
+    "y": 16.36,
+    "scene": "residence-hall"
+  },
+  "npc:indoor_Residence_Hall_315_1": {
+    "id": "npc:indoor_Residence_Hall_315_1",
+    "kind": "NPC",
+    "title": "在公共客厅的住户",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 16.4,
+    "y": 129.36,
+    "scene": "residence-hall"
+  },
+  "npc:indoor_Service_Building_II_858_0": {
+    "id": "npc:indoor_Service_Building_II_858_0",
+    "kind": "NPC",
+    "title": "后勤值班员",
+    "doors": [],
+    "keywords": "一层 · 后勤公共区",
+    "x": 95.8,
+    "y": 90.0,
+    "scene": "service-building-ii"
+  },
+  "npc:indoor_Service_Building_I_621_0": {
+    "id": "npc:indoor_Service_Building_I_621_0",
+    "kind": "NPC",
+    "title": "后勤值班员",
+    "doors": [],
+    "keywords": "一层 · 后勤公共区",
+    "x": 133.6,
+    "y": 87.2,
+    "scene": "service-building-i"
+  },
+  "npc:indoor_Sports_Complex_1364_0": {
+    "id": "npc:indoor_Sports_Complex_1364_0",
+    "kind": "NPC",
+    "title": "场馆工作人员",
+    "doors": [],
+    "keywords": "一层 · 体育馆公共大厅",
+    "x": 224.6,
+    "y": 98.4,
+    "scene": "sports-complex"
+  },
+  "npc:indoor_Sports_Complex_1364_1": {
+    "id": "npc:indoor_Sports_Complex_1364_1",
+    "kind": "NPC",
+    "title": "运动活动协助员",
+    "doors": [],
+    "keywords": "一层 · 体育馆公共大厅",
+    "x": 428.8,
+    "y": 44.2,
+    "scene": "sports-complex"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_0": {
+    "id": "npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_0",
+    "kind": "NPC",
+    "title": "宿舍助理",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 126.8,
+    "y": 16.4,
+    "scene": "undergraduate-student-residence-courtyard-iii"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_1": {
+    "id": "npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_1",
+    "kind": "NPC",
+    "title": "在公共客厅的住户",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 273.4,
+    "y": 133.8,
+    "scene": "undergraduate-student-residence-courtyard-iii"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_0": {
+    "id": "npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_0",
+    "kind": "NPC",
+    "title": "宿舍助理",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 92.0,
+    "y": 16.4,
+    "scene": "undergraduate-student-residence-courtyard-ii"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_1": {
+    "id": "npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_1",
+    "kind": "NPC",
+    "title": "在公共客厅的住户",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 221.6,
+    "y": 133.8,
+    "scene": "undergraduate-student-residence-courtyard-ii"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_0": {
+    "id": "npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_0",
+    "kind": "NPC",
+    "title": "宿舍助理",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 111.4,
+    "y": 16.4,
+    "scene": "undergraduate-student-residence-courtyard-iv"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_1": {
+    "id": "npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_1",
+    "kind": "NPC",
+    "title": "在公共客厅的住户",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 241.2,
+    "y": 145.0,
+    "scene": "undergraduate-student-residence-courtyard-iv"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_0": {
+    "id": "npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_0",
+    "kind": "NPC",
+    "title": "宿舍助理",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 91.8,
+    "y": 16.4,
+    "scene": "undergraduate-student-residence-courtyard-i"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_1": {
+    "id": "npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_1",
+    "kind": "NPC",
+    "title": "在公共客厅的住户",
+    "doors": [],
+    "keywords": "一层 · 宿舍公共客厅",
+    "x": 16.4,
+    "y": 163.0,
+    "scene": "undergraduate-student-residence-courtyard-i"
+  },
+  "npc:indoor_Visitor_Center_1335_0": {
+    "id": "npc:indoor_Visitor_Center_1335_0",
+    "kind": "NPC",
+    "title": "校园导览员",
+    "doors": [],
+    "keywords": "一层 · 访客接待大厅",
+    "x": 70.6,
+    "y": 62.0,
+    "scene": "visitor-center"
+  },
+  "npc:indoor_WHU-DUKE_Research_Institute_859_0": {
+    "id": "npc:indoor_WHU-DUKE_Research_Institute_859_0",
+    "kind": "NPC",
+    "title": "研究助理",
+    "doors": [],
+    "keywords": "一层 · 研究院大厅",
+    "x": 42.6,
+    "y": 200.6,
+    "scene": "whu-duke-research-institute"
+  },
+  "npc:indoor_Water_Pavilion_446_0": {
+    "id": "npc:indoor_Water_Pavilion_446_0",
+    "kind": "NPC",
+    "title": "湖边写生的学生",
+    "doors": [],
+    "keywords": "一层 · 湖心亭",
+    "x": 28.8,
+    "y": 16.4,
+    "scene": "water-pavilion"
+  },
+  "npc:innovation-project": {
+    "id": "npc:innovation-project",
+    "kind": "NPC",
+    "title": "项目学生",
+    "doors": [],
+    "keywords": "一层 · 创新楼走廊",
+    "x": 16.4,
+    "y": 84.6,
+    "scene": "innovation-building",
+    "legacy": "npc:indoor_Innovation_Building_424_0"
+  },
+  "npc:innovation_1": {
+    "id": "npc:innovation_1",
+    "kind": "NPC",
+    "title": "Prof. Tian",
+    "doors": [],
+    "keywords": "Professor in Data Science",
+    "x": 557.24,
+    "y": 1007.08,
+    "scene": "campus"
+  },
+  "npc:innovation_2": {
+    "id": "npc:innovation_2",
+    "kind": "NPC",
+    "title": "Gong",
+    "doors": [],
+    "keywords": "Game Author",
+    "x": 729.44,
+    "y": 1007.08,
+    "scene": "campus"
+  },
+  "npc:lake_1": {
+    "id": "npc:lake_1",
+    "kind": "NPC",
+    "title": "Leo",
+    "doors": [],
+    "keywords": "Student",
+    "x": 510.0,
+    "y": 499.0,
+    "scene": "campus"
+  },
+  "npc:landmark_1": {
+    "id": "npc:landmark_1",
+    "kind": "NPC",
+    "title": "Ethan",
+    "doors": [],
+    "keywords": "Student",
+    "x": 1301.5,
+    "y": 992.0,
+    "scene": "campus"
+  },
+  "npc:library-it": {
+    "id": "npc:library-it",
+    "kind": "NPC",
+    "title": "IT 服务台工作人员",
+    "doors": [],
+    "keywords": "一层 · 阅览大厅",
+    "x": 234.2,
+    "y": 44.2,
+    "scene": "library",
+    "legacy": "npc:indoor_Library_993_0"
+  },
+  "npc:library-librarian": {
+    "id": "npc:library-librarian",
+    "kind": "NPC",
+    "title": "图书馆馆员",
+    "doors": [],
+    "keywords": "一层 · 阅览大厅",
+    "x": 130.8,
+    "y": 90.0,
+    "scene": "library",
+    "legacy": "npc:indoor_Library_993_1"
+  },
+  "npc:library_1": {
+    "id": "npc:library_1",
+    "kind": "NPC",
+    "title": "Tina",
+    "doors": [],
+    "keywords": "Innovation Hub Volunteer",
+    "x": 1196.12,
+    "y": 805.93,
+    "scene": "campus"
+  },
+  "npc:library_2": {
+    "id": "npc:library_2",
+    "kind": "NPC",
+    "title": "Lynn",
+    "doors": [],
+    "keywords": "Student",
+    "x": 934.49,
+    "y": 808.52,
+    "scene": "campus"
+  },
+  "npc:residence_1": {
+    "id": "npc:residence_1",
+    "kind": "NPC",
+    "title": "Maya",
+    "doors": [],
+    "keywords": "Resident Assistant",
+    "x": 1219.0,
+    "y": 448.0,
+    "scene": "campus"
+  },
+  "npc:security_1": {
+    "id": "npc:security_1",
+    "kind": "NPC",
+    "title": "Officer Chen",
+    "doors": [],
+    "keywords": "Campus Security",
+    "x": 1717.0,
+    "y": 181.0,
+    "scene": "campus"
+  },
+  "npc:security_west": {
+    "id": "npc:security_west",
+    "kind": "NPC",
+    "title": "西门保安",
+    "doors": [],
+    "keywords": "Campus Security",
+    "x": 160.75,
+    "y": 676.47,
+    "scene": "campus"
+  },
+  "npc:south-guard": {
+    "id": "npc:south-guard",
+    "kind": "NPC",
+    "title": "南门保安",
+    "doors": [],
+    "keywords": "Campus Security",
+    "x": 1244.5,
+    "y": 1156.73,
+    "scene": "campus",
+    "legacy": "npc:security_south"
+  },
+  "npc:sports_1": {
+    "id": "npc:sports_1",
+    "kind": "NPC",
+    "title": "Alicia",
+    "doors": [],
+    "keywords": "Student",
+    "x": 1588.26,
+    "y": 677.69,
+    "scene": "campus"
+  },
+  "npc:wdr_1": {
+    "id": "npc:wdr_1",
+    "kind": "NPC",
+    "title": "Ashley",
+    "doors": [],
+    "keywords": "Student",
+    "x": 886.7,
+    "y": 1029.72,
+    "scene": "campus"
+  },
+  "place:academic-building": {
+    "id": "place:academic-building",
+    "kind": "PLACE",
+    "title": "Academic Building",
+    "doors": [
+      "door:academic-building-west-fo8vj0",
+      "door:academic-building-east-fnyrvj",
+      "door:academic-building-north-fnzmdg",
+      "door:academic-building-south-fnznwk"
+    ],
+    "keywords": "AB 学术楼",
+    "x": 641.98,
+    "y": 697.7,
+    "scene": "campus",
+    "summary": "上课前从课表查看 AB 开头的楼室编号。学术楼西入口临近会务指南标出的门厅，参加活动可用它作参照。",
+    "source_url": "https://newstatic.dukekunshan.edu.cn/wp-content/uploads/lcc/2025/02/17200932/LCC-2025-Conference-Program.pdf",
+    "source_label": "校方会议指南与地图",
+    "caption": "学术楼外景",
+    "label": "ACADEMIC BUILDING (AB)",
+    "cn": "学术楼",
+    "image": "academic-building.png"
+  },
+  "place:administration-building": {
+    "id": "place:administration-building",
+    "kind": "PLACE",
+    "title": "Administration Building",
+    "doors": [
+      "door:administration-building-south-1cwu2l6",
+      "door:administration-building-west-1cx3a7m"
+    ],
+    "keywords": "Administration Building",
+    "x": 1400.68,
+    "y": 879.15,
+    "scene": "campus",
+    "summary": "教务处在行政楼 1107，提供成绩单、学籍证明和教务信息。学业咨询办公室在一楼北入口附近。",
+    "source_url": "https://registrar.dukekunshan.edu.cn/",
+    "source_label": "Registrar 教务处",
+    "caption": "行政楼外景",
+    "label": "ADMINISTRATION BUILDING (ADB)",
+    "cn": "行政楼",
+    "image": "administration-building.png"
+  },
+  "place:community-center-e": {
+    "id": "place:community-center-e",
+    "kind": "PLACE",
+    "title": "Community Center E",
+    "doors": [
+      "door:community-center-e-south-2mh8w3",
+      "door:community-center-e-north-2mh7cz",
+      "door:community-center-e-east-2mgcv2"
+    ],
+    "keywords": "CCTE 社区中心东楼",
+    "x": 1278.15,
+    "y": 679.85,
+    "scene": "campus",
+    "summary": "找国际学生支持、职业服务、校医或身心支持时，可先核对校方学生服务目录里的楼层、房号和联系方式。",
+    "source_url": "https://campus-life.dukekunshan.edu.cn/international-student/life-and-community-overview-and-campus-resources/",
+    "source_label": "东楼部门与学生服务目录",
+    "caption": "社区中心东楼外景",
+    "label": "COMMUNITY CENTER EAST (CCTE)",
+    "cn": "社区中心东楼",
+    "image": "community-center-east.png"
+  },
+  "place:community-center-w": {
+    "id": "place:community-center-w",
+    "kind": "PLACE",
+    "title": "Community Center W",
+    "doors": [
+      "door:community-center-w-south-a44qgw",
+      "door:community-center-w-north-a44oxs",
+      "door:community-center-w-west-a4dy3c"
+    ],
+    "keywords": "CCTW 社区中心西楼",
+    "x": 1080.24,
+    "y": 688.29,
+    "scene": "campus",
+    "summary": "西楼以校园餐饮和邮件领取为主。校方把学生邮件和大多数包裹指向一楼 1031。实时就餐和包裹去向可在校园资源里分别查询。",
+    "source_url": "https://campus-life.dukekunshan.edu.cn/residence-life/amenities-policies/",
+    "source_label": "住宿指引中的邮件与包裹说明",
+    "caption": "社区中心西楼外景",
+    "label": "COMMUNITY CENTER WEST (CCTW)",
+    "cn": "社区中心西楼",
+    "image": "community-center-west.png"
+  },
+  "place:conference-center": {
+    "id": "place:conference-center",
+    "kind": "PLACE",
+    "title": "Conference Center",
+    "doors": [
+      "door:conference-center-west-1lva3mb",
+      "door:conference-center-south-1lv0vzv",
+      "door:conference-center-north-1lv0ugr",
+      "door:conference-center-east-1luzzyu"
+    ],
+    "keywords": "Conference Center",
+    "x": 308.53,
+    "y": 639.2,
+    "scene": "campus",
+    "summary": "会议中心可用于会议、住宿与接待。参加活动前，先对照主办方通知上的会议室、签到时间和入校安排。",
+    "source_url": "https://www.dukekunshan.edu.cn/conference-center/",
+    "source_label": "会议设施和预订",
+    "caption": "会议中心与湖岸实景",
+    "label": "CONFERENCE CENTER (CC)",
+    "cn": "会议中心",
+    "image": "conference-center.png"
+  },
+  "place:duke-kunshan-observatory": {
+    "id": "place:duke-kunshan-observatory",
+    "kind": "PLACE",
+    "title": "Duke Kunshan Observatory",
+    "doors": [
+      "door:duke-kunshan-observatory-south-1x690nd",
+      "door:duke-kunshan-observatory-north-1x68z49"
+    ],
+    "keywords": "Duke Kunshan Observatory",
+    "x": 426.88,
+    "y": 1054.22,
+    "scene": "campus",
+    "summary": "天文台支持观测、科研与科普活动。是否开放参观及观测时间请看活动通知。",
+    "source_url": "https://news.dukekunshan.edu.cn/campus-news/dku-opens-its-first-observatory/",
+    "source_label": "天文台校方报道",
+    "caption": "昆杜天文台穹顶实景",
+    "label": "DUKE KUNSHAN OBSERVATORY (DKO)",
+    "cn": "昆杜天文台",
+    "image": "duke-kunshan-observatory.png"
+  },
+  "place:duke-kunshan-square": {
+    "id": "place:duke-kunshan-square",
+    "kind": "PLACE",
+    "title": "Duke Kunshan Square",
+    "doors": [],
+    "keywords": "昆杜广场 地标塔",
+    "x": 1269.5,
+    "y": 989.0,
+    "scene": "campus",
+    "summary": "昆杜广场和地标塔靠近新南入口。站在广场可用塔作为方向参照，向北是二期校园的教学与公共活动空间。",
+    "source_url": "https://news.dukekunshan.edu.cn/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/",
+    "source_label": "二期校园实景与设计背景",
+    "caption": "昆杜广场地标塔实景",
+    "label": "LANDMARK TOWER",
+    "cn": "昆杜广场",
+    "image": "landmark-tower.png"
+  },
+  "place:employee-center-courtyard": {
+    "id": "place:employee-center-courtyard",
+    "kind": "PLACE",
+    "title": "Employee Center Courtyard",
+    "doors": [
+      "door:employee-center-courtyard-ii-south-qkxsui",
+      "door:employee-center-courtyard-ii-north-qkxrbe",
+      "door:employee-center-courtyard-i-west-qipmb2",
+      "door:employee-center-courtyard-i-east-qifinl",
+      "door:employee-center-courtyard-i-north-1kcs703",
+      "door:employee-center-courtyard-i-north-1cv4pfa"
+    ],
+    "keywords": "Employee Center Courtyard",
+    "x": 1593.53,
+    "y": 881.64,
+    "scene": "campus",
+    "summary": "员工中心庭院位于总图东南区域，包含不同组团。校内寻路可先确认具体组团与目的地，住宅楼内的到访按住区规定安排。",
+    "source_url": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+    "source_label": "校园总图与到访路线",
+    "caption": "",
+    "label": "EMPLOYEE CENTER COURTYARD",
+    "cn": "教职工中心庭院"
+  },
+  "place:faculty-residence-quad": {
+    "id": "place:faculty-residence-quad",
+    "kind": "PLACE",
+    "title": "Faculty Residence Quad",
+    "doors": [
+      "door:faculty-residence-quad-west-south-rsi9ok",
+      "door:faculty-residence-quad-west-north-rsi85g",
+      "door:faculty-residence-quad-west-east-katw2q",
+      "door:faculty-residence-quad-west-north-kauqkn",
+      "door:faculty-residence-quad-west-south-kylrjg",
+      "door:faculty-residence-quad-west-east-kykvif",
+      "door:faculty-residence-quad-north-north-kxguuk",
+      "door:faculty-residence-quad-north-east-kxg0cn"
+    ],
+    "keywords": "Faculty Residence Quad",
+    "x": 262.92,
+    "y": 393.86,
+    "scene": "campus",
+    "summary": "这个标记指向总图上的教师公寓组团。游戏可帮助辨认相邻步道，实地到访遵守住区的管理规定。",
+    "source_url": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+    "source_label": "校方地图与到校方向",
+    "caption": "",
+    "label": "Faculty Residence Quad",
+    "cn": "教师公寓庭院"
+  },
+  "place:food-pickup-locker": {
+    "id": "place:food-pickup-locker",
+    "kind": "PLACE",
+    "title": "Food Pickup Locker",
+    "doors": [],
+    "keywords": "Food Pickup Locker",
+    "x": 1198.0,
+    "y": 219.0,
+    "scene": "campus",
+    "summary": "游戏标记指向住区附近的取餐点。要取餐请核对订单通知；学生邮件和包裹请另行按校方邮件中心说明及取件通知办理。",
+    "source_url": "https://newstatic.dukekunshan.edu.cn/wp-content/uploads/lcc/2025/02/17200932/LCC-2025-Conference-Program.pdf",
+    "source_label": "校方总图上的取餐柜标记",
+    "caption": "",
+    "label": "Food Pickup Locker",
+    "cn": "外卖柜"
+  },
+  "place:graduate-student-center": {
+    "id": "place:graduate-student-center",
+    "kind": "PLACE",
+    "title": "Graduate Student Center",
+    "doors": [
+      "door:graduate-student-center-south-17s2pes",
+      "door:graduate-student-center-west-17sbx18"
+    ],
+    "keywords": "Graduate Student Center",
+    "x": 909.26,
+    "y": 558.22,
+    "scene": "campus",
+    "summary": "总图将研究生中心和其他学生宿舍分别标出。住宿申请及房间安排从 Residence Life 的官方指引进入。",
+    "source_url": "https://campus-life.dukekunshan.edu.cn/residence-life/room-assignments/",
+    "source_label": "官方住宿分配说明",
+    "caption": "研究生中心外景",
+    "label": "GRADUATE STUDENT CENTER",
+    "cn": "研究生中心",
+    "image": "graduate-student-center.png"
+  },
+  "place:innovation-building": {
+    "id": "place:innovation-building",
+    "kind": "PLACE",
+    "title": "Innovation Building",
+    "doors": [
+      "door:innovation-building-south-1e68mag",
+      "door:innovation-building-north-1e68krc",
+      "door:innovation-building-west-1e6htww"
+    ],
+    "keywords": "IB 创新楼",
+    "x": 644.12,
+    "y": 1007.08,
+    "scene": "campus",
+    "summary": "教室编号以 IB 开头。Innovation Hub 的计算与设计空间设在二楼 IB 2049。设备、原型制作与培训入口按项目页面核对。",
+    "source_url": "https://ine.dukekunshan.edu.cn/innovation-lab/appointment/",
+    "source_label": "Innovation Hub 设备与空间预约",
+    "caption": "创新楼室内公共空间",
+    "label": "INNOVATION BUILDING (IB)",
+    "cn": "创新楼",
+    "image": "innovation-building.png"
+  },
+  "place:library": {
+    "id": "place:library",
+    "kind": "PLACE",
+    "title": "Library",
+    "doors": [
+      "door:library-east-1ujcrvu",
+      "door:library-south-1ujdnwv"
+    ],
+    "keywords": "LIB 图书馆",
+    "x": 1088.83,
+    "y": 865.55,
+    "scene": "campus",
+    "summary": "阅览、借还和学习空间分布在不同楼层。图书馆官网提供分层平面图，右侧校园资源可分别跳到预约、设备借用和开放时间。",
+    "source_url": "https://library.dukekunshan.edu.cn/floor-plan/",
+    "source_label": "图书馆官方楼层图",
+    "caption": "图书馆中庭实景",
+    "label": "LIBRARY (LIB)",
+    "cn": "图书馆",
+    "image": "library.png"
+  },
+  "place:north-gate": {
+    "id": "place:north-gate",
+    "kind": "PLACE",
+    "title": "North Gate",
+    "doors": [],
+    "keywords": "北门 传是路",
+    "x": 1693.0,
+    "y": 146.0,
+    "scene": "campus",
+    "summary": "北门在传是路一侧，靠近本科生住区。实地接送前可核对校方总图和预约通知。",
+    "source_url": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+    "source_label": "校方地图与公交指引",
+    "caption": "",
+    "label": "North Gate",
+    "cn": "北门"
+  },
+  "place:outdoor-basketball-court": {
+    "id": "place:outdoor-basketball-court",
+    "kind": "PLACE",
+    "title": "Outdoor Basketball Court",
+    "doors": [],
+    "keywords": "Outdoor Basketball Court",
+    "x": 345.27,
+    "y": 951.52,
+    "scene": "campus",
+    "summary": "校方总图标出了创新楼附近的室外篮球场。这个页面的示意图用于游戏内找路；实地可用总图与体育活动说明核对。",
+    "source_url": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+    "source_label": "校方地图和运动场位置",
+    "caption": "",
+    "label": "Outdoor Basketball Court",
+    "cn": "室外篮球场"
+  },
+  "place:residence-hall": {
+    "id": "place:residence-hall",
+    "kind": "PLACE",
+    "title": "Residence Hall",
+    "doors": [
+      "door:residence-hall-north-13xg05t",
+      "door:residence-hall-south-13xg1ox",
+      "door:residence-hall-west-13xp9bd"
+    ],
+    "keywords": "Residence Hall",
+    "x": 479.19,
+    "y": 438.64,
+    "scene": "campus",
+    "summary": "学生公寓位于一期水岸附近。到访或查询个人住处时，请核对 Residence Life 提供的楼号、房间分配和访客安排。",
+    "source_url": "https://campus-life.dukekunshan.edu.cn/residence-life/room-assignments/",
+    "source_label": "住宿分配官方入口",
+    "caption": "学生公寓水岸外景",
+    "label": "RESIDENCE HALL",
+    "cn": "宿舍楼",
+    "image": "residence-hall.png"
+  },
+  "place:service-building": {
+    "id": "place:service-building",
+    "kind": "PLACE",
+    "title": "Service Building",
+    "doors": [
+      "door:service-building-i-south-1uzl6re",
+      "door:service-building-i-north-1uzl58a",
+      "door:service-building-ii-south-1pyvcp2",
+      "door:service-building-ii-west-1pz4kbi"
+    ],
+    "keywords": "Service Building",
+    "x": 795.11,
+    "y": 339.98,
+    "scene": "campus",
+    "summary": "一期、二期服务楼可在校园总图上分辨。遇到宿舍或校园设施问题，校方住宿指引列出 DKU Housing 与 DKU Services 的联络方式。",
+    "source_url": "https://campus-life.dukekunshan.edu.cn/residence-life/amenities-policies/",
+    "source_label": "校方住宿设施和联络说明",
+    "caption": "",
+    "label": "SERVICE BUILDING",
+    "cn": "服务楼"
+  },
+  "place:soccer-field": {
+    "id": "place:soccer-field",
+    "kind": "PLACE",
+    "title": "Soccer Field",
+    "doors": [],
+    "keywords": "Soccer Field",
+    "x": 1582.52,
+    "y": 391.66,
+    "scene": "campus",
+    "summary": "足球场和室外跑道是相邻的户外空间。参加课程、球队训练或开放运动时，先核对体育部门与活动主办方的通知。",
+    "source_url": "https://athletics.dukekunshan.edu.cn/sport-complex/facilities/",
+    "source_label": "校园体育设施",
+    "caption": "足球场和室外跑道夜景",
+    "label": "ATHLETIC FIELD & OUTDOOR TRACK ⚽🏃",
+    "cn": "足球场",
+    "image": "soccer-field.png"
+  },
+  "place:south-gate": {
+    "id": "place:south-gate",
+    "kind": "PLACE",
+    "title": "South Gate",
+    "doors": [],
+    "keywords": "南门 杜克大道",
+    "x": 1269.5,
+    "y": 1163.73,
+    "scene": "campus",
+    "summary": "南门连接杜克大道，从这里进入可用地标塔作为方向参照。预约活动的签到点请以通知为准。",
+    "source_url": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+    "source_label": "校方地图和访客到校方向",
+    "caption": "",
+    "label": "South Gate",
+    "cn": "南门",
+    "image": "player-selection/south-gate.jpg"
+  },
+  "place:sports-complex": {
+    "id": "place:sports-complex",
+    "kind": "PLACE",
+    "title": "Sports Complex",
+    "doors": [
+      "door:sports-complex-south-ribwp8",
+      "door:sports-complex-west-ril4bo",
+      "door:sports-complex-east-rib0o7"
+    ],
+    "keywords": "Sports Complex",
+    "x": 1549.37,
+    "y": 677.69,
+    "scene": "campus",
+    "summary": "体育馆有室内运动与健身设施。场馆与泳池可能采用不同的开放时间，节假日及赛事期间请核对官方安排。",
+    "source_url": "https://athletics.dukekunshan.edu.cn/sport-complex/hours/",
+    "source_label": "体育馆与泳池最新开放时间",
+    "caption": "体育馆内的健身空间",
+    "label": "SPORTS COMPLEX (SPC)",
+    "cn": "体育中心",
+    "image": "sports-complex.png"
+  },
+  "place:tennis-courts": {
+    "id": "place:tennis-courts",
+    "kind": "PLACE",
+    "title": "Tennis Courts",
+    "doors": [],
+    "keywords": "Tennis Courts",
+    "x": 1460.48,
+    "y": 255.32,
+    "scene": "campus",
+    "summary": "校方总图分别标出了北侧和南侧网球场。前往打球时，先核对场地开放、活动占用及相关安排。",
+    "source_url": "https://athletics.dukekunshan.edu.cn/sport-complex/hours/",
+    "source_label": "体育设施与开放安排",
+    "caption": "",
+    "label": "Tennis Courts",
+    "cn": "网球场"
+  },
+  "place:undergraduate-student-residence-courtyard": {
+    "id": "place:undergraduate-student-residence-courtyard",
+    "kind": "PLACE",
+    "title": "Undergraduate Student Residence Courtyard",
+    "doors": [
+      "door:undergraduate-student-residence-courtyard-iv-north-1ib64o0",
+      "door:undergraduate-student-residence-courtyard-iv-south-1ib6674",
+      "door:undergraduate-student-residence-courtyard-iv-west-1jfewzh",
+      "door:undergraduate-student-residence-courtyard-iv-east-1jg9ohs",
+      "door:undergraduate-student-residence-courtyard-ii-north-1h9fzkf",
+      "door:undergraduate-student-residence-courtyard-ii-south-1h9g13j",
+      "door:undergraduate-student-residence-courtyard-ii-west-16s5jzg",
+      "door:undergraduate-student-residence-courtyard-ii-east-16t0bhr",
+      "door:undergraduate-student-residence-courtyard-iii-north-1h74caa",
+      "door:undergraduate-student-residence-courtyard-iii-south-1h74dte",
+      "door:undergraduate-student-residence-courtyard-iii-west-1fsd4b3",
+      "door:undergraduate-student-residence-courtyard-iii-east-1ft7vte",
+      "door:undergraduate-student-residence-courtyard-i-north-1h6ylej",
+      "door:undergraduate-student-residence-courtyard-i-south-1h6ymxn",
+      "door:undergraduate-student-residence-courtyard-i-east-1biof3v",
+      "door:undergraduate-student-residence-courtyard-i-west-1bk3dx4"
+    ],
+    "keywords": "Undergraduate Student Residence Courtyard",
+    "x": 1230.32,
+    "y": 406.23,
+    "scene": "campus",
+    "summary": "本科生住区一楼设公共空间，通常可在校方指南查询共享厨房、洗衣、打印和住宿求助。到访时请留意不同楼栋的具体安排。",
+    "source_url": "https://newstatic.dukekunshan.edu.cn/mainsite/2026/01/22160640/26.01.16-Phase-2-UG-Residence-Hall.pdf",
+    "source_label": "本科生二期住区指南",
+    "caption": "本科生住区内部公共区域",
+    "label": "UNDERGRADUATE STUDENT RESIDENCE COURTYARDS",
+    "cn": "本科生宿舍庭院",
+    "image": "undergraduate-residences.png"
+  },
+  "place:visitor-center": {
+    "id": "place:visitor-center",
+    "kind": "PLACE",
+    "title": "Visitor Center",
+    "doors": [
+      "door:visitor-center-south-1ak4hgq",
+      "door:visitor-center-north-1ak4fxm"
+    ],
+    "keywords": "Visitor Center",
+    "x": 1399.82,
+    "y": 973.33,
+    "scene": "campus",
+    "summary": "校园参观可从国际招生页面查预约入口。到访前对照预约通知确认签到点、所需身份证明和入校安排。",
+    "source_url": "https://admissions.dukekunshan.edu.cn/en/visit-us/",
+    "source_label": "官方校园参观与预约",
+    "caption": "访客中心外景",
+    "label": "VISITOR CENTER (VCT)",
+    "cn": "访客中心",
+    "image": "visitor-center.png"
+  },
+  "place:water-pavilion": {
+    "id": "place:water-pavilion",
+    "kind": "PLACE",
+    "title": "Water Pavilion",
+    "doors": [
+      "door:water-pavilion-north-hmvky9",
+      "door:water-pavilion-west-hn4u3t"
+    ],
+    "keywords": "Water Pavilion 水庭 水亭",
+    "x": 504.03,
+    "y": 633.0,
+    "scene": "campus",
+    "summary": "湖心亭是一期水岸景观的地标，可结合校方图库辨认湖边视角。游戏中的岸线和通道经过简化。",
+    "source_url": "https://www.dukekunshan.edu.cn/photo-gallery/",
+    "source_label": "官方实景图库",
+    "caption": "湖心亭夜景实拍",
+    "label": "WATER PAVILION",
+    "cn": "湖心亭",
+    "image": "water-pavilion.png"
+  },
+  "place:west-gate": {
+    "id": "place:west-gate",
+    "kind": "PLACE",
+    "title": "West Gate",
+    "doors": [],
+    "keywords": "西门 武汉大学路",
+    "x": 138.75,
+    "y": 694.47,
+    "scene": "campus",
+    "summary": "西门在武汉大学路一侧，接近一期与会议中心。乘车或接送时可先确认会合位置。",
+    "source_url": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+    "source_label": "校方地图和访客到校方向",
+    "caption": "",
+    "label": "West Gate",
+    "cn": "西门"
+  },
+  "place:whu-duke-research-institute": {
+    "id": "place:whu-duke-research-institute",
+    "kind": "PLACE",
+    "title": "WHU-DUKE Research Institute",
+    "doors": [
+      "door:whu-duke-research-institute-south-x0thdc",
+      "door:whu-duke-research-institute-east-x0slcb",
+      "door:whu-duke-research-institute-west-x12ozs"
+    ],
+    "keywords": "WHU-DUKE Research Institute",
+    "x": 915.13,
+    "y": 1025.73,
+    "scene": "campus",
+    "summary": "研究院体现两校的科研与教学合作。查研究方向、活动和参与机会时，可从学校的研究院介绍出发。",
+    "source_url": "https://www.dukekunshan.edu.cn/whu-duke-research-institute-at-duke-kunshan-university/",
+    "source_label": "研究院官方介绍",
+    "caption": "武汉大学—杜克大学研究院外景",
+    "label": "WHU-DUKE RESEARCH INSTITUTE (WDR)",
+    "cn": "武大杜克研究院",
+    "image": "whu-duke-research-institute.png"
+  },
+  "point:clubs": {
+    "id": "point:clubs",
+    "kind": "POINT",
+    "title": "社团代表步道",
+    "doors": [],
+    "keywords": "",
+    "x": 1254.0,
+    "y": 678.0,
+    "scene": "campus"
+  },
+  "point:lake": {
+    "id": "point:lake",
+    "kind": "POINT",
+    "title": "湖边观察点",
+    "doors": [],
+    "keywords": "",
+    "x": 617.0,
+    "y": 793.0,
+    "scene": "campus"
+  },
+  "point:south-gate-space": {
+    "id": "point:south-gate-space",
+    "kind": "POINT",
+    "title": "南门星轨 · Space",
+    "doors": [],
+    "keywords": "Social Space 传送门 星球讨论区",
+    "x": 1283.5,
+    "y": 1150.73,
+    "scene": "campus"
+  },
+  "point:tower": {
+    "id": "point:tower",
+    "kind": "POINT",
+    "title": "地标塔观察点",
+    "doors": [],
+    "keywords": "",
+    "x": 1292.0,
+    "y": 960.0,
+    "scene": "campus"
+  },
+  "resource:academic-policies": {
+    "id": "resource:academic-policies",
+    "kind": "RESOURCE",
+    "title": "Academic Policies · 学业政策",
+    "doors": [],
+    "keywords": "成绩 重修 教务 GPA academic policies",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "",
+      "id": "academic-policies",
+      "keywords": "成绩 重修 教务 GPA academic policies",
+      "npcs": "",
+      "places": "Administration Building",
+      "reviewed": "2026-11-22",
+      "source": "https://ugstudies.dukekunshan.edu.cn/academic-policies-and-procedures/",
+      "summary": "从本科项目官网查成绩、课程重修及学业流程。具体截止时间可与校历和教务处公布的信息对照。",
+      "title": "Academic Policies · 学业政策",
+      "url": "https://ugstudies.dukekunshan.edu.cn/academic-policies-and-procedures/"
+    }
+  },
+  "resource:advising": {
+    "id": "resource:advising",
+    "kind": "RESOURCE",
+    "title": "Academic Advising · 学业咨询",
+    "doors": [],
+    "keywords": "专业 选课 四年计划 数学 CS advising major plan",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "advising@dukekunshan.edu.cn",
+      "id": "advising",
+      "keywords": "专业 选课 四年计划 数学 CS advising major plan",
+      "npcs": "academic_1|innovation_1|innovation_2",
+      "places": "Administration Building",
+      "reviewed": "2026-11-21",
+      "source": "https://academic-advising.dukekunshan.edu.cn/resources-for-students/",
+      "summary": "获取专业探索、四年学习计划和课程规划资源。咨询安排与联系方式以学业咨询办公室页面为准。",
+      "title": "Academic Advising · 学业咨询",
+      "url": "https://academic-advising.dukekunshan.edu.cn/resources-for-students/"
+    }
+  },
+  "resource:bulletin": {
+    "id": "resource:bulletin",
+    "kind": "RESOURCE",
+    "title": "Undergraduate Bulletin · 本科手册",
+    "doors": [],
+    "keywords": "本科 手册 学分 课程 毕业 bulletin catalog degree",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "dku-registrar@dukekunshan.edu.cn",
+      "id": "bulletin",
+      "keywords": "本科 手册 学分 课程 毕业 bulletin catalog degree",
+      "npcs": "academic_1|innovation_2",
+      "places": "Administration Building|Academic Building",
+      "reviewed": "2026-11-22",
+      "source": "https://registrar.dukekunshan.edu.cn/",
+      "summary": "在教务处按适用学年查课程描述、培养方案和毕业要求。结合自己的入学批次和学业咨询核对。",
+      "title": "Undergraduate Bulletin · 本科手册",
+      "url": "https://registrar.dukekunshan.edu.cn/"
+    }
+  },
+  "resource:calendar": {
+    "id": "resource:calendar",
+    "kind": "RESOURCE",
+    "title": "Academic Calendar · 学年校历",
+    "doors": [],
+    "keywords": "校历 假期 学期 session calendar",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "dku-registrar@dukekunshan.edu.cn",
+      "id": "calendar",
+      "keywords": "校历 假期 学期 session calendar",
+      "npcs": "academic_1|innovation_2",
+      "places": "Administration Building",
+      "reviewed": "2026-11-21",
+      "source": "https://registrar.dukekunshan.edu.cn/academic-calendar/",
+      "summary": "查看官方学年日程、学期与 Session 安排。具体日期请打开教务处当前校历。",
+      "title": "Academic Calendar · 学年校历",
+      "url": "https://registrar.dukekunshan.edu.cn/academic-calendar/"
+    }
+  },
+  "resource:campus-card": {
+    "id": "resource:campus-card",
+    "kind": "RESOURCE",
+    "title": "DKUID · 校园卡遗失与补办",
+    "doors": [],
+    "keywords": "校园卡 饭卡 学生卡 挂失 补办 lost card DKUID 丢了东西去哪里找 失物招领",
+    "scene": "",
+    "resource": {
+      "category": "住宿与生活",
+      "email": "residencelife@dukekunshan.edu.cn",
+      "id": "campus-card",
+      "keywords": "校园卡 饭卡 学生卡 挂失 补办 lost card DKUID",
+      "npcs": "security_1|residence_1|ccte_1|delivery_1",
+      "places": "Community Center E|Graduate Student Center",
+      "reviewed": "2026-11-21",
+      "source": "https://campus-life.dukekunshan.edu.cn/residence-life/about/",
+      "summary": "查看校园卡遗失后的报告与补办指引，通过 Residence Life 的官方说明找到相应处理流程。",
+      "title": "DKUID · 校园卡遗失与补办",
+      "url": "https://campus-life.dukekunshan.edu.cn/residence-life/about/"
+    }
+  },
+  "resource:canvas": {
+    "id": "resource:canvas",
+    "kind": "RESOURCE",
+    "title": "Canvas · 课程与作业",
+    "doors": [],
+    "keywords": "课程 作业 课件 学习平台 assignment course",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "service-desk@dukekunshan.edu.cn",
+      "id": "canvas",
+      "keywords": "课程 作业 课件 学习平台 assignment course",
+      "npcs": "academic_1|innovation_1|innovation_2",
+      "places": "Academic Building|Library",
+      "reviewed": "2026-11-21",
+      "source": "https://ctl.dukekunshan.edu.cn/archives/canvas/for-students",
+      "summary": "访问课程材料、作业和课程通知。DKU 教学支持页面提供学生使用指南及技术支持入口。",
+      "title": "Canvas · 课程与作业",
+      "url": "https://canvas.duke.edu/"
+    }
+  },
+  "resource:career": {
+    "id": "resource:career",
+    "kind": "RESOURCE",
+    "title": "Career Services · 生涯与实习",
+    "doors": [],
+    "keywords": "实习 求职 简历 职业 研究生 career internship resume",
+    "scene": "",
+    "resource": {
+      "category": "生涯与活动",
+      "email": "careerservices@dukekunshan.edu.cn",
+      "id": "career",
+      "keywords": "实习 求职 简历 职业 研究生 career internship resume",
+      "npcs": "ccte_1|landmark_1|innovation_1",
+      "places": "Community Center E",
+      "reviewed": "2026-11-21",
+      "source": "https://careerservices.dukekunshan.edu.cn/",
+      "summary": "了解职业咨询、实习与求职支持、企业活动和工作坊，查看生涯服务办公室的最新安排。",
+      "title": "Career Services · 生涯与实习",
+      "url": "https://careerservices.dukekunshan.edu.cn/"
+    }
+  },
+  "resource:career-coaching": {
+    "id": "resource:career-coaching",
+    "kind": "RESOURCE",
+    "title": "Career Coaching · 一对一生涯服务",
+    "doors": [],
+    "keywords": "职业 咨询 简历 求职 coaching appointment",
+    "scene": "",
+    "resource": {
+      "category": "生涯与活动",
+      "email": "careerservices@dukekunshan.edu.cn",
+      "id": "career-coaching",
+      "keywords": "职业 咨询 简历 求职 coaching appointment",
+      "npcs": "ccte_1",
+      "places": "Community Center E",
+      "reviewed": "2026-11-22",
+      "source": "https://careerservices.dukekunshan.edu.cn/1-on-1services/",
+      "summary": "从生涯服务办公室查看咨询主题及预约入口，例如职业探索和求职准备。",
+      "title": "Career Coaching · 一对一生涯服务",
+      "url": "https://careerservices.dukekunshan.edu.cn/1-on-1services/"
+    }
+  },
+  "resource:caws": {
+    "id": "resource:caws",
+    "kind": "RESOURCE",
+    "title": "CAWS · 心理与身心支持",
+    "doors": [],
+    "keywords": "心理 咨询 压力 焦虑 wellness counseling CAWS",
+    "scene": "",
+    "resource": {
+      "category": "健康与运动",
+      "email": "caws@dukekunshan.edu.cn",
+      "id": "caws",
+      "keywords": "心理 咨询 压力 焦虑 wellness counseling CAWS",
+      "npcs": "ccte_1|residence_1",
+      "places": "Community Center E",
+      "reviewed": "2026-11-21",
+      "source": "https://campus-life.dukekunshan.edu.cn/caps/caps-hours/",
+      "summary": "了解学生心理咨询及身心健康支持，通过官方页面查询预约方式和服务安排。",
+      "title": "CAWS · 心理与身心支持",
+      "url": "https://campus-life.dukekunshan.edu.cn/caps/caps-hours/"
+    }
+  },
+  "resource:clinic": {
+    "id": "resource:clinic",
+    "kind": "RESOURCE",
+    "title": "Campus Clinic · 校园健康服务",
+    "doors": [],
+    "keywords": "校医 门诊 健康 预约 生病 clinic health",
+    "scene": "",
+    "resource": {
+      "category": "健康与运动",
+      "email": "campushealth@dukekunshan.edu.cn",
+      "id": "clinic",
+      "keywords": "校医 门诊 健康 预约 生病 clinic health",
+      "npcs": "ccte_1|sports_1|residence_1",
+      "places": "Community Center E",
+      "reviewed": "2026-11-21",
+      "source": "https://clinic.dukekunshan.edu.cn/",
+      "summary": "查找校园健康服务、预约入口和就诊准备信息，具体服务与安排请查看健康中心官网。",
+      "title": "Campus Clinic · 校园健康服务",
+      "url": "https://clinic.dukekunshan.edu.cn/"
+    }
+  },
+  "resource:clubs": {
+    "id": "resource:clubs",
+    "kind": "RESOURCE",
+    "title": "Clubs · 学生社团与组织",
+    "doors": [],
+    "keywords": "社团 组织 活动 club society engage",
+    "scene": "",
+    "resource": {
+      "category": "生涯与活动",
+      "email": "clubs@dukekunshan.edu.cn",
+      "id": "clubs",
+      "keywords": "社团 组织 活动 club society engage",
+      "npcs": "community_west_1|ccte_1|lake_1|sports_1",
+      "places": "Community Center E|Community Center W",
+      "reviewed": "2026-11-21",
+      "source": "https://campus-life.dukekunshan.edu.cn/campus-engagement/clubs-organizations/",
+      "summary": "查找学生社团与组织信息、参与方式和相关手册，从 Campus Engagement 了解当前联系渠道。",
+      "title": "Clubs · 学生社团与组织",
+      "url": "https://campus-life.dukekunshan.edu.cn/campus-engagement/clubs-organizations/"
+    }
+  },
+  "resource:conference-center": {
+    "id": "resource:conference-center",
+    "kind": "RESOURCE",
+    "title": "Conference Center · 会议与住宿",
+    "doors": [],
+    "keywords": "会议 活动 住宿 预订 conference accommodation",
+    "scene": "",
+    "resource": {
+      "category": "出行与访客",
+      "email": "reservations@dukekunshan.edu.cn",
+      "id": "conference-center",
+      "keywords": "会议 活动 住宿 预订 conference accommodation",
+      "npcs": "",
+      "places": "Conference Center|West Gate",
+      "reviewed": "2026-11-22",
+      "source": "https://www.dukekunshan.edu.cn/conference-center/",
+      "summary": "查询学校会议中心的设施与预订渠道。活动在哪个会议室以及签到安排请以当次活动通知为准。",
+      "title": "Conference Center · 会议与住宿",
+      "url": "https://www.dukekunshan.edu.cn/conference-center/"
+    }
+  },
+  "resource:dining": {
+    "id": "resource:dining",
+    "kind": "RESOURCE",
+    "title": "Campus Dining · 校园餐饮",
+    "doors": [],
+    "keywords": "食堂 午饭 餐厅 食物 外卖 CCTW dining meal",
+    "scene": "",
+    "resource": {
+      "category": "餐饮与校园服务",
+      "email": "",
+      "id": "dining",
+      "keywords": "食堂 午饭 餐厅 食物 外卖 CCTW dining meal",
+      "npcs": "community_west_1|delivery_1",
+      "places": "Community Center W|Food Pickup Locker",
+      "reviewed": "2026-11-22",
+      "source": "https://globaled.dukekunshan.edu.cn/visiting/highlights/housing-and-dining/",
+      "summary": "社区中心西楼是校内主要用餐地点之一。校园餐饮指南介绍就餐与支付方式。档口和运营安排可能调整。",
+      "title": "Campus Dining · 校园餐饮",
+      "url": "https://globaled.dukekunshan.edu.cn/visiting/highlights/housing-and-dining/"
+    }
+  },
+  "resource:directory": {
+    "id": "resource:directory",
+    "kind": "RESOURCE",
+    "title": "Campus Directory · 学生服务导航",
+    "doors": [],
+    "keywords": "学生服务 部门 服务中心 directory contact",
+    "scene": "",
+    "resource": {
+      "category": "住宿与生活",
+      "email": "",
+      "id": "directory",
+      "keywords": "学生服务 部门 服务中心 directory contact",
+      "npcs": "ccte_1|delivery_1|employee_1|wdr_1",
+      "places": "Community Center E|Administration Building|Visitor Center",
+      "reviewed": "2026-11-21",
+      "source": "https://campus-life.dukekunshan.edu.cn/international-student/life-and-community-overview-and-campus-resources/",
+      "summary": "浏览学生服务目录，查找教务、住宿、IT、健康及其他校园支持部门的入口和联系方式。",
+      "title": "Campus Directory · 学生服务导航",
+      "url": "https://campus-life.dukekunshan.edu.cn/international-student/life-and-community-overview-and-campus-resources/"
+    }
+  },
+  "resource:dkuhub": {
+    "id": "resource:dkuhub",
+    "kind": "RESOURCE",
+    "title": "DKUHub · 选课与学籍",
+    "doors": [],
+    "keywords": "选课 注册 成绩 学分 enrollment registration transcript",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "dku-registrar@dukekunshan.edu.cn",
+      "id": "dkuhub",
+      "keywords": "选课 注册 成绩 学分 enrollment registration transcript",
+      "npcs": "innovation_2|innovation_1|academic_1",
+      "places": "Administration Building",
+      "reviewed": "2026-11-21",
+      "source": "https://ctl.dukekunshan.edu.cn/faculty-frequently-asked-questions",
+      "summary": "进入学校学生系统，办理选课并查看个人学业记录。账户登录在学校页面完成。",
+      "title": "DKUHub · 选课与学籍",
+      "url": "https://dkuhub.dku.edu.cn/"
+    }
+  },
+  "resource:engagement": {
+    "id": "resource:engagement",
+    "kind": "RESOURCE",
+    "title": "Campus Engagement · 校园参与",
+    "doors": [],
+    "keywords": "活动 新生 迎新 leadership event campus",
+    "scene": "",
+    "resource": {
+      "category": "生涯与活动",
+      "email": "",
+      "id": "engagement",
+      "keywords": "活动 新生 迎新 leadership event campus",
+      "npcs": "conference_1|community_west_1|landmark_1|lake_1",
+      "places": "Conference Center|Community Center E|Water Pavilion|Duke Kunshan Square",
+      "reviewed": "2026-11-21",
+      "source": "https://campus-life.dukekunshan.edu.cn/campus-engagement/",
+      "summary": "浏览校园活动、新生支持与参与机会，通过学校页面了解当前项目和活动入口。",
+      "title": "Campus Engagement · 校园参与",
+      "url": "https://campus-life.dukekunshan.edu.cn/campus-engagement/"
+    }
+  },
+  "resource:eprint": {
+    "id": "resource:eprint",
+    "kind": "RESOURCE",
+    "title": "ePrint · 校园打印",
+    "doors": [],
+    "keywords": "打印 复印 ePrint print",
+    "scene": "",
+    "resource": {
+      "category": "IT与校园系统",
+      "email": "service-desk@dukekunshan.edu.cn",
+      "id": "eprint",
+      "keywords": "打印 复印 ePrint print",
+      "npcs": "library_1|innovation_2",
+      "places": "Library|Academic Building|Innovation Building|Residence Hall|Undergraduate Student Residence Courtyard",
+      "reviewed": "2026-11-21",
+      "source": "https://it.dukekunshan.edu.cn/eprint-information/",
+      "summary": "查看学生打印服务的配置和使用说明，通过官方指引连接校园打印资源。",
+      "title": "ePrint · 校园打印",
+      "url": "https://it.dukekunshan.edu.cn/eprint-information/"
+    }
+  },
+  "resource:first-year": {
+    "id": "resource:first-year",
+    "kind": "RESOURCE",
+    "title": "First-year Students · 新生学业指南",
+    "doors": [],
+    "keywords": "新生 选课 first year advising",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "",
+      "id": "first-year",
+      "keywords": "新生 选课 first year advising",
+      "npcs": "",
+      "places": "Academic Building|Administration Building",
+      "reviewed": "2026-11-22",
+      "source": "https://academic-advising.dukekunshan.edu.cn/new-students/",
+      "summary": "新生可从学业咨询页面了解选课前的准备和支持渠道。",
+      "title": "First-year Students · 新生学业指南",
+      "url": "https://academic-advising.dukekunshan.edu.cn/new-students/"
+    }
+  },
+  "resource:floor-plan": {
+    "id": "resource:floor-plan",
+    "kind": "RESOURCE",
+    "title": "Library Floor Plan · 图书馆楼层图",
+    "doors": [],
+    "keywords": "图书馆 楼层 平面 floor plan",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dkulibrary@dukekunshan.edu.cn",
+      "id": "floor-plan",
+      "keywords": "图书馆 楼层 平面 floor plan",
+      "npcs": "library_2",
+      "places": "Library",
+      "reviewed": "2026-11-22",
+      "source": "https://library.dukekunshan.edu.cn/floor-plan/",
+      "summary": "查看公开楼层图寻找馆藏、服务区域和学习空间。图中楼层与游戏的简化室内布局可分别参考。",
+      "title": "Library Floor Plan · 图书馆楼层图",
+      "url": "https://library.dukekunshan.edu.cn/floor-plan/"
+    }
+  },
+  "resource:game-studio": {
+    "id": "resource:game-studio",
+    "kind": "RESOURCE",
+    "title": "Game Studio · 游戏与交互创作",
+    "doors": [],
+    "keywords": "游戏 VR AI Unity Unreal Godot game studio",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "",
+      "id": "game-studio",
+      "keywords": "游戏 VR AI Unity Unreal Godot game studio",
+      "npcs": "library_1|library_2|innovation_2|ccte_1",
+      "places": "Library",
+      "reviewed": "2026-11-21",
+      "source": "https://library.dukekunshan.edu.cn/game-studio/",
+      "summary": "了解图书馆 Game Studio 的游戏开发、VR、AI 和交互体验资源，并从官网查看当前预约入口。",
+      "title": "Game Studio · 游戏与交互创作",
+      "url": "https://library.dukekunshan.edu.cn/game-studio/"
+    }
+  },
+  "resource:housing-help": {
+    "id": "resource:housing-help",
+    "kind": "RESOURCE",
+    "title": "Housing · 宿舍设施与报修",
+    "doors": [],
+    "keywords": "报修 维修 空调 漏水 宿舍 maintenance repair",
+    "scene": "",
+    "resource": {
+      "category": "住宿与生活",
+      "email": "dkuhousing@dukekunshan.edu.cn",
+      "id": "housing-help",
+      "keywords": "报修 维修 空调 漏水 宿舍 maintenance repair",
+      "npcs": "residence_1|employee_1|delivery_1",
+      "places": "Residence Hall|Undergraduate Student Residence Courtyard|Employee Center Courtyard|Service Building",
+      "reviewed": "2026-11-22",
+      "source": "https://campus-life.dukekunshan.edu.cn/residence-life/amenities-policies/",
+      "summary": "普通住宿设施问题可用 DKU Services 微信公众号或写信给 DKU Housing。紧急报修的联系渠道见校方住宿指引。",
+      "title": "Housing · 宿舍设施与报修",
+      "url": "https://campus-life.dukekunshan.edu.cn/residence-life/amenities-policies/"
+    }
+  },
+  "resource:innovation-hub": {
+    "id": "resource:innovation-hub",
+    "kind": "RESOURCE",
+    "title": "Innovation Hub · 创客与原型制作",
+    "doors": [],
+    "keywords": "创客 3D打印 原型 建模 网站 开发 maker Fab Studio",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dku-innovation@dukekunshan.edu.cn",
+      "id": "innovation-hub",
+      "keywords": "创客 3D打印 原型 建模 网站 开发 maker Fab Studio",
+      "npcs": "library_1|innovation_1|innovation_2",
+      "places": "Library|Innovation Building",
+      "reviewed": "2026-11-21",
+      "source": "https://ine.dukekunshan.edu.cn/innovation-lab/overview/",
+      "summary": "查找创作空间、设备、3D 打印与项目支持信息。具体培训、预约和空间使用要求见官网。",
+      "title": "Innovation Hub · 创客与原型制作",
+      "url": "https://ine.dukekunshan.edu.cn/innovation-lab/overview/"
+    }
+  },
+  "resource:international-help": {
+    "id": "resource:international-help",
+    "kind": "RESOURCE",
+    "title": "International Student Services · 国际学生支持",
+    "doors": [],
+    "keywords": "国际学生 ISS 外国学生 international student",
+    "scene": "",
+    "resource": {
+      "category": "住宿与生活",
+      "email": "dku-iss@dukekunshan.edu.cn",
+      "id": "international-help",
+      "keywords": "国际学生 ISS 外国学生 international student",
+      "npcs": "ccte_1",
+      "places": "Community Center E|Visitor Center",
+      "reviewed": "2026-11-22",
+      "source": "https://campus-life.dukekunshan.edu.cn/international-student/about-us/",
+      "summary": "国际学生服务办公室提供来华准备和到校后的支持。办公地点和联系方式见学校页面。",
+      "title": "International Student Services · 国际学生支持",
+      "url": "https://campus-life.dukekunshan.edu.cn/international-student/about-us/"
+    }
+  },
+  "resource:it-help": {
+    "id": "resource:it-help",
+    "kind": "RESOURCE",
+    "title": "IT Service Desk · 技术支持",
+    "doors": [],
+    "keywords": "电脑 网络 WiFi VPN NetID 邮箱 IT",
+    "scene": "",
+    "resource": {
+      "category": "IT与校园系统",
+      "email": "service-desk@dukekunshan.edu.cn",
+      "id": "it-help",
+      "keywords": "电脑 网络 WiFi VPN NetID 邮箱 IT",
+      "npcs": "innovation_2|library_1|security_1",
+      "places": "Library",
+      "reviewed": "2026-11-22",
+      "source": "https://it.dukekunshan.edu.cn/news-and-maintenance/",
+      "summary": "需要现场技术支持可去图书馆一楼东入口附近的 IT 服务台。账号、网络和设备支持以 IT 官网及服务台公告为准。",
+      "title": "IT Service Desk · 技术支持",
+      "url": "https://it.dukekunshan.edu.cn/"
+    }
+  },
+  "resource:it-start": {
+    "id": "resource:it-start",
+    "kind": "RESOURCE",
+    "title": "IT · 新生设置指南",
+    "doors": [],
+    "keywords": "新生 设置 邮箱 网络 VPN setup",
+    "scene": "",
+    "resource": {
+      "category": "IT与校园系统",
+      "email": "service-desk@dukekunshan.edu.cn",
+      "id": "it-start",
+      "keywords": "新生 设置 邮箱 网络 VPN setup",
+      "npcs": "innovation_2|conference_1|residence_1",
+      "places": "Library|Academic Building",
+      "reviewed": "2026-11-21",
+      "source": "https://it.dukekunshan.edu.cn/quick-start-manual-for-new-students/",
+      "summary": "按官方新生指南了解账号、网络、邮箱与常用校园技术服务的设置方式。",
+      "title": "IT · 新生设置指南",
+      "url": "https://it.dukekunshan.edu.cn/quick-start-manual-for-new-students/"
+    }
+  },
+  "resource:library": {
+    "id": "resource:library",
+    "kind": "RESOURCE",
+    "title": "Library · 图书与电子资源",
+    "doors": [],
+    "keywords": "图书 馆藏 数据库 文献 借书 library research database",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dkulibrary@dukekunshan.edu.cn",
+      "id": "library",
+      "keywords": "图书 馆藏 数据库 文献 借书 library research database",
+      "npcs": "library_1|library_2|academic_1",
+      "places": "Library",
+      "reviewed": "2026-11-21",
+      "source": "https://library.dukekunshan.edu.cn/",
+      "summary": "从图书馆官网查找馆藏、电子资源、借阅续借、学习空间与图书馆支持。",
+      "title": "Library · 图书与电子资源",
+      "url": "https://library.dukekunshan.edu.cn/"
+    }
+  },
+  "resource:library-borrow": {
+    "id": "resource:library-borrow",
+    "kind": "RESOURCE",
+    "title": "Borrowing · 借阅规则",
+    "doors": [],
+    "keywords": "借书 借期 罚款 borrowing loan",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dkulibrary@dukekunshan.edu.cn",
+      "id": "library-borrow",
+      "keywords": "借书 借期 罚款 borrowing loan",
+      "npcs": "library_2",
+      "places": "Library",
+      "reviewed": "2026-11-22",
+      "source": "https://library.dukekunshan.edu.cn/borrowing/",
+      "summary": "查借期、遗失馆藏处理与借阅责任。不同读者与不同馆藏类型适用的借期可能不同。",
+      "title": "Borrowing · 借阅规则",
+      "url": "https://library.dukekunshan.edu.cn/borrowing/"
+    }
+  },
+  "resource:library-equipment": {
+    "id": "resource:library-equipment",
+    "kind": "RESOURCE",
+    "title": "Equipment Lending · 设备借用",
+    "doors": [],
+    "keywords": "电脑 相机 设备 计算器 equipment loan",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dkulibrary@dukekunshan.edu.cn",
+      "id": "library-equipment",
+      "keywords": "电脑 相机 设备 计算器 equipment loan",
+      "npcs": "",
+      "places": "Library",
+      "reviewed": "2026-11-22",
+      "source": "https://library.dukekunshan.edu.cn/equipment-lending/",
+      "summary": "查图书馆可以借用的设备和相应借期。从一楼服务台了解当日设备情况。",
+      "title": "Equipment Lending · 设备借用",
+      "url": "https://library.dukekunshan.edu.cn/equipment-lending/"
+    }
+  },
+  "resource:library-hours": {
+    "id": "resource:library-hours",
+    "kind": "RESOURCE",
+    "title": "Library Hours · 图书馆开放时间",
+    "doors": [],
+    "keywords": "图书馆 开门 闭馆 假期 opening hours",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dkulibrary@dukekunshan.edu.cn",
+      "id": "library-hours",
+      "keywords": "图书馆 开门 闭馆 假期 opening hours",
+      "npcs": "",
+      "places": "Library",
+      "reviewed": "2026-11-22",
+      "source": "https://library.dukekunshan.edu.cn/locations-hours/",
+      "summary": "校方列出图书馆正常开放时间以及节假日或休息周的调整说明，出门前可核对。",
+      "title": "Library Hours · 图书馆开放时间",
+      "url": "https://library.dukekunshan.edu.cn/locations-hours/"
+    }
+  },
+  "resource:library-request": {
+    "id": "resource:library-request",
+    "kind": "RESOURCE",
+    "title": "Document Delivery · 文献传递",
+    "doors": [],
+    "keywords": "馆际互借 文献 论文 document delivery interlibrary",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dkulibrary@dukekunshan.edu.cn",
+      "id": "library-request",
+      "keywords": "馆际互借 文献 论文 document delivery interlibrary",
+      "npcs": "",
+      "places": "Library|WHU-DUKE Research Institute",
+      "reviewed": "2026-11-22",
+      "source": "https://library.dukekunshan.edu.cn/document-delivery-service/",
+      "summary": "遇到本馆未收藏的文献，可查看资源获取服务的适用对象、提交方式和服务范围。",
+      "title": "Document Delivery · 文献传递",
+      "url": "https://library.dukekunshan.edu.cn/document-delivery-service/"
+    }
+  },
+  "resource:library-study": {
+    "id": "resource:library-study",
+    "kind": "RESOURCE",
+    "title": "Library Spaces · 学习空间与预约",
+    "doors": [],
+    "keywords": "自习 研讨 预约 小组 study rooms booking",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dkulibrary@dukekunshan.edu.cn",
+      "id": "library-study",
+      "keywords": "自习 研讨 预约 小组 study rooms booking",
+      "npcs": "",
+      "places": "Library",
+      "reviewed": "2026-11-22",
+      "source": "https://library.dukekunshan.edu.cn/library-spaces/",
+      "summary": "查询自习室、小组空间和设施。找安静座位或计划小组讨论时，可以先核对适用的预约方式。",
+      "title": "Library Spaces · 学习空间与预约",
+      "url": "https://library.dukekunshan.edu.cn/library-spaces/"
+    }
+  },
+  "resource:mail-center": {
+    "id": "resource:mail-center",
+    "kind": "RESOURCE",
+    "title": "Campus Mail Center · 邮件与包裹",
+    "doors": [],
+    "keywords": "邮件 邮寄 快递 包裹 快递柜 mail parcel",
+    "scene": "",
+    "resource": {
+      "category": "餐饮与校园服务",
+      "email": "campus-services@dukekunshan.edu.cn",
+      "id": "mail-center",
+      "keywords": "邮件 邮寄 快递 包裹 快递柜 mail parcel",
+      "npcs": "delivery_1",
+      "places": "Community Center W|Food Pickup Locker|Service Building",
+      "reviewed": "2026-11-22",
+      "source": "https://campus-life.dukekunshan.edu.cn/residence-life/amenities-policies/",
+      "summary": "校方指引将学生邮件和多数包裹指向社区中心西楼一层 1031。取餐柜和邮件柜按各自的取件通知查找。",
+      "title": "Campus Mail Center · 邮件与包裹",
+      "url": "https://campus-life.dukekunshan.edu.cn/residence-life/amenities-policies/"
+    }
+  },
+  "resource:majors": {
+    "id": "resource:majors",
+    "kind": "RESOURCE",
+    "title": "Majors · 本科专业与方向",
+    "doors": [],
+    "keywords": "专业 方向 选课 课程 track major CS math data",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "",
+      "id": "majors",
+      "keywords": "专业 方向 选课 课程 track major CS math data",
+      "npcs": "",
+      "places": "Academic Building|Innovation Building",
+      "reviewed": "2026-11-22",
+      "source": "https://ugstudies.dukekunshan.edu.cn/academics/majors/",
+      "summary": "查各专业方向及适用的毕业要求。官网区分不同届次，请从自己入学批次的本科手册核对选课。",
+      "title": "Majors · 本科专业与方向",
+      "url": "https://ugstudies.dukekunshan.edu.cn/academics/majors/"
+    }
+  },
+  "resource:mercury": {
+    "id": "resource:mercury",
+    "kind": "RESOURCE",
+    "title": "Mercury · 住宿申请与管理",
+    "doors": [],
+    "keywords": "宿舍 申请 换房 住宿 Mercury housing",
+    "scene": "",
+    "resource": {
+      "category": "住宿与生活",
+      "email": "residencelife@dukekunshan.edu.cn",
+      "id": "mercury",
+      "keywords": "宿舍 申请 换房 住宿 Mercury housing",
+      "npcs": "residence_1|employee_1",
+      "places": "Graduate Student Center|Residence Hall|Undergraduate Student Residence Courtyard",
+      "reviewed": "2026-11-21",
+      "source": "https://campus-life.dukekunshan.edu.cn/residence-life/room-assignments/",
+      "summary": "通过学校住宿系统处理宿舍申请、分配及相关表单。登录与具体申请安排在官方页面完成。",
+      "title": "Mercury · 住宿申请与管理",
+      "url": "https://student.rms.dukekunshan.edu.cn/page/homepage"
+    }
+  },
+  "resource:network-vpn": {
+    "id": "resource:network-vpn",
+    "kind": "RESOURCE",
+    "title": "DKU VPN · 校园网络远程连接",
+    "doors": [],
+    "keywords": "VPN 远程 校园网 Cisco NetID",
+    "scene": "",
+    "resource": {
+      "category": "IT与校园系统",
+      "email": "service-desk@dukekunshan.edu.cn",
+      "id": "network-vpn",
+      "keywords": "VPN 远程 校园网 Cisco NetID",
+      "npcs": "",
+      "places": "Library|Academic Building",
+      "reviewed": "2026-11-22",
+      "source": "https://it.dukekunshan.edu.cn/dku-vpn-setup/",
+      "summary": "从学校 IT 页面查看 DKU VPN 的安装与连接说明，并查阅 NetID 登录和技术支持入口。",
+      "title": "DKU VPN · 校园网络远程连接",
+      "url": "https://it.dukekunshan.edu.cn/dku-vpn-setup/"
+    }
+  },
+  "resource:observatory": {
+    "id": "resource:observatory",
+    "kind": "RESOURCE",
+    "title": "Observatory · 昆杜天文台",
+    "doors": [],
+    "keywords": "星星 天文 望远镜 observatory astronomy",
+    "scene": "",
+    "resource": {
+      "category": "生涯与活动",
+      "email": "",
+      "id": "observatory",
+      "keywords": "星星 天文 望远镜 observatory astronomy",
+      "npcs": "",
+      "places": "Duke Kunshan Observatory|Innovation Building",
+      "reviewed": "2026-11-22",
+      "source": "https://news.dukekunshan.edu.cn/campus-news/dku-opens-its-first-observatory/",
+      "summary": "从学校报道了解天文台设备、科研与科普用途。参访与观测活动请查看主办方通知。",
+      "title": "Observatory · 昆杜天文台",
+      "url": "https://news.dukekunshan.edu.cn/campus-news/dku-opens-its-first-observatory/"
+    }
+  },
+  "resource:official-campus-map": {
+    "id": "resource:official-campus-map",
+    "kind": "RESOURCE",
+    "title": "Campus Map · 校园地图与公交",
+    "doors": [],
+    "keywords": "校园图 公交 校门 路线 map bus address",
+    "scene": "",
+    "resource": {
+      "category": "出行与访客",
+      "email": "",
+      "id": "official-campus-map",
+      "keywords": "校园图 公交 校门 路线 map bus address",
+      "npcs": "",
+      "places": "Visitor Center|South Gate|North Gate|West Gate|Water Pavilion|Tennis Courts|Outdoor Basketball Court",
+      "reviewed": "2026-11-22",
+      "source": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+      "summary": "从校方地图页查看校园总图、校外道路、公交图与到校方向。到访前可用总图确认校门位置。",
+      "title": "Campus Map · 校园地图与公交",
+      "url": "https://www.dukekunshan.edu.cn/about/maps-directions/"
+    }
+  },
+  "resource:photo-gallery": {
+    "id": "resource:photo-gallery",
+    "kind": "RESOURCE",
+    "title": "Photo Gallery · 学校实景图库",
+    "doors": [],
+    "keywords": "校园 照片 建筑 图集 photo gallery",
+    "scene": "",
+    "resource": {
+      "category": "出行与访客",
+      "email": "",
+      "id": "photo-gallery",
+      "keywords": "校园 照片 建筑 图集 photo gallery",
+      "npcs": "",
+      "places": "Visitor Center|Duke Kunshan Square|Water Pavilion|WHU-DUKE Research Institute|Academic Building",
+      "reviewed": "2026-11-22",
+      "source": "https://www.dukekunshan.edu.cn/photo-gallery/",
+      "summary": "打开校方图集查看不同建筑和公共区域的实景照片，包含馆舍、体育馆、社区中心及教学空间。",
+      "title": "Photo Gallery · 学校实景图库",
+      "url": "https://www.dukekunshan.edu.cn/photo-gallery/"
+    }
+  },
+  "resource:registrar": {
+    "id": "resource:registrar",
+    "kind": "RESOURCE",
+    "title": "Registrar · 学籍与申请表格",
+    "doors": [],
+    "keywords": "成绩单 CR/NC 退课 证明 transcript forms",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "dku-registrar@dukekunshan.edu.cn",
+      "id": "registrar",
+      "keywords": "成绩单 CR/NC 退课 证明 transcript forms",
+      "npcs": "academic_1|innovation_1",
+      "places": "Administration Building",
+      "reviewed": "2026-11-21",
+      "source": "https://registrar.dukekunshan.edu.cn/student-records-and-resources/",
+      "summary": "查找教务申请表格、成绩单与学籍证明信息，以及 CR/NC、课程变更等官方办理说明。",
+      "title": "Registrar · 学籍与申请表格",
+      "url": "https://registrar.dukekunshan.edu.cn/student-records-and-resources/"
+    }
+  },
+  "resource:residence-guide": {
+    "id": "resource:residence-guide",
+    "kind": "RESOURCE",
+    "title": "Residence Life · 住区服务",
+    "doors": [],
+    "keywords": "住宿 住户 宿管 门禁 居住 residence RA",
+    "scene": "",
+    "resource": {
+      "category": "住宿与生活",
+      "email": "residencelife@dukekunshan.edu.cn",
+      "id": "residence-guide",
+      "keywords": "住宿 住户 宿管 门禁 居住 residence RA",
+      "npcs": "residence_1",
+      "places": "Residence Hall|Undergraduate Student Residence Courtyard|Graduate Student Center|Faculty Residence Quad|Employee Center Courtyard",
+      "reviewed": "2026-11-22",
+      "source": "https://campus-life.dukekunshan.edu.cn/residence-life/about/",
+      "summary": "了解住区支持与学生住宿的基本安排。住宅区域到访请遵守住宿与访客规定。",
+      "title": "Residence Life · 住区服务",
+      "url": "https://campus-life.dukekunshan.edu.cn/residence-life/about/"
+    }
+  },
+  "resource:room-booking": {
+    "id": "resource:room-booking",
+    "kind": "RESOURCE",
+    "title": "Campus Room Booking · 校园空间预约",
+    "doors": [],
+    "keywords": "Outlook EMS 教室 会议室 预约 space booking",
+    "scene": "",
+    "resource": {
+      "category": "IT与校园系统",
+      "email": "service-desk@dukekunshan.edu.cn",
+      "id": "room-booking",
+      "keywords": "Outlook EMS 教室 会议室 预约 space booking",
+      "npcs": "",
+      "places": "Library|Academic Building|Innovation Building|Community Center E",
+      "reviewed": "2026-11-22",
+      "source": "https://it.dukekunshan.edu.cn/announcements/self-service-room-booking-now-available/",
+      "summary": "查看哪些空间支持用 Outlook 或 EMS 自助预约，以及教学空间和活动空间的预约渠道。",
+      "title": "Campus Room Booking · 校园空间预约",
+      "url": "https://it.dukekunshan.edu.cn/announcements/self-service-room-booking-now-available/"
+    }
+  },
+  "resource:saso": {
+    "id": "resource:saso",
+    "kind": "RESOURCE",
+    "title": "SASO · 无障碍与学习支持",
+    "doors": [],
+    "keywords": "无障碍 学习支持 accommodation accessibility SASO",
+    "scene": "",
+    "resource": {
+      "category": "健康与运动",
+      "email": "SASO@dukekunshan.edu.cn",
+      "id": "saso",
+      "keywords": "无障碍 学习支持 accommodation accessibility SASO",
+      "npcs": "ccte_1|residence_1|employee_1",
+      "places": "Community Center E",
+      "reviewed": "2026-11-21",
+      "source": "https://campus-life.dukekunshan.edu.cn/saso/about/",
+      "summary": "查看学生无障碍服务及合理便利的申请信息，联系 SASO 了解个人所需支持的办理方式。",
+      "title": "SASO · 无障碍与学习支持",
+      "url": "https://campus-life.dukekunshan.edu.cn/saso/about/"
+    }
+  },
+  "resource:signature-work": {
+    "id": "resource:signature-work",
+    "kind": "RESOURCE",
+    "title": "Signature Work · 标志性成果项目",
+    "doors": [],
+    "keywords": "标志性成果 研究 毕业项目 capstone signature work",
+    "scene": "",
+    "resource": {
+      "category": "生涯与活动",
+      "email": "",
+      "id": "signature-work",
+      "keywords": "标志性成果 研究 毕业项目 capstone signature work",
+      "npcs": "",
+      "places": "WHU-DUKE Research Institute|Innovation Building|Duke Kunshan Observatory",
+      "reviewed": "2026-11-22",
+      "source": "https://signature-work.dukekunshan.edu.cn/signature-work-overview/",
+      "summary": "了解学生如何围绕自己的问题开展项目，并查阅项目流程与支持。",
+      "title": "Signature Work · 标志性成果项目",
+      "url": "https://signature-work.dukekunshan.edu.cn/signature-work-overview/"
+    }
+  },
+  "resource:sport-clubs": {
+    "id": "resource:sport-clubs",
+    "kind": "RESOURCE",
+    "title": "Sport Clubs · 体育社团",
+    "doors": [],
+    "keywords": "运动 俱乐部 羽毛球 篮球 网球 football sport sports club",
+    "scene": "",
+    "resource": {
+      "category": "健康与运动",
+      "email": "",
+      "id": "sport-clubs",
+      "keywords": "运动 俱乐部 羽毛球 篮球 网球 football sport sports club",
+      "npcs": "field_1|sports_1",
+      "places": "Sports Complex|Soccer Field|Tennis Courts|Outdoor Basketball Court",
+      "reviewed": "2026-11-22",
+      "source": "https://athletics.dukekunshan.edu.cn/sport-clubs-hub/",
+      "summary": "从 Athletics 查体育社团的参与信息。球场和训练安排请查看活动通知及场馆说明。",
+      "title": "Sport Clubs · 体育社团",
+      "url": "https://athletics.dukekunshan.edu.cn/sport-clubs-hub/"
+    }
+  },
+  "resource:sports": {
+    "id": "resource:sports",
+    "kind": "RESOURCE",
+    "title": "Athletics · 体育设施与运动",
+    "doors": [],
+    "keywords": "运动 健身 游泳 足球 网球 gym pool sports",
+    "scene": "",
+    "resource": {
+      "category": "健康与运动",
+      "email": "",
+      "id": "sports",
+      "keywords": "运动 健身 游泳 足球 网球 gym pool sports",
+      "npcs": "sports_1|field_1|lake_1",
+      "places": "Sports Complex|Soccer Field|Tennis Courts|Outdoor Basketball Court",
+      "reviewed": "2026-11-21",
+      "source": "https://athletics.dukekunshan.edu.cn/sport-complex/facilities/",
+      "summary": "查看体育设施和运动资源介绍，了解场馆、运动项目与参与机会。",
+      "title": "Athletics · 体育设施与运动",
+      "url": "https://athletics.dukekunshan.edu.cn/sport-complex/facilities/"
+    }
+  },
+  "resource:sports-hours": {
+    "id": "resource:sports-hours",
+    "kind": "RESOURCE",
+    "title": "Sports Hours · 场馆开放安排",
+    "doors": [],
+    "keywords": "开放 时间 健身房 游泳馆 hours",
+    "scene": "",
+    "resource": {
+      "category": "健康与运动",
+      "email": "",
+      "id": "sports-hours",
+      "keywords": "开放 时间 健身房 游泳馆 hours",
+      "npcs": "sports_1|field_1",
+      "places": "Sports Complex|Soccer Field|Tennis Courts",
+      "reviewed": "2026-11-21",
+      "source": "https://athletics.dukekunshan.edu.cn/sport-complex/hours/",
+      "summary": "前往 Athletics 官方页面查看体育场馆的最新开放安排，避免依赖离线版本中的固定时间。",
+      "title": "Sports Hours · 场馆开放安排",
+      "url": "https://athletics.dukekunshan.edu.cn/sport-complex/hours/"
+    }
+  },
+  "resource:student-research": {
+    "id": "resource:student-research",
+    "kind": "RESOURCE",
+    "title": "Undergraduate Research · 本科生研究",
+    "doors": [],
+    "keywords": "本科科研 暑期 SRS 资助 research grant",
+    "scene": "",
+    "resource": {
+      "category": "生涯与活动",
+      "email": "",
+      "id": "student-research",
+      "keywords": "本科科研 暑期 SRS 资助 research grant",
+      "npcs": "",
+      "places": "WHU-DUKE Research Institute|Innovation Building|Library",
+      "reviewed": "2026-11-22",
+      "source": "https://signature-work.dukekunshan.edu.cn/undergraduate-research-programs-and-grants-for-signature-work/",
+      "summary": "集中查看暑期研究计划和 Signature Work 资助，申请安排按官网当年度通知为准。",
+      "title": "Undergraduate Research · 本科生研究",
+      "url": "https://signature-work.dukekunshan.edu.cn/undergraduate-research-programs-and-grants-for-signature-work/"
+    }
+  },
+  "resource:study-away": {
+    "id": "resource:study-away",
+    "kind": "RESOURCE",
+    "title": "Global Education · 交流与 Study Away",
+    "doors": [],
+    "keywords": "交流 杜克 Duke study away 出国 全球教育",
+    "scene": "",
+    "resource": {
+      "category": "生涯与活动",
+      "email": "",
+      "id": "study-away",
+      "keywords": "交流 杜克 Duke study away 出国 全球教育",
+      "npcs": "wdr_1|academic_1|landmark_1",
+      "places": "Community Center E",
+      "reviewed": "2026-11-21",
+      "source": "https://globaled.dukekunshan.edu.cn/outbound/programs/",
+      "summary": "了解 Study Away 项目及准备事项，通过全球教育办公室获取资格、申请和学分相关官方信息。",
+      "title": "Global Education · 交流与 Study Away",
+      "url": "https://globaled.dukekunshan.edu.cn/outbound/programs/"
+    }
+  },
+  "resource:study-spaces": {
+    "id": "resource:study-spaces",
+    "kind": "RESOURCE",
+    "title": "自习空间 · Library Study Spaces",
+    "doors": [],
+    "keywords": "自习 预约 研讨室 讨论室 小组 长桌 图书馆 一楼 二楼 三楼 四楼 1124 2008 study room quiet group library booking reservation ems open long tables",
+    "scene": "",
+    "resource": {
+      "category": "图书馆与创作",
+      "email": "dkulibrary@dukekunshan.edu.cn",
+      "id": "study-spaces",
+      "keywords": "自习 预约 研讨室 讨论室 小组 长桌 图书馆 一楼 二楼 三楼 四楼 1124 2008 study room quiet group library booking reservation ems open long tables",
+      "npcs": "library_2",
+      "places": "Library",
+      "reviewed": "2026-11-29",
+      "source": "https://library.dukekunshan.edu.cn/library-spaces/",
+      "summary": "查找安静自习座位和小组研讨室，查看校方 EMS 预约流程，并把已完成的预约记入个人计划。",
+      "title": "自习空间 · Library Study Spaces",
+      "url": "https://library.dukekunshan.edu.cn/library-spaces/"
+    }
+  },
+  "resource:support-contacts": {
+    "id": "resource:support-contacts",
+    "kind": "RESOURCE",
+    "title": "Campus Support · 校园安全与求助",
+    "doors": [],
+    "keywords": "校园安全 紧急 电话 7110 safety emergency 丢了东西去哪里找 失物招领",
+    "scene": "",
+    "resource": {
+      "category": "健康与运动",
+      "email": "",
+      "id": "support-contacts",
+      "keywords": "校园安全 紧急 电话 7110 safety emergency",
+      "npcs": "security_1",
+      "places": "Community Center E|South Gate|North Gate|West Gate",
+      "reviewed": "2026-11-22",
+      "source": "https://campus-life.dukekunshan.edu.cn/caps/on-campus-university-resources/",
+      "summary": "校方校园资源页提供安全、健康、住宿与学业支持的联系入口。校园紧急热线见学校目录。",
+      "title": "Campus Support · 校园安全与求助",
+      "url": "https://campus-life.dukekunshan.edu.cn/caps/on-campus-university-resources/"
+    }
+  },
+  "resource:transport": {
+    "id": "resource:transport",
+    "kind": "RESOURCE",
+    "title": "Maps & Directions · 到校交通",
+    "doors": [],
+    "keywords": "交通 出行 高铁 车站 路线 地图 transport directions",
+    "scene": "",
+    "resource": {
+      "category": "出行与访客",
+      "email": "",
+      "id": "transport",
+      "keywords": "交通 出行 高铁 车站 路线 地图 transport directions",
+      "npcs": "security_1|security_south|security_west|landmark_1|conference_1",
+      "places": "Visitor Center|South Gate|North Gate|West Gate",
+      "reviewed": "2026-11-21",
+      "source": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+      "summary": "从校方指引了解到校路线与公共交通。游戏内可导航到各校门；在南门侧面的星轨光环可进入本地 Space 讨论区。",
+      "title": "Maps & Directions · 到校交通",
+      "url": "https://www.dukekunshan.edu.cn/about/maps-directions/"
+    }
+  },
+  "resource:tutoring": {
+    "id": "resource:tutoring",
+    "kind": "RESOURCE",
+    "title": "ARC · 同伴辅导与学习支持",
+    "doors": [],
+    "keywords": "补习 辅导 数学 统计 编程 tutoring peer",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "DKU-arc@dukekunshan.edu.cn",
+      "id": "tutoring",
+      "keywords": "补习 辅导 数学 统计 编程 tutoring peer",
+      "npcs": "academic_1|library_2",
+      "places": "Administration Building|Library",
+      "reviewed": "2026-11-21",
+      "source": "https://academic-advising.dukekunshan.edu.cn/tutoring-service/",
+      "summary": "查看同伴辅导与一对一学习支持的说明，通过官网了解当前学期可用科目和预约方式。",
+      "title": "ARC · 同伴辅导与学习支持",
+      "url": "https://academic-advising.dukekunshan.edu.cn/tutoring-service/"
+    }
+  },
+  "resource:visit-campus": {
+    "id": "resource:visit-campus",
+    "kind": "RESOURCE",
+    "title": "Campus Visits · 参观预约",
+    "doors": [],
+    "keywords": "参观 游览 导览 拍照 visit tour",
+    "scene": "",
+    "resource": {
+      "category": "出行与访客",
+      "email": "",
+      "id": "visit-campus",
+      "keywords": "参观 游览 导览 拍照 visit tour",
+      "npcs": "",
+      "places": "Visitor Center|South Gate|Duke Kunshan Square",
+      "reviewed": "2026-11-22",
+      "source": "https://admissions.dukekunshan.edu.cn/en/visit-us/",
+      "summary": "计划参加校方校园参观，可从招生官网打开个人或团体预约入口，并核对开放日期。",
+      "title": "Campus Visits · 参观预约",
+      "url": "https://admissions.dukekunshan.edu.cn/en/visit-us/"
+    }
+  },
+  "resource:visitor-access": {
+    "id": "resource:visitor-access",
+    "kind": "RESOURCE",
+    "title": "Visitor Access · 访客入校指引",
+    "doors": [],
+    "keywords": "访客 预约 校门 登记 visitor access",
+    "scene": "",
+    "resource": {
+      "category": "出行与访客",
+      "email": "",
+      "id": "visitor-access",
+      "keywords": "访客 预约 校门 登记 visitor access",
+      "npcs": "security_1|security_south|security_west",
+      "places": "Visitor Center|South Gate|North Gate|West Gate",
+      "reviewed": "2026-11-22",
+      "source": "https://newstatic.dukekunshan.edu.cn/operation-files/Instruction-of-DKU-Access-and-Visitor-Management-System-1.pdf",
+      "summary": "校方提供访客登记系统图解。计划到访时先与校内接待方核对预约及入校要求。",
+      "title": "Visitor Access · 访客入校指引",
+      "url": "https://newstatic.dukekunshan.edu.cn/operation-files/Instruction-of-DKU-Access-and-Visitor-Management-System-1.pdf"
+    }
+  },
+  "resource:wls-language": {
+    "id": "resource:wls-language",
+    "kind": "RESOURCE",
+    "title": "WLS · 语言与交流支持",
+    "doors": [],
+    "keywords": "语言 口语 中文 英语 presentation language",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "DKU_WLS@dukekunshan.edu.cn",
+      "id": "wls-language",
+      "keywords": "语言 口语 中文 英语 presentation language",
+      "npcs": "academic_1|wdr_1|conference_1",
+      "places": "Academic Building",
+      "reviewed": "2026-11-21",
+      "source": "https://lcc.dukekunshan.edu.cn/writing-and-language-studio/",
+      "summary": "查看 Writing and Language Studio 的语言学习、交流支持与活动入口，寻找适合自己的辅导资源。",
+      "title": "WLS · 语言与交流支持",
+      "url": "https://lcc.dukekunshan.edu.cn/writing-and-language-studio/"
+    }
+  },
+  "resource:wls-writing": {
+    "id": "resource:wls-writing",
+    "kind": "RESOURCE",
+    "title": "WLS · 写作辅导",
+    "doors": [],
+    "keywords": "写作 论文 EAP English essay writing coaching",
+    "scene": "",
+    "resource": {
+      "category": "学习与教务",
+      "email": "DKU_WLS@dukekunshan.edu.cn",
+      "id": "wls-writing",
+      "keywords": "写作 论文 EAP English essay writing coaching",
+      "npcs": "academic_1|library_2|innovation_1",
+      "places": "Academic Building",
+      "reviewed": "2026-11-21",
+      "source": "https://lcc.dukekunshan.edu.cn/writing-coaching/",
+      "summary": "了解写作辅导服务、教练支持与预约安排，为论文、学术表达和写作过程寻找帮助。",
+      "title": "WLS · 写作辅导",
+      "url": "https://lcc.dukekunshan.edu.cn/writing-coaching/"
+    }
+  },
+  "study:lib-1124": {
+    "id": "study:lib-1124",
+    "kind": "RESOURCE",
+    "title": "图书馆 1124 研讨室",
+    "keywords": "Library Study Room LIB 1124 · 1F 图书馆一楼 · LIB 1124 小组讨论 找三个人能讨论的地方",
+    "resource": {
+      "category": "小组讨论",
+      "summary": "适合 2–4 人进行小组讨论。 需预约",
+      "url": "https://library.dukekunshan.edu.cn/library-spaces/",
+      "places": "Library"
+    }
+  },
+  "study:lib-2008": {
+    "id": "study:lib-2008",
+    "kind": "RESOURCE",
+    "title": "图书馆 2008 研讨室",
+    "keywords": "Library Study Room LIB 2008 · 2F 图书馆二楼 · LIB 2008 小组讨论",
+    "resource": {
+      "category": "小组讨论",
+      "summary": "适合 4–6 人进行小组讨论。 需预约",
+      "url": "https://library.dukekunshan.edu.cn/library-spaces/",
+      "places": "Library"
+    }
+  },
+  "study:lib-open-tables": {
+    "id": "study:lib-open-tables",
+    "kind": "RESOURCE",
+    "title": "图书馆开放长桌",
+    "keywords": "Library Open Long Tables · 3F / 4F 图书馆三、四楼 · 开放长桌 安静自习",
+    "resource": {
+      "category": "安静自习",
+      "summary": "适合安静阅读和独立学习。未标记需预约且未配公共工作站的普通座位先到先用，请以现场标识为准。 开放座位",
+      "url": "https://library.dukekunshan.edu.cn/blog/study-spaces-in-dku-library/",
+      "places": "Library"
+    }
+  },
+  "npc:indoor_Community_Center_E_1170_0": {
+    "id": "npc:indoor_Community_Center_E_1170_0",
+    "kind": "NPC",
+    "title": "活动志愿者",
+    "doors": [],
+    "keywords": "一层 · 活动大厅",
+    "x": 126.6,
+    "y": 87.2,
+    "scene": "community-center-e",
+    "aliasFor": "npc:ccte-reception"
+  },
+  "npc:indoor_Community_Center_W_1008_1": {
+    "id": "npc:indoor_Community_Center_W_1008_1",
+    "kind": "NPC",
+    "title": "邮件领取处工作人员",
+    "doors": [],
+    "keywords": "一层 · 一楼用餐大厅",
+    "x": 122.6,
+    "y": 16.4,
+    "scene": "community-center-w",
+    "aliasFor": "npc:cctw-services"
+  },
+  "npc:indoor_Innovation_Building_424_0": {
+    "id": "npc:indoor_Innovation_Building_424_0",
+    "kind": "NPC",
+    "title": "项目学生",
+    "doors": [],
+    "keywords": "一层 · 创新楼走廊",
+    "x": 16.4,
+    "y": 84.6,
+    "scene": "innovation-building",
+    "aliasFor": "npc:innovation-project"
+  },
+  "npc:indoor_Library_993_0": {
+    "id": "npc:indoor_Library_993_0",
+    "kind": "NPC",
+    "title": "IT 服务台工作人员",
+    "doors": [],
+    "keywords": "一层 · 阅览大厅",
+    "x": 234.2,
+    "y": 44.2,
+    "scene": "library",
+    "aliasFor": "npc:library-it"
+  },
+  "npc:indoor_Library_993_1": {
+    "id": "npc:indoor_Library_993_1",
+    "kind": "NPC",
+    "title": "图书馆馆员",
+    "doors": [],
+    "keywords": "一层 · 阅览大厅",
+    "x": 130.8,
+    "y": 90.0,
+    "scene": "library",
+    "aliasFor": "npc:library-librarian"
+  },
+  "npc:security_south": {
+    "id": "npc:security_south",
+    "kind": "NPC",
+    "title": "南门保安",
+    "doors": [],
+    "keywords": "Campus Security",
+    "x": 1244.5,
+    "y": 1156.73,
+    "scene": "campus",
+    "aliasFor": "npc:south-guard"
+  }
+}

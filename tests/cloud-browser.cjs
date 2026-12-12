@@ -7,25 +7,19 @@ const { once } = require("node:events");
 const { randomUUID } = require("node:crypto");
 const { chromium } = require("playwright");
 
-const java = process.env.JAVA_HOME
-  ? path.join(process.env.JAVA_HOME, "bin", "java")
-  : "java";
+const java = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, "bin", "java") : "java";
 const jar = path.resolve("server/target/dku-campus-1.0.0.jar");
 const password = randomUUID();
 const timeout = 15000;
 let server;
 async function start(cwd) {
-  server = spawn(
-    java,
-    ["-jar", jar, "--server.address=127.0.0.1", "--server.port=0"],
-    { cwd, windowsHide: true },
-  );
+  server = spawn(java, ["-jar", jar, "--server.address=127.0.0.1", "--server.port=0"], {
+    cwd,
+    windowsHide: true,
+  });
   return await new Promise((resolve, reject) => {
     let logs = "";
-    const timer = setTimeout(
-      () => reject(Error("Server startup timed out\n" + logs)),
-      timeout,
-    );
+    const timer = setTimeout(() => reject(Error("Server startup timed out\n" + logs)), timeout);
     server.stdout.on("data", (part) => {
       logs += part;
       const port = /Tomcat started on port (\d+)/.exec(logs)?.[1];
@@ -47,14 +41,7 @@ async function stop() {
     await done;
   }
 }
-async function request(
-  client,
-  origin,
-  route,
-  method = "GET",
-  data,
-  status = 200,
-) {
+async function request(client, origin, route, method = "GET", data, status = 200) {
   const headers = {};
   if (method !== "GET") {
     const r = await client.get(origin + "/api/me");
@@ -90,13 +77,12 @@ async function main() {
     ];
     const ids = [];
     for (const [username, nickname, c] of names) {
-      const registered = await request(
-        c.request,
-        origin,
-        "api/register",
-        "POST",
-        { username, nickname, password, role: "DEVELOPER" },
-      );
+      const registered = await request(c.request, origin, "api/register", "POST", {
+        username,
+        nickname,
+        password,
+        role: "DEVELOPER",
+      });
       assert.equal(registered.role, "USER");
       ids.push(registered.id);
     }
@@ -105,22 +91,15 @@ async function main() {
     });
     assert.equal(forbidden.status(), 403);
     await stop();
-    const promote = spawn(
-      java,
-      ["-jar", jar, "--promote-developer", "--account=dku-dev"],
-      { cwd: root, windowsHide: true, stdio: "inherit" },
-    );
+    const promote = spawn(java, ["-jar", jar, "--promote-developer", "--account=dku-dev"], {
+      cwd: root,
+      windowsHide: true,
+      stdio: "inherit",
+    });
     assert.equal((await once(promote, "exit"))[0], 0);
     origin = await start(root);
     for (const [username, , c] of names.filter((_, i) => i !== 2))
-      await request(
-        c.request,
-        origin,
-        "login",
-        "POST",
-        { username, password },
-        204,
-      );
+      await request(c.request, origin, "login", "POST", { username, password }, 204);
     const d = staff.request,
       a = owner.request,
       b = member.request,
@@ -171,9 +150,7 @@ async function main() {
     const evidence = process.env.DKU_EVIDENCE_DIR;
     async function capture(page, name) {
       assert.equal(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         true,
         name + " fits width",
       );
@@ -190,16 +167,12 @@ async function main() {
       const cp = ["dist/DKU-Online.jar", "build/tests"]
         .map((p) => path.resolve(p))
         .join(path.delimiter);
-      portal = spawn(
-        java,
-        ["-Duser.home=" + root, "-cp", cp, "ChannelEntryTest", "--serve"],
-        {
-          cwd: root,
-          env: { ...process.env, DKU_SERVER_ORIGIN: origin },
-          windowsHide: true,
-          stdio: ["pipe", "pipe", "inherit"],
-        },
-      );
+      portal = spawn(java, ["-Duser.home=" + root, "-cp", cp, "ChannelEntryTest", "--serve"], {
+        cwd: root,
+        env: { ...process.env, DKU_SERVER_ORIGIN: origin },
+        windowsHide: true,
+        stdio: ["pipe", "pipe", "inherit"],
+      });
       const [ready] = await Promise.race([
         once(portal.stdout, "data"),
         once(portal, "exit").then(() => {
@@ -208,10 +181,9 @@ async function main() {
       ]);
       portalUrl = ready.toString().trim();
       await student.goto(portalUrl);
-      await student
-        .getByRole("link", { name: "校务公告", exact: true })
-        .click();
+      await student.getByRole("link", { name: /^(校务公告|全部公告)$/ }).click();
     } else await student.goto(origin + "/#notices");
+    await student.getByRole("link", { name: /迎新通告/ }).click();
     await student.getByRole("heading", { name: "迎新通告" }).waitFor();
     await capture(student, "web-01-campus-notice");
     await student.goto(origin + "/#go/point:south-gate-space");
@@ -223,26 +195,17 @@ async function main() {
       .getByRole("dialog")
       .getByRole("button", { name: "登录", exact: true })
       .click();
-    await student
-      .getByRole("button", { name: "回复", exact: true })
-      .last()
-      .waitFor();
+    await student.getByRole("button", { name: "回复", exact: true }).last().waitFor();
     assert.equal(
       await student.getByLabel("正文", { exact: true }).inputValue(),
       "请问需要报名吗？",
     );
-    await student
-      .getByRole("button", { name: "回复", exact: true })
-      .last()
-      .click();
+    await student.getByRole("button", { name: "回复", exact: true }).last().click();
     await student.getByText("请问需要报名吗？", { exact: true }).waitFor();
     await organizer.goto(origin + "/#go/club:heart");
     await organizer.getByText("请问需要报名吗？", { exact: true }).waitFor();
     await organizer.getByLabel("正文", { exact: true }).fill("现场参加即可。");
-    await organizer
-      .getByRole("button", { name: "回复", exact: true })
-      .last()
-      .click();
+    await organizer.getByRole("button", { name: "回复", exact: true }).last().click();
     await student.getByText("现场参加即可。", { exact: true }).waitFor();
     await capture(student, "web-02-thread");
     await request(c, origin, "api/events/" + event.id + "/save", "PUT", {
@@ -252,18 +215,8 @@ async function main() {
       ...event,
       gate: "南门",
     });
-    await request(
-      a,
-      origin,
-      "api/events/" + event.id,
-      "PUT",
-      { ...event, gate: "南门" },
-      409,
-    );
-    assert.equal(
-      (await request(c, origin, "api/events?mine=true"))[0].gate,
-      "南门",
-    );
+    await request(a, origin, "api/events/" + event.id, "PUT", { ...event, gate: "南门" }, 409);
+    assert.equal((await request(c, origin, "api/events?mine=true"))[0].gate, "南门");
     assert.equal(
       (await request(c, origin, "api/rooms/" + topic + "/entries")).filter(
         (e) => e.kind === "CORRECTION",
@@ -274,11 +227,103 @@ async function main() {
     await request(d, origin, "api/bindings/place:library", "PUT", {
       room: topic,
     });
+    // Journal regression data lives only in the disposable cloud-browser database.
+    await request(d, origin, "api/channels", "POST", {
+      name: "无关频道",
+      owner: ids[3],
+      public: true,
+    });
+    const photography = {
+      title: "摄影散步",
+      organizer: "摄影社",
+      participation: "现场集合",
+      starts_at: "2027-01-09T19:00:00+08:00",
+      ends_at: "2027-01-10T00:30:00+08:00",
+      place: "湖心亭",
+      gate: "石桥",
+      clientId: randomUUID(),
+    };
+    const outing = await request(a, origin, "api/events", "POST", photography);
+    assert.equal((await request(a, origin, "api/events", "POST", photography)).id, outing.id);
+    const route = "api/events/" + outing.id;
+    await request(c, origin, route + "/save", "PUT", { saved: true, note: "带上相机" });
+    await request(c, origin, "api/library", "PUT", {
+      target: "event:" + outing.id,
+      subscribe: true,
+      saved: true,
+    });
+    await request(b, origin, route, "PUT", { ...outing, gate: "其他门" }, 403);
+    await request(
+      b,
+      origin,
+      "api/desk/notices",
+      "POST",
+      { title: "越权", body: "越权", stage: "PUBLISHED" },
+      403,
+    );
+    const move = {
+      ...outing,
+      place: "图书馆",
+      gate: "图书馆东门",
+      place_id: "place:library",
+      gate_id: "door:library-east-1ujcrvu",
+      reason: "雨天更换入口",
+      clientId: randomUUID(),
+    };
+    const moved = await request(a, origin, route, "PUT", move);
+    assert.equal(moved.revision, 2);
+    assert.equal((await request(a, origin, route, "PUT", move)).revision, 2);
+    await request(a, origin, route, "PUT", { ...move, clientId: randomUUID() }, 409);
+    const calendarRows = await request(c, origin, "api/events?mine=true&day=2027-01-10");
+    assert.equal(calendarRows.length, 1);
+    assert.equal(calendarRows[0].gate_id, move.gate_id);
+    assert.equal(calendarRows[0].note, "带上相机");
+    const inbox = await request(c, origin, "api/notices?filter=inbox");
+    const corrections = inbox.filter((n) => n.event_id === outing.id);
+    assert.equal(corrections.length, 1);
+    assert.equal(corrections[0].old_gate, "石桥");
+    const reader = "api/notices/" + corrections[0].id + "/read";
+    await request(c, origin, reader, "PUT", { version: 1 }, 409);
+    await request(c, origin, reader, "PUT", { version: 2 });
+    await request(a, origin, route, "PUT", {
+      ...moved,
+      cancelled: true,
+      clientId: randomUUID(),
+    });
+    await request(c, origin, reader, "PUT", { version: 2 }, 409);
+    assert.ok(
+      (await request(c, origin, "api/notices?filter=changes")).some(
+        (n) => n.event_id === outing.id && n.cancelled && !n.seen,
+      ),
+    );
+    const note = {
+      channel_id: channel.id,
+      title: "社员备注",
+      body: "只限成员的补充安排",
+      stage: "PUBLISHED",
+      event_id: outing.id,
+      clientId: randomUUID(),
+    };
+    const published = await request(a, origin, "api/desk/notices", "POST", note);
+    assert.equal((await request(a, origin, "api/desk/notices", "POST", note)).id, published.id);
+    await request(b, origin, "api/notices/" + published.id, "GET", undefined, 404);
+    assert.equal(
+      (await request(c, origin, "api/notices/" + published.id)).fields.body,
+      note.body,
+    );
+    assert.equal(
+      (await request(b, origin, "api/notices?q=" + encodeURIComponent(note.title))).length,
+      0,
+    );
+    assert.ok(
+      !(await (await b.get(origin + "/api/desktop/content")).text()).includes(published.id),
+    );
+    await request(c, origin, route + "/save", "PUT", { saved: false });
     const libraryPage = await guest.newPage();
     await libraryPage.goto(origin + "/#go/place:library");
-    await libraryPage.getByLabel("地点卡 ID（可选）").waitFor();
+    await libraryPage.getByRole("combobox", { name: "地点或资料", exact: true }).waitFor();
     assert.equal(
-      await libraryPage.getByLabel("地点卡 ID（可选）").inputValue(),
+      await libraryPage.getByRole("combobox", { name: "地点或资料", exact: true }).inputValue(),
       "place:library",
     );
     await libraryPage.close();
@@ -287,10 +332,7 @@ async function main() {
       cancelled: true,
     });
     assert.equal(canceled.cancelled, true);
-    assert.equal(
-      (await request(c, origin, "api/events?mine=true"))[0].cancelled,
-      true,
-    );
+    assert.equal((await request(c, origin, "api/events?mine=true"))[0].cancelled, true);
     await request(d, origin, "api/official/grants", "PUT", {
       account: ids[1],
       object: "club:heart",
@@ -340,9 +382,7 @@ async function main() {
       beforeVersion: 1,
       version: 1,
     });
-    const csrfText = await (
-      await c.get(origin + "/api/desktop/drafts/session")
-    ).text();
+    const csrfText = await (await c.get(origin + "/api/desktop/drafts/session")).text();
     const stage = await c.post(origin + "/api/desktop/drafts", {
       headers: { "X-CSRF-TOKEN": csrfText },
       form: {
@@ -353,27 +393,17 @@ async function main() {
     });
     assert.equal(stage.status(), 200);
     const [draft, receipt] = (await stage.text()).trim().split(/\r?\n/);
-    await request(
-      a,
-      origin,
-      "api/desktop/drafts/" + draft,
-      "GET",
-      undefined,
-      403,
-    );
+    await request(a, origin, "api/desktop/drafts/" + draft, "GET", undefined, 403);
     const reviewer = await staff.newPage();
     await reviewer.goto(origin + "/#confirm/" + draft);
     await reviewer.getByRole("button", { name: "确认发布全校公告" }).click();
     await reviewer.getByText("基于修订 1 · PUBLISHED").waitFor();
-    const result = await c.post(
-      origin + "/api/desktop/drafts/" + draft + "/status",
-      { headers: { "X-CSRF-TOKEN": csrfText }, form: { receipt } },
-    );
+    const result = await c.post(origin + "/api/desktop/drafts/" + draft + "/status", {
+      headers: { "X-CSRF-TOKEN": csrfText },
+      form: { receipt },
+    });
     assert.equal(await result.text(), "PUBLISHED");
-    assert.match(
-      await (await c.get(origin + "/api/desktop/content")).text(),
-      /游戏出版验证/,
-    );
+    assert.match(await (await c.get(origin + "/api/desktop/content")).text(), /游戏出版验证/);
     assert.match(
       await (await c.get(origin + "/api/desktop/activity/club:heart")).text(),
       /活动已取消/,
@@ -386,15 +416,10 @@ async function main() {
     });
     await chatPage.goto(origin + "/#room/" + chat);
     try {
-      await chatPage
-        .getByText("已连接", { exact: true })
-        .waitFor({ timeout: 6000 });
+      await chatPage.getByText("已连接", { exact: true }).waitFor({ timeout: 6000 });
     } catch (e) {
       throw Error(
-        "连接前页面：" +
-          (await chatPage.locator("#page").innerText()) +
-          "\n" +
-          e.message,
+        "连接前页面：" + (await chatPage.locator("#page").innerText()) + "\n" + e.message,
       );
     }
     const startTime = performance.now();
@@ -403,9 +428,7 @@ async function main() {
       .getByText("从另一台设备发来的消息", { exact: true })
       .waitFor({ timeout: 5000 });
     console.log(
-      "SSE 已确认单条跨会话消息，端到端 " +
-        Math.round(performance.now() - startTime) +
-        " ms",
+      "SSE 已确认单条跨会话消息，端到端 " + Math.round(performance.now() - startTime) + " ms",
     );
     const concurrentAt = performance.now();
     await Promise.all(
@@ -414,18 +437,9 @@ async function main() {
           await put(client, chat, { body: "批量交流 " + sender + "-" + i });
       }),
     );
-    await chatPage
-      .getByText("批量交流 1-10", { exact: true })
-      .waitFor({ timeout: 5000 });
-    const chatRecords = await request(
-      c,
-      origin,
-      "api/rooms/" + chat + "/entries",
-    );
-    assert.equal(
-      chatRecords.filter((e) => e.body.startsWith("批量交流")).length,
-      20,
-    );
+    await chatPage.getByText("批量交流 1-10", { exact: true }).waitFor({ timeout: 5000 });
+    const chatRecords = await request(c, origin, "api/rooms/" + chat + "/entries");
+    assert.equal(chatRecords.filter((e) => e.body.startsWith("批量交流")).length, 20);
     assert.deepEqual(
       chatRecords.map((e) => e.id),
       chatRecords.map((e) => e.id).sort((x, y) => x - y),
@@ -436,20 +450,8 @@ async function main() {
         " ms",
     );
     const payload = { clientId: randomUUID(), body: "重试去重" };
-    const first = await request(
-      c,
-      origin,
-      "api/rooms/" + chat + "/entries",
-      "POST",
-      payload,
-    );
-    const second = await request(
-      c,
-      origin,
-      "api/rooms/" + chat + "/entries",
-      "POST",
-      payload,
-    );
+    const first = await request(c, origin, "api/rooms/" + chat + "/entries", "POST", payload);
+    const second = await request(c, origin, "api/rooms/" + chat + "/entries", "POST", payload);
     assert.equal(first.id, second.id);
     await request(a, origin, "api/channels/" + channel.id + "/manage", "POST", {
       action: "mute",
@@ -475,9 +477,7 @@ async function main() {
       question: true,
       place: "place:library",
     });
-    const image = await c.get(
-      origin + "/api/entries/" + question.id + "/image",
-    );
+    const image = await c.get(origin + "/api/entries/" + question.id + "/image");
     assert.equal(image.status(), 200);
     assert.equal(image.headers()["content-type"], "image/png");
     const answer = await put(a, topic, {
@@ -501,17 +501,20 @@ async function main() {
       value: "🌱",
     });
     assert.equal(
-      (await request(b, origin, "api/entries/" + question.id)).replies[0]
-        .my_emoji,
+      (await request(b, origin, "api/entries/" + question.id)).replies[0].my_emoji,
       "🌱",
     );
+    await request(a, origin, "api/guide/" + question.id, "PUT", {
+      answer: answer.id,
+      reason: "已对照资料核实",
+    });
+    const guides = () => request(b, origin, "api/discussions?filter=guide&place=place:library");
+    assert.ok((await guides()).some((row) => row.id === answer.id));
     await request(a, origin, "api/entries/" + answer.id + "/action", "POST", {
       action: "withdraw",
     });
-    assert.equal(
-      (await request(b, origin, "api/entries/" + question.id)).accepted_id,
-      null,
-    );
+    assert.equal((await request(b, origin, "api/entries/" + question.id)).accepted_id, null);
+    assert.ok(!(await guides()).some((row) => row.id === answer.id));
     await request(b, origin, "api/entries/" + post.id + "/action", "POST", {
       action: "report",
       reason: "频道主本人举报流转",
@@ -529,14 +532,7 @@ async function main() {
         body: "私密内容",
         image: photo,
       });
-      await request(
-        c,
-        origin,
-        "api/entries/" + hidden.id,
-        "GET",
-        undefined,
-        404,
-      );
+      await request(c, origin, "api/entries/" + hidden.id, "GET", undefined, 404);
       assert.equal(
         (await c.get(origin + "/api/entries/" + hidden.id + "/image")).status(),
         404,
@@ -585,10 +581,7 @@ async function main() {
         nickname: "旧评者",
         body: "旧版评论",
         publishedAt: "2026-11-09T09:30:00Z",
-      }).map(
-        ([k, v]) =>
-          "post." + postId + ".comment." + commentId + "." + k + "=" + v,
-      ),
+      }).map(([k, v]) => "post." + postId + ".comment." + commentId + "." + k + "=" + v),
     ].join("\n");
     const cloudArchive = await guest.newPage();
     await cloudArchive.goto(origin + "/#archive");
@@ -605,35 +598,20 @@ async function main() {
     const previewResult = await previewResponse;
     assert.equal(previewResult.status(), 200, await previewResult.text());
     await cloudArchive.getByRole("heading", { name: "将导入 3 条" }).waitFor();
-    await cloudArchive
-      .getByRole("checkbox", { name: /我确认有权导入/ })
-      .check();
+    await cloudArchive.getByRole("checkbox", { name: /我确认有权导入/ }).check();
     await capture(cloudArchive, "web-06-import-preview");
     await cloudArchive.getByRole("button", { name: "确认导入" }).click();
     await cloudArchive.getByRole("link", { name: "旧论坛帖子" }).click();
     await cloudArchive.getByText("旧版评论", { exact: true }).waitFor();
     await cloudArchive.getByRole("link", { name: "打开关联日程" }).click();
-    await cloudArchive
-      .getByRole("heading", { name: "私密图书馆计划" })
-      .waitFor();
+    await cloudArchive.getByRole("heading", { name: "私密图书馆计划" }).waitFor();
     await capture(cloudArchive, "web-07-archived-schedule");
-    const postArchive = await request(
-      c,
-      origin,
-      "api/legacy/desktop/POST/" + postId,
-    );
+    const postArchive = await request(c, origin, "api/legacy/desktop/POST/" + postId);
     assert.equal(postArchive.author, "旧作者");
     assert.equal(postArchive.comments[0].nickname, "旧评者");
     assert.equal(postArchive.scheduleId, scheduleId);
     assert.equal(postArchive.favorite, true);
-    await request(
-      a,
-      origin,
-      "api/legacy/desktop/POST/" + postId,
-      "GET",
-      undefined,
-      404,
-    );
+    await request(a, origin, "api/legacy/desktop/POST/" + postId, "GET", undefined, 404);
     async function retryArchive(source, name, content) {
       const { csrf } = await (await c.get(origin + "/api/me")).json(),
         headers = { "X-CSRF-TOKEN": csrf };
@@ -662,11 +640,7 @@ async function main() {
       return saved.json();
     }
     assert.deepEqual(
-      await retryArchive(
-        "desktop",
-        "private-calendar.properties",
-        desktopProperties,
-      ),
+      await retryArchive("desktop", "private-calendar.properties", desktopProperties),
       { added: 0, existing: 3 },
     );
     let orbitalJson;
@@ -707,8 +681,7 @@ async function main() {
     const [oldPost] = JSON.parse(orbitalJson).posts;
     assert.equal(JSON.parse(orbitalJson).posts.length, 1);
     assert.equal(
-      (await retryArchive("orbital", "dku-orbital-backup-1.json", orbitalJson))
-        .added,
+      (await retryArchive("orbital", "dku-orbital-backup-1.json", orbitalJson)).added,
       1,
     );
     assert.match(
@@ -719,7 +692,7 @@ async function main() {
     for (const [route, heading, file] of [
       ["events", "校园活动日历", "web-03-calendar"],
       ["profile/" + ids[2], "新同学", "web-04-profile"],
-      ["place/place:library", "LIBRARY", "web-05-place"],
+      ["place/place:library", "图书馆", "web-05-place"],
     ]) {
       await cloudArchive.goto(origin + "/#" + route);
       await cloudArchive
@@ -728,8 +701,7 @@ async function main() {
         .waitFor();
       if (route === "place/place:library") {
         const hours = cloudArchive.getByRole("link", {
-          name: "official library hours",
-          exact: true,
+          name: /official library hours/i,
         });
         assert.match(
           await hours.getAttribute("href"),
@@ -740,9 +712,7 @@ async function main() {
     }
     await browser.close();
     await stop();
-    const backup = await fs.mkdtemp(
-      path.join(os.tmpdir(), "campus-cloud-restore-"),
-    );
+    const backup = await fs.mkdtemp(path.join(os.tmpdir(), "campus-cloud-restore-"));
     await fs.cp(path.join(root, "var"), path.join(backup, "var"), {
       recursive: true,
     });
@@ -752,17 +722,9 @@ async function main() {
     });
     try {
       const context = await restored.newContext();
-      const messages = await request(
-        context.request,
-        origin,
-        "api/rooms/" + chat + "/entries",
-      );
+      const messages = await request(context.request, origin, "api/rooms/" + chat + "/entries");
       assert.ok(messages.some((row) => row.id === posted.id));
-      const thread = await request(
-        context.request,
-        origin,
-        "api/entries/" + post.id,
-      );
+      const thread = await request(context.request, origin, "api/entries/" + post.id);
       assert.equal(thread.event.gate, "南门");
       assert.equal(thread.replies.length, 2);
       await request(
@@ -773,10 +735,7 @@ async function main() {
         { username: "new-student", password },
         204,
       );
-      assert.equal(
-        (await request(context.request, origin, "api/legacy")).length,
-        4,
-      );
+      assert.equal((await request(context.request, origin, "api/legacy")).length, 4);
     } finally {
       await restored.close();
     }

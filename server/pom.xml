@@ -13,6 +13,14 @@
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
   </dependencies>
   <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <resource>
+        <directory>${project.basedir}/../images</directory>
+        <targetPath>static/journal/img</targetPath>
+        <includes><include>*.png</include><include>player-selection/*.png</include><include>player-selection/south-gate.jpg</include></includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>
         <configuration><mainClass>campus.Campus</mainClass></configuration>

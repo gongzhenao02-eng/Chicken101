@@ -2,44 +2,86 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>校园手记 · DKU Online</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>水庭手记 · DKU Online</title>
     <link rel="stylesheet" href="/book.css" />
   </head>
   <body>
+    <a href="#page" class="skip">跳至正文</a>
     <header>
-      <a class="brand" href="#channels">DKU <span>Online</span></a>
-      <nav aria-label="校园导航">
-        <a href="#channels">频道</a><a href="#events">活动日历</a
-        ><a href="#notices">校务公告</a
-        ><a id="work" hidden href="#work">工作台</a
-        ><button id="identity"></button>
-      </nav>
+      <div class="mast">
+        <a class="brand" href="#today">
+          <svg viewBox="0 0 66 54" aria-hidden="true">
+            <path
+              d="M3 19Q20 18 33 5Q46 18 63 19L53 24H13ZM33 1v6M7 20h52M16 24v16m34-16v16M20 24v16m26-16v16M26 40v-7a7 7 0 0 1 14 0v7M10 40h46M4 44q7-2 14 0t14 0 14 0t14 0M18 49h20m4 0h5M30 53h8"
+            /></svg
+          >DKU Online
+        </a>
+        <nav aria-label="校园导航">
+          <a href="#today"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 11 12 3l9 8M5 9v12h14V9M10 21v-7h4v7" /></svg
+            ><span>今日</span></a
+          ><a href="#notices"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10h4l11-5v14L8 14H4zM8 14l2 7H6l-2-7M21 10v4" /></svg
+            ><span>公告</span></a
+          ><a href="#channels"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 4h15v12H8l-5 4zM8 9h5M21 9v12l-4-2h-5" /></svg
+            ><span>社区</span></a
+          ><a href="#events"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2" /></svg
+            ><span>日历</span></a
+          ><a href="#map"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" /></svg
+            ><span>逛校园</span></a
+          >
+        </nav>
+        <div class="utilities">
+          <a href="#search" aria-label="搜索校园" class="lookup"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0" /></svg
+            ><span>搜索校园</span></a
+          >
+          <a href="#inbox" id="bell" aria-label="消息"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 11a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 21q2 2 4 0M12 2v2" /></svg
+          ></a>
+          <a hidden id="work" href="#desk" aria-label="工作台"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h18v14H3zM8 7V4h8v3M3 12q9 4 18 0M12 12v4" /></svg
+            ><span>工作台</span></a
+          >
+          <button id="identity" type="button">登录</button>
+        </div>
+      </div>
     </header>
-    <main id="page" tabindex="-1"></main>
+    <main id="page" tabindex="-1"><p role="status">正在打开手记…</p></main>
+    <footer><span>DKU Online　·　水庭手记</span><a href="#help">使用帮助</a></footer>
     <p id="status" role="status"></p>
     <dialog id="auth">
+      <div class="gate-picture"></div>
       <form id="authForm">
         <h2>登录在线校园</h2>
-        <label
-          >用户名<input
-            name="username"
-            required
-            autocomplete="username" /></label
+        <label>用户名<input name="username" required autocomplete="username" /></label
         ><label
           >密码<input
             name="password"
             type="password"
             required
             autocomplete="current-password" /></label
-        ><label hidden id="nickLabel"
-          >昵称<input name="nickname" maxlength="64"
-        /></label>
+        ><button id="showPass" type="button">显示密码</button
+        ><label hidden id="nickLabel">昵称<input name="nickname" maxlength="64" /></label>
+        <p id="authHint">登录后可保存活动和草稿。访客可以浏览公开资料。</p>
+        <small>忘记密码请联系此服务的管理员核实身份。本服务未接入邮件重置。</small>
         <p id="authError" role="alert"></p>
         <div class="actions">
           <button class="primary" id="submitAuth">登录</button
           ><button type="button" id="toggleAuth">创建账号</button
-          ><button type="button" id="cancelAuth">返回</button>
+          ><button type="button" id="cancelAuth">继续浏览</button>
         </div>
       </form>
     </dialog>

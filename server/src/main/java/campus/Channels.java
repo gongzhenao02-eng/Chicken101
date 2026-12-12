@@ -14,7 +14,9 @@ import java.util.*;
 class Channels {
     final Store s;
 
-    Channels(Store s) {
+    final Landmarks catalog;
+    Channels(Store s,Landmarks catalog) {
+        this.catalog=catalog;
         this.s = s;
     }
 
@@ -128,6 +130,7 @@ class Channels {
         if (a.owner() == p.id()) throw error(409, "请先移交频道主");
         if (a.muted() || a.removed()) throw error(403, "请联系频道主处理成员状态");
         s.db.update("delete from member where channel_id=? and account_id=?", id, p.id());
+        s.db.update("delete from subscription where account_id=? and target=?",p.id(),"channel:"+id);
     }
 
     @PostMapping("/channels/{id}/manage")
@@ -250,7 +253,7 @@ class Channels {
             Authentication auth, @PathVariable String target, @RequestBody Map<String, Object> b) {
         var p = s.who(auth);
         s.developer(p);
-        if (!target.matches("(point|place|npc|club):[A-Za-z0-9_-]{1,90}"))
+        if (!target.matches("(point|place|npc|club):[A-Za-z0-9_-]{1,90}") || !catalog.list().containsKey(target))
             throw error(400, "地点 ID 无效");
         long rid = number(b, "room");
         s.active(s.room(rid, p, true));

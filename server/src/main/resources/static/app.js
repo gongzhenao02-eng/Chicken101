@@ -14,36 +14,48 @@ import {
   date,
   eventCard,
 } from "./ui.js";
-import { workbench, channelTools, calendar, officialNotices } from "./work.js";
+import { workbench, channelTools } from "./work.js";
 import { archive, archiveCalendar } from "./legacy.js";
+import { drafts, preserve, hydrate, nav } from "./journal/tools.js";
+import { route, setupComposer, guide } from "./journal/routes.js";
+const cleanup = [];
+const broadcast = window.BroadcastChannel ? new BroadcastChannel("campus-account") : null;
 let generation = 0,
   stream = null,
   pendingLogin = null,
   registering = false,
   activePath = "",
   timer = null;
-const drafts = new Map(),
-  positions = new Map(),
+const positions = new Map(),
   dlg = document.querySelector("#auth"),
   authForm = document.querySelector("#authForm");
 function authMode(reg) {
   registering = reg;
+  authForm.nickname.required = reg;
+  authForm.username.pattern = reg ? "[a-zA-Z0-9_.\\-]{3,48}" : ".+";
+  authForm.username.title = "用户名为 3–48 个字母、数字、点、短横线或下划线";
+  authForm.password.minLength = reg ? 10 : 1;
+  authForm.password.autocomplete = reg ? "new-password" : "current-password";
+  authForm.password.type = "password";
+  document.querySelector("#showPass").textContent = "显示密码";
   document.querySelector("#nickLabel").hidden = !reg;
-  authForm.querySelector("h2").textContent = reg
-    ? "创建在线账号"
-    : "登录在线校园";
-  document.querySelector("#submitAuth").textContent = reg
-    ? "注册并登录"
-    : "登录";
-  document.querySelector("#toggleAuth").textContent = reg
-    ? "已有账号"
-    : "创建账号";
+  authForm.querySelector("h2").textContent = reg ? "创建在线账号" : "登录在线校园";
+  document.querySelector("#submitAuth").textContent = reg ? "注册并登录" : "登录";
+  document.querySelector("#toggleAuth").textContent = reg ? "已有账号" : "创建账号";
   document.querySelector("#authError").textContent = "";
 }
+document.querySelector("#showPass").onclick = (e) => {
+  const visible = authForm.password.type === "password";
+  authForm.password.type = visible ? "text" : "password";
+  e.currentTarget.textContent = visible ? "隐藏密码" : "显示密码";
+};
 function login(done) {
   pendingLogin = { route: location.hash, done };
   authMode(false);
   authForm.reset();
+  document.querySelector("#authHint").textContent = done
+    ? "登录后返回这里，继续保存或检查草稿。"
+    : "登录后可收藏活动，订阅公告和查看回复。";
   dlg.showModal();
   authForm.username.focus();
 }
@@ -71,12 +83,24 @@ authForm.onsubmit = async (e) => {
         password: data.password,
       }),
     });
-    if (!r.ok)
-      throw Error(r.status === 429 ? "请稍后再试" : "用户名或密码有误");
+    if (!r.ok) throw Error(r.status === 429 ? "请稍后再试" : "用户名或密码有误");
     const pending = pendingLogin;
     await identity();
+    positions.clear();
+    broadcast?.postMessage("identity");
     dlg.close();
-    if (pending?.route === location.hash) await pending.done?.();
+    if (pending?.route === location.hash) {
+      const guest = drafts.get("0|" + path());
+      if (guest) {
+        drafts.set(me.id + "|" + path(), guest);
+        drafts.delete("0|" + path());
+      }
+      try {
+        await pending.done?.();
+      } catch (err) {
+        say(err.message);
+      }
+    }
     await render();
   } catch (err) {
     document.querySelector("#authError").textContent = err.message;
@@ -93,34 +117,64 @@ async function logout() {
   }).then((r) => {
     if (!r.ok) throw Error("退出失败");
   });
-  drafts.clear();
+  resetPrivate();
+  broadcast?.postMessage("logout");
   positions.clear();
   pendingLogin = null;
   delete me.profile;
   await identity();
   page.replaceChildren();
-  location.hash = "channels";
+  location.hash = "today";
   await render();
 }
-const guarded = (fn) => () => (me.id ? fn() : login());
+function resetPrivate() {
+  generation++;
+  stream?.close();
+  stream = null;
+  clearTimeout(timer);
+  cleanup.splice(0).forEach((fn) => fn());
+  page.replaceChildren();
+  positions.clear();
+  drafts.clear();
+  document.querySelector("#bell").classList.remove("unread");
+  document.querySelector("#status").textContent = "";
+  document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+}
+if (broadcast)
+  broadcast.onmessage = () => {
+    resetPrivate();
+    location.reload();
+  };
+const guarded = (fn) => () => (me.id ? fn() : login(fn));
 const action = async (id, op, more = {}) =>
   api("entries/" + id + "/action", "POST", { action: op, ...more });
-const path = () => decodeURIComponent(location.hash.slice(1) || "channels");
-function preserve(f) {
-  const key = me.id + "|" + path();
-  const value = drafts.get(key) || { clientId: crypto.randomUUID() };
-  for (const name of ["title", "body", "place", "event"])
-    if (f.elements[name] && value[name]) f.elements[name].value = value[name];
-  f.oninput = () => {
-    Object.assign(value, Object.fromEntries(new FormData(f)));
-    drafts.set(key, value);
-  };
-  return { key, value };
+const path = () => location.hash.slice(1) || me.profile?.home || "today";
+async function badge() {
+  const identity = me.id,
+    g = generation;
+  const bell = document.querySelector("#bell");
+  if (!identity) {
+    bell.classList.remove("unread");
+    return;
+  }
+  try {
+    const [notes, replies, reminders] = await Promise.all([
+      api("notices?filter=inbox&unread=1"),
+      api("discussions?filter=replies&unread=1"),
+      api("reminders"),
+    ]);
+    if (g !== generation || identity !== me.id) return;
+    const any =
+      notes.some((n) => !n.seen) || replies.length > 0 || reminders.some((e) => !e.seen);
+    bell.classList.toggle("unread", any);
+    bell.setAttribute("aria-label", any ? "消息，有未读" : "消息");
+  } catch {
+    bell.classList.remove("unread");
+  }
 }
 function readPhoto(file) {
   if (!file?.size) return Promise.resolve("");
-  if (file.size > 3 * 1024 * 1024)
-    return Promise.reject(Error("图片大小上限 3 MB"));
+  if (file.size > 3 * 1024 * 1024) return Promise.reject(Error("图片大小上限 3 MB"));
   return new Promise((done, fail) => {
     const r = new FileReader();
     r.onload = () => done(r.result.split(",")[1]);
@@ -130,14 +184,13 @@ function readPhoto(file) {
 }
 function photo(parent, id, type = "entries", alt = "帖子附图") {
   const image = el("img", "", "attachment");
-  image.src =
-    "/api/" + type + "/" + id + "/" + (type === "entries" ? "image" : "avatar");
+  image.src = "/api/" + type + "/" + id + "/" + (type === "entries" ? "image" : "avatar");
   image.alt = alt;
   image.loading = "lazy";
   parent.append(image);
   image.onerror = () => image.replaceWith(el("p", "图片暂不可用"));
 }
-function composer(r, parent = null, replyTarget = null) {
+function composer(r, parent = null, replyTarget = null, context = {}) {
   const chat = r.kind === "CHAT",
     f = el("form", "", "sheet");
   f.append(
@@ -159,20 +212,16 @@ function composer(r, parent = null, replyTarget = null) {
   if (!chat && !parent && r.kind === "TOPIC") {
     const q = input(f, "这是一个问题", "question", "", "checkbox");
     q.value = "yes";
-    input(f, "地点卡 ID（可选）", "place");
-    input(f, "公开活动 ID（可选）", "event", "", "number");
+    q.checked = !!context.place || !!context.event || !!context.n || !!context.subject;
+    f.elements.title.value = context.subject || "";
   }
   if (r.kind === "TOPIC") {
-    const file = input(
-      f,
-      "图片（JPEG 或 PNG，可选）",
-      "attachment",
-      "",
-      "file",
-    );
+    const file = input(f, "图片（JPEG 或 PNG，可选）", "attachment", "", "file");
     file.accept = "image/png,image/jpeg";
   }
-  const { key, value } = preserve(f);
+  const { key, value, store } = preserve(f, path());
+  const ready = chat ? Promise.resolve() : setupComposer(f, r, value, context);
+  ready.catch((err) => say(err.message));
   const b = el(
     "button",
     me.id ? (chat ? "发送" : parent ? "回复" : "发布") : "登录后继续",
@@ -197,8 +246,19 @@ function composer(r, parent = null, replyTarget = null) {
   };
   f.onsubmit = async (e) => {
     e.preventDefault();
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      await ready;
+    } catch (err) {
+      say(err.message);
+      b.disabled = false;
+      return;
+    }
+    b.disabled = false;
+    store();
     if (!me.id) {
-      const saved = { ...value, ...Object.fromEntries(new FormData(f)) };
+      const saved = { ...value };
       login(() => {
         drafts.set(me.id + "|" + path(), saved);
         drafts.delete(key);
@@ -218,6 +278,7 @@ function composer(r, parent = null, replyTarget = null) {
         ...data,
         image,
         question: data.question === "yes",
+        mention: data.mention ? Number(data.mention) : null,
         event: data.event ? Number(data.event) : null,
         parent: replyTarget?.() || parent,
         clientId: value.clientId,
@@ -225,6 +286,7 @@ function composer(r, parent = null, replyTarget = null) {
       drafts.delete(key);
       f.reset();
       value.clientId = crypto.randomUUID();
+      f.querySelector(".draft").textContent = "草稿保存在当前标签页";
       for (const n of ["body", "title", "event", "place"]) delete value[n];
       say("已发送");
       if (chat) {
@@ -248,28 +310,24 @@ function card(e) {
     link(e.title || e.body.slice(0, 65), "entry/" + e.id),
     el("p", e.nickname + " · " + date(e.edited_at), "meta"),
   );
-  if (e.kind === "QUESTION")
-    n.append(el("small", e.accepted_id ? "已解决" : "待回答"));
+  if (e.kind === "QUESTION") n.append(el("small", e.accepted_id ? "已解决" : "待回答"));
   return n;
 }
 function controls(e, room, refresh, extra = []) {
   const ops = row(...extra);
   const op = (label, fn) =>
     ops.append(
-      button(
-        label,
-        guarded(async () => {
-          await fn();
-          await refresh();
-        }),
+      button(label, () =>
+        me.id
+          ? (async () => {
+              await fn();
+              await refresh();
+            })()
+          : login(),
       ),
     );
-  op(e.my_like ? "取消赞" : "赞 " + e.likes, () =>
-    action(e.id, "like", { value: !e.my_like }),
-  );
-  op(e.my_save ? "取消收藏" : "收藏", () =>
-    action(e.id, "save", { value: !e.my_save }),
-  );
+  op(e.my_like ? "取消赞" : "赞 " + e.likes, () => action(e.id, "like", { value: !e.my_like }));
+  op(e.my_save ? "取消收藏" : "收藏", () => action(e.id, "save", { value: !e.my_save }));
   const emoji = el("select");
   emoji.setAttribute("aria-label", "选择表态");
   for (const v of ["", "🌱", "❤️", "👍", "🎉"]) {
@@ -314,9 +372,7 @@ function controls(e, room, refresh, extra = []) {
     return reason && action(e.id, "report", { reason });
   });
   if (me.id !== e.author_id)
-    op("屏蔽作者", () =>
-      api("blocks/" + e.author_id, "PUT", { blocked: true }),
-    );
+    op("屏蔽作者", () => api("blocks/" + e.author_id, "PUT", { blocked: true }));
   return ops;
 }
 function locationNotes(description) {
@@ -336,6 +392,7 @@ function locationNotes(description) {
       else {
         const anchor = el("a", match[1]);
         anchor.href = match[2];
+        anchor.textContent += " ↗ " + anchor.hostname;
         anchor.target = "_blank";
         anchor.rel = "noopener noreferrer";
         paragraph.append(anchor);
@@ -350,43 +407,74 @@ function locationNotes(description) {
 
 async function render() {
   const g = ++generation;
+  cleanup.splice(0).forEach((fn) => fn());
   stream?.close();
   stream = null;
   clearTimeout(timer);
   const current = path();
-  if (activePath && activePath !== current)
-    document.querySelector("#status").textContent = "";
-  if (activePath && activePath !== current) positions.set(activePath, scrollY);
+  if (activePath && activePath !== current) document.querySelector("#status").textContent = "";
+  if (activePath) positions.set(activePath, scrollY);
   activePath = current;
-  const [type, id] = current.split("/");
+  const [routePath, query] = current.split("?");
+  const [type, id, anchor] = routePath.split("/");
+  const params = Object.fromEntries(new URLSearchParams(query));
   const view = el("div");
   const valid = () => g === generation;
   try {
-    if (type === "channels") {
+    page.setAttribute("aria-busy", "true");
+    const ctx = {
+      id,
+      type,
+      params,
+      current,
+      render,
+      valid,
+      login,
+      logout,
+      composer,
+      guarded,
+      locationNotes,
+      archiveCalendar,
+      badge,
+      now: me.now,
+      dispose: (fn) => {
+        if (valid()) cleanup.push(fn);
+        else fn();
+      },
+    };
+    if (
+      type === "today" ||
+      type === "events" ||
+      type === "event" ||
+      type === "place" ||
+      type === "map" ||
+      type === "profile" ||
+      type === "desk"
+    ) {
+      const clock = await api("clock");
+      ctx.now = clock.now;
+    }
+    if (!valid()) return;
+    if (await route(view, ctx)) {
+      // The journal modules share authentication, routing and the existing composer.
+    } else if (type === "channels") {
       const all = await api("channels");
-      view.append(cover("校园频道", "从南门开始，找到社团、讨论和校园公告。"));
+      await (await import("./journal/campus.js")).community(view, ctx, all);
       const search = input(view, "查找频道", "search", "", "search"),
         list = el("div", "", "list");
       function filter() {
         list.replaceChildren();
-        for (const c of all.filter((c) =>
-          (c.name + c.intro).includes(search.value),
-        )) {
+        for (const c of all.filter((c) => (c.name + c.intro).includes(search.value))) {
           const n = el("article");
           n.append(
             link(c.name, "channel/" + c.id),
             el("p", c.intro || "暂无频道介绍"),
-            el(
-              "small",
-              c.archived ? "已归档" : c.public_read ? "公开频道" : "成员频道",
-            ),
+            el("small", c.archived ? "已归档" : c.public_read ? "公开频道" : "成员频道"),
           );
           list.append(n);
         }
         if (!list.children.length)
-          list.append(
-            el("p", all.length ? "没有匹配的频道。" : "暂无可访问的频道。"),
-          );
+          list.append(el("p", all.length ? "没有匹配的频道。" : "暂无可访问的频道。"));
       }
       search.oninput = filter;
       filter();
@@ -394,25 +482,29 @@ async function render() {
       if (me.role === "DEVELOPER") view.append(link("创建首个频道", "work"));
     } else if (type === "channel") {
       const c = await api("channels/" + id);
-      view.append(
-        link("返回频道目录", "channels"),
-        cover(c.name, c.intro, "club"),
-      );
+      view.append(link("返回频道目录", "channels"), cover(c.name, c.intro, "club"));
       view.append(
         row(
-          el("small", c.archived ? "仅供查阅" : "频道主 ID " + c.owner_id),
+          el(
+            "small",
+            c.archived
+              ? "仅供查阅"
+              : c.govern
+                ? "可管理此频道"
+                : c.joined
+                  ? "已加入"
+                  : "可浏览",
+          ),
           button(
             c.joined ? "退出频道" : "加入频道",
             guarded(async () => {
-              await api(
-                "channels/" + id + "/" + (c.joined ? "leave" : "join"),
-                "POST",
-              );
+              await api("channels/" + id + "/" + (c.joined ? "leave" : "join"), "POST");
               await render();
             }),
           ),
         ),
       );
+      await (await import("./journal/campus.js")).channelPage(view, ctx, c);
       let prev = null;
       for (const r of c.rooms) {
         if (prev !== r.shelf_id) {
@@ -422,16 +514,14 @@ async function render() {
         view.append(
           row(
             link(r.name, "room/" + r.id),
-            el(
-              "small",
-              { NOTICE: "公告", CHAT: "实时文字", TOPIC: "话题 / 问答" }[
-                r.kind
-              ],
-            ),
+            el("small", { NOTICE: "公告", CHAT: "实时文字", TOPIC: "话题 / 问答" }[r.kind]),
           ),
         );
       }
-      if (c.govern && !c.archived) view.append(channelTools(c, render));
+      if (c.govern && !c.archived) {
+        view.append(channelTools(c, render));
+        await hydrate(view, c);
+      }
     } else if (type === "room") {
       const r = await api("rooms/" + id);
       view.append(
@@ -464,10 +554,10 @@ async function render() {
           n.append(
             link(e.nickname, "profile/" + e.author_id),
             el("small", " · " + date(e.created_at)),
-            el("p", (e.parent_id ? "↳ #" + e.parent_id + "  " : "") + e.body),
-            button("引用 #" + e.id, () => {
+            el("p", (e.parent_id ? "↳ 引用消息　" : "") + e.body),
+            button("引用 " + e.nickname, () => {
               quote = e.id;
-              state.textContent = "正在引用 #" + quote;
+              state.textContent = "正在引用 " + e.nickname;
             }),
           );
           if (me.id) {
@@ -537,7 +627,14 @@ async function render() {
         if (!r.archived) view.append(composer(r, null, () => quote));
         stream = new EventSource("/api/rooms/" + id + "/stream");
         stream.onopen = () => (state.textContent = "已连接");
-        stream.onerror = () => (state.textContent = "重新连接中…");
+        stream.onerror = async () => {
+          state.textContent = "重新连接中…";
+          try {
+            await api("rooms/" + id);
+          } catch (err) {
+            if (valid() && [401, 403, 404].includes(err.status)) await render();
+          }
+        };
         stream.onmessage = () =>
           sync().catch((e) => {
             state.textContent = e.message;
@@ -579,11 +676,7 @@ async function render() {
           if (ticket !== seq) return;
           for (const e of rows) list.append(card(e));
           if (rows.length)
-            before =
-              "&before=" +
-              rows.at(-1).id +
-              "&beforePinned=" +
-              rows.at(-1).pinned;
+            before = "&before=" + rows.at(-1).id + "&beforePinned=" + rows.at(-1).pinned;
           else if (reset) list.append(el("p", "暂时没有讨论。"));
           more.hidden = rows.length < 50;
         }
@@ -591,8 +684,7 @@ async function render() {
         state.onchange = q.oninput;
         await load(true);
         view.append(more);
-        if (!r.archived && (!r.owner_only || r.govern))
-          view.append(composer(r));
+        if (!r.archived && (!r.owner_only || r.govern)) view.append(composer(r));
       }
     } else if (type === "entry") {
       const e = await api("entries/" + id),
@@ -603,9 +695,13 @@ async function render() {
         el("p", e.body, "body"),
       );
       if (e.has_image) photo(view, e.id);
-      if (e.event)
-        view.append(eventCard(e.event), link("前往活动日历", "events"));
-      if (e.place_id) view.append(link("查看地点卡", "place/" + e.place_id));
+      if (e.event) view.append(eventCard(e.event), link("前往活动日历", "events"));
+      await guide(view, e, r, ctx);
+      if (me.id) await api("messages/" + (anchor || e.id), "PUT", { seen: true });
+      if (anchor && !e.replies.some((v) => String(v.id) === anchor)) {
+        const target = await api("entries/" + anchor);
+        if (target.root_id === e.id) e.replies.unshift(target);
+      }
       view.append(controls(e, r, render));
       let replyTo = null;
       const tip = el("small", "回复本帖"),
@@ -616,33 +712,25 @@ async function render() {
         box.id = "reply-" + x.id;
         box.append(
           link(x.nickname, "profile/" + x.author_id),
-          el(
-            "small",
-            (e.accepted_id === x.id ? " · 已采纳" : "") +
-              " · " +
-              date(x.created_at),
-          ),
+          el("small", (e.accepted_id === x.id ? " · 已采纳" : "") + " · " + date(x.created_at)),
           el("p", x.body),
         );
         const ex = [
-          button("回复 #" + x.id, () => {
+          button("回复 " + x.nickname, () => {
             replyTo = x.id;
-            tip.textContent = "回复 #" + x.id;
+            tip.textContent = "回复 " + x.nickname;
             tip.scrollIntoView();
           }),
         ];
         if (x.has_image) photo(box, x.id, "entries", "回复附图");
         if (e.kind === "QUESTION" && me.id === e.author_id)
           ex.push(
-            button(
-              e.accepted_id === x.id ? "重新开放" : "采纳回答",
-              async () => {
-                await action(id, "accept", {
-                  answer: e.accepted_id === x.id ? null : x.id,
-                });
-                await render();
-              },
-            ),
+            button(e.accepted_id === x.id ? "重新开放" : "采纳回答", async () => {
+              await action(id, "accept", {
+                answer: e.accepted_id === x.id ? null : x.id,
+              });
+              await render();
+            }),
           );
         box.append(controls(x, r, render, ex));
         list.append(box);
@@ -657,7 +745,11 @@ async function render() {
         try {
           const data = await api("entries/" + id + "?after=" + cursor);
           if (!valid()) return;
-          data.replies.forEach(addReply);
+          if (data.event && e.event && data.event.revision > e.event.revision) {
+            await render();
+            return;
+          }
+          data.replies.filter((x) => String(x.id) !== anchor).forEach(addReply);
           cursor = data.replies.at(-1)?.id || cursor;
           more.hidden = data.replies.length < 50;
           if (me.id && document.visibilityState === "visible")
@@ -677,39 +769,29 @@ async function render() {
         );
       if (!valid()) return;
       stream = new EventSource("/api/rooms/" + r.id + "/stream");
+      stream.onerror = async () => {
+        try {
+          await api("rooms/" + r.id);
+        } catch (err) {
+          if (valid() && [401, 403, 404].includes(err.status)) await render();
+        }
+      };
       stream.onmessage = () =>
         syncReplies().catch((err) => {
           if (valid()) {
             say(err.message);
             stream?.close();
+            if ([401, 403, 404, 410].includes(err.status)) render();
           }
         });
-    } else if (type === "place") {
-      const item = (await api("official")).find((i) => i.id === id);
-      if (!item) throw Error("此地点尚无地图资料");
-      const building = cover(item.fields.name, item.fields.summary, "building");
-      if (id === "place:library") {
-        const image = el("img", "", "site-photo");
-        image.src = "/api/covers/library";
-        image.alt = "DKU 图书馆外景";
-        image.onerror = () => image.remove();
-        building.prepend(image);
-      }
-      building.append(link("问这里的人", "go/" + id));
-      view.append(building, locationNotes(item.fields.description));
-    } else if (type === "events") {
-      await calendar(view, render, guarded);
-      await archiveCalendar(view);
     } else if (type === "archive") {
-      if (me.id)
-        await archive(view, current.split("/").slice(1).join("/"), render);
+      if (me.id) await archive(view, current.split("/").slice(1).join("/"), render);
       else
         view.append(
           cover("私人旧记录", "请登录拥有该私人档案的账号。"),
           button("登录", () => login()),
         );
-    } else if (type === "notices") await officialNotices(view);
-    else if (type === "work") {
+    } else if (type === "work") {
       if (!me.id) {
         view.append(
           cover("校园工作台", "请登录有编辑权限的在线账号。"),
@@ -717,7 +799,10 @@ async function render() {
         );
       } else if (!["ADMIN", "DEVELOPER"].includes(me.role))
         throw Error("此账号没有校园资料维护权限");
-      else await workbench(view, render, id);
+      else {
+        await workbench(view, render, id);
+        await hydrate(view);
+      }
     } else if (type === "confirm") {
       if (!me.id) {
         view.append(
@@ -726,23 +811,14 @@ async function render() {
         );
       } else {
         const draft = await api("desktop/drafts/" + id);
-        view.append(
-          cover(
-            "确认全校公告",
-            "基于修订 " + draft.version + " · " + draft.state,
-          ),
-        );
+        view.append(cover("确认全校公告", "基于修订 " + draft.version + " · " + draft.state));
         const compare = el("div", "", "list");
         for (const [label, fields] of [
           ["当前版本", draft.before],
           ["游戏草稿", draft.after],
         ]) {
           const a = el("article");
-          a.append(
-            el("small", label),
-            el("h2", fields.title),
-            el("p", fields.body, "body"),
-          );
+          a.append(el("small", label), el("h2", fields.title), el("p", fields.body, "body"));
           compare.append(a);
         }
         view.append(compare);
@@ -769,12 +845,21 @@ async function render() {
           );
       }
     } else if (type === "go") {
-      const b = await api("bindings/" + encodeURIComponent(id));
+      if (id === "directory") {
+        location.replace("#channels");
+        return;
+      }
+      const b = await api("bindings/" + encodeURIComponent(id)).catch((err) => {
+        if (err.status === 404) return null;
+        throw err;
+      });
+      if (!b) {
+        if (valid()) location.replace("#place/" + id);
+        return;
+      }
       if (valid()) {
-        const destination = b.entry_id
-          ? "entry/" + b.entry_id
-          : "room/" + b.room_id;
-        if (!b.entry_id && id.startsWith("place:")) {
+        const destination = b.entry_id ? "entry/" + b.entry_id : "room/" + b.room_id;
+        if (!b.entry_id && /^(place|point|club|npc):/.test(id)) {
           const key = me.id + "|" + destination;
           const draft = drafts.get(key) || { clientId: crypto.randomUUID() };
           if (!draft.place) drafts.set(key, { ...draft, place: id });
@@ -782,9 +867,10 @@ async function render() {
         location.replace("#" + destination);
       }
       return;
-    } else if (type === "profile") {
-      const a = await api("accounts/" + id);
-      const heading = cover(a.nickname, "校园账号 #" + a.id, "club");
+    } else if (type === "settings") {
+      const a = me.profile;
+      const heading = cover("资料和设置", a.nickname, "club");
+      view.append(link("← 我的手记", "profile/" + me.id));
       if (a.has_avatar) photo(heading, a.id, "accounts", a.nickname + "的头像");
       view.append(heading, el("p", a.bio || "尚未填写简介。"));
       if (a.id === me.id) {
@@ -805,10 +891,10 @@ async function render() {
             await render();
           },
         );
-        input(profile, "头像（可选）", "avatar", "", "file").accept =
-          "image/png,image/jpeg";
+        input(profile, "头像（可选）", "avatar", "", "file").accept = "image/png,image/jpeg";
+        view.append(profile);
+        await (await import("./journal/account.js")).settings(view, ctx);
         view.append(
-          profile,
           button("退出在线账号", logout),
           link("导入和查看我的旧记录", "archive"),
           el("h2", "举报记录"),
@@ -833,12 +919,22 @@ async function render() {
       }
     } else throw Error("找不到此页面");
     if (valid()) {
+      page.removeAttribute("aria-busy");
       page.replaceChildren(view);
+      document.title = (view.querySelector("h1")?.textContent || "水庭手记") + " · DKU Online";
+      badge();
       page.focus({ preventScroll: true });
       scrollTo(0, positions.get(current) || 0);
+      if (type === "entry" && anchor)
+        document.getElementById("reply-" + anchor)?.scrollIntoView({ block: "center" });
     }
   } catch (e) {
     if (valid()) {
+      page.removeAttribute("aria-busy");
+      if (e.status === 401 && me.id) {
+        resetPrivate();
+        await identity();
+      }
       page.replaceChildren(
         cover("暂时无法打开", e.message),
         link("返回频道目录", "channels"),
@@ -849,13 +945,43 @@ async function render() {
   }
 }
 window.addEventListener("hashchange", render);
+document.querySelector(".skip").onclick = (e) => {
+  e.preventDefault();
+  page.focus();
+};
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) location.reload();
+});
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || dlg.open) return;
+  const previous = me.id;
+  try {
+    await identity();
+    if (previous !== me.id) {
+      resetPrivate();
+      await render();
+      return;
+    }
+    const selectedFile = [...page.querySelectorAll("input[type=file]")].some(
+      (input) => input.files.length,
+    );
+    if (
+      !selectedFile &&
+      !page.querySelector("form:focus-within") &&
+      !["settings", "work", "confirm", "notice-edit", "event-edit"].includes(
+        path().split(/[/?]/)[0],
+      )
+    )
+      await render();
+  } catch (err) {
+    if (err.status === 401) {
+      resetPrivate();
+      location.reload();
+    } else say("连接已断开，重新联网后可继续。");
+  }
+});
 window.addEventListener("keydown", (e) => {
-  if (
-    e.key === "Escape" &&
-    !dlg.open &&
-    history.length > 1 &&
-    activePath !== "channels"
-  )
+  if (e.key === "Escape" && !dlg.open && history.length > 1 && activePath !== "channels")
     history.back();
 });
 identity()

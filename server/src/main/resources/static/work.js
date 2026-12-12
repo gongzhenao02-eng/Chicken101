@@ -1,17 +1,4 @@
-import {
-  me,
-  el,
-  link,
-  row,
-  input,
-  cover,
-  button,
-  say,
-  api,
-  form,
-  date,
-  eventCard,
-} from "./ui.js";
+import { me, el, link, row, input, cover, button, say, api, form, date } from "./ui.js";
 function section(title, ...items) {
   const d = el("details", "", "sheet");
   d.append(el("summary", title), ...items);
@@ -49,7 +36,7 @@ export function channelTools(c, refresh) {
   const r = form(
     "分区",
     [
-      ["分组 ID", "group", c.rooms[0]?.shelf_id, "number"],
+      ["分组", "group", c.rooms[0]?.shelf_id, "number"],
       ["名称", "name"],
       ["顺序", "order", 0, "number"],
     ],
@@ -110,12 +97,9 @@ export function channelTools(c, refresh) {
             archived: d.archived === "on",
           }),
       );
-      input(edit, "公开可读", "public", "", "checkbox").checked =
-        room.public_read;
-      input(edit, "仅频道主可发", "ownerOnly", "", "checkbox").checked =
-        room.owner_only;
-      input(edit, "归档分区", "archived", "", "checkbox").checked =
-        room.archived;
+      input(edit, "公开可读", "public", "", "checkbox").checked = room.public_read;
+      input(edit, "仅频道主可发", "ownerOnly", "", "checkbox").checked = room.owner_only;
+      input(edit, "归档分区", "archived", "", "checkbox").checked = room.archived;
       layout.append(edit);
     }
   }
@@ -123,12 +107,12 @@ export function channelTools(c, refresh) {
   const members = form(
     "成员管理",
     [
-      ["账号 ID", "account", "", "number"],
+      ["账号", "account", "", "number"],
       ["治理原因", "reason"],
       ["禁言分钟", "minutes", 60, "number"],
     ],
     "执行",
-    (d) => send(d),
+    (d) => confirm("确认对所选成员执行管理操作？") && send(d),
   );
   const act = el("select");
   act.name = "action";
@@ -148,15 +132,12 @@ export function channelTools(c, refresh) {
   for (const person of c.members)
     roster.append(
       row(
-        el(
-          "span",
-          person.nickname +
-            " · #" +
-            person.id +
-            (person.removed ? " · 已移除" : ""),
-        ),
+        el("span", person.nickname + " " + (person.removed ? " · 已移除" : "")),
         button("选择此成员", () => {
-          members.elements.account.value = person.id;
+          const select = members.elements.account;
+          if (!Array.from(select.options).some((o) => o.value == person.id))
+            select.add(new Option(person.nickname, person.id));
+          select.value = person.id;
           members.elements.account.focus();
         }),
       ),
@@ -166,120 +147,10 @@ export function channelTools(c, refresh) {
     members,
     button(
       "归档此频道",
-      () =>
-        confirm("归档后仅能阅读历史。继续？") && send({ action: "archive" }),
+      () => confirm("归档后仅能阅读历史。继续？") && send({ action: "archive" }),
     ),
   );
   return settings;
-}
-function datetimeLocal(v) {
-  const d = new Date(v);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
-}
-export async function calendar(view, refresh, guarded) {
-  view.append(
-    cover(
-      "校园活动日历",
-      "收藏用于个人日历。报名请查看活动的参加方式。",
-      "ticket",
-    ),
-  );
-  const filter = el("input");
-  filter.type = "checkbox";
-  const l = el("label", "仅我的收藏");
-  l.prepend(filter);
-  view.append(l);
-  const list = el("div");
-  view.append(list);
-  const records = await api("events");
-  function show() {
-    list.replaceChildren();
-    const shown = records.filter((x) => !filter.checked || x.saved);
-    if (!shown.length) list.append(el("p", "这里还没有活动。"));
-    for (const e of shown) {
-      const n = eventCard(e);
-      n.append(
-        button(
-          e.saved ? "从日历移除" : "收藏到日历",
-          guarded(async () => {
-            await api("events/" + e.id + "/save", "PUT", { saved: !e.saved });
-            e.saved = !e.saved;
-            show();
-          }),
-        ),
-      );
-      if (me.role === "DEVELOPER" || me.id === e.creator_id)
-        n.append(section("更正活动", eventForm(e)));
-      list.append(n);
-    }
-  }
-  filter.onchange = show;
-  show();
-  function eventForm(e) {
-    const f = form(
-      "",
-      [
-        ["活动名称", "title", e?.title],
-        [
-          "开始时间",
-          "starts_at",
-          e ? datetimeLocal(e.starts_at) : "",
-          "datetime-local",
-        ],
-        ["地点", "place", e?.place],
-        ["集合门口", "gate", e?.gate],
-        ["主办方", "organizer", e?.organizer],
-        ["参加方式", "participation", e?.participation],
-      ],
-      e ? "发布更正" : "创建公开活动",
-      async (d) => {
-        await api("events" + (e ? "/" + e.id : ""), e ? "PUT" : "POST", {
-          ...d,
-          revision: e?.revision,
-          cancelled: d.cancelled === "on",
-          starts_at: new Date(d.starts_at).toISOString(),
-        });
-        await refresh();
-      },
-    );
-    if (e) {
-      f.elements.title.readOnly = true;
-      input(f, "取消本次活动", "cancelled", "", "checkbox").checked =
-        e.cancelled;
-    }
-    return f;
-  }
-  if (me.id) {
-    const channels = await api("channels");
-    if (me.role === "DEVELOPER" || channels.some((c) => c.owner_id === me.id))
-      view.append(section("创建活动", eventForm()));
-  }
-}
-export async function officialNotices(view) {
-  view.append(cover("校务公告", "全校公开"));
-  const items = await api("notices");
-  if (!items.length) view.append(el("p", "暂无已发布公告。"));
-  for (const n of items) {
-    const a = el("article");
-    a.append(
-      el("h2", n.fields.title),
-      el("p", n.fields.body, "body"),
-      el("small", "修订 " + n.revision),
-    );
-    if (me.id && !n.seen)
-      a.append(
-        button("标记已读", async () => {
-          await api("notices/" + n.id + "/read", "PUT", {
-            version: n.revision,
-          });
-          say("已读");
-          a.lastChild.remove();
-        }),
-      );
-    view.append(a);
-  }
 }
 export async function workbench(view, refresh, target) {
   view.append(cover("校园工作台", "当前在线身份 · " + me.profile.nickname));
@@ -289,7 +160,7 @@ export async function workbench(view, refresh, target) {
       [
         ["名称", "name"],
         ["简介", "intro", "", "textarea"],
-        ["频道主账号 ID", "owner", me.id, "number"],
+        ["频道主账号", "owner", me.id, "number"],
       ],
       "创建",
       async (d) => {
@@ -308,9 +179,9 @@ export async function workbench(view, refresh, target) {
         form(
           "",
           [
-            ["地点、星球或社团 ID", "target"],
-            ["分区 ID", "room", "", "number"],
-            ["主题帖 ID（可选）", "entry", "", "number"],
+            ["地点、星球或社团", "target"],
+            ["分区", "room", "", "number"],
+            ["主题帖", "entry", "", "number"],
           ],
           "绑定",
           async (d) => {
@@ -329,8 +200,8 @@ export async function workbench(view, refresh, target) {
         form(
           "",
           [
-            ["账号 ID", "account", "", "number"],
-            ["人物 ID", "object"],
+            ["账号", "account", "", "number"],
+            ["人物", "object"],
             ["字段（name、text、link，逗号分隔；清空即撤回）", "fields"],
           ],
           "更新授权",
@@ -358,7 +229,9 @@ export async function workbench(view, refresh, target) {
   for (const o of items) {
     const option = el(
       "option",
-      (o.fields.name || o.fields.title || o.id) + " · " + o.id,
+      (o.fields.name || o.fields.title || o.fields.text?.slice(0, 30) || "校园资料") +
+        " · " +
+        o.category,
     );
     option.value = o.id;
     picker.append(option);
@@ -388,9 +261,7 @@ export async function workbench(view, refresh, target) {
         labels[k] || k,
         k,
         v,
-        ["body", "description", "text", "summary"].includes(k)
-          ? "textarea"
-          : "text",
+        ["body", "description", "text", "summary"].includes(k) ? "textarea" : "text",
       ]),
       "预览修改",
       async (d) => {
@@ -404,16 +275,14 @@ export async function workbench(view, refresh, target) {
         const dialog = el("dialog");
         dialog.append(
           cover(
-            d.name || d.title || item.id,
+            d.name || d.title || "校园资料",
             d.text || d.summary || d.body || "",
             item.category === "club" ? "club" : "",
           ),
           el("h3", "发布前核对"),
         );
         for (const [k, v] of Object.entries(patch))
-          dialog.append(
-            el("p", (labels[k] || k) + "：" + item.fields[k] + " → " + v),
-          );
+          dialog.append(el("p", (labels[k] || k) + "：" + item.fields[k] + " → " + v));
         dialog.append(
           row(
             button("返回草稿", () => dialog.close()),
@@ -438,20 +307,17 @@ export async function workbench(view, refresh, target) {
     );
     editor.replaceChildren(f);
     if (me.role === "DEVELOPER") {
-      const history = await api(
-        "official/" + encodeURIComponent(item.id) + "/history",
-      );
+      const history = await api("official/" + encodeURIComponent(item.id) + "/history");
       if (picker.value !== item.id) return;
       for (const h of history)
         editor.append(
           row(
             el("small", "修订 " + h.version + " · " + date(h.created_at)),
             button("恢复到此修订前", async () => {
-              await api(
-                "official/" + encodeURIComponent(item.id) + "/restore",
-                "POST",
-                { beforeVersion: h.version, version: item.revision },
-              );
+              await api("official/" + encodeURIComponent(item.id) + "/restore", "POST", {
+                beforeVersion: h.version,
+                version: item.revision,
+              });
               await refresh();
             }),
           ),

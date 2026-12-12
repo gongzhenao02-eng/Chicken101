@@ -15,7 +15,11 @@ import java.util.*;
 class Entries {
     final Store s;
 
-    Entries(Store s) {
+    final Landmarks catalog;
+    final Bulletins notices;
+    Entries(Store s,Landmarks catalog,Bulletins notices) {
+        this.notices=notices;
+        this.catalog=catalog;
         this.s = s;
     }
 
@@ -42,7 +46,7 @@ class Entries {
 
     void readable(Map<String, Object> e, Store.Person p) {
         live(e);
-        if (e.get("root_id") != null) live(raw(id(e, "root_id")));
+        if (e.get("root_id") != null) readable(raw(id(e, "root_id")),p);
         if (s.db.queryForObject(
                         "select count(*) from blocked where account_id=? and other_id=?",
                         Integer.class,
@@ -112,6 +116,10 @@ class Entries {
                         id,
                         p.id(),
                         after));
+        if(e.get("notice_id")!=null) {
+            try{notices.get(p,(String)e.get("notice_id"),false);}
+            catch(org.springframework.web.server.ResponseStatusException invisible){result.remove("notice_id");}
+        }
         if (e.get("event_id") != null)
             result.put("event", s.one("select * from campus_event where id=?", e.get("event_id")));
         return result;
@@ -150,8 +158,7 @@ class Entries {
         String title = field(b, "title", 120, parent == null && !kind.equals("CHAT"));
         String body = field(b, "body", kind.equals("CHAT") ? 2000 : 8000, true);
         String place = field(b, "place", 100, false);
-        if (!place.isEmpty() && !place.matches("(place|door|club|npc|point):[A-Za-z0-9_-]+"))
-            throw error(400, "地点 ID 无效");
+        if(!place.isEmpty()) catalog.require(place,"PLACE","POINT","GATE","CLUB","NPC","RESOURCE");
         Long event = b.get("event") == null ? null : number(b, "event");
         if (event != null) s.one("select id from campus_event where id=? and not cancelled", event);
         long id =
@@ -169,6 +176,18 @@ class Entries {
                         body,
                         place.isEmpty() ? null : place,
                         event);
+        String notice=field(b,"notice",120,false);
+        if(!notice.isEmpty()){
+            var original=notices.get(p,notice,false);
+            if(original.get("channel_id")!=null && (id(original,"channel_id")!=a.channel() || (boolean)s.one("select public_read from room where id=?",rid).get("public_read")))
+                throw error(403,"成员通知只能在同一频道的成员分区关联，请先移除引用");
+            s.db.update("update entry set notice_id=? where id=?",notice,id);
+        }
+        if(b.get("mention")!=null) {
+            long other=number(b,"mention");
+            s.one("select account_id from member where channel_id=? and account_id=? and not removed",a.channel(),other);
+            s.db.update("insert into mention values(?,?)",id,other);
+        }
         String attachment = field(b, "image", 4 * 1024 * 1024, false);
         if (!attachment.isEmpty()) {
             if (!a.kind().equals("TOPIC")) throw error(400, "图片仅用于话题分区");
@@ -267,12 +286,14 @@ class Entries {
                     if (id(e, "author_id") != p.id() || !"QUESTION".equals(e.get("kind")))
                         throw error(403, "只有提问者可采纳");
                     Long answer = b.get("answer") == null ? null : number(b, "answer");
+                    if (answer != null) readable(raw(answer),p);
                     if (answer != null)
                         s.one(
                                 "select id from entry where id=? and root_id=? and not withdrawn"
                                     + " and not hidden",
                                 answer,
                                 id);
+                    s.db.update("delete from guide_answer where question=?",id);
                     s.db.update("update entry set accepted_id=? where id=?", answer, id);
                 }
                 case "like", "emoji", "save" -> {
@@ -396,6 +417,7 @@ class Entries {
                             try {
                                 if (person.id() != 0
                                         && (session == null
+                                                || !Security.current(s.db,session,auth.getName())
                                                 || session.getAttribute("SPRING_SECURITY_CONTEXT")
                                                         == null)) {
                                     emitter.complete();

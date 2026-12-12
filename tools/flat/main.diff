@@ -1017,3 +1017,31 @@ index 8d1a224..0348b58 100644
 +        else body="<h2>"+escape(entry.title())
 +                +"</h2><p>"+escape(entry.summary())+"</p><h3>相关地点</h3><p>"
 +                +escape(String.join(" · ",entry.places()))+"</p>"
+diff --git a/AnnouncementPanel.java b/AnnouncementPanel.java
+index ca810a5..8859b1b 100644
+--- a/AnnouncementPanel.java
++++ b/AnnouncementPanel.java
+@@ -25 +24,0 @@ public class AnnouncementPanel extends JPanel {
+-    private final JButton noticesButton = new JButton("全部公告 ↗");
+@@ -69,15 +67,0 @@ public class AnnouncementPanel extends JPanel {
+-        var site = OnlineCampus.origin();
+-        if (site != null) {
+-            noticesButton.setName("announcement-all");
+-            CampusTheme.button(noticesButton, CampusTheme.Action.SECONDARY);
+-            noticesButton.addActionListener(event -> {
+-                try {
+-                    if (!java.awt.Desktop.isDesktopSupported()) throw new java.io.IOException();
+-                    java.awt.Desktop.getDesktop().browse(site.resolve("/#notices"));
+-                } catch (Exception unavailable) {
+-                    noticesButton.setText("请从社区打开公告");
+-                    noticesButton.setToolTipText(site.resolve("/#notices").toString());
+-                }
+-            });
+-            add(noticesButton);
+-        }
+@@ -134,5 +117,0 @@ public class AnnouncementPanel extends JPanel {
+-        if (noticesButton.getParent() != null) {
+-            int middle = cardX + cardWidth / 2;
+-            noticesButton.setBounds(middle - 178, cardY + cardHeight - 84, 170, 44);
+-            enterButton.setBounds(middle + 8, cardY + cardHeight - 84, 170, 44);
+-        }

@@ -37,6 +37,8 @@ cats, a map, day/night soundtracks and automatic saving.
 
 DKU Online 在 GitHub 上的仓库名为 [Chicken101](https://github.com/gongzhenao02-eng/Chicken101)。开发分支中的 `server/` 提供 Spring Boot 校园频道、活动和在线工作台。桌面端可以独立离线探索，也可以配置同一个服务器地址。首次启动、开发者初始化、验收命令和接口示例见[联网版运行与验收](docs/cloud-campus.md)。
 
+[水庭手记](docs/journal.md)沿用 2.5D 校园与同一套在线账号。浏览器从「今天在昆杜」打开，支持活动更正、入口地图、公告订阅、问答和个人日历。
+
 旧游客档的默认主角为 **Agnes Demille**。本机玩家可以从六位新主角中选择，游客也可以从「我的校园 → 设置」更换角色。
 室外的 19 位 NPC（含三位校门保安）各有独立的发型、服饰、配色和随身物件；聊天窗口与消息气泡使用对应人物头像。
 人物支持方向变化、行走摆动、跑步与轻微待机动作，保留滑板、跑步和草地阅读等特殊姿态。

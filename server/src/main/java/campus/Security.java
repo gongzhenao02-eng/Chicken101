@@ -42,7 +42,7 @@ class Security {
 
     @Bean
     @ConditionalOnWebApplication
-    SecurityFilterChain web(HttpSecurity http) throws Exception {
+    SecurityFilterChain web(HttpSecurity http, JdbcTemplate db) throws Exception {
         return http.authorizeHttpRequests(
                         a ->
                                 a.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR)
@@ -55,6 +55,7 @@ class Security {
                                                 "/work.js",
                                                 "/legacy.js",
                                                 "/book.css",
+                                                "/journal/**",
                                                 "/error",
                                                 "/api/**",
                                                 "/go/**")
@@ -65,7 +66,11 @@ class Security {
                 .formLogin(
                         f ->
                                 f.loginProcessingUrl("/login")
-                                        .successHandler((q, r, a) -> r.setStatus(204))
+                                        .successHandler((q, r, a) -> {
+                                            q.getSession().setAttribute("session_epoch",db.queryForObject(
+                                                "select session_epoch from account where username=?",Long.class,a.getName()));
+                                            r.setStatus(204);
+                                        })
                                         .failureHandler((q, r, e) -> r.sendError(401)))
                 .logout(
                         l ->
@@ -81,8 +86,31 @@ class Security {
                                                         "default-src 'self'; img-src 'self' data:;"
                                                             + " object-src 'none'; base-uri 'none';"
                                                             + " frame-ancestors 'none'")))
+                .addFilterAfter(new SessionCheck(db), UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new Attempts(), UsernamePasswordAuthenticationFilter.class)
                 .build();
+    }
+
+    static boolean current(JdbcTemplate db,HttpSession session,String name) {
+        if(session==null)return false;
+        var issued=session.getAttribute("session_epoch");
+        Long epoch=db.queryForObject("select session_epoch from account where username=?",Long.class,name);
+        return epoch!=null && (epoch.equals(issued) || (issued==null && epoch==0L));
+    }
+    static final class SessionCheck extends OncePerRequestFilter {
+        private final JdbcTemplate db;
+        SessionCheck(JdbcTemplate db){this.db=db;}
+        protected void doFilterInternal(HttpServletRequest q,HttpServletResponse r,FilterChain chain)
+                throws IOException,ServletException {
+            var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if(auth!=null && q.getServletPath().startsWith("/api/") && !current(db,q.getSession(false),auth.getName())) {
+                if(q.getSession(false)!=null)q.getSession().invalidate();
+                org.springframework.security.core.context.SecurityContextHolder.clearContext();
+                r.sendError(401);
+                return;
+            }
+            chain.doFilter(q,r);
+        }
     }
 
     static final class Attempts extends OncePerRequestFilter {
@@ -103,9 +131,10 @@ class Security {
         protected void doFilterInternal(
                 HttpServletRequest q, HttpServletResponse r, FilterChain chain)
                 throws IOException, ServletException {
-            if ("POST".equals(q.getMethod())
+            if (("POST".equals(q.getMethod()) || "PUT".equals(q.getMethod()))
                     && (q.getServletPath().equals("/login")
                             || q.getServletPath().equals("/api/register")
+                            || q.getServletPath().equals("/api/me/security")
                             || q.getServletPath().equals("/api/desktop/drafts"))
                     && !allowed(q.getRemoteAddr())) {
                 r.setStatus(429);

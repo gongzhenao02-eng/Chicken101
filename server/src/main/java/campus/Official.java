@@ -64,6 +64,7 @@ class Official implements ApplicationRunner {
     record Change(String id, int version, Map<String, String> patch) {}
 
     Set<String> allowed(Store.Person p, String id) {
+        if (!geometry.defaults().containsKey(id)) return Set.of();
         if (p.dev()) {
             var keys = new TreeSet<>(geometry.defaults().get(id).keySet());
             keys.remove("scene");
@@ -86,6 +87,7 @@ class Official implements ApplicationRunner {
         if (edit && !p.dev() && !p.role().equals("ADMIN")) throw error(403, "没有校园维护授权");
         for (var item : s.db.queryForList("select * from official order by id")) {
             String id = (String) item.get("id");
+            if (!geometry.defaults().containsKey(id)) continue;
             var fields = decode(item.get("fields"));
             if (edit) {
                 var keys = allowed(p, id);
@@ -149,6 +151,7 @@ class Official implements ApplicationRunner {
                     || change.patch() == null
                     || change.patch().isEmpty()
                     || !seen.add(change.id())) throw error(400, "每项须有唯一对象和修改字段");
+            if (!geometry.defaults().containsKey(change.id())) throw error(403, "请使用公告工作台");
             var obj = s.one("select * from official where id=? for update", change.id());
             var keys = allowed(p, change.id());
             if (!keys.containsAll(change.patch().keySet())) throw error(403, "字段授权不足或已撤回");
@@ -231,6 +234,7 @@ class Official implements ApplicationRunner {
     @GetMapping("/official/{id}/history")
     List<Map<String, Object>> history(Authentication auth, @PathVariable String id) {
         s.developer(s.who(auth));
+        if (!geometry.defaults().containsKey(id)) throw error(404, "请使用公告工作台");
         return s.db.queryForList(
                 "select * from revision where object_id=? order by version desc", id);
     }
@@ -249,29 +253,6 @@ class Official implements ApplicationRunner {
         batch(auth, List.of(new Change(id, (int) number(b, "version"), fields)));
     }
 
-    @GetMapping("/notices")
-    List<Map<String, Object>> notices(Authentication auth) {
-        var p = s.who(auth);
-        var out = new ArrayList<Map<String, Object>>();
-        for (var n : s.db.queryForList("select * from official where category='notice'")) {
-            var f = decode(n.get("fields"));
-            if (!"PUBLISHED".equals(f.get("state"))) continue;
-            n.put("fields", f);
-            n.put(
-                    "seen",
-                    s.db.queryForObject(
-                                    "select count(*) from notice_read where account_id=? and"
-                                            + " object_id=? and version=?",
-                                    Integer.class,
-                                    p.id(),
-                                    n.get("id"),
-                                    n.get("revision"))
-                            > 0);
-            out.add(n);
-        }
-        return out;
-    }
-
     @GetMapping(value = "/desktop/content", produces = "text/plain;charset=UTF-8")
     String desktopContent() throws java.io.IOException {
         var props = new Properties();
@@ -286,6 +267,7 @@ class Official implements ApplicationRunner {
                 }
                 continue;
             }
+            if (id.startsWith("notice:") || !geometry.defaults().containsKey(id)) continue;
             String prefix = "official." + id + ".";
             if (f.containsKey("x")
                     && (!Objects.equals(f.get("x"), geometry.defaults().get(id).get("x"))
@@ -302,22 +284,4 @@ class Official implements ApplicationRunner {
         return writer.toString();
     }
 
-    @PutMapping("/notices/{id}/read")
-    void seen(Authentication auth, @PathVariable String id, @RequestBody Map<String, Object> b) {
-        var p = s.who(auth);
-        s.login(p);
-        long v = number(b, "version");
-        var n =
-                s.one(
-                        "select fields from official where category='notice' and id=? and"
-                                + " revision=?",
-                        id,
-                        v);
-        if (!"PUBLISHED".equals(decode(n.get("fields")).get("state"))) throw error(404, "公告已撤回");
-        s.db.update(
-                "merge into notice_read key(account_id,object_id,version) values(?,?,?)",
-                p.id(),
-                id,
-                v);
-    }
 }
