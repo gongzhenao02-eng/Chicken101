@@ -4,7 +4,7 @@
 
 [查看默认视角下的六处游戏截图](docs/campus-oblique-views.jpg)
 
-小地图下方的「星球讨论区」徽章和南门星环打开 Orbital。可以点星球或搜索校园入口。社团卡上的「问组织者」和地点卡上的「问这里的人」使用同一套网站链接配置。切回游戏即可继续原地探索。[频道入口配置、本机编辑与验收记录](docs/channel-handoff.md)
+小地图下方的「星球讨论区」徽章和南门星环直接打开 Orbital 动态星图。拖动轨道浏览星球，切换 Posts 查看本机帖子。在线版顶部保留「问组织者」「全部公告」，点「校园入口」可以搜索频道和地点讨论。社团卡上的「问组织者」和地点卡上的「问这里的人」使用同一套网站链接配置。切回游戏即可继续原地探索。[频道入口配置、本机编辑与验收记录](docs/channel-handoff.md)
 
 图书馆行人视角的入口玻璃与深色竖框参考[校方图书馆指南封面](https://newstatic.dukekunshan.edu.cn/library/2025/01/21145420/Duke-Kunshan-University-Library-Guide-202501.pdf#page=1)和[设计事务所的校园二期实景](https://perkinswill.com/project/duke-kunshan-university-phase-ii-campus/)。阅览区的浅色书架和桌面阅读细节参考[馆内照片](https://newstatic.dukekunshan.edu.cn/library/2026/08/19111542/2026Aug_LibraryBrochure.pdf#page=1)。
 

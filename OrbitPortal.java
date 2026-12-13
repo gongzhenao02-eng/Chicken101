@@ -102,7 +102,7 @@ final class OrbitPortal {
                 URI uri = target == null ? address() : address().resolve("/campus/go/" + target);
                 try {
                     Desktop.getDesktop().browse(uri);
-                    result = "已打开校园入口 · 切回游戏可从原处继续探索";
+                    result = target == null ? "已打开星球讨论区 · 切回游戏可继续探索" : "已打开校园入口 · 切回游戏可从原处继续探索";
                 } catch (IOException | UnsupportedOperationException | SecurityException ex) {
                     result = "请在浏览器打开 " + uri;
                 }
@@ -123,7 +123,7 @@ final class OrbitPortal {
             local.start();
             server = local;
         }
-        return URI.create("http://127.0.0.1:"+PORT+"/campus-space.html");
+        return URI.create("http://127.0.0.1:"+PORT+"/social.html?campus=1");
     }
 
     private static void serve(HttpExchange request) throws IOException {
@@ -140,12 +140,16 @@ final class OrbitPortal {
                 channelLink(request, path.substring("/campus/go/".length()));
                 return;
             }
-            if (path.equals("/campus/notices")) {
+            if (path.equals("/campus/notices") || path.equals("/campus/today") || path.equals("/campus/events")) {
+                String section = path.substring("/campus/".length());
                 URI origin;
                 try { origin = CampusChannelLinks.server(); }
                 catch (IllegalArgumentException badOrigin) { origin = null; }
-                if (origin == null) { channelLink(request, "notices"); return; }
-                request.getResponseHeaders().set("Location", origin.resolve("/#notices").toASCIIString());
+                if (origin == null) {
+                    unavailable(request, 503, "当前未连接在线校园服务。你仍可以返回星图，查看本机帖子。");
+                    return;
+                }
+                request.getResponseHeaders().set("Location", origin.resolve("/#" + section).toASCIIString());
                 request.getResponseHeaders().set("Cache-Control", "no-store");
                 request.sendResponseHeaders(302, -1);
                 return;
@@ -183,11 +187,17 @@ final class OrbitPortal {
             status = 503;
             explanation = "无法读取频道入口配置。请联系维护者，或切回游戏继续探索。";
         }
+        unavailable(request, status, explanation);
+    }
+
+    private static void unavailable(HttpExchange request, int status, String explanation) throws IOException {
+        var headers = request.getResponseHeaders();
+        headers.set("Cache-Control", "no-store");
         headers.set("Content-Type", "text/html; charset=utf-8");
         byte[] body = ("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><meta name='viewport' "
                 + "content='width=device-width,initial-scale=1'><title>校园频道入口</title>"
                 + "<link rel='stylesheet' href='/campus-space.css'><main><h1>校园频道入口</h1><p>"
-                + explanation + "</p><a href='/campus-space.html'>返回南门 Orbital</a></main></html>")
+                + explanation + "</p><a href='/social.html?campus=1'>返回南门 Orbital</a></main></html>")
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8);
         boolean head = "HEAD".equals(request.getRequestMethod());
         request.sendResponseHeaders(status, head ? -1 : body.length);

@@ -7,12 +7,37 @@
   <title>Space · DKU Online</title>
   <link rel="stylesheet" href="./social-hub.css">
   <link rel="stylesheet" href="./space-bodies.css">
+  <link rel="stylesheet" href="./campus-space.css">
+  <script defer src="./campus-space.js"></script>
   <script defer src="./space-directory.js"></script>
   <script defer src="./social-posts.js"></script>
   <script defer src="./social-hub.js"></script>
 </head>
 <body data-section="space">
-  <header class="mast"><div class="wordmark"><span class="brand-orbit" aria-hidden="true"></span><strong>DKU Online</strong><span class="brand-slash">/</span><span>Social</span></div><a class="home-link" href="./"><span aria-hidden="true">⌂</span> Campus home</a></header>
+  <header class="mast"><div class="wordmark"><span class="brand-orbit" aria-hidden="true"></span><strong>DKU Online</strong><span class="brand-slash">/</span><span>Social</span></div>
+    <nav id="gate-links" lang="zh-CN" aria-label="南门在线服务" hidden>
+      <a href="/campus/go/point:south-gate-space">问组织者</a>
+      <a href="/campus/notices">全部公告</a>
+      <button type="button" id="gate-open" aria-haspopup="dialog" aria-controls="gate-menu">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="m12 12 5 5"/></svg>校园入口
+      </button>
+    </nav>
+    <a class="home-link" href="./" aria-label="Campus home"><span aria-hidden="true">⌂</span><span class="home-label">Campus home</span></a>
+  </header>
+  <dialog lang="zh-CN" id="gate-menu" aria-labelledby="gate-title">
+    <header><h2 id="gate-title">校园入口</h2><form method="dialog"><button class="close-dialog" aria-label="关闭校园入口">×</button></form></header>
+    <p>星图与 Posts 保存在本机。在线讨论请进入校园频道。</p>
+    <input id="filter" aria-label="查找地点或讨论" type="search" placeholder="搜索地点、频道或公告" autofocus>
+    <ul id="links">
+      <li><a href="/campus/go/directory">在线频道目录</a></li>
+      <li><a href="/campus/go/point:south-gate-space">南门 · 问组织者</a></li>
+      <li><a href="/campus/go/place:library">图书馆 · 问这里的人</a></li>
+      <li><a href="/campus/today">今天在昆杜</a></li>
+      <li><a href="/campus/notices">全部公告</a></li>
+      <li><a href="/campus/events">我的日历</a></li>
+    </ul>
+    <p id="empty" role="status" hidden>没有匹配的入口。<button type="button" id="clear">清除搜索</button></p>
+  </dialog>
   <main id="social-main">
     <section id="space" aria-labelledby="space-title">
       <canvas id="starfield" aria-hidden="true"></canvas>
@@ -29,7 +54,7 @@
       </div>
     </section>
     <section id="posts" aria-labelledby="posts-title" hidden>
-      <div class="feed-shell"><header class="posts-title"><h1 id="posts-title">Posts<span>.</span></h1><p>From people and circles on campus.</p>
+      <div class="feed-shell"><header class="posts-title"><h1 id="posts-title">Posts<span>.</span></h1><p>本机帖子与校园示例 · Local posts &amp; campus stories</p>
         <button type="button" id="export-local-posts">导出本机帖子备份</button></header>
         <div id="feed"><div class="post-column"></div><div class="post-column"></div></div>
       </div>

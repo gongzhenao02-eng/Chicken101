@@ -20,12 +20,12 @@ git fetch /path/to/campus-channels.bundle refs/heads/feature/campus-channels
 git switch -c feature/campus-channels FETCH_HEAD
 ```
 
-`Main` 打开南门登录页。`LoginPanel` 和 `LocalProfiles` 管理本机注册、选角与游客进度复制。`PlayerSession` 决定存档位置。`OrbitPortal` 按需启动回环 HTTP 服务，入口为 `http://127.0.0.1:4174/campus-space.html`。需要保持游戏运行。
+`Main` 打开南门登录页。`LoginPanel` 和 `LocalProfiles` 管理本机注册、选角与游客进度复制。`PlayerSession` 决定存档位置。`OrbitPortal` 按需启动回环 HTTP 服务，入口为 `http://127.0.0.1:4174/social.html?campus=1`。需要保持游戏运行。
 
 | 数据或代码 | 所属范围 |
 | --- | --- |
 | `images/`、`music/`、`data/`、`dku-online/` | Build 打入 JAR。新增入口使用包内 HTML、CSS、JS。 |
-| `dku-online/social.html` | 随包旧原型。旧帖使用 IndexedDB 的 `dku-social-posts-v1`。昵称、加入记录、点赞等存于同一浏览器来源的 localStorage。通过 Orbital 页底的「本机原型与旧记录」打开。 |
+| `dku-online/social.html` | 南门默认打开原版 Space 星图与 Posts。本机帖子使用 IndexedDB 的 `dku-social-posts-v1`。昵称、加入记录、点赞等存于同一浏览器来源的 localStorage。顶部「校园入口」提供在线频道、地点讨论和日历，沿用原有链接绑定。 |
 | `web-prototype/app/` | 单独保留的原型副本，桌面资源打包脚本不读取此目录。 |
 | `~/.dku-explorer/` | 本机档案、共享本机论坛及配置。注册玩家的私人日程在各自档案目录。旧游客档可在创建本机玩家时选择复制，原档保留。 |
 | 正式网站 | 项目维护者确认 DKU Online 的 GitHub 仓库名为 `gongzhenao02-eng/Chicken101`。2026-12-09 使用已连接的 GitHub 账号在该仓库查找 `web-cloud`，匹配结果为空。逐一检查远端 11 个分支的完整文件树，均未发现 Spring 服务入口、Maven/Gradle 构建文件或 SQL 迁移。`sync/fulcrumlica-web-0685a4f` 包含网页原型。本地 Git 对象库中的 33 个提交也未找到对应服务。可从包含 Spring 源码的提交 SHA 或本机目录接续核验服务端基线。 |

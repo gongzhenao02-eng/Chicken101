@@ -773,7 +773,7 @@ index b936b53..0000000
 -    }
 -}
 diff --git a/OrbitPortal.java b/OrbitPortal.java
-index 591d320..56e9496 100644
+index 643c044..56e9496 100644
 --- a/OrbitPortal.java
 +++ b/OrbitPortal.java
 @@ -93,4 +92,0 @@ final class OrbitPortal {
@@ -785,31 +785,35 @@ index 591d320..56e9496 100644
 -                URI uri = target == null ? address() : address().resolve("/campus/go/" + target);
 +                URI uri = address();
 @@ -105 +101 @@ final class OrbitPortal {
--                    result = "已打开校园入口 · 切回游戏可从原处继续探索";
+-                    result = target == null ? "已打开星球讨论区 · 切回游戏可继续探索" : "已打开校园入口 · 切回游戏可从原处继续探索";
 +                    result = "已打开星球讨论区 · 切回游戏可继续探索";
 @@ -126 +122 @@ final class OrbitPortal {
--        return URI.create("http://127.0.0.1:"+PORT+"/campus-space.html");
+-        return URI.create("http://127.0.0.1:"+PORT+"/social.html?campus=1");
 +        return URI.create("http://127.0.0.1:"+PORT+"/social.html");
 @@ -133 +129 @@ final class OrbitPortal {
 -                    || path.contains("..")) {
 +                    || !path.matches("/[A-Za-z0-9_./ -]*") || path.contains("..")) {
-@@ -139,15 +134,0 @@ final class OrbitPortal {
+@@ -139,19 +134,0 @@ final class OrbitPortal {
 -            if (path.startsWith("/campus/go/")) {
 -                channelLink(request, path.substring("/campus/go/".length()));
 -                return;
 -            }
--            if (path.equals("/campus/notices")) {
+-            if (path.equals("/campus/notices") || path.equals("/campus/today") || path.equals("/campus/events")) {
+-                String section = path.substring("/campus/".length());
 -                URI origin;
 -                try { origin = CampusChannelLinks.server(); }
 -                catch (IllegalArgumentException badOrigin) { origin = null; }
--                if (origin == null) { channelLink(request, "notices"); return; }
--                request.getResponseHeaders().set("Location", origin.resolve("/#notices").toASCIIString());
+-                if (origin == null) {
+-                    unavailable(request, 503, "当前未连接在线校园服务。你仍可以返回星图，查看本机帖子。");
+-                    return;
+-                }
+-                request.getResponseHeaders().set("Location", origin.resolve("/#" + section).toASCIIString());
 -                request.getResponseHeaders().set("Cache-Control", "no-store");
 -                request.sendResponseHeaders(302, -1);
 -                return;
 -            }
 -            if (!path.matches("/[A-Za-z0-9_./ -]*")) { request.sendResponseHeaders(404,-1); return; }
-@@ -166,30 +146,0 @@ final class OrbitPortal {
+@@ -170,36 +146,0 @@ final class OrbitPortal {
 -
 -    private static void channelLink(HttpExchange request, String key) throws IOException {
 -        var headers = request.getResponseHeaders();
@@ -830,11 +834,17 @@ index 591d320..56e9496 100644
 -            status = 503;
 -            explanation = "无法读取频道入口配置。请联系维护者，或切回游戏继续探索。";
 -        }
+-        unavailable(request, status, explanation);
+-    }
+-
+-    private static void unavailable(HttpExchange request, int status, String explanation) throws IOException {
+-        var headers = request.getResponseHeaders();
+-        headers.set("Cache-Control", "no-store");
 -        headers.set("Content-Type", "text/html; charset=utf-8");
 -        byte[] body = ("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><meta name='viewport' "
 -                + "content='width=device-width,initial-scale=1'><title>校园频道入口</title>"
 -                + "<link rel='stylesheet' href='/campus-space.css'><main><h1>校园频道入口</h1><p>"
--                + explanation + "</p><a href='/campus-space.html'>返回南门 Orbital</a></main></html>")
+-                + explanation + "</p><a href='/social.html?campus=1'>返回南门 Orbital</a></main></html>")
 -                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
 -        boolean head = "HEAD".equals(request.getRequestMethod());
 -        request.sendResponseHeaders(status, head ? -1 : body.length);

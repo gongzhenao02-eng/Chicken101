@@ -35,10 +35,31 @@ async function run() {
     const mobile = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
     const first = await desktop.newPage(), second = await mobile.newPage();
     await Promise.all([first.goto(entry), second.goto(entry)]);
+    for (const page of [first, second]) {
+      await page.locator('#planets [data-node="sol"]').waitFor();
+      assert.ok(await page.locator('#projects .project-button').count());
+      assert.equal(await page.locator('#gate-menu').isVisible(), false);
+    }
     await first.keyboard.press('Tab');
     assert.equal(await first.locator(':focus').textContent(), '问组织者');
     await first.keyboard.press('Enter');
     await first.waitForURL(origin + '/topics/23');
+    await second.locator('[data-node="sol"]').click();
+    await second.locator('#destination').waitFor();
+    await second.getByRole('button', { name: '校园入口' }).click();
+    await second.keyboard.press('Escape');
+    await second.locator('#gate-menu').waitFor({state: 'hidden'});
+    assert.ok(await second.locator('#destination').isVisible());
+    await second.locator('#depart').click();
+    await second.locator('#space:not([inert])').waitFor();
+    await second.locator('[data-tab="posts"] span').click();
+    await second.locator('#create-post').click();
+    await second.locator('#post-editor').waitFor();
+    await second.keyboard.press('Escape');
+    await second.locator('[data-tab="space"] span').click();
+    await second.goto(new URL('/campus-space.html', entry).href);
+    await second.waitForURL(entry);
+    await second.getByRole('button', { name: '校园入口' }).click();
     const search = second.getByRole('searchbox');
     await search.fill('不存在');
     await second.getByRole('button', { name: '清除搜索' }).click();
@@ -46,10 +67,12 @@ async function run() {
     await search.fill('图书馆');
     await second.locator('#links li:visible a').click();
     await second.getByRole('link', { name: '返回南门 Orbital' }).click();
+    await second.waitForURL(entry);
+    await second.locator('#planets [data-node="sol"]').waitFor();
     assert.equal(await second.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
     await second.goto(new URL('/campus/go/club:heart', entry).href);
     assert.equal(second.url(), first.url());
-    console.log('PASS: two isolated browser contexts, keyboard planet, 360px search and return, shared fixture URL');
+    console.log('PASS: South Gate star map, Posts, keyboard entry, 360px search, legacy redirect and channel links');
   } finally {
     if (browser) await browser.close();
     if (portal && portal.exitCode === null) {
