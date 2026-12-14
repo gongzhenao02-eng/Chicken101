@@ -167,7 +167,10 @@ final class ObliqueTiles {
         Frame frame = CURRENT.get();
         int factor = frame == null ? (pixelsPerMetre <= 6 ? 6 : pixelsPerMetre <= 19 ? 2 : 1)
                 : frame.cache.level(pixelsPerMetre);
-        double unit = ModelCoordinateMapper.SCALE * factor / 42;
+        // The atlas is baked before placement. All levels must fit the placed sprite,
+        // including the library's uniform scale around its campus anchor.
+        double texel = bounds.getWidth() / width;
+        double unit = texel * factor;
         double span = TILE * unit;
         int widthAtLevel = width / factor, heightAtLevel = height / factor;
         int left = (int) Math.floor((overlap.getMinX() - bounds.getX()) / span);
@@ -191,7 +194,7 @@ final class ObliqueTiles {
                     paintTile(clipped, image, x, y, unit);
                 } else {
                     int coarseCol = col * factor / 6, coarseRow = row * factor / 6;
-                    double coarseUnit = ModelCoordinateMapper.SCALE / 7;
+                    double coarseUnit = texel * 6;
                     var coarse = factor == 6 ? null
                             : frame.request(path(sunset, 6, coarseCol, coarseRow), true);
                     if (coarse != null) {

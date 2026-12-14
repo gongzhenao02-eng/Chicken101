@@ -47,7 +47,7 @@ final class ObliqueBuildings {
         modelScale = placement.getScaleX();
         placement.translate(origin.x, origin.y);
         double unit=ModelCoordinateMapper.SCALE/density;
-        tiles=modelScale == 1 ? ObliqueTiles.forId(id) : null;
+        tiles=ObliqueTiles.forId(id);
         heights=tiles==null ? depth : tiles.heights();
         heightCell=(tiles==null ? 4*unit : unit) * modelScale;
         placement.scale(unit,unit);
