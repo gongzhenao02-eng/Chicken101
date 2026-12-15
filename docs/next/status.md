@@ -1,0 +1,95 @@
+# DKU Online 当前开发状态
+
+更新时间为 2026-12-15。当前工作分支为 `ui/water-journal-01`，基线为 `main@103332b`。
+
+## 当前检查点
+
+第 01 项「全端游戏界面与水庭手记美术总设计」已完成可运行实现，正在本分支独立验收。没有推送远端，也没有合并 `main`。
+
+已完成的核心改动如下。
+
+- 桌面游戏取消右上角最多十二枚按钮按数量重新排位的布局，改为固定的「今日、地图、手记、资源、社区」五槽手记。
+- 左上加入访客或玩家人物牌，右上保留地图与公告入口，右下仅在附近存在真实目标时显示互动按钮。
+- 「今日」「手记」「资源」「社区」「我的校园」均使用已有功能和数据，增加功能搜索，不复制业务状态。
+- 首次登录提供中英文选择。本轮完成壳层、登录、固定导航和关键动作的双语文案，长内容的完整翻译留给第 03 项。
+- Web 漫游使用 DOM 原生 HUD，Godot 使用 `CanvasLayer`、`Button` 和 Theme。两端通过 `journal1` 协议传递位标志和动作 ID，协议不包含用户名、密码或正文。
+- Swing 独立入口保留同等入口。打开弹层、地图、聊天或编辑时会清理移动输入，Esc 每次只退一层。
+- 南门首屏、星轨、手机今日页、图书馆地点卡、登录和角色选择接入统一水庭手记视觉。
+- 建立设计令牌、动作表、原创 SVG、粒子图集和生成脚本。Java、Web 和 Godot 的派生资源由同一份源数据生成。
+
+## 运行入口
+
+| 入口 | 当前实现 |
+| --- | --- |
+| Swing 桌面 | `Main` → `LoginPanel` → `GamePanel` → `JournalHud` |
+| 本地网页 | `dku-online/index.html`、`walk.html`、`social.html` 等 |
+| Godot | `godot/main.tscn` → `main.gd` → `fieldbook.gd` |
+| 在线业务页 | `server/src/main/resources/static/index.html` 与 `journal/*` |
+
+## 数据与协议版本
+
+| 项目 | 版本 | 说明 |
+| --- | --- | --- |
+| 动作表 | 1 | `design/actions.json`，动作 ID 1–24 保持稳定 |
+| 主题令牌 | 1 | `design/tokens.json`，包含日间、夜间、高对比和减透明 |
+| HUD 传输 | `journal1` | 一字节版本和一字节状态位，不传敏感字段 |
+| 玩家存档 | 沿用现有版本 | 没有做迁移或清库 |
+| 在线数据库 | 沿用 schema 4 | 本轮只改静态展示层 |
+
+## 已执行验收
+
+以下命令在隔离的临时用户目录执行。
+
+```sh
+bash tools/flat/build.sh
+javac --release 17 -encoding UTF-8 -cp dist/DKU-Online.jar -d build/tests tests/*.java
+java -cp dist/DKU-Online.jar:build/tests AnnouncementTest ../evidence/after
+java -cp dist/DKU-Online.jar:build/tests PlayerEntryWindowTest ../evidence/after
+java -cp dist/DKU-Online.jar:build/tests CampusCommunityTest --window --evidence=../evidence/after
+godot --headless --path godot --script tests/journal-godot.gd
+node tests/journal-browser.cjs
+```
+
+最近一次复验通过了公告与五槽 HUD、开发者权限、自习空间、资源目录、六角色与独立存档、图书馆完整路线、陪伴系统、高清建筑、建筑互动、三组校门、星轨入口和启动冒烟。浏览器与实际窗口证据由前一执行环境生成并保存在 `../evidence/after`。
+
+## 性能样本
+
+以下数据是同机 Java2D 软件绘制的 CPU 样本，不代表所有设备的帧率。
+
+| 画板 | 基线 P95 | 新版 P95 | 新 HUD 单独 P95 |
+| --- | ---: | ---: | ---: |
+| 1024×768 | 50.863 ms | 46.941 ms | 1.581 ms |
+| 1440×900 | 75.229 ms | 68.009 ms | 1.701 ms |
+
+固定 HUD 没有使整体绘制 P95 退化。浏览器和真实 GPU 的帧时间仍需在目标 Mac、Windows 和手机上记录。
+
+## 证据
+
+- 前后截图位于 `../evidence/before` 和 `../evidence/after`
+- 四组对照图位于 `../evidence/delivery`
+- 证据短片位于 `../evidence/delivery/water-journal-01-evidence.mp4`
+- 完整界面验收记录见 `docs/next/01-water-journal-ui-acceptance.md`
+- 入口与动作对照见 `docs/next/01-interface-entry-audit.md`
+- 资产来源和预算见 `docs/next/01-asset-manifest.md`
+
+## 已知差距
+
+- 当前 Web 和 Godot 已使用原生界面，但世界画面仍来自 Java `FrameHost`。彻底移除 Java 世界绘制属于第 02 项迁移，不能在本轮伪装为完成。
+- 公告仍使用现有真实内容和空状态。第 04 项负责补充正式公告内容。
+- 全站长内容尚未全部翻译。第 03 项负责完整本地化、复数、日期和内容键。
+- 本轮没有在实体 iPhone、Android、Windows 或 macOS 安装包上验证。Godot 只在 Linux headless 与真实 `FrameHost` 路径验收。
+- 2026-12-15 的新执行环境缺少可运行 Chromium 和 JDK 编译器。现有浏览器截图、Godot 输出和编译产物来自环境切换前的同一工作树。Java 无窗口回归已在环境切换后再次通过。最终提交没有声称新环境完成浏览器复跑。
+
+## 回退
+
+本地提交完成后可用以下命令查看范围或生成逆向补丁。不要在含有其他未提交改动的工作树直接执行破坏性回退。
+
+```sh
+git show --stat ui/water-journal-01
+git show --format= --binary HEAD > ../evidence/delivery/water-journal-01.patch
+git revert <本轮提交号>
+```
+
+## 下一步依赖
+
+第 02 项应读取 `design/actions.json`、`design/tokens.json` 和 `journal1` 的行为测试，把世界渲染替换为 Godot 4 与 Three.js 共用数据实现。完成后可以删除帧画面传输，同时保持动作 ID、深链和存档兼容。

@@ -2,7 +2,7 @@ import {spawn} from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
-const bytes=1+1200*760*4;
+const bytes=3+1200*760*4;
 let server,job,timer;
 function fail(){
  if(job){clearTimeout(job.timeout);job.res.writeHead(503).end();job=null}
@@ -19,7 +19,7 @@ function start(root){
   if(!extra)throw Error('Missing game/channels.jar');
   classpath=extra+path.delimiter+jar;
  }
- const child=spawn(bin,['-Dapple.awt.UIElement=true','-Dsun.java2d.uiScale=1','-Xmx1200m','-Duser.home='+(process.env.DKU_TEST_HOME||os.homedir()),'-cp',classpath,'FrameHost','web'],{stdio:['pipe','pipe','inherit'],windowsHide:true});
+ const child=spawn(bin,['-Dapple.awt.UIElement=true','-Dsun.java2d.uiScale=1','-Xmx1200m','-Duser.home='+(process.env.DKU_TEST_HOME||os.homedir()),'-cp',classpath,'FrameHost','web','journal1'],{stdio:['pipe','pipe','inherit'],windowsHide:true});
  server=child;
  child.on('error',()=>{if(server===child){server=null;fail()}});
  child.stdin.on('error',fail);

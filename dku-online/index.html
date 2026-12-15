@@ -12,8 +12,8 @@
 if (new URLSearchParams(location.search).get('view') !== 'desktop' && matchMedia('(max-width: 740px) and (pointer: coarse)').matches) location.replace('./mobile.html'+location.hash);
 </script>
 <script src="./gestures.js" defer></script>
-<script src="./runway.js" defer></script>
-</head>
+<script defer src="./design/arrival.js"></script><script src="./runway.js" defer></script>
+<link rel="stylesheet" href="./design/surfaces.css"></head>
 <body class="runway-desktop arrival-active">
 
 <header class="header"><div class="brand"><b aria-hidden="true">✶</b> DKU Online</div><nav class="header-links" aria-label="Quick actions"><button data-open="plans" id="plans-button">My plans</button><button data-open="inbox">Chats</button><button data-board>Board</button></nav></header>

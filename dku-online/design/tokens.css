@@ -1,0 +1,7 @@
+:root{--wj-ink:#102E42;--wj-blue:#003A70;--wj-green:#246B52;--wj-lake:#58C6BD;--wj-paper:#FFF9ED;--wj-fog:#E7F1EF;--wj-muted:#455D63;--wj-spine:#C9D8D1;--wj-brass:#C89A50;--wj-danger:#A93637;}
+[data-wj-night]{--wj-base:#091B2C;--wj-panel:#122E3A;--wj-lift:#1A414A;--wj-ink:#F4F5E9;--wj-muted:#BDD6D4;--wj-lake:#86E2C3;--wj-brass:#FFD59B;--wj-danger:#FFAAA3;}
+[data-wj-contrast]{--wj-ink:#000000;--wj-paper:#FFFFFF;--wj-green:#003725;--wj-muted:#172A30;--wj-spine:#233D42;}
+[data-wj-solid]{--wj-opacity:1;--wj-paper:#FFF9ED;}
+.wj-orbit{--wj-base:#121B45;--wj-lift:#20446B;--wj-star:#C5DBFF;--wj-active:#94F3D8;}
+:root{--wj-margin:24px;--wj-dock:412px;--wj-height:68px;--wj-hit:44px;}
+:root{--wj-title:Songti SC,Noto Serif CJK SC,Georgia,serif;--wj-body:PingFang SC,Noto Sans CJK SC,system-ui,sans-serif;}

@@ -43,6 +43,8 @@ final class AvatarPicker extends JPanel {
             card.setForeground(CampusTheme.INK);
             card.setHorizontalTextPosition(SwingConstants.CENTER);
             card.setVerticalTextPosition(SwingConstants.BOTTOM);
+            card.setUI(new CampusTheme.RoundButtonUI());
+            card.setBorder(BorderFactory.createEmptyBorder(3,3,3,3));
             card.setFocusPainted(true);
             card.setMargin(new Insets(1, 3, 1, 3));
             card.addActionListener(event -> showAvatar(avatar));
@@ -75,6 +77,25 @@ final class AvatarPicker extends JPanel {
         footer.add(note, BorderLayout.CENTER);
         footer.add(CampusTheme.flow(FlowLayout.TRAILING, back, confirm), BorderLayout.SOUTH);
         add(footer, BorderLayout.SOUTH);
+        for (int step:new int[]{-1,1}) {
+            String command=step<0?"LEFT":"RIGHT";
+            getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(command),command);
+            getActionMap().put(command,new AbstractAction(){
+                public void actionPerformed(java.awt.event.ActionEvent e){
+                    var all=PlayableAvatar.values();
+                    var button=choices.get(all[Math.floorMod(selected.ordinal()+step,all.length)]);
+                    if(button.isEnabled()){button.doClick(0);button.requestFocusInWindow();}
+                }
+            });
+        }
+        var swipe=new java.awt.event.MouseAdapter(){
+            int start;
+            public void mousePressed(java.awt.event.MouseEvent e){start=e.getX();}
+            public void mouseReleased(java.awt.event.MouseEvent e){
+                if(Math.abs(e.getX()-start)>44)getActionMap().get(e.getX()<start?"RIGHT":"LEFT").actionPerformed(null);
+            }
+        };
+        portrait.addMouseListener(swipe);
         getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("ESCAPE"), "back");
         getActionMap().put("back", new AbstractAction() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) { if (back.isEnabled()) back.doClick(); }
@@ -95,7 +116,10 @@ final class AvatarPicker extends JPanel {
     private void showAvatar(PlayableAvatar avatar) {
         selected = avatar;
         choices.get(avatar).setSelected(true);
-        choices.forEach((choice, card) -> card.setBackground(choice == avatar ? CampusTheme.LEAF : CampusTheme.SURFACE));
+        choices.forEach((choice, card) -> {
+            card.setBackground(choice == avatar ? CampusTheme.GREEN : CampusTheme.SURFACE);
+            card.setForeground(choice == avatar ? CampusTheme.CREAM : CampusTheme.INK);
+        });
         title.setText(avatar.label);
         description.setText(avatar.description);
         portrait.repaint();
@@ -130,6 +154,17 @@ final class AvatarPicker extends JPanel {
             if (selected == null || getWidth() <= 0 || getHeight() <= 0) return;
             var g = CampusTheme.graphics(graphics);
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            if(large){
+                int w=getWidth(),h=getHeight(),d=Math.min(w-20,h-14);
+                if(d>20) {
+                    g.setPaint(new GradientPaint(0,0,new Color(0xf8e6bc),0,h,new Color(0xcbe6db)));
+                    g.fillOval((w-d)/2,6,d,d);
+                    g.setColor(CampusTheme.GOLD);g.drawOval((w-d)/2-5,1,d+10,d+10);
+                    g.setColor(new Color(31,85,82,52));
+                    for(int ring=0;ring<3;ring++)g.drawOval(w/2-d/3+ring*12,h-41+ring*5,d*2/3-24*ring,36-10*ring);
+                    BotanicalArt.draw(g,BotanicalArt.Plant.values()[selected.ordinal()],w*.04,h*.53,w*.22,h*.36);
+                }
+            }
             Artwork art = artwork(selected);
             if (large && art.portrait != null) {
                 double fit = Math.min((getWidth() - 8.) / art.portrait.getWidth(), (getHeight() - 6.) / art.portrait.getHeight());

@@ -36,7 +36,7 @@ public class AnnouncementPanel extends JPanel {
         } catch (IOException exception) {
             throw new IllegalStateException("Unable to load the DKU announcement emblem", exception);
         }
-        CampusTheme.plant(this, BotanicalArt.Plant.WILLOW);
+        CampusTheme.plant(this, BotanicalArt.Plant.MAGNOLIA);
         setName("announcement-panel");
         getAccessibleContext().setAccessibleName("公告 · Announcements");
         getAccessibleContext().setAccessibleDescription("Hello DKU");
@@ -114,6 +114,7 @@ public class AnnouncementPanel extends JPanel {
     }
 
     public void showAnnouncement() {
+        enterButton.setText(JournalHud.english?"Enter campus":"进入校园");
         setVisible(true);
         revalidate();
         repaint();
@@ -128,9 +129,9 @@ public class AnnouncementPanel extends JPanel {
         cardHeight = Math.min(500, Math.max(280, getHeight() - 80));
         cardX = (getWidth() - cardWidth) / 2;
         cardY = (getHeight() - cardHeight) / 2;
-        closeButton.setBounds(cardX + cardWidth - 64, cardY + 24, 36, 32);
+        closeButton.setBounds(cardX + cardWidth - 64, cardY + 18, 44, 44);
         enterButton.setBounds(cardX + (cardWidth - 180) / 2,
-                cardY + cardHeight - 82, 180, 40);
+                cardY + cardHeight - 82, 180, 46);
         if (noticesButton.getParent() != null) {
             int middle = cardX + cardWidth / 2;
             noticesButton.setBounds(middle - 178, cardY + cardHeight - 84, 170, 44);
@@ -145,24 +146,34 @@ public class AnnouncementPanel extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        CampusTheme.overlay(g, getWidth(), getHeight(), cardX, cardY, cardWidth, cardHeight, BotanicalArt.Plant.WILLOW);
-        BotanicalArt.draw(g, BotanicalArt.Plant.WILLOW, cardX + 56, cardY + cardHeight - 96, 106, 88);
+        CampusTheme.overlay(g, getWidth(), getHeight(), cardX, cardY, cardWidth, cardHeight, BotanicalArt.Plant.MAGNOLIA);
+        BotanicalArt.draw(g, BotanicalArt.Plant.MAGNOLIA, cardX + 56, cardY + cardHeight - 96, 106, 88);
 
         int size = Math.min(cardHeight - 100, cardWidth - 90);
-        g.setComposite(AlphaComposite.SrcOver.derive(0.10f));
+        g.setComposite(AlphaComposite.SrcOver.derive(0.055f));
         g.drawImage(emblem, cardX + (cardWidth - size) / 2,
                 cardY + (cardHeight - size) / 2 - 5, size, size, null);
         g.setComposite(AlphaComposite.SrcOver);
-        g.setColor(BLUE);
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 19));
-        g.drawString("公告", cardX + 34, cardY + 46);
-        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 10));
+        int x=cardX+36;
+        g.setColor(new Color(0x16554e));
+        g.fillPolygon(new int[]{x,x+48,x+48,x+24,x},new int[]{cardY,cardY,cardY+80,cardY+68,cardY+80},5);
+        g.setColor(new Color(0xffdb9e));
+        g.setStroke(new java.awt.BasicStroke(1.7f));
+        g.drawRoundRect(x+9,cardY+24,30,22,5,5);
+        g.drawPolyline(new int[]{x+10,x+24,x+38},new int[]{cardY+26,cardY+37,cardY+26},3);
+        g.setColor(CampusTheme.INK);
+        g.setFont(CampusTheme.titleFont(22));
+        g.drawString(JournalHud.english?"Campus mail":"水庭来信",x+64,cardY+42);
+        g.setFont(CampusTheme.font(Font.PLAIN,12));
         g.setColor(CampusTheme.QUIET);
-        g.drawString("ANNOUNCEMENTS", cardX + 34, cardY + 65);
-        g.setColor(CampusTheme.GREEN);
-        g.fillRect(cardX + 34, cardY + 82, 36, 3);
-
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, cardWidth < 500 ? 38 : 54));
+        g.drawString(JournalHud.english?"Announcements":"校园公告",x+65,cardY+63);
+        if(!bodyScroll.isVisible() && cardHeight>=370){
+            String note=JournalHud.english?"Explore campus from the map or browse study spaces under Resources.":"打开地图探索校园，或在「资源」中查找自习空间。";
+            g.setFont(CampusTheme.font(Font.PLAIN,15));
+            int w=g.getFontMetrics().stringWidth(note);
+            if(w<cardWidth-40)g.drawString(note,cardX+(cardWidth-w)/2,cardY+cardHeight/2+62);
+        }
+        g.setFont(CampusTheme.titleFont(bodyScroll.isVisible()?32:cardWidth<500?36:52));
         g.setColor(BLUE);
         int available = cardWidth - 100;
         Font font = g.getFont();

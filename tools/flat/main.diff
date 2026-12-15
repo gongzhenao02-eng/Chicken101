@@ -285,43 +285,42 @@ index 99c7808..0000000
 -    }
 -}
 diff --git a/GamePanel.java b/GamePanel.java
-index 299c454..63a3b3b 100644
 --- a/GamePanel.java
 +++ b/GamePanel.java
-@@ -90 +90 @@ public class GamePanel extends JPanel {
+@@ -90 +90 @@
 -    private final JButton developerButton = new JButton("工作台 · 编辑眼前对象");
 +    private final JButton developerButton = new JButton("开发者工作台 · Editor");
-@@ -202 +202 @@ public class GamePanel extends JPanel {
+@@ -202 +202 @@
 -        world.applyContent(OnlineCampus.applyPublishedActors(content,OnlineCampus.content()));
 +        world.applyContent(content);
-@@ -311 +310,0 @@ public class GamePanel extends JPanel {
+@@ -311 +310,0 @@
 -        showPublishedNotice(OnlineCampus.content());
-@@ -320 +318,0 @@ public class GamePanel extends JPanel {
+@@ -320 +318,0 @@
 -        placeInfoPanel.setAskAction(place -> openDiscussion(informationTarget(place)));
-@@ -388,2 +385,0 @@ public class GamePanel extends JPanel {
+@@ -388,2 +385,0 @@
 -        chatSidebar.setAskAction(npc -> openDiscussion(companion.targets.person(npc)));
 -        developerButton.setToolTipText("编辑眼前对象 · 靠近人物后打开，可直接修改该人物");
-@@ -468 +463,0 @@ public class GamePanel extends JPanel {
+@@ -520 +515,0 @@
 -        OnlineCampus.refresh(this::showPublishedNotice);
-@@ -480,5 +474,0 @@ public class GamePanel extends JPanel {
+@@ -532,5 +526,0 @@
 -    private void showPublishedNotice(java.util.Properties published) {
 -        announcementPanel.updateNotice(published.getProperty("announcement.title",content.title()),
 -                published.getProperty("announcement.body",content.body()));
 -    }
 -
-@@ -988 +978 @@ public class GamePanel extends JPanel {
+@@ -1045 +1035 @@
 -        room.applyContent(OnlineCampus.applyPublishedActors(content,OnlineCampus.content()));
 +        room.applyContent(content);
-@@ -1300 +1290 @@ public class GamePanel extends JPanel {
+@@ -1357 +1347 @@
 -            actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), CampusContent.OUTDOOR, npc.originalName(), npc.homePosition(), npc.originalGreeting));
 +            actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), CampusContent.OUTDOOR, npc.originalName(), npc.homePosition()));
-@@ -1304 +1294 @@ public class GamePanel extends JPanel {
+@@ -1361 +1351 @@
 -                    club.profile.label(), club.homePosition(), club.profile.summary()));
 +                    club.profile.label(), club.homePosition()));
-@@ -1309 +1299 @@ public class GamePanel extends JPanel {
+@@ -1366 +1356 @@
 -                actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), indoorScene(room), npc.originalName(), npc.homePosition(), npc.originalGreeting));
 +                actors.add(new CampusContent.Actor(CampusContent.npc(npc.id), indoorScene(room), npc.originalName(), npc.homePosition()));
-@@ -1356,19 +1345,0 @@ public class GamePanel extends JPanel {
+@@ -1413,19 +1402,0 @@
 -    private void openDiscussion(CampusTargets.Target target) {
 -        if (target == null) { showToast("此对象尚未绑定校园入口。可关闭卡片继续探索。", 8); return; }
 -        clearInput();
@@ -341,7 +340,7 @@ index 299c454..63a3b3b 100644
 -        return npc == null ? null : CampusContent.npc(npc.id);
 -    }
 -
-@@ -1409,19 +1379,0 @@ public class GamePanel extends JPanel {
+@@ -1470,19 +1440,0 @@
 -        panel.onNoticePublished(() -> OnlineCampus.refresh(this::showPublishedNotice));
 -        panel.focusActor(nearbyEditorActor());
 -        panel.setClubPreview((actor, edit) -> world.clubRepresentatives.stream()
@@ -361,7 +360,7 @@ index 299c454..63a3b3b 100644
 -                    dialog.setLocationRelativeTo(window);
 -                    dialog.setVisible(true);
 -                }));
-@@ -1573,7 +1524,0 @@ public class GamePanel extends JPanel {
+@@ -1634,7 +1585,0 @@
 -        var target = informationTarget(place);
 -        placeInfoPanel.showDoors(target == null ? List.of() : target.doors());
 -        if(place.promotionalImages)world.clubRepresentatives.stream().filter(rep->rep.information==place)
@@ -851,10 +850,9 @@ index 643c044..56e9496 100644
 -        if (!head) request.getResponseBody().write(body);
 -    }
 diff --git a/PlaceInfoPanel.java b/PlaceInfoPanel.java
-index f04dffb..f25e3cb 100644
 --- a/PlaceInfoPanel.java
 +++ b/PlaceInfoPanel.java
-@@ -29,19 +29 @@ public class PlaceInfoPanel extends JPanel {
+@@ -29,19 +29 @@
 -    private final JButton closeButton = new JButton("返回 · Esc");
 -    private final JButton ask = new JButton("问这里的人");
 -    private final DoorSketch sketch = new DoorSketch();
@@ -875,17 +873,17 @@ index f04dffb..f25e3cb 100644
 -    private void repaintCover(){ repaint(cardX,cardY,cardWidth,headerHeight); }
 -    private java.util.function.Consumer<CampusWorld.Place> askAction;
 +    private final JButton closeButton = new JButton("Close");
-@@ -100,5 +81,0 @@ public class PlaceInfoPanel extends JPanel {
+@@ -100,5 +81,0 @@
 -        CampusTheme.button(ask, CampusTheme.Action.PRIMARY);
 -        ask.setName("ask-campus-community");
 -        ask.setVisible(false);
 -        ask.addActionListener(e -> { if (place != null && askAction != null) askAction.accept(place); });
 -        content.add(ask);
-@@ -118,2 +95 @@ public class PlaceInfoPanel extends JPanel {
+@@ -118,2 +95 @@
 -        footer.setOpaque(false);
 -        add(footer);
 +        add(closeButton);
-@@ -123,14 +99,3 @@ public class PlaceInfoPanel extends JPanel {
+@@ -123,14 +99,3 @@
 -        for (var button : List.of(campusRoute,campusSave,clubRead,addPlan,resourceButton,closeButton)) footer.add(button);
 -        entrance.setName("place-entrance");
 -        entrance.getAccessibleContext().setAccessibleName("选择入口并在地图上高亮");
@@ -903,23 +901,23 @@ index f04dffb..f25e3cb 100644
 +        add(resourceButton);
 +        for (var button : List.of(campusRoute,campusSave,clubRead,addPlan)) { add(button); button.setVisible(false); }
 +        bindKey(KeyEvent.VK_ESCAPE, "close-place", closeAction);
-@@ -160,4 +124,0 @@ public class PlaceInfoPanel extends JPanel {
+@@ -160,4 +124,0 @@
 -        portrait = null;
 -        activity = "";
 -        ask.setVisible(askAction != null);
 -        ask.setText(place.promotionalImages ? "问组织者" : "问这里的人");
-@@ -182,3 +143,2 @@ public class PlaceInfoPanel extends JPanel {
+@@ -182,3 +143,2 @@
 -        fullText = guide == null ? place.description : guide.introduction() + "\n\n" + place.description;
 -        clubStory.setVisible(club);
 -        showClubDetails(false);
 +        description.setText(formatDescription(guide == null ? place.description
 +                : guide.introduction() + "\n\n" + place.description));
-@@ -190,4 +149,0 @@ public class PlaceInfoPanel extends JPanel {
+@@ -190,4 +149,0 @@
 -        if(!Boolean.getBoolean("dku.reduceMotion")&&isShowing()){
 -            openedAt=System.nanoTime();
 -            reveal.restart();
 -        }
-@@ -198,31 +153,0 @@ public class PlaceInfoPanel extends JPanel {
+@@ -198,31 +153,0 @@
 -    void showDoors(List<CampusDoors.Door> choices) {
 -        doors = choices;
 -        entrance.setModel(new DefaultComboBoxModel<>(choices.stream().map(CampusDoors.Door::label).toArray(String[]::new)));
@@ -951,40 +949,45 @@ index f04dffb..f25e3cb 100644
 -        content.repaint();
 -    }
 -
-@@ -230 +154,0 @@ public class PlaceInfoPanel extends JPanel {
+@@ -230 +154,0 @@
 -        reveal.stop();
-@@ -236,5 +159,0 @@ public class PlaceInfoPanel extends JPanel {
+@@ -236,5 +159,0 @@
 -    @Override public void removeNotify() {
 -        reveal.stop();
 -        super.removeNotify();
 -    }
 -
-@@ -271,2 +189,0 @@ public class PlaceInfoPanel extends JPanel {
+@@ -271,2 +189,0 @@
 -    void setAskAction(java.util.function.Consumer<CampusWorld.Place> action) { askAction = action; }
 -
-@@ -279,3 +196,3 @@ public class PlaceInfoPanel extends JPanel {
--        cardWidth = Math.min(960, Math.max(1, getWidth() - (getWidth() < 600 ? 24 : 64)));
--        cardHeight = Math.min(720, Math.max(1, getHeight() - (getHeight() < 520 ? 24 : 64)));
+@@ -279,3 +196,3 @@
+-        cardWidth = Math.min(getWidth()>=940?456:680, Math.max(1, getWidth() - (getWidth() < 600 ? 24 : 64)));
+-        cardHeight = Math.min(900, Math.max(1, getHeight() - (getHeight() < 520 ? 24 : 64)));
 -        titleLines = wrapTitle(cardWidth - (portrait == null ? 96 : 156));
-+        cardWidth = Math.min(960, Math.max(280, getWidth() - 64));
-+        cardHeight = Math.min(720, Math.max(260, getHeight() - 64));
++        cardWidth = Math.min(getWidth()>=940?456:680, Math.max(280, getWidth() - 64));
++        cardHeight = Math.min(900, Math.max(260, getHeight() - 64));
 +        titleLines = wrapTitle(cardWidth - 130);
-@@ -285,3 +202,2 @@ public class PlaceInfoPanel extends JPanel {
--        int footerHeight = cardWidth < 710 ? 90 : FOOTER_HEIGHT;
+@@ -285,8 +202,2 @@
+-        int count=0;
+-        for(var c:footer.getComponents())if(c.isVisible())count++;
+-        int columns=cardWidth>=520?3:2;
+-        int rows=Math.max(1,(count+columns-1)/columns);
+-        footer.setLayout(new java.awt.GridLayout(0,columns,6,6));
+-        int footerHeight=rows*50+8;
 -        scroll.setBounds(cardX + 24, cardY + headerHeight, Math.max(1,cardWidth - 48),
 -                Math.max(1, cardHeight - headerHeight - footerHeight));
 +        scroll.setBounds(cardX + 28, cardY + headerHeight, cardWidth - 56,
-+                Math.max(1, cardHeight - headerHeight - FOOTER_HEIGHT));
-@@ -290 +206,7 @@ public class PlaceInfoPanel extends JPanel {
++                Math.max(1, cardHeight - headerHeight - 158));
+@@ -295 +206,7 @@
 -        footer.setBounds(cardX + 18, cardY + cardHeight - footerHeight + 8, Math.max(1,cardWidth - 36),footerHeight - 12);
-+        closeButton.setBounds(cardX + cardWidth - 132, cardY + cardHeight - 52, 100, 34);
-+        resourceButton.setBounds(cardX + cardWidth - 312, cardY + cardHeight - 52, 168, 34);
-+        int offset = resourceButton.isVisible() ? 312 : 132;
-+        campusRoute.setBounds(cardX + cardWidth - offset - 104,cardY+cardHeight-52,98,36);
-+        campusSave.setBounds(cardX + cardWidth - offset - 222,cardY+cardHeight-52,110,36);
-+        clubRead.setBounds(cardX + cardWidth - offset - 330,cardY+cardHeight-52,100,36);
-+        addPlan.setBounds(cardX + cardWidth - offset - (clubRead.isVisible() ? 438 : 330),cardY+cardHeight-52,100,36);
-@@ -326,14 +247,0 @@ public class PlaceInfoPanel extends JPanel {
++        int index=0;
++        int width=(cardWidth-44)/2;
++        for(var button:List.of(campusRoute,campusSave,clubRead,addPlan,resourceButton,closeButton)){
++            if(!button.isVisible())continue;
++            button.setBounds(cardX+18+index%2*(width+8),cardY+cardHeight-150+index/2*48,width,44);
++            index++;
++        }
+@@ -331,14 +247,0 @@
 -        float opacity=reveal.isRunning()?Math.min(1,.55f+.45f*(System.nanoTime()-openedAt)/180_000_000f):1;
 -        g.setComposite(AlphaComposite.SrcOver.derive(opacity));
 -        g.setPaint(new GradientPaint(cardX, cardY, place.promotionalImages ? new Color(227, 211, 231) : new Color(200, 228, 236),
@@ -999,13 +1002,18 @@ index f04dffb..f25e3cb 100644
 -            g.fillOval(x,y,width,width);
 -            g.drawImage(portrait,x+2,y+2,width-4,width-4,null);
 -        }
-@@ -351,0 +260 @@ public class PlaceInfoPanel extends JPanel {
+@@ -353,2 +256,2 @@
+-        g.drawLine(cardX + 28, footer.getY() - 4,
+-                cardX + cardWidth - 28, footer.getY() - 4);
++        g.drawLine(cardX + 28, cardY + cardHeight - 154,
++                cardX + cardWidth - 28, cardY + cardHeight - 154);
+@@ -356,0 +260 @@
 +        g.drawString("Scroll to read · PgUp / PgDn · Esc: close", cardX + 32, cardY + cardHeight - 30);
-@@ -447,2 +356 @@ public class PlaceInfoPanel extends JPanel {
+@@ -452,2 +356 @@
 -            return new Dimension(width + 24, 24 + imageHeight + gap + descriptionHeight(width)
 -                    + (ask.isVisible() || clubStory.isVisible() ? 46 : 0) + (entrance.isVisible() ? 130 : 0));
 +            return new Dimension(width + 24, 24 + imageHeight + gap + descriptionHeight(width));
-@@ -454,8 +362,2 @@ public class PlaceInfoPanel extends JPanel {
+@@ -459,8 +362,2 @@
 -            int start = ask.isVisible() || clubStory.isVisible() ? 46 : 0;
 -            ask.setBounds(12, 4, Math.min(clubStory.isVisible() ? width / 2 - 4 : width, 180), 36);
 -            clubStory.setBounds(12 + (ask.isVisible() ? Math.min(width / 2 + 4,188) : 0), 4, Math.min(168, width/2), 36);
@@ -1028,12 +1036,11 @@ index 8d1a224..0348b58 100644
 +                +"</h2><p>"+escape(entry.summary())+"</p><h3>相关地点</h3><p>"
 +                +escape(String.join(" · ",entry.places()))+"</p>"
 diff --git a/AnnouncementPanel.java b/AnnouncementPanel.java
-index ca810a5..8859b1b 100644
 --- a/AnnouncementPanel.java
 +++ b/AnnouncementPanel.java
-@@ -25 +24,0 @@ public class AnnouncementPanel extends JPanel {
+@@ -25 +24,0 @@
 -    private final JButton noticesButton = new JButton("全部公告 ↗");
-@@ -69,15 +67,0 @@ public class AnnouncementPanel extends JPanel {
+@@ -69,15 +67,0 @@
 -        var site = OnlineCampus.origin();
 -        if (site != null) {
 -            noticesButton.setName("announcement-all");
@@ -1049,7 +1056,7 @@ index ca810a5..8859b1b 100644
 -            });
 -            add(noticesButton);
 -        }
-@@ -134,5 +117,0 @@ public class AnnouncementPanel extends JPanel {
+@@ -135,5 +118,0 @@
 -        if (noticesButton.getParent() != null) {
 -            int middle = cardX + cardWidth / 2;
 -            noticesButton.setBounds(middle - 178, cardY + cardHeight - 84, 170, 44);

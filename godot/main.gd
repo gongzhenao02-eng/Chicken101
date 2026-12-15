@@ -1,6 +1,6 @@
 extends Control
 # A single planar texture receives the original panel's unscaled RGBA back buffer.
-const SIZE := 1200 * 760 * 4 + 1
+const SIZE := 1200 * 760 * 4 + 3
 const KEYS := {KEY_UP:38, KEY_DOWN:40, KEY_LEFT:37, KEY_RIGHT:39, KEY_TAB:9,
  KEY_SHIFT:16, KEY_ENTER:10, KEY_KP_ENTER:10, KEY_ESCAPE:27, KEY_BACKSPACE:8,
  KEY_DELETE:127, KEY_PAGEUP:33, KEY_PAGEDOWN:34, KEY_HOME:36, KEY_END:35,
@@ -20,7 +20,14 @@ var closing := false
 var deadline := 0
 var error_message := ""
 
+var book = preload("res://fieldbook.gd").new()
+
 func _ready():
+ add_child(book)
+ book.selected.connect(func(id):
+  enqueue("clear")
+  enqueue("journal "+str(id))
+ )
  get_tree().auto_accept_quit=false
  var base := OS.get_executable_path().get_base_dir()
  if OS.get_name()=="macOS":
@@ -43,7 +50,7 @@ func _ready():
    $Status.text="Missing game/channels.jar"
    return
   classpath=online+(";" if OS.get_name()=="Windows" else ":")+jar
- var args := PackedStringArray(["-Xmx1200m","-Dsun.java2d.uiScale=1","-Dapple.awt.UIElement=true","-Duser.home="+profile,"-cp",classpath,"FrameHost","godot"])
+ var args := PackedStringArray(["-Xmx1200m","-Dsun.java2d.uiScale=1","-Dapple.awt.UIElement=true","-Duser.home="+profile,"-cp",classpath,"FrameHost","godot","journal1"])
  if OS.get_environment("DKU_SERVER_ORIGIN")=="":
   OS.set_environment("DKU_SERVER_ORIGIN","http://127.0.0.1:8080")
  process_info=OS.execute_with_pipe(java,args,true)
@@ -98,8 +105,12 @@ func _process(_delta):
  latest=PackedByteArray()
  waiting=false
  lock.unlock()
+ if bytes[-2]!=1:
+  _fail("Unsupported journal version")
+  return
+ book.sync(bytes[-1])
  editing=bytes[0]!=0
- var im=Image.create_from_data(1200,760,false,Image.FORMAT_RGBA8,bytes.slice(1))
+ var im=Image.create_from_data(1200,760,false,Image.FORMAT_RGBA8,bytes.slice(1,SIZE-2))
  if poster==null:
   poster=ImageTexture.create_from_image(im)
   $Viewport2D.texture=poster
@@ -118,6 +129,24 @@ func enqueue(cmd:String):
  lock.unlock()
 
 func _input(e):
+ if e is InputEventKey and e.pressed and e.keycode==KEY_F6 and book.visible:
+  enqueue("clear")
+  var focus = get_viewport().gui_get_focus_owner()
+  if focus:
+   focus.release_focus()
+  else:
+   book.focus_controls()
+  get_viewport().set_input_as_handled()
+  return
+ if e is InputEventKey and get_viewport().gui_get_focus_owner():
+  if e.pressed and e.keycode==KEY_ESCAPE:
+   get_viewport().gui_release_focus()
+   get_viewport().set_input_as_handled()
+  return
+ if e is InputEventMouse:
+  var hovered = get_viewport().gui_get_hovered_control()
+  if hovered and book.is_ancestor_of(hovered):
+   return
  if e is InputEventKey:
   if e.meta_pressed or e.ctrl_pressed or e.alt_pressed:
    return

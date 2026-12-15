@@ -101,9 +101,9 @@ final class LoginPanel extends JPanel {
         cover.add(CampusTheme.label("昆山杜克大学  /  南门", 15, CampusTheme.CREAM, true), BorderLayout.SOUTH);
 
         var slot = new GridBagConstraints();
-        slot.gridy = 0; slot.weighty = 1; slot.weightx = .55; slot.fill = GridBagConstraints.BOTH;
+        slot.gridy = 0; slot.weighty = 1; slot.weightx = .62; slot.fill = GridBagConstraints.BOTH;
         layout.add(cover, slot);
-        slot.gridx = 1; slot.weightx = .45;
+        slot.gridx = 1; slot.weightx = .38;
         formSide.setPreferredSize(new Dimension(450, 520));
         var scroll = new JScrollPane(formSide, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -125,22 +125,35 @@ final class LoginPanel extends JPanel {
         nickname.setName("player-nickname");
         password.setName(staff ? "developer-password" : "player-password");
         submit.setName(staff ? "developer-login" : registering ? "registration-next" : "player-login");
-        submit.setText(staff ? "开发者登录" : registering ? "继续选角" : "登录并继续");
+        boolean en=JournalHud.english;
+        visitor.setText(en?"Continue as guest":"游客进入");
+        reveal.setText(en?"Show password":"显示密码");
+        developer.setText(en?"Developer access":"开发者入口");
+        submit.setText(en?(staff?"Developer login":registering?"Choose character":"Sign in"):staff ? "开发者登录" : registering ? "继续选角" : "登录并继续");
         secondary.setName(registering || staff ? "back-to-login" : "create-player");
-        secondary.setText(registering || staff ? "返回登录" : "创建玩家");
+        secondary.setText(en?(registering||staff?"Back":"Create player"):registering || staff ? "返回登录" : "创建玩家");
 
         var card = CampusTheme.panel(new GridBagLayout(), CampusTheme.SURFACE);
-        card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(CampusTheme.LINE),
-                BorderFactory.createEmptyBorder(13, 16, 13, 16)));
+        card.setBorder(BorderFactory.createEmptyBorder(18,22,18,22));
+        for(var b:new JButton[]{visitor,submit,secondary,developer})b.setPreferredSize(new Dimension(Math.max(156,b.getPreferredSize().width),44));
         var c = new GridBagConstraints();
         c.gridx = 0; c.gridy = 0;
         c.weightx = 1; c.fill = GridBagConstraints.HORIZONTAL;
         c.insets = new Insets(3, 0, 3, 0);
-        card.add(new CampusTheme.Header(staff ? "开发者工作台" : registering ? "创建玩家" : "欢迎来到昆杜",
-                staff ? "本机编辑" : "本机账号 · 可离线游玩", BotanicalArt.Plant.CAMELLIA, true), c);
-        field(card, c, "用户名", username);
-        if (registering) field(card, c, "昵称", nickname);
-        field(card, c, "密码", password);
+        card.add(new CampusTheme.Header(en?(staff?"Studio":registering?"New player":"Welcome to DKU"):staff ? "开发者工作台" : registering ? "创建玩家" : "欢迎来到昆杜",
+                en?"Local profile · Offline play":staff ? "本机编辑" : "本机账号 · 可离线游玩", BotanicalArt.Plant.LOTUS, true), c);
+        if (!staff && !registering) {
+            var choice=CampusTheme.button(en?"简体中文":"English",CampusTheme.Action.SECONDARY,()->{
+                JournalHud.language(!JournalHud.english);
+                show(Page.LOGIN);
+            });
+            choice.setName("journal-language");choice.setPreferredSize(new Dimension(96,44));
+            row(card,c,CampusTheme.flow(FlowLayout.LEADING,
+                    CampusTheme.label(en?"Language · English":"语言 · 简体中文",14,CampusTheme.INK,true),choice));
+        }
+        field(card, c, en?"Username":"用户名", username);
+        if (registering) field(card, c, en?"Nickname":"昵称", nickname);
+        field(card, c, en?"Password":"密码", password);
         row(card, c, reveal);
         row(card, c, status);
         row(card, c, submit);

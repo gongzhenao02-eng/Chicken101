@@ -201,11 +201,12 @@ public class CampusCommunityTest {
         var frame = Arrays.stream(JFrame.getFrames()).filter(JFrame.class::isInstance).map(JFrame.class::cast)
                 .filter(Window::isShowing).findFirst().orElseThrow();
         named(frame, JButton.class, "visit-as-visitor").doClick(0);
-        button(frame, "Enter Campus").doClick(0);
+        named(frame, JButton.class, "announcement-enter").doClick(0);
         var game = (GamePanel) frame.getContentPane();
         // A fresh visitor may be offered the existing Campus Companion onboarding overlay.
         if (!game.companionHud()) button(game, "自由探索").doClick(0);
-        dialogs(() -> named(game, JButton.class, "campus-community").doClick(0),
+        named(game, JButton.class, "journal-community").doClick(0);
+        dialogs(() -> named(game, JButton.class, "journal-forum").doClick(0),
                 new Step("DKU Online · 日历与论坛", win -> {
                     try { verifyForms(win); }
                     finally { win.dispose(); }

@@ -26,6 +26,8 @@ export async function route(view, ctx) {
       ask: "channels",
       place: "map",
     }[type] || type;
+  if (["events","notices","channels","map","profile","saved","desk"].includes(active)) view.dataset.leaf=active;
+  else delete view.dataset.leaf;
   for (const a of document.querySelectorAll("nav a")) {
     if (a.hash === "#" + active) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");

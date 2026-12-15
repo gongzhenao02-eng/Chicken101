@@ -56,6 +56,7 @@ function renderOverlay(){
  $stage.querySelector(".view").classList.toggle("arrival",active===0);
  $("#shade").classList.toggle("right",side);$("#copy").classList.toggle("right",side);$("#watermark").hidden=active!==0;
  $("#copy").innerHTML='<p class="tiny kicker">'+p.k+'</p>'+(active===0?'<h1>'+p.title+'</h1>':'<h2>'+p.title+'</h2>')+(desc?'<p class="desc">'+desc+'</p>':'')+(s?'<p class="stop-meta">Demo plan / '+s.event+'<br>'+s.time+'</p>':'')+'<div class="go">'+(s?(app.joined.includes(p.id)?'<button class="primary" data-chat="'+p.id+'">Open group chat ↗</button>':'<button class="primary" data-join="'+p.id+'">Join demo plan ↗</button>')+'<button class="secondary" data-step="1">'+(active===4?'Campus board ↓':'Next landmark ↓')+'</button>':'<a class="primary enter-campus" href="./world.html">Enter DKU World</a><button class="secondary" data-step="1">Preview campus stops</button>')+'</div>';
+ arrival(p.id);
  $("#position").textContent=p.short+" · Stop "+(active+1)+" of "+chapters.length;
  $("#rail").innerHTML='<span class="count tiny">Campus stops</span>'+chapters.map((q,i)=>'<button data-go="'+i+'" aria-label="Stop '+i+': '+q.short+'" aria-current="'+(i===active)+'">'+String(i).padStart(2,"0")+'</button>').join("");
  const previous=$('[data-step="-1"]');if(previous)previous.disabled=active===0;
