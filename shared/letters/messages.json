@@ -29,6 +29,8 @@
   "letters.read":["已读","Read"],
   "letters.new":["未读","Unread"],
   "letters.source":["使用指南","Product guide"],
+  "letters.photographers":["演示摄影小组","Demo photography group"],
+  "letters.desk":["演示社团桌","Demo club desk"],
   "letters.demo":["演示内容 · 非真实活动","Demo only"],
   "letters.open":["打开在线公告","Open online notices"],
   "letters.add":["加入手记","Save to journal"],

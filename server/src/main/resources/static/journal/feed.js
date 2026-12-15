@@ -46,14 +46,14 @@ function change(n) {
       "before",
       el("small", CampusLocale.word("online.b8177f6cd")),
       el("del", rain ? CampusLocale.word("letters.lake") : n.old_place + " · " + n.old_gate),
-      el("small", date(n.old_start)),
+      el("small", {readCopy:()=>date(n.old_start)}),
     ),
     el("span", "→", "direction"),
     box(
       "after",
-      el("small", n.cancelled ? CampusLocale.t("online.a37778f17") : CampusLocale.t("online.5b42672d7")),
+      el("small", CampusLocale.word(n.cancelled ? "online.a37778f17" : "online.5b42672d7")),
       el("strong", rain ? CampusLocale.word("letters.libraryGate") : n.place + " · " + n.gate),
-      el("small", date(n.event_start)),
+      el("small", {readCopy:()=>date(n.event_start)}),
     ),
   );
 }
@@ -269,12 +269,12 @@ export async function notifications(view, ctx) {
   if(rows.length||+params.offset)more(board.controls,"notices",params,rows.length,40);
   const filter = params.filter || "";
   for (const [key, label] of [
-    ["", CampusLocale.t("online.ecdf21dfb")],
-    ["unread", CampusLocale.t("online.4d0680f9e")],
-    ["due", CampusLocale.t("online.08bf962c7")],
-    ["saved", CampusLocale.t("online.471dd4d7f")],
-    ["archive", CampusLocale.t("online.5292ab1a3")],
-    ["personal", CampusLocale.t("online.3e05069e7")],
+    ["", CampusLocale.word("online.ecdf21dfb")],
+    ["unread", CampusLocale.word("online.4d0680f9e")],
+    ["due", CampusLocale.word("online.08bf962c7")],
+    ["saved", CampusLocale.word("online.471dd4d7f")],
+    ["archive", CampusLocale.word("online.5292ab1a3")],
+    ["personal", CampusLocale.word("online.3e05069e7")],
   ]) {
     if (!me.id && ["unread", "saved", "personal"].includes(key)) continue;
     side.append(
@@ -286,7 +286,7 @@ export async function notifications(view, ctx) {
     );
   }
   side.append(el("h3", CampusLocale.word("online.a488e93d6")));
-  for (const [key, label] of Object.entries({ "": CampusLocale.t("online.396c7932c"), ...categories }))
+  for (const [key, label] of Object.entries({ "": CampusLocale.word("online.396c7932c"), ...categories }))
     side.append(
       nav(
         label,
@@ -325,12 +325,12 @@ export async function notifications(view, ctx) {
     link(CampusLocale.word("online.cf582bb1d"), "notices"+suffix),
     row(
       pill(art?CampusLocale.word("letters.demo"):source(n)),
-      el("small", n.channel_id ? CampusLocale.t("online.830067c2c") : CampusLocale.t("online.fc6e09ec8")),
+      el("small", CampusLocale.word(n.channel_id ? "online.830067c2c" : "online.fc6e09ec8")),
       n.important ? pill(CampusLocale.word("online.a8cd9642a")) : "",
       n.state === "ARCHIVED" ? pill(CampusLocale.word("online.82395d423")) : "",
     ),
     el("h2",{readCopy:()=>P.title(n)}, "headline"),
-    el("small", [n.nickname || CampusLocale.t("online.910887705"), date(n.changed_at), CampusLocale.t("online.1c4883995") + n.revision].join(" · ")),
+    el("small", {readCopy:()=>[art?CampusLocale.t(art==="club"?"letters.desk":"letters.photographers"):n.nickname || CampusLocale.t("online.910887705"), date(n.changed_at), CampusLocale.t("online.1c4883995") + n.revision].join(" · ")}),
   );
   if(!art)reading.append(el("small", authored(n,"language")));
   if (n.fields.summary || n.fields.alternate_summary) reading.append(el("p", authored(n,"summary"), "lead"));
@@ -437,7 +437,7 @@ export async function notifications(view, ctx) {
         pending = false;
       }
     };
-    const manual = button(n.seen ? CampusLocale.t("online.fe32886b3") : CampusLocale.t("online.71ef3f727"), () => mark(!n.seen));
+    const manual = button({readCopy:()=>CampusLocale.t(n.seen ? "online.fe32886b3" : "online.71ef3f727")}, () => mark(!n.seen));
     actions.append(manual);
     if(n.category==="CHANGE"&&!n.needs_ack&&!n.seen){
       const got=button(CampusLocale.word("letters.ok"),async()=>{await mark(true);got.remove();});
@@ -471,7 +471,7 @@ export async function notifications(view, ctx) {
   revisions.append(el("summary", CampusLocale.word("online.454f12ca0")));
   for (const h of n.history)
     revisions.append(
-      el("p", CampusLocale.t("online.9552fe3bd") + h.version + CampusLocale.t("online.86d768b2b") + h.nickname + " · " + date(h.created_at)),
+      el("p", {readCopy:()=>CampusLocale.t("online.9552fe3bd") + h.version + CampusLocale.t("online.86d768b2b") + h.nickname + " · " + date(h.created_at)}),
     );
   if (n.history.length) extra.append(revisions);
 }

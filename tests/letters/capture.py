@@ -112,6 +112,7 @@ def session(d):
     route(path);shot('D02-zh')
     check("!!document.querySelector('.wc-writing .difference') && document.querySelector('.wc-actions a').hash.includes('library-east')")
     click('.wj-prefs .wj-switch');shot('D02-en')
+    check(r'!/[\u4e00-\u9fff]/.test(document.querySelector(".wc-writing").innerText)')
     size(390,844);shot('mobile-D02-en')
     js('scrollTo(0,280)');shot('mobile-D02-scrolled')
     size(1360,960)

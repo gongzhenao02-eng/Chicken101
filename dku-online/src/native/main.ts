@@ -146,7 +146,11 @@ async function start(){
     const selected=data.letters.guides.find(g=>g.slug===k);
     const {reading,controls}=P.layout(body,{current:selected?.slug,detail:!!selected,online:false,state:'offline',
       select:g=>g?show(g.slug):back()});
-    controls.append(P.link('wc-clear',data.services.notices,P.word('span','','letters.open')));
+    const local=['127.0.0.1','localhost','[::1]'].includes(location.hostname);
+    const endpoint=local&&location.protocol==='http:'?'http://127.0.0.1:8080/#notices':data.services.notices;
+    const online=P.link('wc-clear',endpoint,P.word('span','','letters.open'));
+    online.target='_blank';online.rel='noopener noreferrer';
+    controls.append(online);
     P.guide(reading,selected||data.letters.guides[0],a=>{
       const b=document.createElement('button');
       b.onclick=()=>{

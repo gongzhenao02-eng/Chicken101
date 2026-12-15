@@ -71,7 +71,7 @@ body:has(.wc-board){background-color:#f3f3e9;background-image:radial-gradient(el
 .wc-seal{width:23px;height:23px;color:transparent;overflow:hidden;flex:none;background:radial-gradient(circle,#fff7e7 0 14%,#aa592d 16% 47%,#efb169 50% 56%,#aa592d 58%);border-radius:46% 54% 47% 50%}
 .wc-seen .wc-seal{background:linear-gradient(135deg,#c8dcd0 60%,#669381 61% 78%,transparent 80%);border-radius:4px}
 .wc-notice small b{color:#874c28}
-.wc-writing .difference .before{color:#576864}
+.wc-writing .difference .before,.wc-writing .difference .before small{color:#576864}
 .wc-writing .difference .after strong{font-size:1.22em;color:#145c4d}
 .wc-writing .difference .direction{animation:wc-shift .28s ease-out both}
 .wc-decor{pointer-events:none;position:absolute;top:24px;left:22px}
@@ -126,7 +126,7 @@ dialog.wc-native>article{display:block;padding:8px 2vw 28px}
 .wc-writing .difference{display:grid;grid-template-columns:1fr auto 1fr;gap:13px;align-items:center}
 @media(max-width:620px){
  .wc-writing .difference{grid-template-columns:1fr}
- .wc-writing .difference .direction{rotate:90deg;justify-self:center}
+ .wc-writing .difference .direction{transform:none;rotate:90deg;justify-self:center;text-align:center}
  #page .postcard.wc-welcome:before{opacity:.23;inset:0}
 }
 .wc-extra{margin-top:17px;font-size:.9rem;color:var(--wc-muted)}

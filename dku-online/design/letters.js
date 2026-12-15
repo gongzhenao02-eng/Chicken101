@@ -52,7 +52,7 @@
     const guides=node('details','wc-guides');
     const storageKey='wj.letters.guides.1.'+owner;
     guides.open=true;
-    try{guides.open=localStorage.getItem(storageKey)!=='closed'||!!current;}catch{}
+    try{guides.open=localStorage.getItem(storageKey)!=='closed';}catch{}
     guides.ontoggle=()=>{try{localStorage.setItem(storageKey,guides.open?'open':'closed');}catch{}};
     guides.append(node('summary','',word('span','','letters.guides'),node('span','wc-qty','03')));
     for(const g of book.guides)guides.append(guideCard(g,current===g.slug,'#notices?guide='+g.slug,select));
