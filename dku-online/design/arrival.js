@@ -12,10 +12,10 @@ const arrival = (()=>{
   view.append(fx);
   const pause=()=>document.documentElement.toggleAttribute('data-paused',document.hidden||!document.hasFocus());
   for(const event of ['visibilitychange','blur','focus'])window.addEventListener(event,pause);
-  let en=true;
-  try{en=localStorage.getItem('wj.lang')!=='zh'}catch{}
+  let detach;
   return function decorate(id){
     view.dataset.stop=id||'gate';
+    detach?.();
     if(id)return;
     const copy=document.querySelector('#copy'),go=copy.querySelector('.go');
     const lead=document.createElement('p'),lang=document.createElement('button'),links=document.createElement('div');
@@ -26,16 +26,17 @@ const arrival = (()=>{
       const a=document.createElement('a');a.href=path;links.append(a);return a;
     };
     const walk=route('walk.html'),orbit=route('social.html?campus=1'),today=route('/campus/today');
-    function translate(){
+    function translate(l){
+      const en=l==='en';
       copy.lang=en?'en':'zh-CN';
       lead.textContent=en?'A walk through campus, one story at a time.':'沿着水岸，去找今天的校园故事。';
       lang.textContent=en?'简体中文':'English';
-      copy.querySelector('.enter-campus').textContent=en?'Enter DKU World':'进入昆杜';
+      copy.querySelector('.enter-campus').textContent=CampusLocale.t('ui.action.enterCampus');
       walk.textContent=en?'Walk':'漫步';
-      orbit.textContent=en?'South Gate':'南门星轨';
+      orbit.textContent=en?'South Gate Orbit':'南门星轨';
       today.textContent=en?'Today':'今日';
     }
-    lang.onclick=()=>{en=!en;translate();try{localStorage.setItem('wj.lang',en?'en':'zh')}catch{}};
-    translate();
+    lang.onclick=CampusLocale.toggle;
+    detach=CampusLocale.on(translate);
   };
 })();

@@ -4,8 +4,8 @@
     "Water Court"
   ],
   "start": [
-    "游客入校",
-    "Explore as guest"
+    "游客进入",
+    "Continue as guest"
   ],
   "where": [
     "南门 · 校园漫游",
@@ -28,8 +28,8 @@
     "Save"
   ],
   "unstar": [
-    "取消收藏",
-    "Remove bookmark"
+    "已收藏 · 取消收藏",
+    "Saved · Remove bookmark"
   ],
   "saved": [
     "本机收藏",
@@ -56,8 +56,8 @@
     "Open source"
   ],
   "set": [
-    "标记目的地",
-    "Mark destination"
+    "在地图上查看",
+    "Show on map"
   ],
   "remove": [
     "清除标记",
@@ -128,7 +128,7 @@
     "Choose avatar"
   ],
   "go": [
-    "继续漫游",
+    "继续探索",
     "Resume"
   ],
   "picture": [
@@ -177,6 +177,6 @@
   ],
   "ask": [
     "问组织者",
-    "Ask an organizer"
+    "Ask the organizer"
   ]
 }

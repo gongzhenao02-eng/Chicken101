@@ -8,7 +8,12 @@ export const box = (cls, ...children) => {
   return n;
 };
 export const pill = (t) => el("span", t, "pill");
+export function placeName(v) {
+  const k = "target." + v.id + ".title";
+  return Object.hasOwn(CampusWords,k) ? CampusLocale.word(k) : v.cn || v.title;
+}
 export const title = (v, suffix = "") =>
+  Object.hasOwn(CampusWords, "target." + v?.id + ".title") && !suffix ? placeName(v) :
   [v?.cn, v?.title || v?.name || v?.nickname, suffix].filter(Boolean).join(" · ");
 export const local = (v) =>
   v ? new Date(Date.parse(v) + 28800000).toISOString().slice(0, 16) : "";
@@ -18,7 +23,7 @@ export const shift = (d, steps) =>
   new Date(Date.parse(d + "T12:00:00Z") + steps * 86400000).toISOString().slice(0, 10);
 export const stamp = (v) => (v ? v + (v.length === 16 ? ":00" : "") + "+08:00" : null);
 export const formatDay = (d) =>
-  new Date(d + "T12:00:00+08:00").toLocaleDateString("zh-CN", {
+  new Date(d + "T12:00:00+08:00").toLocaleDateString(document.documentElement.lang, {
     month: "long",
     day: "numeric",
     weekday: "long",
@@ -65,6 +70,7 @@ export const summary = (v) =>
     v.cn,
     v.title,
     v.label,
+    ...(window.CampusWords["target." + v.id + ".title"] || []),
     v.keywords,
     v.summary,
     v.profile?.location,
@@ -105,7 +111,7 @@ function save(key, val) {
   try {
     sessionStorage.setItem(prefix + key, JSON.stringify(val));
   } catch {
-    say("浏览器未启用存储，草稿仅保留到页面刷新前。");
+    say(CampusLocale.t("online.6d6d32535"));
   }
 }
 function keys() {
@@ -146,7 +152,7 @@ export function preserve(f, route) {
   const value = drafts.get(key) || { clientId: crypto.randomUUID() };
   const status = el(
     "small",
-    value.touched ? "已恢复本机草稿" : "草稿保存在当前标签页",
+    value.touched ? CampusLocale.t("online.4d2425a1c") : CampusLocale.t("online.c2a8b1139"),
     "draft",
   );
   status.setAttribute("role", "status");
@@ -163,7 +169,7 @@ export function preserve(f, route) {
         value[i.name] = i.type === "checkbox" ? (i.checked ? i.value : "") : i.value;
     value.touched = true;
     drafts.set(key, value);
-    status.textContent = "已保存本机草稿 · 尚未发布";
+    status.textContent = CampusLocale.t("online.5cbf19266");
   };
   f.addEventListener("input", store);
   f.addEventListener("change", store);
@@ -172,8 +178,8 @@ export function preserve(f, route) {
 
 export function picker(parent, label, name, choices, value = "", required = false) {
   const wrap = box("picker"),
-    q = input(wrap, "搜索" + label, "", "", "search");
-  q.placeholder = "名称、简称或关键词";
+    q = input(wrap, CampusLocale.t("online.44ce7ae90") + label, "", "", "search");
+  q.placeholder = CampusLocale.t("online.1d48db175");
   const list = options(wrap, label, name, [], value),
     preview = box("picked");
   list.required = required;
@@ -193,7 +199,7 @@ export function picker(parent, label, name, choices, value = "", required = fals
     items = rows;
     const order = read(recent) || [];
     const score = (x) => (order.includes(String(x.id)) ? order.indexOf(String(x.id)) : 99);
-    list.replaceChildren(new Option(required ? "请选择" + label : "不关联" + label, ""));
+    list.replaceChildren(new Option(required ? CampusLocale.t("online.da590a8fe") + label : CampusLocale.t("online.f2d5f8ca6") + label, ""));
     const counts = new Map();
     for (const item of [...rows].sort((a, b) => score(a) - score(b))) {
       const text = item.text || title(item);
@@ -201,9 +207,9 @@ export function picker(parent, label, name, choices, value = "", required = fals
       counts.set(text, count);
       list.add(
         new Option(
-          (score(item) < 99 ? "最近 · " : "") +
+          (score(item) < 99 ? CampusLocale.t("online.a62ee368c") : "") +
             text +
-            (count > 1 ? " （同名 " + count + "）" : ""),
+            (count > 1 ? CampusLocale.t("online.eec563b8b") + count + "）" : ""),
           item.id,
         ),
       );
@@ -211,7 +217,7 @@ export function picker(parent, label, name, choices, value = "", required = fals
     list.value = String(selected || "");
     if (list.selectedIndex < 0) list.selectedIndex = 0;
     show();
-    if (!rows.length) preview.append(el("small", "没有匹配的选项"));
+    if (!rows.length) preview.append(el("small", CampusLocale.word("online.e4a57cc0e")));
   }
   async function search(selected = list.value) {
     const request = ++seq;
@@ -255,7 +261,7 @@ export function picker(parent, label, name, choices, value = "", required = fals
 }
 export const eventOption = (e) => ({
   ...e,
-  text: [e.title, date(e.starts_at), e.organizer, e.cancelled ? "已取消" : e.gate].join(" · "),
+  text: [e.title, date(e.starts_at), e.organizer, e.cancelled ? CampusLocale.t("online.a37778f17") : e.gate].join(" · "),
 });
 export const eventChoices = (initial) => async (q) => {
   const rows = await api("events?" + urlParams({ q }));
@@ -265,7 +271,7 @@ export const eventChoices = (initial) => async (q) => {
 };
 export const roomOption = (r) => ({
   ...r,
-  text: [r.channel_name, r.shelf_name, r.name, r.joined ? "成员" : "可浏览"].join(" · "),
+  text: [r.channel_name, r.shelf_name, r.name, r.joined ? CampusLocale.t("online.6e6d6ddbb") : CampusLocale.t("online.aa98b7bc2")].join(" · "),
 });
 export const people =
   (channel, invite = false) =>
@@ -298,7 +304,7 @@ export async function hydrate(view, channel) {
           .filter((i) => /^(npc|club):/.test(i.id))
           .map((i) => ({
             id: i.id,
-            text: i.fields.name || i.fields.text?.slice(0, 50) || "校园人物",
+            text: i.fields.name || i.fields.text?.slice(0, 50) || CampusLocale.t("online.3751e81f3"),
           }));
         break;
       case "room":
@@ -336,17 +342,17 @@ export function more(parent, path, params, count, size) {
     controls = row();
   if (offset)
     controls.append(
-      nav("上一页", pageLink(path, { ...params, offset: Math.max(0, offset - size) })),
+      nav(CampusLocale.word("online.c9b9ae7a6"), pageLink(path, { ...params, offset: Math.max(0, offset - size) })),
     );
   if (count >= size)
-    controls.append(nav("下一页", pageLink(path, { ...params, offset: offset + size })));
+    controls.append(nav(CampusLocale.word("online.8a8542f69"), pageLink(path, { ...params, offset: offset + size })));
   if (controls.children.length) parent.append(controls);
 }
-export function searchForm(parent, route, params = {}, label = "搜索校园") {
+export function searchForm(parent, route, params = {}, label = CampusLocale.t("online.f68a15f08")) {
   const f = el("form", "", "search"),
     q = input(f, label, "q", params.q || "", "search");
   q.maxLength = 120;
-  f.append(el("button", "搜索", "primary"), nav("清空", route));
+  f.append(el("button", CampusLocale.word("online.44ce7ae90"), "primary"), nav(CampusLocale.word("online.1ef3de06b"), route));
   f.onsubmit = (e) => {
     e.preventDefault();
     location.hash = pageLink(route, { ...params, q: q.value.trim(), offset: 0 });
@@ -378,7 +384,7 @@ export function threadLine(parent, t) {
       .filter(Boolean)
       .join(" · "),
     "",
-    t.accepted_id ? "已解决" : t.kind === "QUESTION" ? "待回答" : "",
+    t.accepted_id ? CampusLocale.t("online.b7aae49b5") : t.kind === "QUESTION" ? CampusLocale.t("online.916bc753a") : "",
   );
 }
 export async function library() {
@@ -386,11 +392,11 @@ export async function library() {
 }
 export function toggle(ctx, target, saved, subscribe = false) {
   return button(
-    subscribe ? (saved ? "取消订阅" : "订阅") : saved ? "取消收藏" : "收藏",
+    subscribe ? (saved ? CampusLocale.t("online.6af7023b9") : CampusLocale.t("online.cf8efc450")) : saved ? CampusLocale.t("online.dca60869e") : CampusLocale.t("online.60a53514e"),
     ctx.guarded(async () => {
       await api("library", "PUT", { target, saved: !saved, subscribe });
       await ctx.render();
-      say(saved ? "已移除" : subscribe ? "已订阅" : "已收藏");
+      say(saved ? CampusLocale.t("online.174688c75") : subscribe ? CampusLocale.t("online.5ac3c3737") : CampusLocale.t("online.471dd4d7f"));
     }),
     saved ? "stamped" : "",
   );

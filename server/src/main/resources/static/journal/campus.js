@@ -1,6 +1,6 @@
 import { me, el, link, row, button, api, cover, say, input, date } from "../ui.js";
 import {
-  nav,
+  nav, placeName,
   box,
   pill,
   title,
@@ -23,12 +23,12 @@ import {
 } from "./tools.js";
 import { noticeLine, eventLine } from "./feed.js";
 
-function walk() {
-  const a = el("a", "进入步行校园 ↗", "action primary");
-  a.href = "http://127.0.0.1:4173/walk.html";
+function walk(target) {
+  const a = el("a", CampusLocale.word("online.2123215b0"), "action primary");
+  a.href = "http://127.0.0.1:4173/walk.html" + (target?.id ? "?target=" + encodeURIComponent(target.id) : "");
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.title = "需要在本机启动 Web 2.5D 校园";
+  a.title = CampusLocale.t("online.ceb1bf6fe");
   return a;
 }
 const svg = (tag, attrs) => {
@@ -40,17 +40,21 @@ function mapDrawing(data, buildings, selected, target) {
   const canvas = svg("svg", {
     viewBox: "0 0 " + data.w + " " + data.h,
     role: "group",
-    "aria-label": "校园建筑平面图",
+    "aria-label": CampusLocale.t("online.4b4d27dc1"),
   });
   for (const outline of data.paths)
     canvas.append(svg("polygon", { points: outline.map((p) => p.join(",")).join(" ") }));
   for (const v of buildings) {
-    const a = svg("a", { href: "#map/" + v.id, "aria-label": v.cn });
+    const a = svg("a", { href: "#map/" + v.id, "aria-label": placeName(v) });
     a.append(
       svg("circle", { cx: v.x, cy: v.y, r: 18 }),
       svg("text", { x: v.x, y: v.y - 26, "text-anchor": "middle" }),
     );
-    a.lastChild.textContent = v.cn;
+    const name = placeName(v);
+    if (name?.wjKey) {
+      CampusLocale.bind(a.lastChild,name.wjKey);
+      CampusLocale.bind(a,name.wjKey,'aria-label');
+    } else a.lastChild.textContent = name;
     if (selected?.id === v.id) a.classList.add("active");
     canvas.append(a);
   }
@@ -88,16 +92,16 @@ function mapDrawing(data, buildings, selected, target) {
     "plan",
     canvas,
     row(
-      button("放大", () => {
+      button(CampusLocale.word("online.80f8fbcfa"), () => {
         zoom = Math.min(8, zoom * 1.5);
         redraw();
       }),
-      button("缩小", () => {
+      button(CampusLocale.word("online.290f68030"), () => {
         zoom = Math.max(1, zoom / 1.5);
         redraw();
       }),
-      nav("全图", "map"),
-      el("small", "北 ↑　建筑与入口示意图"),
+      nav(CampusLocale.word("online.23e60cb4f"), "map"),
+      el("small", CampusLocale.word("online.34cbd926e")),
     ),
   );
 }
@@ -110,16 +114,16 @@ export async function map(view, ctx) {
     target = items[ctx.id];
   const selected =
     target?.kind === "GATE" ? buildings.find((v) => v.doors.includes(target.id)) : target;
-  if (ctx.id && selected?.kind !== "PLACE") throw Error("未找到可定位的建筑");
+  if (ctx.id && selected?.kind !== "PLACE") throw Error(CampusLocale.t("online.bec0d46fd"));
   const panel = box("schedule"),
     map = mapDrawing({ ...data, items }, buildings, selected, target);
-  view.append(box("section-title", el("h1", "逛校园"), walk()), box("split", map, panel));
-  const selector = picker(panel, "建筑", "destination", buildings, selected?.id);
+  view.append(box("section-title", el("h1", CampusLocale.word("online.38d08b702")), walk(target)), box("split", map, panel));
+  const selector = picker(panel, CampusLocale.t("online.5b46860a8"), "destination", buildings, selected?.id);
   selector.addEventListener("change", () => (location.hash = "map/" + selector.value));
   if (selected) {
     panel.append(
-      el("h2", selected.cn),
-      el("p", target.kind === "GATE" ? "已定位 · " + target.title : selected.title),
+      el("h2", placeName(selected)),
+      el("p", target.kind === "GATE" ? CampusLocale.t("online.3e9dca79a") + target.title : selected.title),
     );
     for (const door of selected.doors)
       if (items[door])
@@ -132,8 +136,8 @@ export async function map(view, ctx) {
         );
     panel.append(
       row(
-        nav("打开地点手记", "place/" + selected.id),
-        contextLink("提问", { place: selected.id }),
+        nav(CampusLocale.word("online.2966dfd93"), "place/" + selected.id),
+        contextLink(CampusLocale.word("online.38744132b"), { place: selected.id }),
       ),
     );
     const events = await api(
@@ -142,8 +146,8 @@ export async function map(view, ctx) {
     for (const e of events) eventLine(map, e, ctx.now);
   } else
     panel.append(
-      el("p", "选择建筑查看入口与近期活动。仅使用虚拟校园坐标。"),
-      nav("查找学校资源", "search?kind=RESOURCE"),
+      el("p", CampusLocale.word("online.454a93d3a")),
+      nav(CampusLocale.word("online.0249f276f"), "search?kind=RESOURCE"),
     );
 }
 function related(v, o) {
@@ -166,12 +170,12 @@ export async function place(view, ctx) {
     all = Object.values(items),
     v = items[ctx.id];
   const official = (await api("official")).find((i) => i.id === (v?.legacy || ctx.id))?.fields;
-  if (!v && !official) throw Error("暂无此地点资料");
+  if (!v && !official) throw Error(CampusLocale.t("online.e93964b44"));
   if (!v) {
     view.append(
       cover(official.name, official.text),
       ctx.locationNotes(official.description || ""),
-      nav("查找讨论", "go/" + ctx.id),
+      nav(CampusLocale.word("online.05bc62383"), "go/" + ctx.id),
     );
     return;
   }
@@ -186,34 +190,34 @@ export async function place(view, ctx) {
       "location-cover",
       box(
         "",
-        el("h1", v.cn || official?.name || v.title),
+        el("h1", placeName(v) || official?.name || v.title),
         el("p", v.cn ? official?.name || v.title : v.keywords),
       ),
     ),
     main = box("reading"),
-    aside = box("schedule", el("h2", "地点手记"));
+    aside = box("schedule", el("h2", CampusLocale.word("online.91a0f26d2")));
   if (v.image) banner.append(photo(v.image, v.caption || v.title, "landscape", true));
-  view.append(link("← 逛校园", "map"), banner, box("split", main, aside));
+  view.append(link(CampusLocale.word("online.6c0c8e268"), "map"), banner, box("split", main, aside));
   const mark = lib.marks.some((i) => i.target === v.id);
-  aside.append(row(toggle(ctx, v.id, mark), contextLink("问这里的人", { place: v.id })));
+  aside.append(row(toggle(ctx, v.id, mark), contextLink(CampusLocale.word("online.ec9f14e7e"), { place: v.id })));
   if (v.kind === "PLACE") {
-    aside.append(nav("在地图中查看", "map/" + v.id), el("h3", "可用入口"));
-    if (!v.doors.length) aside.append(el("p", "暂无已核实的入口坐标。"));
+    aside.append(nav(CampusLocale.word("online.48ac3b45d"), "map/" + v.id), el("h3", CampusLocale.word("online.b7401ec56")));
+    if (!v.doors.length) aside.append(el("p", CampusLocale.word("online.4078de825")));
     for (const d of v.doors)
       if (items[d]) aside.append(nav(items[d].title + " →", "map/" + d, "tab"));
   }
-  if (v.kind === "GATE") aside.append(nav("查看入口", "map/" + v.id));
+  if (v.kind === "GATE") aside.append(nav(CampusLocale.word("online.4f50b403f"), "map/" + v.id));
   if (v.resource) {
     const r = v.resource;
     main.append(
       pill(r.category),
       el("p", r.summary, "lead"),
-      external("查阅原始说明", r.url || r.source),
+      external(CampusLocale.t("online.1359ea358"), r.url || r.source),
       el(
         "p",
         r.reviewed
-          ? "资料核对于 " + r.reviewed + "，最新安排以来源页面为准。"
-          : "待核实 · 使用前请查看来源页面。",
+          ? CampusLocale.t("online.e29ef7c09") + r.reviewed + CampusLocale.t("online.0ea5e60cf")
+          : CampusLocale.t("online.8d1ad145b"),
       ),
     );
     for (const b of all.filter((o) => o.kind === "PLACE" && related(o, v))) directory(aside, b);
@@ -221,39 +225,39 @@ export async function place(view, ctx) {
     const text = official?.summary || v.summary || official?.text || v.profile?.summary;
     if (text) main.append(el("p", text, "lead"));
     if (v.source_url || official?.link)
-      main.append(external(v.source_label || "查看来源", official?.link || v.source_url));
+      main.append(external(v.source_label || CampusLocale.t("online.209d14597"), official?.link || v.source_url));
   }
   aside.append(
     button(
-      "反馈错误或失效链接",
+      CampusLocale.word("online.0f499de41"),
       ctx.guarded(async () => {
-        const reason = prompt("请说明需要核实的地方，请勿填写个人联系方式。");
+        const reason = prompt(CampusLocale.t("online.9519fc060"));
         if (reason) {
           await api("feedback", "PUT", { target: v.id, reason });
-          say("已提交给资料维护者");
+          say(CampusLocale.t("online.9f68ade03"));
         }
       }),
     ),
   );
   const resources = all.filter((o) => o.resource && related(v, o)),
     clubs = all.filter((o) => o.profile && related(v, o));
-  if (resources.length) main.append(el("h2", "常用资料"));
+  if (resources.length) main.append(el("h2", CampusLocale.word("online.e2efc1749")));
   for (const r of resources) directory(main, r);
-  if (guide.length) main.append(el("h2", "经维护者核实的同学经验"));
+  if (guide.length) main.append(el("h2", CampusLocale.word("online.d0bce342d")));
   for (const t of guide) threadLine(main, t);
-  if (events.length || notes.length) main.append(el("h2", "近期动态"));
+  if (events.length || notes.length) main.append(el("h2", CampusLocale.word("online.3438c56cc")));
   for (const e of events) eventLine(main, e, ctx.now);
   for (const n of notes) noticeLine(main, n);
   if (clubs.length) {
     const list = el("details");
-    list.append(el("summary", "附近的社团 · " + clubs.length));
+    list.append(el("summary", CampusLocale.t("online.ab126b27a") + clubs.length));
     for (const c of clubs) directory(list, c);
     aside.append(list);
   }
-  main.append(el("h2", "同学问答"));
+  main.append(el("h2", CampusLocale.word("online.d2a86ceb1")));
   for (const t of threads) threadLine(main, t);
-  if (!threads.length) main.append(el("p", "还没有可见的讨论。"));
-  main.append(contextLink("提出问题", { place: v.id }));
+  if (!threads.length) main.append(el("p", CampusLocale.word("online.55945163b")));
+  main.append(contextLink(CampusLocale.word("online.4bb90ee6b"), { place: v.id }));
   if (official?.description) main.append(ctx.locationNotes(official.description));
 }
 export async function search(view, ctx) {
@@ -261,19 +265,19 @@ export async function search(view, ctx) {
     q = params.q || "",
     kind = params.kind || "",
     offset = +params.offset || 0;
-  view.append(el("h1", "搜索校园"));
-  const input = searchForm(view, "search", params, "地名、房间、活动或讨论");
+  view.append(el("h1", CampusLocale.word("online.f68a15f08")));
+  const input = searchForm(view, "search", params, CampusLocale.t("online.3694a977b"));
   const tabs = row();
   view.append(tabs);
   for (const [key, label] of Object.entries({
-    "": "全部",
-    PLACE: "地点",
-    RESOURCE: "资源",
-    CLUB: "社团",
-    NPC: "校园人物",
-    event: "活动",
-    notice: "公告",
-    thread: "帖子",
+    "": CampusLocale.t("online.5c55a6793"),
+    PLACE: CampusLocale.t("online.253ac66fb"),
+    RESOURCE: CampusLocale.t("online.daa6d02a5"),
+    CLUB: CampusLocale.t("online.5874287aa"),
+    NPC: CampusLocale.t("online.3751e81f3"),
+    event: CampusLocale.t("online.9e9bead81"),
+    notice: CampusLocale.t("online.069c0ecbf"),
+    thread: CampusLocale.t("online.88c0323c5"),
   }))
     tabs.append(
       nav(
@@ -283,7 +287,7 @@ export async function search(view, ctx) {
       ),
     );
   if (!q && !kind) {
-    for (const text of ["找三个人能讨论的地方", "社团开放日怎么参加", "丢了东西去哪里找"])
+    for (const text of [CampusLocale.t("online.f77f30abd"), CampusLocale.t("online.67f509395"), CampusLocale.t("online.189c977a9")])
       view.append(nav(text, "search?q=" + text, "tab"));
     requestAnimationFrame(() => input.focus());
     return;
@@ -300,18 +304,18 @@ export async function search(view, ctx) {
   const list = box("reading");
   view.append(list);
   if (/丢了|失物|招领|遗失/.test(q))
-    list.append(el("p", "请通过学校资源页查找相应支持。不要在讨论区公开联系方式或认领凭据。"));
+    list.append(el("p", CampusLocale.word("online.2c1b655f5")));
   if (related.length) {
-    list.append(el("h2", "校园目录"));
+    list.append(el("h2", CampusLocale.word("online.7b3d1522c")));
     for (const v of related.slice(offset, offset + (kind ? 30 : 8))) directory(list, v);
     if (kind) more(list, "search", params, related.length - offset, 30);
     else if (related.length > 8)
-      list.append(nav("更多目录结果", pageLink("search", { q, kind: related[0].kind })));
+      list.append(nav(CampusLocale.word("online.f119c9360"), pageLink("search", { q, kind: related[0].kind })));
   }
   for (const [type, endpoint, heading, render, size] of [
-    ["event", "events", "活动", eventLine, 50],
-    ["notice", "notices", "公告", noticeLine, 40],
-    ["thread", "discussions", "讨论", threadLine, 40],
+    ["event", "events", CampusLocale.t("online.9e9bead81"), eventLine, 50],
+    ["notice", "notices", CampusLocale.t("online.069c0ecbf"), noticeLine, 40],
+    ["thread", "discussions", CampusLocale.t("online.3cef912ce"), threadLine, 40],
   ]) {
     if (kind && kind !== type) continue;
     const rows = await api(endpoint + "?" + urlParams({ q, offset }));
@@ -320,10 +324,10 @@ export async function search(view, ctx) {
     for (const v of rows.slice(0, kind ? size : 5)) render(list, v, ctx.now);
     if (kind) more(list, "search", params, rows.length, size);
     else if (rows.length > 5)
-      list.append(nav("更多" + heading, pageLink("search", { q, kind: type })));
+      list.append(nav(CampusLocale.t("online.38844b135") + heading, pageLink("search", { q, kind: type })));
   }
   if (!list.children.length)
-    list.append(el("p", "没有找到匹配内容。"), contextLink("去提问", { title: q }));
+    list.append(el("p", CampusLocale.word("online.32c977c7c")), contextLink(CampusLocale.word("online.2151f6f15"), { title: q }));
 }
 export async function community(view, ctx, channels) {
   const [lib, questions, items] = await Promise.all([
@@ -331,16 +335,16 @@ export async function community(view, ctx, channels) {
     api("discussions?filter=open"),
     atlas(),
   ]);
-  const left = box("reading", el("h2", "等待回答")),
-    right = box("schedule", el("h2", "我订阅的"));
-  if (!questions.length) left.append(el("p", "暂时没有待回答的问题。"));
+  const left = box("reading", el("h2", CampusLocale.word("online.ed16bd1db"))),
+    right = box("schedule", el("h2", CampusLocale.word("online.6c3de7633")));
+  if (!questions.length) left.append(el("p", CampusLocale.word("online.3af4efacc")));
   for (const t of questions.slice(0, 5)) threadLine(left, t);
   for (const sub of lib.subscriptions.filter((s) => s.target.startsWith("channel:")))
     right.append(nav(sub.label, "channel/" + sub.target.slice(8), "tab"));
-  if (right.children.length === 1) right.append(el("p", "加入频道后可以订阅成员通知。"));
+  if (right.children.length === 1) right.append(el("p", CampusLocale.word("online.bc5382eaa")));
   const nearby = picker(
     right,
-    "附近的地点",
+    CampusLocale.t("online.f5b9a0616"),
     "nearby",
     Object.values(items).filter((v) => v.kind === "PLACE"),
   );
@@ -348,9 +352,9 @@ export async function community(view, ctx, channels) {
     if (nearby.value) location.hash = "place/" + nearby.value;
   });
   view.append(
-    box("section-title", el("h1", "校园社区"), contextLink("发起提问", {})),
+    box("section-title", el("h1", CampusLocale.word("online.41e447402")), contextLink(CampusLocale.word("online.8de52a81a"), {})),
     box("split", left, right),
-    el("h2", "校园频道"),
+    el("h2", CampusLocale.word("online.fab07daaa")),
   );
 }
 export async function channelPage(view, ctx, c) {
@@ -368,10 +372,10 @@ export async function channelPage(view, ctx, c) {
   const notes = await api("notices?channel=" + c.id);
   for (const n of notes) noticeLine(view, n);
   const rows = await api("discussions?filter=activities&channel=" + c.id);
-  if (rows.length) view.append(el("h2", "关联活动"));
+  if (rows.length) view.append(el("h2", CampusLocale.word("online.08f619094")));
   for (const t of rows) threadLine(view, t);
   view.append(
-    row(contextLink("在这里提问", { channel: c.id }), nav("常用资料", "search?kind=RESOURCE")),
+    row(contextLink(CampusLocale.word("online.83e98ca65"), { channel: c.id }), nav(CampusLocale.word("online.e2efc1749"), "search?kind=RESOURCE")),
   );
 }
 
@@ -385,13 +389,13 @@ export async function ask(view, ctx) {
       (!channel || r.channel_id == channel) &&
       (!n?.channel_id || (r.channel_id === n.channel_id && !r.public_read)),
   );
-  view.append(el("h1", "向同学提问"));
+  view.append(el("h1", CampusLocale.word("online.0876b6630")));
   if (!rooms.length) {
     view.append(
-      el("p", "当前没有可发帖的话题分区。请加入合适的频道，或联系频道主开放话题分区。"),
-      nav("浏览频道", "channels"),
+      el("p", CampusLocale.word("online.3e9d9fb43")),
+      nav(CampusLocale.word("online.6cfc8bc31"), "channels"),
     );
-    if (!me.id) view.append(button("登录后查看成员分区", () => ctx.login()));
+    if (!me.id) view.append(button(CampusLocale.word("online.fb92b8d68"), () => ctx.login()));
     return;
   }
   const selected = rooms.find((r) => r.id == ctx.params.room) || rooms[0];
@@ -400,7 +404,7 @@ export async function ask(view, ctx) {
   }
   const select = picker(
     view,
-    "话题分区",
+    CampusLocale.t("online.763b4a2c7"),
     "targetRoom",
     rooms.map(roomOption),
     selected.id,
@@ -410,14 +414,14 @@ export async function ask(view, ctx) {
     if (select.value) location.hash = pageLink("ask", { ...ctx.params, room: select.value });
   });
   const r = rooms.find((v) => v.id == select.value);
-  if (!r) throw Error("请重新选择话题分区");
+  if (!r) throw Error(CampusLocale.t("online.76bf6e848"));
   const f = ctx.composer(r, null, null, { place, event, subject, n });
   view.append(
     el(
       "small",
       r.joined
-        ? "发帖前请检查所选频道和可见范围。"
-        : "发送时将加入所选频道。登录后仍须确认发布。",
+        ? CampusLocale.t("online.59f5f9b26")
+        : CampusLocale.t("online.0ae0c6501"),
     ),
     f,
   );

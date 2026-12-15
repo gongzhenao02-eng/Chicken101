@@ -11,6 +11,10 @@ func run():
     var game=load("res://campus.tscn").instantiate()
     root.add_child(game)
     await process_frame
+    check(game.chooser!=null and game.s==null,"first choice before scene")
+    game.select_language("zh")
+    await process_frame
+    check(game.title("door:library-east-1ujcrvu")=="图书馆东门","zh door")
     check(game.world.model_count==2904,"missing model")
     for k in ["map","resources","community","clubs","choose","tasks","diary","settings","passport","news","npc:south-guard","resource:library","point:south-gate-space"]:
         game.show_page(k)
@@ -24,6 +28,22 @@ func run():
     check(test.stamps==fixture.stamps and test.progress==fixture.progress,"tasks")
     game.action("language")
     check(game.j.lang=="en","language")
+    check(game.title("door:library-east-1ujcrvu")=="Library east entrance","en door")
+    check(game.language.preference()=="en","language persistence")
+    check(game.language.unread(0)=="You have no unread notifications.","zero")
+    game.show_page("map")
+    var search=game.list.find_children("*","LineEdit",false,false)[0]
+    search.text="图书馆"
+    var pos=Vector2(game.s.x,game.s.y)
+    game.action("language")
+    check(game.list.find_children("*","LineEdit",false,false)[0].text=="图书馆","retain query")
+    game.action("language")
+    check(Vector2(game.s.x,game.s.y)==pos,"retain position")
+    game.show_page("diary")
+    game.list.find_children("*","LineEdit",false,false)[0].text="Meet at 图书馆"
+    game.action("language")
+    check(game.list.find_children("*","LineEdit",false,false)[0].text=="Meet at 图书馆","private draft")
+    game.action("language")
     game.resume()
     game.action("music")
     check(game.audio.stream!=null,"audio")

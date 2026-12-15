@@ -22,35 +22,35 @@ import {
   library,
 } from "./tools.js";
 
-const categories = { PLATFORM: "平台公告", CHANNEL: "频道通知", CHANGE: "活动更正" };
+const categories = { PLATFORM: CampusLocale.t("online.d29a8a2a1"), CHANNEL: CampusLocale.t("online.32cd7ac4f"), CHANGE: CampusLocale.t("online.b885652da") };
 export const source = (n) => n.channel_name || categories[n.category];
 const when = (e) =>
-  [date(e.starts_at), e.ends_at ? "至 " + date(e.ends_at) : "", e.place, e.gate]
+  [date(e.starts_at), e.ends_at ? CampusLocale.t("online.83532308e") + date(e.ends_at) : "", e.place, e.gate]
     .filter(Boolean)
     .join(" · ");
 const status = (e, now) =>
   e.cancelled
-    ? "已取消"
+    ? CampusLocale.t("online.a37778f17")
     : Date.parse(e.starts_at) > Date.parse(now)
-      ? "即将开始"
+      ? CampusLocale.t("online.939561e60")
       : Date.parse(e.ends_at) > Date.parse(now)
-        ? "进行中"
+        ? CampusLocale.t("online.dc9591e56")
         : e.ends_at
-          ? "已结束"
-          : "已开始";
+          ? CampusLocale.t("online.d79b1d0e5")
+          : CampusLocale.t("online.39198d42f");
 function change(n) {
   return box(
     "difference",
     box(
       "before",
-      el("small", "原集合点"),
+      el("small", CampusLocale.word("online.b8177f6cd")),
       el("del", n.old_place + " · " + n.old_gate),
       el("small", date(n.old_start)),
     ),
     el("span", "→", "direction"),
     box(
       "after",
-      el("small", n.cancelled ? "已取消" : "新集合点"),
+      el("small", n.cancelled ? CampusLocale.t("online.a37778f17") : CampusLocale.t("online.5b42672d7")),
       el("strong", n.place + " · " + n.gate),
       el("small", date(n.event_start)),
     ),
@@ -65,12 +65,12 @@ export function noticeLine(parent, n) {
       source(n),
       date(n.changed_at),
       n.category === "CHANGE" ? n.gate : "",
-      n.revision > 1 ? "第 " + n.revision + " 版" : "",
+      n.revision > 1 ? CampusLocale.t("revision.number",{number:n.revision}) : "",
     ]
       .filter(Boolean)
       .join(" · "),
     "",
-    n.state === "ARCHIVED" ? "已归档" : n.pinned ? "置顶" : me.id && !n.seen ? "未读" : "",
+    n.state === "ARCHIVED" ? CampusLocale.t("online.82395d423") : n.pinned ? CampusLocale.t("online.173f88d28") : me.id && !n.seen ? CampusLocale.t("online.4d0680f9e") : "",
   );
 }
 export function eventLine(parent, e, now) {
@@ -97,7 +97,7 @@ export async function today(view, ctx) {
   const due = deadlines.filter((e) => Date.parse(e.deadline) > Date.parse(now));
   const header = box(
     "section-title",
-    el("h1", "今天在昆杜"),
+    el("h1", CampusLocale.word("online.3ee1022cf")),
     box(
       "dateline",
       el(
@@ -109,7 +109,7 @@ export async function today(view, ctx) {
           timeZone: "Asia/Shanghai",
         }),
       ),
-      el("small", formatDay(d) + " · 昆山"),
+      el("small", formatDay(d) + CampusLocale.t("online.985b43f24")),
     ),
   );
   const hero = box("postcard"),
@@ -124,25 +124,25 @@ export async function today(view, ctx) {
   if (first) {
     used.add(claim(first));
     copy.append(
-      pill("你关注的活动有变动"),
+      pill(CampusLocale.word("online.f5d2bafe5")),
       el("h2", first.fields.title),
       el("p", first.cancelled ? first.fields.body : first.old_gate + " → " + first.gate),
       el("p", date(first.event_start) + " · " + first.nickname),
-      nav("查看更正  →", "notices/" + first.id, "action light"),
+      nav(CampusLocale.word("online.7a848da6d"), "notices/" + first.id, "action light"),
     );
   } else if (e) {
     used.add("event:" + e.id);
     copy.append(
-      pill(due.length ? "报名即将截止" : mine ? "我的日程" : "今日校园"),
+      pill(due.length ? CampusLocale.t("online.fe29ca444") : mine ? CampusLocale.t("online.7aef88866") : CampusLocale.t("online.b39f115f5")),
       el("h2", e.title),
       el(
         "p",
-        (due.length ? "报名截止 " + date(e.deadline) + "\n" : "") +
+        (due.length ? CampusLocale.t("online.a5f9c8ca5") + date(e.deadline) + "\n" : "") +
           when(e) +
           " · " +
           e.organizer,
       ),
-      nav("查看安排  →", "event/" + e.id, "action light"),
+      nav(CampusLocale.word("online.239c007e1"), "event/" + e.id, "action light"),
     );
   } else if (notice) {
     used.add(claim(notice));
@@ -150,21 +150,21 @@ export async function today(view, ctx) {
       pill(source(notice)),
       el("h2", notice.fields.title),
       el("p", notice.fields.summary || notice.fields.body.slice(0, 92)),
-      nav("阅读公告  →", "notices/" + notice.id, "action light"),
+      nav(CampusLocale.word("online.8f55cda10"), "notices/" + notice.id, "action light"),
     );
   } else {
     copy.append(
-      pill("校园手记"),
-      el("h2", "从湖心亭出发"),
-      el("p", "找一间讨论室，看看今天能去哪里。"),
-      nav("打开校园地图  →", "map", "action light"),
+      pill(CampusLocale.word("online.028a4ff53")),
+      el("h2", CampusLocale.word("online.47d47e1c4")),
+      el("p", CampusLocale.word("online.95f8d1dd5")),
+      nav(CampusLocale.word("online.b3ecb4ca0"), "map", "action light"),
     );
   }
   hero.append(copy);
-  const left = box("reading", el("h2", mine ? "与你有关" : "校园索引")),
+  const left = box("reading", el("h2", mine ? CampusLocale.t("online.7213e4c21") : CampusLocale.t("online.7d1f190fa"))),
     right = box(
       "schedule",
-      box("section-title", el("h2", "今日安排"), link("日历 →", "events/" + d)),
+      box("section-title", el("h2", CampusLocale.word("online.8ecc1c995")), link(CampusLocale.word("online.cdd47463e"), "events/" + d)),
     );
   for (const n of [...changes, ...subscriptions, ...publications]) {
     if (
@@ -177,15 +177,15 @@ export async function today(view, ctx) {
     noticeLine(left, n);
   }
   if (left.children.length < 3) {
-    line(left, "找一间研讨室", "search?q=研讨室", "图书馆 · 学习空间与预约", "library.png");
+    line(left, CampusLocale.t("online.c28b3cf4e"), "search?q=研讨室", CampusLocale.t("online.224216fec"), "library.png");
     line(
       left,
-      "认识校园社团",
+      CampusLocale.t("online.473fcc59d"),
       "search?kind=CLUB",
-      "查找社团介绍与参加方式",
+      CampusLocale.t("online.ee265a58c"),
       "conference-center.png",
     );
-    if (!mine) left.append(button("登录后订阅活动", () => ctx.login()));
+    if (!mine) left.append(button(CampusLocale.word("online.b620b5d3b"), () => ctx.login()));
   }
   for (const event of upcoming.slice(0, 6)) {
     const item = link("", "event/" + event.id);
@@ -198,10 +198,10 @@ export async function today(view, ctx) {
   }
   if (!upcoming.length)
     right.append(
-      el("p", mine ? "今天还没有收藏的安排。" : "今天暂无公开安排。"),
-      link("浏览活动日历 →", "events"),
+      el("p", mine ? CampusLocale.t("online.fe96d96bb") : CampusLocale.t("online.c0cc0049c")),
+      link(CampusLocale.word("online.b1d95a541"), "events"),
     );
-  if (events.length === 50) right.append(link("查看完整日程", "events/" + d));
+  if (events.length === 50) right.append(link(CampusLocale.word("online.fd7d7d57b"), "events/" + d));
   view.append(header, hero, box("split home", left, right));
 }
 
@@ -210,17 +210,17 @@ export async function notifications(view, ctx) {
   const side = box("aside"),
     reading = box("reading");
   view.append(
-    box("section-title", el("h1", "我的公告"), el("small", "校务公告与校园动态")),
+    box("section-title", el("h1", CampusLocale.word("online.f9324ecdc")), el("small", CampusLocale.word("online.287abe2c7"))),
     box("split notices", side, reading),
   );
   const filter = params.filter || "";
   for (const [key, label] of [
-    ["", "全部公告"],
-    ["unread", "未读"],
-    ["due", "七日内截止"],
-    ["saved", "已收藏"],
-    ["archive", "归档"],
-    ["personal", "个人提醒"],
+    ["", CampusLocale.t("online.ecdf21dfb")],
+    ["unread", CampusLocale.t("online.4d0680f9e")],
+    ["due", CampusLocale.t("online.08bf962c7")],
+    ["saved", CampusLocale.t("online.471dd4d7f")],
+    ["archive", CampusLocale.t("online.5292ab1a3")],
+    ["personal", CampusLocale.t("online.3e05069e7")],
   ]) {
     if (!me.id && ["unread", "saved", "personal"].includes(key)) continue;
     side.append(
@@ -231,8 +231,8 @@ export async function notifications(view, ctx) {
       ),
     );
   }
-  side.append(el("h3", "来源"));
-  for (const [key, label] of Object.entries({ "": "所有来源", ...categories }))
+  side.append(el("h3", CampusLocale.word("online.a488e93d6")));
+  for (const [key, label] of Object.entries({ "": CampusLocale.t("online.396c7932c"), ...categories }))
     side.append(
       nav(
         label,
@@ -250,24 +250,24 @@ export async function notifications(view, ctx) {
       await reminders(reading, ctx);
       return;
     }
-    searchForm(reading, "notices", params, "搜索公告");
+    searchForm(reading, "notices", params, CampusLocale.t("online.11f84fe6c"));
     const rows = await api("notices?" + urlParams(params));
     for (const n of rows) noticeLine(reading, n);
-    if (!rows.length) reading.append(el("p", "暂时没有符合条件的公告。"));
+    if (!rows.length) reading.append(el("p", CampusLocale.word("online.5a99ad2b8")));
     more(reading, "notices", params, rows.length, 40);
     return;
   }
   const n = await api("notices/" + id);
   reading.append(
-    link("← 全部公告", "notices"),
+    link(CampusLocale.word("online.cf582bb1d"), "notices"),
     row(
       pill(source(n)),
-      el("small", n.channel_id ? "仅频道成员" : "公开可读"),
-      n.important ? pill("重要") : "",
-      n.state === "ARCHIVED" ? pill("已归档") : "",
+      el("small", n.channel_id ? CampusLocale.t("online.830067c2c") : CampusLocale.t("online.fc6e09ec8")),
+      n.important ? pill(CampusLocale.word("online.a8cd9642a")) : "",
+      n.state === "ARCHIVED" ? pill(CampusLocale.word("online.82395d423")) : "",
     ),
     el("h2", n.fields.title, "headline"),
-    el("small", [n.nickname || "平台", date(n.changed_at), "修订 " + n.revision].join(" · ")),
+    el("small", [n.nickname || CampusLocale.t("online.910887705"), date(n.changed_at), CampusLocale.t("online.1c4883995") + n.revision].join(" · ")),
   );
   if (n.fields.summary) reading.append(el("p", n.fields.summary, "lead"));
   if (n.category === "CHANGE") reading.append(change(n));
@@ -275,24 +275,24 @@ export async function notifications(view, ctx) {
   for (const para of n.fields.body.split(/\n\s*\n/))
     content.append(para.startsWith("## ") ? el("h3", para.slice(3)) : el("p", para));
   reading.append(content);
-  if (n.remind_until) reading.append(el("p", "停止提醒　" + date(n.remind_until)));
-  if (n.expires_at) reading.append(el("p", "归档时间　" + date(n.expires_at)));
+  if (n.remind_until) reading.append(el("p", CampusLocale.t("online.9e17f949f") + date(n.remind_until)));
+  if (n.expires_at) reading.append(el("p", CampusLocale.t("online.d9d9ce961") + date(n.expires_at)));
   const actions = row();
   if (n.event_id) {
     const e = await api("events/" + n.event_id);
-    reading.append(el("h3", "当前活动安排"), el("p", e.cancelled ? "活动已取消" : when(e)));
-    actions.append(nav("原活动", "event/" + e.id), saveEvent(ctx, e));
-    if (e.gate_id) actions.append(nav("地图上看入口", "map/" + e.gate_id));
-    else if (e.place_id) actions.append(nav("查看建筑", "place/" + e.place_id));
+    reading.append(el("h3", CampusLocale.word("online.74db69d46")), el("p", e.cancelled ? CampusLocale.t("online.1d176587f") : when(e)));
+    actions.append(nav(CampusLocale.word("online.3a77077ca"), "event/" + e.id), saveEvent(ctx, e));
+    if (e.gate_id) actions.append(nav(CampusLocale.word("online.822326ffe"), "map/" + e.gate_id));
+    else if (e.place_id) actions.append(nav(CampusLocale.word("online.c329a318e"), "place/" + e.place_id));
   }
   const place = n.event_place || n.place_id;
   if (place) {
     const { atlas } = await import("./tools.js"),
       v = (await atlas())[place];
     if (v?.image) reading.append(photo(v.image, v.caption || v.title, "site-photo"));
-    if (!n.event_id) actions.append(nav("地点手记", "place/" + place));
+    if (!n.event_id) actions.append(nav(CampusLocale.word("online.91a0f26d2"), "place/" + place));
   }
-  if (n.fields.url) actions.append(external("相关资料", n.fields.url));
+  if (n.fields.url) actions.append(external(CampusLocale.t("online.000d25f98"), n.fields.url));
   const available = (await api("rooms")).some(
     (r) =>
       r.kind === "TOPIC" &&
@@ -301,7 +301,7 @@ export async function notifications(view, ctx) {
   );
   if (available)
     actions.append(
-      contextLink("参与讨论", {
+      contextLink(CampusLocale.word("online.b127b483b"), {
         place,
         event: n.cancelled ? null : n.event_id,
         channel: n.channel_id,
@@ -310,9 +310,9 @@ export async function notifications(view, ctx) {
     );
   actions.append(
     toggle(ctx, id, n.saved),
-    button("复制链接", async () => {
+    button(CampusLocale.word("online.8e86f9b1d"), async () => {
       await navigator.clipboard.writeText(location.href);
-      say("已复制公告链接");
+      say(CampusLocale.t("online.6de06c1be"));
     }),
   );
   reading.append(actions);
@@ -326,20 +326,20 @@ export async function notifications(view, ctx) {
       try {
         await api("notices/" + id + "/read", "PUT", { version: n.revision, seen });
         n.seen = seen;
-        manual.textContent = seen ? "标为未读" : "标记已读";
+        manual.textContent = seen ? CampusLocale.t("online.fe32886b3") : CampusLocale.t("online.71ef3f727");
         ctx.badge();
       } finally {
         pending = false;
       }
     };
-    const manual = button(n.seen ? "标为未读" : "标记已读", () => mark(!n.seen));
+    const manual = button(n.seen ? CampusLocale.t("online.fe32886b3") : CampusLocale.t("online.71ef3f727"), () => mark(!n.seen));
     actions.append(manual);
     if (n.needs_ack && n.state === "PUBLISHED")
       actions.append(
         n.confirmed
-          ? pill("已确认")
-          : button("确认已知悉", async () => {
-              if (!confirm("仅确认已知悉本版公告，不会报名。")) return;
+          ? pill(CampusLocale.word("online.d56a511f4"))
+          : button(CampusLocale.word("online.bf3599500"), async () => {
+              if (!confirm(CampusLocale.t("online.b2e1ad13a"))) return;
               await api("notices/" + id + "/read", "PUT", {
                 version: n.revision,
                 confirm: true,
@@ -357,22 +357,22 @@ export async function notifications(view, ctx) {
     }
   }
   const revisions = el("details");
-  revisions.append(el("summary", "变更历史"));
+  revisions.append(el("summary", CampusLocale.word("online.454f12ca0")));
   for (const h of n.history)
     revisions.append(
-      el("p", "第 " + h.version + " 版 · " + h.nickname + " · " + date(h.created_at)),
+      el("p", CampusLocale.t("online.9552fe3bd") + h.version + CampusLocale.t("online.86d768b2b") + h.nickname + " · " + date(h.created_at)),
     );
   if (n.history.length) reading.append(revisions);
 }
 
 function saveEvent(ctx, e) {
   return button(
-    e.saved ? "移出我的日历" : "加入我的日历",
+    e.saved ? CampusLocale.t("online.a407a80c3") : CampusLocale.t("online.a43cfe0d6"),
     ctx.guarded(async () => {
-      if (e.saved && !confirm("将从我的日历移除此活动及私人备注、提醒。继续吗？")) return;
+      if (e.saved && !confirm(CampusLocale.t("online.b39924b46"))) return;
       await api("events/" + e.id + "/save", "PUT", { saved: !e.saved });
       await ctx.render();
-      say(e.saved ? "已移出日历" : "已加入日历，报名请按活动说明操作。");
+      say(e.saved ? CampusLocale.t("online.7bf1b8d93") : CampusLocale.t("online.c69a38747"));
     }),
     "primary",
   );
@@ -387,42 +387,42 @@ export async function eventDetail(view, ctx) {
       pill(status(e, ctx.now)),
       el("h1", e.title),
       el("p", when(e), "lead"),
-      el("small", e.organizer + " · 发布者 " + e.publisher + " · 修订 " + e.revision),
+      el("small", e.organizer + CampusLocale.t("online.1cce09717") + e.publisher + CampusLocale.t("online.96bf00637") + e.revision),
     ),
-    side = box("schedule", el("h2", "参与方式"), el("p", e.participation));
-  view.append(link("← 活动日历", "events/" + day(e.starts_at)), box("split", body, side));
-  if (e.deadline) side.append(el("p", "报名截止 " + date(e.deadline)));
+    side = box("schedule", el("h2", CampusLocale.word("online.6a21df238")), el("p", e.participation));
+  view.append(link(CampusLocale.word("online.445c5b7df"), "events/" + day(e.starts_at)), box("split", body, side));
+  if (e.deadline) side.append(el("p", CampusLocale.t("online.a5f9c8ca5") + date(e.deadline)));
   if (!e.cancelled && (!e.deadline || Date.parse(e.deadline) > Date.parse(ctx.now)))
-    side.append(external("前往报名", e.signup_url));
+    side.append(external(CampusLocale.t("online.abc60f359"), e.signup_url));
   side.append(
     row(saveEvent(ctx, e), toggle(ctx, "event:" + e.id, e.following, true)),
-    el("small", "收藏和订阅不会自动报名。"),
+    el("small", CampusLocale.word("online.a35036e9d")),
   );
   if (e.saved)
     side.append(
       form(
-        "私人备注与站内提醒",
+        CampusLocale.word("online.5ee3dfb8a"),
         [
-          ["只有自己可见", "note", e.note, "textarea"],
-          ["提醒时间（昆山）", "remind_at", local(e.remind_at), "datetime-local"],
+          [CampusLocale.t("online.e55f565c1"), "note", e.note, "textarea"],
+          [CampusLocale.t("online.5ed60b91d"), "remind_at", local(e.remind_at), "datetime-local"],
         ],
-        "保存备注",
+        CampusLocale.t("online.4f8b0ab08"),
         async (d) => {
           await api("events/" + e.id + "/save", "PUT", {
             saved: true,
             note: d.note,
             ...(e.cancelled ? {} : { remind_at: stamp(d.remind_at) }),
           });
-          say("已保存");
+          say(CampusLocale.t("online.1bd91a7d0"));
         },
       ),
     );
   if (e.creator_id === me.id || me.role === "DEVELOPER")
-    side.append(nav("更正或取消活动", "event-edit/" + e.id));
-  if (e.gate_id) body.append(nav("定位入口", "map/" + e.gate_id));
-  else body.append(el("small", "文字集合点 · 暂无入口定位"));
-  if (e.place_id) body.append(nav("地点手记", "place/" + e.place_id));
-  if (e.history.length) body.append(el("h2", "更正记录"));
+    side.append(nav(CampusLocale.word("online.c1f11f5fb"), "event-edit/" + e.id));
+  if (e.gate_id) body.append(nav(CampusLocale.word("online.88dbf0653"), "map/" + e.gate_id));
+  else body.append(el("small", CampusLocale.word("online.77edb4c8c")));
+  if (e.place_id) body.append(nav(CampusLocale.word("online.91a0f26d2"), "place/" + e.place_id));
+  if (e.history.length) body.append(el("h2", CampusLocale.word("online.179473cdd")));
   for (const h of e.history)
     body.append(
       box(
@@ -432,9 +432,9 @@ export async function eventDetail(view, ctx) {
         el("small", h.nickname + " · " + date(h.changed_at)),
       ),
     );
-  body.append(el("h2", "关联讨论"));
+  body.append(el("h2", CampusLocale.word("online.5d822d742")));
   for (const t of threads) threadLine(body, t);
-  if (!threads.length) body.append(el("p", "尚无可见讨论。"));
+  if (!threads.length) body.append(el("p", CampusLocale.word("online.f6ff5e6e2")));
   if (!e.cancelled) {
     const room = (await api("rooms")).find(
       (r) =>
@@ -443,7 +443,7 @@ export async function eventDetail(view, ctx) {
         threads.some((t) => t.room_id === r.id),
     );
     body.append(
-      contextLink("向组织者提问", { event: e.id, place: e.place_id, room: room?.id }),
+      contextLink(CampusLocale.word("online.ccf73a5f2"), { event: e.id, place: e.place_id, room: room?.id }),
     );
   }
 }
@@ -470,16 +470,16 @@ export async function calendar(view, ctx) {
     pageLink("events/" + date, { ...params, offset: 0, ...patch });
   const bar = row();
   for (const [key, label] of [
-    ["month", "月"],
-    ["week", "周"],
-    ["day", "议程"],
+    ["month", CampusLocale.t("online.1625179ba")],
+    ["week", CampusLocale.t("online.5c553ec3f")],
+    ["day", CampusLocale.t("online.dadfb6925")],
   ])
     bar.append(nav(label, route(d, { mode: key }), mode === key ? "action primary" : "action"));
   if (me.id)
-    bar.append(nav(mine ? "全部活动" : "我的日历", route(d, { mine: mine ? "" : "1" })));
+    bar.append(nav(mine ? CampusLocale.t("online.f811fe094") : CampusLocale.t("online.cba523dd8"), route(d, { mine: mine ? "" : "1" })));
   if (me.profile?.organizes || me.role === "DEVELOPER")
-    bar.append(nav("新建活动", "event-edit"));
-  view.append(box("section-title", el("h1", "校园活动日历"), bar));
+    bar.append(nav(CampusLocale.word("online.edb763d96"), "event-edit"));
+  view.append(box("section-title", el("h1", CampusLocale.word("online.29239bc3f")), bar));
   const paramsApi = { day: start, days: count, mine, offset: params.offset || 0 },
     deadlines = params.deadlines === "1";
   const events = await api("events?" + urlParams({ ...paramsApi, deadlines }));
@@ -489,12 +489,12 @@ export async function calendar(view, ctx) {
   panel.append(
     box(
       "section-title",
-      nav("← 上期", route(shift(start, mode === "month" ? -1 : -count))),
-      el("h2", d.slice(0, 7).replace("-", " 年 ") + " 月"),
-      nav("下期 →", route(shift(start, count))),
+      nav(CampusLocale.word("online.961b23c75"), route(shift(start, mode === "month" ? -1 : -count))),
+      el("h2", new Intl.DateTimeFormat(document.documentElement.lang,{year:'numeric',month:'long',timeZone:'Asia/Shanghai'}).format(new Date(d+'T12:00:00+08:00'))),
+      nav(CampusLocale.word("online.17c9e17b3"), route(shift(start, count))),
     ),
   );
-  for (const w of "一二三四五六日") grid.append(el("small", w));
+  for (const w of CampusLocale.t("online.80caf9b17")) grid.append(el("small", w));
   for (let i = 0; i < (new Date(start).getUTCDay() + 6) % 7 && mode !== "day"; i++)
     grid.append(el("span"));
   if (mode !== "day")
@@ -509,18 +509,18 @@ export async function calendar(view, ctx) {
   if (mode !== "day") panel.append(grid);
   panel.append(
     row(
-      nav("今天", route(day(ctx.now))),
+      nav(CampusLocale.word("online.d5f5a7a01"), route(day(ctx.now))),
       nav(
-        deadlines ? "按活动时间" : "看报名截止",
+        deadlines ? CampusLocale.t("online.5ee943cb2") : CampusLocale.t("online.15924d8ad"),
         route(d, { deadlines: deadlines ? "" : "1" }),
       ),
     ),
-    el("h2", deadlines ? "报名截止" : "本期安排"),
+    el("h2", deadlines ? CampusLocale.t("online.620f1001f") : CampusLocale.t("online.673a2bfff")),
   );
   const selected =
     mode === "day" ? events : await api("events?" + urlParams({ day: d, mine, deadlines }));
   for (const e of events) {
-    if (deadlines) panel.append(pill("截止 " + date(e.deadline)));
+    if (deadlines) panel.append(pill(CampusLocale.t("online.087290168") + date(e.deadline)));
     eventLine(panel, e, ctx.now);
   }
   for (const e of selected) {
@@ -535,7 +535,7 @@ export async function calendar(view, ctx) {
           Date.parse(e.starts_at) < Date.parse(v.ends_at || v.starts_at) + 1,
       )
     )
-      agenda.append(pill("日程可能重叠"));
+      agenda.append(pill(CampusLocale.word("online.03b9422a6")));
     agenda.append(
       box(
         "time-node",
@@ -548,20 +548,20 @@ export async function calendar(view, ctx) {
       ),
     );
   }
-  if (!events.length) panel.append(el("p", "本期暂无安排。"));
-  if (!selected.length) agenda.append(el("p", "所选日期暂无安排。"));
+  if (!events.length) panel.append(el("p", CampusLocale.word("online.30e08fc5f")));
+  if (!selected.length) agenda.append(el("p", CampusLocale.word("online.bfadb5406")));
   more(panel, "events/" + d, params, events.length, 50);
   view.append(box("split", panel, agenda));
 }
 export async function reminders(view, ctx) {
   const rows = await api("reminders");
-  if (!rows.length) view.append(el("p", "当前没有到时的私人提醒。"));
+  if (!rows.length) view.append(el("p", CampusLocale.word("online.0859dff10")));
   for (const e of rows)
     view.append(
       row(
         link(e.title, "event/" + e.id),
         el("small", when(e)),
-        button(e.seen ? "标为未读" : "知道了", async () => {
+        button(e.seen ? CampusLocale.t("online.fe32886b3") : CampusLocale.t("online.de32e2019"), async () => {
           await api("reminders/" + e.id, "PUT", { version: e.reminder_version, seen: !e.seen });
           await ctx.render();
         }),

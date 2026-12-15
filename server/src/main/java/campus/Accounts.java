@@ -33,13 +33,25 @@ class Accounts {
         out.put("now", Landmarks.now());
         if (p.id() != 0) {
             out.put("profile", s.one("""
-                select id,nickname,bio,avatar_type is not null as has_avatar,home,important_only,show_bio,character_key,
+                select id,nickname,bio,avatar_type is not null as has_avatar,home,important_only,show_bio,character_key,ui_language,
                 exists(select 1 from channel where owner_id=? and not archived) as organizes,
                 exists(select 1 from campus_event where creator_id=?) as has_events
                 from account where id=?
                 """,p.id(),p.id(),p.id()));
         }
         return out;
+    }
+
+    @PutMapping("/me/language")
+    void language(Authentication auth, @RequestBody Map<String, Object> body) {
+        var p = s.who(auth);
+        s.login(p);
+        if (!body.keySet().equals(Set.of("language"))
+                || !(body.get("language") instanceof String language)
+                || !Set.of("zh", "en").contains(language)) {
+            throw error(400, "请选择简体中文或英文");
+        }
+        s.db.update("update account set ui_language=? where id=?", language, p.id());
     }
 
     @PostMapping("/register")

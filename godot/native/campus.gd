@@ -26,28 +26,60 @@ var songs={}
 var error=""
 var notice=""
 var keys={}
-var pending=null
+var language=preload("res://language.gd").new()
+var chooser
+var fields={}
+var present=""
+var refreshing=false
+var current_focus=""
+var initialized=false
 
 func _ready():
     data=JSON.parse_string(FileAccess.get_file_as_string("res://pack/campus.json"))
     if not data or data.schemaVersion!=2:
         fail("Campus pack unavailable")
         return
+    language.install(data)
+    var previous=language.preference()
+    if previous=="":
+        set_process(false)
+        set_physics_process(false)
+        set_process_unhandled_input(false)
+        chooser=language.gate(self,select_language)
+        print("LANGUAGE GATE ",data.contentRevision)
+        return
+    select_language(previous,false)
+
+func _exit_tree():
+    language.release()
+    if not initialized:
+        for n in [world,hud,ui,panel,list,caption,audio]:
+            if is_instance_valid(n) and not n.get_parent():n.free()
+
+func select_language(choice,remember=true):
+    if initialized or choice not in ["en","zh"]:return
+    if not language.select(choice,remember):error="error"
+    if chooser:
+        chooser.hide()
+        chooser.queue_free()
+        chooser=null
+    DisplayServer.window_set_title(language.message("ui.title"))
     var grids={}
     for id in data.scenes:
         var path="res://pack/"+id+".stand"
         if FileAccess.get_sha256(path)!=data.scenes[id].sha256:
-            fail("Campus grid: "+id)
+            fail(language.message("ui.state.packError"))
             return
         grids[id]=FileAccess.get_file_as_bytes(path)
     s=Motion.new(data,grids)
     j=store.restore(s)
+    j.lang=language.lang
     apply()
     if store.blocked:
         error="error"
     add_child(world)
     if not world.setup(s,j):
-        fail("Campus GLB unavailable")
+        fail(language.message("ui.state.packError"))
         return
     add_child(audio)
     audio.volume_db=-14
@@ -80,6 +112,10 @@ func _ready():
     scroll.add_child(list)
     list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     list.add_theme_constant_override("separation",9)
+    initialized=true
+    set_process(true)
+    set_physics_process(true)
+    set_process_unhandled_input(true)
     show_page("boot")
     print("READY ",data.contentRevision," ",s.scene)
 
@@ -104,18 +140,32 @@ func save():
         error="error"
 
 func text(k):
-    if data.copy.has(k):
-        return data.copy[k][1 if j.lang=="en" else 0]
-    for a in data.actions:
-        if a.key==k:
-            return a[j.lang]
-    return k
+    return language.message(("ui.copy." if data.copy.has(k) else "ui.action.")+k)
+
+func title(id):
+    return language.message("target."+id+".title")
+
+func retain():
+    if present=="":return
+    for child in list.get_children():
+        if child is LineEdit:
+            fields[present]=[child.text,child.caret_column]
+        elif child is Button and child.has_focus():
+            current_focus=child.get_meta("action","")
+
+func restore_field(edit,key):
+    if fields.has(key):
+        edit.text=fields[key][0]
+        edit.caret_column=fields[key][1]
+        edit.text_changed.emit(edit.text)
 
 func button(title,cb):
     var b=Button.new()
     b.text=title
     b.custom_minimum_size=Vector2(0,46)
-    b.clip_text=true
+    b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    b.accessibility_name=title
+    b.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED
     b.tooltip_text=title
     b.add_theme_stylebox_override("normal",hud.surface(Color("1c5254"),19,Color("699e91")))
     b.add_theme_stylebox_override("hover",hud.surface(Color("276762"),19,Color("ffd59b")))
@@ -125,6 +175,7 @@ func button(title,cb):
 
 func line(value,size=17):
     var label=Label.new()
+    label.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED
     label.text=value
     label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size",size)
@@ -132,7 +183,7 @@ func line(value,size=17):
 
 func menu(ids):
     for k in ids.split(" "):
-        button(text(k),action.bind(k))
+        button(text(k),action.bind(k)).set_meta("action",k)
 
 func matches(k,t):
     match k:
@@ -151,12 +202,16 @@ func listing(k):
     var rows={}
     for t in data.targets.values():
         if matches(k,t):
-            rows[button(t.title,show_page.bind(t.id))]=(t.id+" "+t.title+" "+t.get("keywords","")).to_lower()
+            var entry=button(title(t.id),show_page.bind(t.id))
+            entry.set_meta("action",t.id)
+            rows[entry]=t.search
     if not rows:
         line(text("empty"))
     input.text_changed.connect(func(q):
         for b in rows:
             b.visible=rows[b].contains(q.strip_edges().to_lower()))
+
+    restore_field(input,k)
 
 func map():
     var info=data.scenes[s.scene]
@@ -208,9 +263,9 @@ func destination():
     return null
 
 func detail(t):
-    if near==t.id:Tasks.progress(data,j,"talk:"+t.id)
-    if t.kind=="RESOURCE":Tasks.progress(data,j,"read:mail" if t.id in ["resource:mail-center","resource:dining"] else "read:"+t.id)
-    if t.id=="facility:library-booking":button(data.targets["resource:room-booking"].title,show_page.bind("resource:room-booking"))
+    if not refreshing and near==t.id:Tasks.progress(data,j,"talk:"+t.id)
+    if not refreshing and t.kind=="RESOURCE":Tasks.progress(data,j,"read:mail" if t.id in ["resource:mail-center","resource:dining"] else "read:"+t.id)
+    if t.id=="facility:library-booking":button(title("resource:room-booking"),show_page.bind("resource:room-booking"))
     if not j.seen.has(t.id):
         j.seen.append(t.id)
     if t.kind=="NPC" and near==t.id and s.scene=="library" and not j.stamps.has("library-visitor"):
@@ -218,10 +273,12 @@ func detail(t):
     if data.missing.has(t.id):
         line("〔 "+t.profile.label.left(3).to_upper()+" 〕 "+text("poster"))
     var rec=t.get("resource",{})
-    line(t.get("text",rec.get("summary",t.get("summary",t.get("keywords","")))))
+    var body_key="target."+t.id+".body"
+    if data.words.has(body_key):line(language.message(body_key))
+    if t.kind=="GATE":line(language.message("ui.state.unverified"))
     var url=rec.get("url",t.get("source_url",""))
     if url.begins_with("https://"):
-        button(text("visit"),func():OS.shell_open(url))
+        button(language.message("ui.action.booking") if t.id.begins_with("study:") or t.id=="resource:room-booking" else text("visit"),func():OS.shell_open(url))
     if rec.get("email"):
         line(rec.email)
     if t.has("x"):
@@ -246,7 +303,7 @@ func detail(t):
                 resume())
         if t.kind=="CAT":
             button(text("pet"),func():
-                notice=t.title+" ♡"
+                notice=title(t.id)+" ♡"
                 resume())
         if t.id=="point:tower":
             button(text("record"),func():
@@ -261,16 +318,18 @@ func detail(t):
                 resume())
     for id in t.get("doors",[]):
         if id!=t.id:
-            button(data.targets[id].title,show_page.bind(id))
+            button(title(id),show_page.bind(id))
     if t.kind=="NPC":
         for a in data.targets.values():
             for key in a.get("resource",{}).get("npcs","").split("|",false):
                 if data.aliases.get("npc:"+key,"npc:"+key)==t.id:
-                    button(a.title,show_page.bind(a.id))
+                    button(title(a.id),show_page.bind(a.id))
                     break
         menu("resources")
 
 func show_page(k,replace=false):
+    retain()
+    present=k
     keys.clear()
     moving=false
     panel.visible=true
@@ -282,9 +341,11 @@ func show_page(k,replace=false):
         c.queue_free()
     list.get_parent().scroll_vertical=0
     var t=data.targets.get(k)
-    line(t.title if t else text(k),25)
+    line(title(t.id) if t else text(k),25)
     var close=button(text("back" if history.size()>1 else "close"),back)
     close.grab_focus()
+    if k not in ["boot","me","settings","import"]:
+        button(text("language"),action.bind("language")).set_meta("action","language")
     if t:
         detail(t)
         return
@@ -312,14 +373,14 @@ func show_page(k,replace=false):
         "me","settings":menu("choose language sky scene music quiet reset profile import")
         "choose":
             for id in data.avatars:
-                var b=button(data.avatars[id] if j.lang=="zh" else id.substr(3),select_avatar.bind(id))
+                var b=button(language.message("ui.avatar."+id),select_avatar.bind(id))
                 b.icon=world.avatars[id]
                 b.add_theme_constant_override("icon_max_width",60)
         "passport":
             if not j.stamps:
                 line(text("empty"))
             for id in j.stamps:
-                line(data.stamps.get(id,{}).get(j.lang,id))
+                line(language.message("stamp."+id) if data.stamps.has(id) else text("passport"))
         "tasks":
             for task in data.tasks:
                 line(task[j.lang])
@@ -333,18 +394,20 @@ func show_page(k,replace=false):
                             line(step[1 if j.lang=="zh" else 2])
                             break
                 for id in task.ids:
-                    button(data.targets[id].title,show_page.bind(id))
+                    button(title(id),show_page.bind(id))
         "diary":
             var note=LineEdit.new()
             note.placeholder_text=text("note")
             note.max_length=240
             note.custom_minimum_size.y=44
             list.add_child(note)
+            restore_field(note,k)
             button(text("plan"),func():
                 if note.text.strip_edges() and j.plans.size()<500:
                     if near.begins_with("seat:library-") or near in ["facility:library-booking","npc:innovation-project"]:
                         Tasks.progress(data,j,"plan:study")
                     j.plans.append(note.text.strip_edges())
+                    note.clear()
                     save()
                     show_page("diary",true))
             for i in range(j.plans.size()):
@@ -363,6 +426,7 @@ func show_page(k,replace=false):
                 address.placeholder_text=text("base")
                 address.text=ProjectSettings.get_setting("campus/web_base","")
                 list.add_child(address)
+                restore_field(address,k)
                 button(text(k),func():
                     var url=address.text.strip_edges()
                     if url.begins_with("https://") and not ("@" in url or "?" in url or "#" in url):
@@ -388,9 +452,10 @@ func preview(path):
     if store.blocked or not store.valid(s,v):
         line(text("error"))
         return
-    line("%s · %s · %s %d · %s %d"%[v.scene,v.avatar,text("saved"),v.saved.size(),text("diary"),v.plans.size()])
+    line(language.message("ui.import.preview",{"scene":text("map") if v.scene=="campus" else title(v.last),"avatar":language.message("ui.avatar."+v.avatar),"saved":v.saved.size(),"plans":v.plans.size()}))
     button(text("import"),func():
         j.merge(v,true)
+        j.lang=language.lang
         apply()
         resume())
 
@@ -405,6 +470,8 @@ func select_avatar(id):
     resume()
 
 func resume():
+    retain()
+    present=""
     history.clear()
     panel.hide()
     keys.clear()
@@ -432,8 +499,18 @@ func sound():
 func action(k):
     match k:
         "language":
+            if DisplayServer.has_feature(DisplayServer.FEATURE_IME) and DisplayServer.ime_get_text()!="":return
             j.lang="en" if j.lang=="zh" else "zh"
+            if not language.select(j.lang):error="error"
+            DisplayServer.window_set_title(language.message("ui.title"))
+            refreshing=true
             show_page(history.back(),true)
+            refreshing=false
+            for child in list.get_children():
+                if current_focus and child.get_meta("action","")==current_focus and child.visible:
+                    child.grab_focus()
+                    break
+            save()
         "go","start":resume()
         "interact":
             if near:
@@ -524,8 +601,8 @@ func _process(dt):
     if error:lines.append(text(error))
     if notice:lines.append(notice)
     if s.scene!="campus":lines.append(text("indoor"))
-    if near:lines.append("Q · "+data.targets[near].title)
+    if near:lines.append("Q · "+title(near))
     var dest=destination()
-    if dest:lines.append(data.targets[j.marker].title+" · %d m"%roundi(Vector2(s.x-dest.x,s.y-dest.y).length()/data.meterScale))
+    if dest:lines.append(language.message("ui.location.distance",{"place":title(j.marker),"meters":roundi(Vector2(s.x-dest.x,s.y-dest.y).length()/data.meterScale)}))
     caption.visible=not lines.is_empty() and not panel.visible and not hide_hud
     caption.text="\n".join(lines)

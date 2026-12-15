@@ -24,3 +24,9 @@ article canvas{width:100%;border-radius:20px}
  #head{top:74px;font-size:13px;max-width:90vw;width:max-content}
  article{padding:1rem}
 }
+dialog:not(.wj-gate) header{flex-wrap:wrap;gap:.5rem}
+dialog:not(.wj-gate) h1{flex:1 1 12rem;overflow-wrap:anywhere}
+#language{background:#fff9ed;color:#174846}
+article input{max-width:100%}
+article button{white-space:normal}
+@media(max-width:400px){#fieldbook div button{padding-inline:2px;overflow-wrap:anywhere;height:auto}#fieldbook div span{font-size:.72rem}}

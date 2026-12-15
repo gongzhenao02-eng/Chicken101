@@ -13,7 +13,7 @@ if (new URLSearchParams(location.search).get('view') !== 'desktop' && matchMedia
 </script>
 <script src="./gestures.js" defer></script>
 <script defer src="./design/arrival.js"></script><script src="./runway.js" defer></script>
-<link rel="stylesheet" href="./design/surfaces.css"></head>
+<link rel="stylesheet" href="./design/surfaces.css"><link rel="stylesheet" href="./design/language.css"><script src="./design/words.js"></script><script src="./design/language.js" data-mode="home"></script></head>
 <body class="runway-desktop arrival-active">
 
 <header class="header"><div class="brand"><b aria-hidden="true">✶</b> DKU Online</div><nav class="header-links" aria-label="Quick actions"><button data-open="plans" id="plans-button">My plans</button><button data-open="inbox">Chats</button><button data-board>Board</button></nav></header>
@@ -25,5 +25,5 @@ if (new URLSearchParams(location.search).get('view') !== 'desktop' && matchMedia
 <section class="tail" id="board"><p class="tiny muted">Off the avenue / Campus board</p><h2>Find your people.</h2><div class="board"><div class="panel"><div class="panelhead"><h3>People</h3><button data-matching aria-pressed="false">Shared interests</button></div><div id="people"></div></div><div class="panel"><div class="panelhead"><h3>Noticeboard</h3><button data-open="post">＋ Post</button></div><div id="feed"></div></div></div><p class="footnote">Unofficial DKU student concept. Campus views are model renders. People, events, and social activity are local demos. <a href="https://vcm-53362.vm.duke.edu:9443/index.html" target="_blank" rel="noopener">Interaction reference</a> · <a href="https://news.dukekunshan.edu.cn/campus-news/first-steps-around-duke-kunshans-stunning-new-phase-2-campus/" target="_blank" rel="noopener">DKU Academic Avenue reference</a></p></section></main>
 <nav id="rail" class="chapter-rail" aria-label="Campus stops"></nav>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="panelhead"><h2 id="dialog-title"></h2><button data-close aria-label="Close dialog">×</button></div><div id="dialog-body"></div></dialog><div id="toast" class="toast" hidden role="status"></div>
-</body>
+<script src="./design/static-labels.js"></script></body>
 </html>

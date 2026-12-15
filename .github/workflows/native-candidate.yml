@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'shared/campus/**'
+      - 'shared/language/**'
+      - 'dku-online/design/**'
       - 'tools/native/**'
       - 'tests/native/**'
       - 'godot/native/**'
@@ -42,8 +44,8 @@ jobs:
             build/native/*.log
             build/native/*.json
             build/native/parity-02.tsv
-            build/native/release/DKU-Web-02.zip
-            build/native/release/DKU-Godot-02-project.zip
+            build/native/release/DKU-Web-03.zip
+            build/native/release/DKU-Godot-03-project.zip
   web:
     needs: replay
     runs-on: ubuntu-latest
@@ -61,7 +63,7 @@ jobs:
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/playtest" playwright@1.56.1
           "$RUNNER_TEMP/playtest/node_modules/.bin/playwright" install --with-deps chromium
-          unzip -q build/native/release/DKU-Web-02.zip -d "$RUNNER_TEMP/public"
+          unzip -q build/native/release/DKU-Web-03.zip -d "$RUNNER_TEMP/public"
           python3 -m http.server 8112 --bind 127.0.0.1 --directory "$RUNNER_TEMP/public" &
           pid=$!
           trap 'kill "$pid"' EXIT

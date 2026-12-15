@@ -5,11 +5,11 @@
 <link rel="stylesheet" href="design/hud.css"><link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
 <script src="design/actions.js"></script><script src="design/hud.js"></script>
-</head><body>
+<link rel="stylesheet" href="./design/language.css"><script src="./design/words.js"></script><script src="./design/language.js" data-mode="native"></script></head><body>
 <canvas id="world" tabindex="0" aria-label="DKU Online"></canvas>
 <div id="head" role="status">DKU ONLINE · WATER COURT</div>
 <div id="pad"><button data-move="KeyW">↑</button><button data-move="KeyA">←</button><button data-move="KeyS">↓</button><button data-move="KeyD">→</button></div>
-<dialog><header><h1></h1><button id="close">×</button></header><article></article></dialog>
+<dialog aria-labelledby="heading"><header><h1 id="heading"></h1><button id="language" type="button"></button><button id="close">×</button></header><article></article></dialog>
 <output aria-live="polite"></output>
 <script type="module" src="main.mjs"></script>
 </body></html>
