@@ -29,7 +29,7 @@ def make(d):
                 box(x+side*door['dy'],1.3,z+side*door['dx'],.14,2.6,.14,ink)
             box(x,2.62,z,.16+3.5*abs(door['dy']),.15,.16+3.5*abs(door['dx']),jade)
         for t in d['targets'].values():
-            if t.get('scene')!=scene or t['kind'] not in ['SEAT','NPC','CLUB','CAT','POINT']:continue
+            if t.get('scene')!=scene or t['kind'] not in ['SEAT','NPC','CLUB','CAT','POINT','FACILITY']:continue
             x,z=pos(t['x'],t['y'])
             if t['kind']=='SEAT':
                 box(x,.33,z,1,.65,.9,wood)
@@ -38,7 +38,7 @@ def make(d):
                 box(x,.31,z,.92,.55,.55,wood)
                 box(x+.35,.62,z,.54,.48,.54,paper)
                 for j in [-.17,.17]:box(x+.35,.9,z+j,.16,.18,.14,wood)
-            elif t['kind']=='POINT':
+            elif t['kind'] in ['POINT','FACILITY']:
                 box(x,.07,z,3,.14,3,brass)
                 box(x,.16,z,2.7,.06,2.7,ink)
                 box(x,1.8,z,.42,1.25,.42,jade)

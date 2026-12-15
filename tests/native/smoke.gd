@@ -16,6 +16,12 @@ func run():
         game.show_page(k)
         check(game.list.get_child_count()>2,k)
         game.back()
+    var fixture=JSON.parse_string(FileAccess.get_file_as_string("res://tasks-test.json"))
+    var test=game.store.blank(game.s)
+    test.progress=game.data.tasks.map(func(q):return q.id)
+    test.saved=["resource:library","club:heart"]
+    for e in fixture.events:game.Tasks.progress(game.data,test,e)
+    check(test.stamps==fixture.stamps and test.progress==fixture.progress,"tasks")
     game.action("language")
     check(game.j.lang=="en","language")
     game.resume()
@@ -43,6 +49,8 @@ func run():
     f.close()
     check(store.restore(s).scene=="campus" and store.blocked,"backup")
     check(not store.commit(s,game.j),"preserve corrupt save")
+    game.audio.stream=null
+    await create_timer(.12).timeout
     game.queue_free()
     await process_frame
     print("Godot UI, audio, scene, journal and recovery OK")

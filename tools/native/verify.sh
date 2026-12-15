@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+root="$PWD/build/native"
+mkdir -p "$root"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+printf 'Base %s, %s, %s, %s\n' "$(git rev-parse --short HEAD)" "$(python3 --version)" "$(node --version)" "$(godot --version)"
+python3 tools/native/build.py
+python3 tests/native/visitor_test.py
+for script in dku-online/native/*.mjs dku-online/native/sw.js; do node --check "$script"; done
+for script in model replay save offline; do node "tests/native/$script.mjs" | tee "$root/$script.log"; done
+cp tests/native/{replay,smoke}.gd "$root/app/"
+engine=$(command -v godot)
+mkdir "$tmp/empty"
+function engine_test() {
+  local name="$1"
+  shift
+  local log="$root/$name.log"
+  env -u JAVA_HOME -u JDK_HOME PATH="$tmp/empty" HOME="$tmp" XDG_DATA_HOME="$tmp" XDG_CONFIG_HOME="$tmp" "$engine" --headless "$@" >"$log" 2>&1 || { tail -30 "$log";return 1; }
+  if grep -E '(^ERROR:|SCRIPT ERROR:|FAIL )' "$log"; then return 1; fi
+  grep -E 'READY|replays|recovery OK|mesh nodes' "$log"
+}
+engine_test replay-godot --path "$root/app" -s replay.gd
+engine_test smoke --path "$root/app" -s smoke.gd
+grep -q 'recovery OK' "$root/smoke.log"
+python3 tools/native/package.py
+engine_test desktop --path "$root/desktop" --quit-after 3
+grep -q 'READY' "$root/desktop.log"
+python3 tools/native/matrix.py
+git -c core.whitespace=cr-at-eol diff --check

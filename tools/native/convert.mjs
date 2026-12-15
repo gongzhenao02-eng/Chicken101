@@ -48,7 +48,7 @@ const readers=g.accessors.map(a=>{
   return i=>Array.from({length:n},(_,c)=>value(i,c));
 });
 for(const img of g.images)img.bufferView=add(decoded[img.bufferView]);
-const report={nodes:g.nodes.length,meshes:g.meshes.length,images:g.images.length,materials:g.materials.length,instances:0,triangles:0,drawnTriangles:0,groups:{},sourceBytes:src.length};
+const report={nodes:g.nodes.length,meshes:g.meshes.length,images:g.images.length,materials:g.materials.length,instances:0,drawnPrimitives:0,triangles:0,drawnTriangles:0,groups:{},sourceBytes:src.length};
 const counts=g.meshes.map(m=>m.primitives.reduce((s,p)=>{
   assert((p.mode??4)===4 && g.materials[p.material]);
   return s+g.accessors[p.indices??p.attributes.POSITION].count/3;
@@ -65,6 +65,7 @@ for(const [id,node] of [...g.nodes].entries()){
   }
   const attr=node.extensions?.[inst]?.attributes;
   const n=attr?g.accessors[attr.TRANSLATION].count:1;
+  report.drawnPrimitives+=n*g.meshes[node.mesh].primitives.length;
   report.drawnTriangles+=n*counts[node.mesh];
   if(!attr)continue;
   node.children=[];

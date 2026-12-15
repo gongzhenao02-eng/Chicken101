@@ -79,9 +79,11 @@ for key,v in data['defaults'].items():
         targets[k]['text']=v['text']
 for r in rows('migration/catalog.tsv'):
     k=r['id']
+    if k.startswith('facility:'):
+        targets[k]=dict(id=k,scene=r['scene'],kind='FACILITY',title=r['title'])
     if k.startswith(('cat-','seat:')):
         targets[k]=dict(id=k,scene=r['scene'],kind='CAT' if k.startswith('cat-') else 'SEAT',title=r['title'])
-    if k in targets and r['x'] and targets[k]['kind'] in ('NPC','CLUB','CAT','POINT','SEAT'):
+    if k in targets and r['x'] and targets[k]['kind'] in ('NPC','CLUB','CAT','POINT','SEAT','FACILITY'):
         targets[k].update(x=float(r['x']),y=float(r['y']))
 for key,t in targets.items():
     require(t['id']==key and all(d in doors for d in t.get('doors',[])),key)
@@ -109,6 +111,9 @@ for l in Path('data/campus-model/furniture.tsv').read_text().splitlines():
 from scenery import make
 make(rules)
 rules['copy']=read('shared/campus/copy.json')
+for q,(id,reward,steps) in zip(rules['tasks'],read('shared/campus/steps.json'),strict=True):
+    q.update(id=id,reward=reward,steps=steps)
+rules['services']={'notices':'/campus/notices','events':'/campus/events','ask':'/campus/go/point:south-gate-space'}
 rules['audio']=[]
 for p in sorted(Path('music').glob('*.wav')):
     shutil.copy(p,pack)
@@ -136,7 +141,7 @@ for path in Path('dku-online/src/native').glob('*.ts'):
 print(rules['contentRevision'],len(doors),'doors',len(targets),'targets',len(rules['scenes']),'scenes')
 # Only declared public inputs are part of the installation. Offline never
 # intercepts authentication, API responses, profile or community requests.
-inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','motion.mjs','save.mjs']]
+inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','motion.mjs','save.mjs','tasks.mjs']]
 inputs += [web/'pack'/n for n in [*rules['assets'],'campus.json']]
 inputs += [web/'design'/p.name for p in Path('dku-online/design').iterdir() if p.suffix in ('.css','.svg','.js')]
 inputs += [model]+[Path('dku-online/vendor')/n for n in ['three.module.js','three.core.min.js','GLTFLoader.js','BufferGeometryUtils.js','meshopt_decoder.module.js']]

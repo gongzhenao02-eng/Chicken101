@@ -82,6 +82,69 @@ for(const d of data.doors){
 }
 assert.deepEqual(execute('portal',[[0,-1,38],[1,0,26],[-1,0,10]]),['point:south-gate-space','point:south-gate-space']);
 execute('diagonal',[[1,1,120],[-1,1,50],[0,-1,85]]);
+// Find another exit in each multi-door interior. Start at the first
+// physical crossing of the earlier route, then walk along free grid edges.
+const failures=[],isolated=[];
+let alternate=0;
+for(const first of data.doors){
+  const exits=data.doors.filter(d=>d.scene===first.scene&&d.id!==first.id);
+  if(!exits.length)continue;
+  const route=runs.find(r=>r.id===first.id), s=new Motion(data,grids), path=[];
+  reached:for(const [x,y,n] of route.moves){
+    for(let i=0;i<n;i++){
+      const event=s.step(x/1.5,y/1.5);
+      if(event===first.id&&s.scene===first.scene){
+        path.push([x,y,i+1]);break reached;
+      }
+    }
+    path.push([x,y,n]);
+  }
+  assert.equal(s.scene,first.scene);
+  const {w,h}=data.scenes[s.scene],at=(x,y)=>Math.round(y)*w+Math.round(x);
+  const root=at(s.x,s.y),queue=[root],prev=new Int32Array(w*h).fill(-1);
+  prev[root]=root;
+  const barriers=new Map();
+  for(const {inside:p,dx,dy} of exits){
+    for(let i=-4;i<=4;i++)for(let j=-2;j<=2;j++){
+      const a=at(p.x+dx*j+i*dy,p.y+dy*j-i*dx),u=a%w-p.x,v=Math.floor(a/w)-p.y;
+      const before=-u*dx-v*dy+data.motion.plane;
+      if(before>0&&before<=1&&Math.abs(u*dy-v*dx)<=data.motion.halfWidth)barriers.set(a,a+dx+dy*w);
+    }
+  }
+  for(let i=0;i<queue.length;i++)for(const b of [queue[i]+1,queue[i]-1,queue[i]+w,queue[i]-w]){
+    if(prev[b]!==-1||barriers.get(queue[i])===b||!s.clear(b%w,Math.floor(b/w)))continue;
+    prev[b]=queue[i];queue.push(b);
+  }
+  const candidates=exits.map(d=>({d,goal:at(d.inside.x-2*d.dx,d.inside.y-2*d.dy)}));
+  const pick=candidates.find(c=>prev[c.goal]>=0);
+  if(!pick){
+    // Independent component audit without doorway restrictions. An unreachable
+    // alternate landing remains an explicit migration gap, never a pass.
+    const connected=new Set([root]);
+    for(const cell of connected)for(const b of [cell+1,cell-1,cell+w,cell-w]){
+      if(!connected.has(b)&&s.clear(b%w,Math.floor(b/w)))connected.add(b);
+    }
+    if(exits.some(d=>connected.has(at(d.inside.x,d.inside.y))))failures.push(first.id);
+    else isolated.push({id:first.id,component:connected.size});
+    continue;
+  }
+  const {goal,d}=pick,segments=[];
+  for(let b=goal;b!==root;b=prev[b]){
+    const diff=b-prev[b],x=Math.abs(diff)===1?diff:0,y=x?0:diff/w;
+    const last=segments.at(-1);
+    if(last&&last[0]===x&&last[1]===y)last[2]++;
+    else segments.push([x,y,1]);
+  }
+  path.push([Math.round(s.x)-s.x,Math.round(s.y)-s.y,1],...segments.reverse(),[d.dx,d.dy,4]);
+  const actual=execute('alt:'+first.id,path).filter(x=>x.startsWith('door:'));
+  if(actual.at(-1)!==d.id||runs.at(-1).scene!=='campus')failures.push([first.id,actual]);
+  else alternate++;
+}
+fs.writeFileSync('build/native/isolated.json',JSON.stringify(isolated,null,2));
+console.log(isolated.length,'stand components without another exit');
+assert.equal(alternate+isolated.length,data.doors.length);
+console.log(alternate,'alternate exits;',failures.length,'failures',failures.slice(0,3));
+assert.equal(failures.length,0);
 fs.writeFileSync('build/native/app/replay.json',JSON.stringify(runs));
 console.log(total,'grid nodes;',runs.length,'replays;',results.length,'door errors',results.slice(0,6));
 assert.equal(results.length,0);

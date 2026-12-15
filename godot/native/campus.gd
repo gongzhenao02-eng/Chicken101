@@ -1,5 +1,6 @@
 extends Node3D
 
+const Tasks=preload("res://tasks.gd")
 const Motion=preload("res://motion.gd")
 const World=preload("res://world.gd")
 const Store=preload("res://store.gd")
@@ -189,6 +190,7 @@ func map():
         button(text("remove"),mark.bind(""))
 
 func mark(id):
+    Tasks.progress(data,j,"mark:"+id)
     j.marker=id
     resume()
 
@@ -206,6 +208,9 @@ func destination():
     return null
 
 func detail(t):
+    if near==t.id:Tasks.progress(data,j,"talk:"+t.id)
+    if t.kind=="RESOURCE":Tasks.progress(data,j,"read:mail" if t.id in ["resource:mail-center","resource:dining"] else "read:"+t.id)
+    if t.id=="facility:library-booking":button(data.targets["resource:room-booking"].title,show_page.bind("resource:room-booking"))
     if not j.seen.has(t.id):
         j.seen.append(t.id)
     if t.kind=="NPC" and near==t.id and s.scene=="library" and not j.stamps.has("library-visitor"):
@@ -226,6 +231,7 @@ func detail(t):
             j.saved.erase(t.id)
         else:
             j.saved.append(t.id)
+        Tasks.progress(data,j,"bookmarks")
         save()
         show_page(t.id,true))
     if t.id=="point:south-gate-space":
@@ -235,14 +241,20 @@ func detail(t):
     if t.id==near:
         if t.kind=="SEAT":
             button(text("sit"),func():
+                Tasks.progress(data,j,"sit:"+s.scene)
                 world.sitting=true
                 resume())
         if t.kind=="CAT":
             button(text("pet"),func():
                 notice=t.title+" ♡"
                 resume())
+        if t.id=="point:tower":
+            button(text("record"),func():
+                Tasks.progress(data,j,"observe:"+t.id)
+                resume())
         if t.id=="point:lake":
             button(text("record"),func():
+                Tasks.progress(data,j,"observe:"+t.id)
                 var key="night-walk" if j.sky==2 else "lake-observer"
                 if not j.stamps.has(key):
                     j.stamps.append(key)
@@ -293,10 +305,10 @@ func show_page(k,replace=false):
         "saved","study","clubs":listing(k)
         "community":
             line(text("online"))
-            menu("space forum channels profile clubs")
+            menu("space forum channels profile clubs ask events")
         "news":
             line(text("newsEmpty"))
-            menu("channels")
+            menu("notices channels")
         "me","settings":menu("choose language sky scene music quiet reset profile import")
         "choose":
             for id in data.avatars:
@@ -311,6 +323,15 @@ func show_page(k,replace=false):
         "tasks":
             for task in data.tasks:
                 line(task[j.lang])
+                if task.id not in j.progress:
+                    button(text("accept"),accept_task.bind(task.id))
+                elif task.reward in j.stamps:
+                    line(text("done"))
+                else:
+                    for step in task.steps:
+                        if task.id+"/"+step[0] not in j.progress:
+                            line(step[1 if j.lang=="zh" else 2])
+                            break
                 for id in task.ids:
                     button(data.targets[id].title,show_page.bind(id))
         "diary":
@@ -321,6 +342,8 @@ func show_page(k,replace=false):
             list.add_child(note)
             button(text("plan"),func():
                 if note.text.strip_edges() and j.plans.size()<500:
+                    if near.begins_with("seat:library-") or near in ["facility:library-booking","npc:innovation-project"]:
+                        Tasks.progress(data,j,"plan:study")
                     j.plans.append(note.text.strip_edges())
                     save()
                     show_page("diary",true))
@@ -335,7 +358,7 @@ func show_page(k,replace=false):
             picker.file_selected.connect(preview)
             button(text("import"),func():picker.popup_centered_ratio(.7))
         _:
-            if k in data.links:
+            if k in data.links or k in data.services:
                 var address=LineEdit.new()
                 address.placeholder_text=text("base")
                 address.text=ProjectSettings.get_setting("campus/web_base","")
@@ -344,11 +367,21 @@ func show_page(k,replace=false):
                     var url=address.text.strip_edges()
                     if url.begins_with("https://") and not ("@" in url or "?" in url or "#" in url):
                         save()
-                        OS.shell_open(url.trim_suffix("/")+"/"+data.links[k])
+                        var base=url.trim_suffix("/")
+                        if k in data.services:
+                            base="https://"+base.substr(8).get_slice("/",0)
+                            OS.shell_open(base+data.services[k])
+                        else:
+                            OS.shell_open(base+"/"+data.links[k])
                     else:
                         line(text("base")))
             else:
                 line(text("locked"))
+
+func accept_task(id):
+    if id not in j.progress:j.progress.append(id)
+    save()
+    show_page("tasks",true)
 
 func preview(path):
     var v=store.read(path)
@@ -391,7 +424,7 @@ func sound():
         return
     var path=data.audio[0 if s.scene=="campus" else 1]
     if not songs.has(path):
-        songs[path]=AudioStreamWAV.load_from_buffer(FileAccess.get_file_as_bytes("res://pack/"+path))
+        songs[path]=AudioStreamWAV.load_from_buffer(world.asset(path))
     if audio.stream!=songs[path] or not audio.playing:
         audio.stream=songs[path]
         audio.play()
@@ -473,6 +506,7 @@ func _physics_process(_dt):
         notice=""
         var event=s.step(x,y,KEY_SHIFT in keys)
         if event:
+            Tasks.progress(data,j,"enter:"+s.scene)
             save()
             if event.begins_with("point:"):show_page("community")
             else:sound()

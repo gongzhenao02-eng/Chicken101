@@ -22,7 +22,7 @@ export class Motion {
   nearest(){
     let best='',distance=Infinity;
     for(const t of Object.values(this.data.targets)){
-      if(t.scene!==this.scene||!['NPC','CAT','POINT','SEAT','CLUB'].includes(t.kind))continue;
+      if(t.scene!==this.scene||!['NPC','CAT','POINT','SEAT','CLUB','FACILITY'].includes(t.kind))continue;
       const r=Math.hypot(t.x-this.x,t.y-this.y);
       if(r<distance && r<=(t.kind==='CAT'?this.data.motion.cat:this.data.motion.reach)){
         best=t.id;distance=r;

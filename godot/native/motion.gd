@@ -41,7 +41,7 @@ func nearest() -> String:
     var best := ""
     var distance := INF
     for t in data.targets.values():
-        if t.get("scene")!=scene or t.kind not in ["NPC","CAT","POINT","SEAT","CLUB"]:
+        if t.get("scene")!=scene or t.kind not in ["NPC","CAT","POINT","SEAT","CLUB","FACILITY"]:
             continue
         var r := sqrt((t.x-x)**2+(t.y-y)**2)
         if r<distance and r<=(data.motion.cat if t.kind=="CAT" else data.motion.reach):

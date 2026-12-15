@@ -6,7 +6,7 @@ var blocked=false
 func blank(s):
     return {"version":2,"owner":"guest","scene":"campus","x":s.data.spawn.x,"y":s.data.spawn.y,
         "last":"","avatar":"01-qinghe","lang":"zh","sky":0,"zoom":1,"view":0,"quiet":false,
-        "music":false,"marker":"","saved":[],"seen":[],"plans":[],"stamps":[]}
+        "music":false,"marker":"","progress":[],"saved":[],"seen":[],"plans":[],"stamps":[]}
 
 func valid(s,v) -> bool:
     if not v is Dictionary:
@@ -35,7 +35,7 @@ func valid(s,v) -> bool:
     for i in [v.sky,v.view]:
         if i!=int(i) or i<0 or i>3:
             return false
-    for k in ["saved","seen","plans","stamps"]:
+    for k in ["progress","saved","seen","plans","stamps"]:
         if v[k].size()>500:
             return false
         for id in v[k]:

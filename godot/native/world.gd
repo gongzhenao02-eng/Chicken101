@@ -42,7 +42,7 @@ func setup(sim,journal):
     add_child(atmosphere)
     for id in s.data.avatars:
         var img=Image.new()
-        if img.load_png_from_buffer(FileAccess.get_file_as_bytes("res://pack/"+id+".png"))!=OK:
+        if img.load_png_from_buffer(asset(id+".png"))!=OK:
             return false
         avatars[id]=ImageTexture.create_from_image(img)
     actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -101,3 +101,7 @@ func draw_world(dt,moving):
     camera.size=(84.0 if stage.visible else 52.0)/j.zoom
     camera.position=focus+Vector3(0,sin(angle)*500,cos(angle)*500)
     camera.look_at(focus)
+
+func asset(file):
+    var path="res://pack/"+file
+    return FileAccess.get_file_as_bytes(path+".bytes" if FileAccess.file_exists(path+".bytes") else path)

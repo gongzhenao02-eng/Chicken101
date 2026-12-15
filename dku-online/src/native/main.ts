@@ -1,3 +1,4 @@
+import {progress} from './tasks.mjs';
 import {Motion} from './motion.mjs';
 import {blank,restore,persist,valid} from './save.mjs';
 const canvas=document.querySelector<HTMLCanvasElement>('#world')!;
@@ -49,7 +50,7 @@ async function start(){
   function menu(...ids:string[]){for(const k of ids)button(tr(k),()=>action(k));}
   function external(url:string){if(/^https:\/\//.test(url))window.open(url,'_blank','noopener,noreferrer');}
   function openLink(id:string){save();window.open('../'+data.links[id],'_blank','noopener,noreferrer');}
-  function mark(id:string){j.marker=id;stop();}
+  function mark(id:string){j.marker=id;progress(data,j,'mark:'+id);stop();}
   function destination(){
     const t=data.targets[j.marker];
     if(!t)return;
@@ -82,6 +83,9 @@ async function start(){
     input.oninput=update;update();
   }
   function detail(t){
+    if(near===t.id)progress(data,j,'talk:'+t.id);
+    if(t.kind==='RESOURCE')progress(data,j,['resource:dining','resource:mail-center'].includes(t.id)?'read:mail':'read:'+t.id);
+    if(t.id==='facility:library-booking')button(data.targets['resource:room-booking'].title,()=>show('resource:room-booking'));
     if(!j.seen.includes(t.id))j.seen.push(t.id);
     if(t.kind==='NPC'&&s.scene==='library'&&near===t.id&&!j.stamps.includes('library-visitor'))j.stamps.push('library-visitor');
     if(data.missing.includes(t.id))line('〔 '+t.profile.label.slice(0,3).toUpperCase()+' 〕 '+tr('poster'));
@@ -92,14 +96,15 @@ async function start(){
     if('x'in t)button(tr('set'),()=>mark(t.id));
     button(tr(j.saved.includes(t.id)?'unstar':'star'),()=>{
       if(j.saved.includes(t.id))j.saved=j.saved.filter(id=>id!==t.id);else j.saved.push(t.id);
-      save();show(t.id,true);
+      progress(data,j,'bookmarks');save();show(t.id,true);
     });
     if(t.id==='point:south-gate-space')menu('space','forum');
     if(t.kind==='CLUB')menu('clubs');
-    if(t.kind==='SEAT'&&near===t.id)button(tr('sit'),()=>{sitting=true;stop();});
+    if(t.kind==='SEAT'&&near===t.id)button(tr('sit'),()=>{sitting=true;progress(data,j,'sit:'+s.scene);stop();});
     if(t.kind==='CAT'&&near===t.id)button(tr('pet'),()=>{stop();toast(t.title+' ♡');});
+    if(t.id==='point:tower'&&near===t.id)button(tr('record'),()=>{progress(data,j,'observe:'+t.id);stop();});
     if(t.id==='point:lake'&&near===t.id)button(tr('record'),()=>{
-      const key=j.sky===2?'night-walk':'lake-observer';if(!j.stamps.includes(key))j.stamps.push(key);stop();toast(tr('passport'));
+      progress(data,j,'observe:'+t.id);const key=j.sky===2?'night-walk':'lake-observer';if(!j.stamps.includes(key))j.stamps.push(key);stop();toast(tr('passport'));
     });
     for(const id of t.doors||[])if(id!==t.id)button(data.targets[id].title,()=>show(id),true);
     if(t.kind==='NPC'){
@@ -126,8 +131,8 @@ async function start(){
       case 'resources':menu('study','clubs');list(t=>['RESOURCE','PLACE'].includes(t.kind));break;
       case 'study':list(t=>t.id.startsWith('study:'));break;
       case 'clubs':list(t=>t.kind==='CLUB');break;
-      case 'community':line(tr('online'));menu('space','forum','channels','profile','clubs');break;
-      case 'news':line(tr('newsEmpty'));menu('channels');break;
+      case 'community':line(tr('online'));menu('space','forum','channels','profile','clubs','ask','events');break;
+      case 'news':line(tr('newsEmpty'));menu('notices','channels');break;
       case 'me':case 'settings':menu('choose','language','sky','scene','music','quiet','reset','profile','import');break;
       case 'choose':
         for(const [id,name] of Object.entries(data.avatars)){
@@ -135,11 +140,16 @@ async function start(){
           const image=new Image();image.alt='';image.src='pack/'+id+'.png';b.prepend(image);
         }break;
       case 'passport':line(j.stamps.map(k=>data.stamps[k]?.[j.lang]||k).join('\n')||tr('empty'));break;
-      case 'tasks':for(const task of data.tasks){line(task[j.lang]);for(const id of task.ids)button(data.targets[id].title,()=>show(id));}break;
+      case 'tasks':for(const task of data.tasks){line(task[j.lang]);
+        const next=task.steps.find(([key])=>!j.progress.includes(task.id+'/'+key));
+        if(!j.progress.includes(task.id))button(tr('accept'),()=>{j.progress.push(task.id);save();show(k,true);});
+        else line(next?next[j.lang==='zh'?1:2]:tr('done'));
+        for(const id of task.ids)button(data.targets[id].title,()=>show(id));}break;
       case 'diary':{
         const note=document.createElement('input'),day=document.createElement('input');day.type='date';note.maxLength=240;
         note.placeholder=tr('note');note.ariaLabel=tr('note');day.ariaLabel=tr('today');body.append(day,note);
-        button(tr('plan'),()=>{if(note.value.trim()&&j.plans.length<500){j.plans.push((day.value+' '+note.value).trim());save();show(k,true);}});
+        button(tr('plan'),()=>{if(note.value.trim()&&j.plans.length<500){if(near.startsWith('seat:library-')||['facility:library-booking','npc:innovation-project'].includes(near))progress(data,j,'plan:study');
+          j.plans.push((day.value+' '+note.value).trim());save();show(k,true);}});
         for(const [i,text] of j.plans.entries())button(text,()=>{j.plans[i]=text.startsWith('✓ ')?text.slice(2):'✓ '+text;save();show(k,true);},true);
         break;
       }
@@ -161,6 +171,7 @@ async function start(){
     dialog.scrollTop=0;
   }
   function action(k:string){
+    if(Object.hasOwn(data.services,k)){save();window.open(data.services[k],'_blank','noopener,noreferrer');return;}
     if(Object.hasOwn(data.links,k)){openLink(k);return;}
     switch(k){
       case 'language':j.lang=j.lang==='zh'?'en':'zh';show(page,true);break;
@@ -222,7 +233,7 @@ async function start(){
       while(acc>=1/60){
         acc-=1/60;
         const event=s.step(x,y,!!held('ShiftLeft','ShiftRight'));
-        if(event){save();if(event.startsWith('point:'))show('community');else sound();break;}
+        if(event){progress(data,j,'enter:'+s.scene);save();if(event.startsWith('point:'))show('community');else sound();break;}
       }
     }else acc=0;
     if(now-lastSave>5000){save();lastSave=now;}

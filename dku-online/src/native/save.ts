@@ -1,8 +1,8 @@
 import type {Motion} from './motion.mjs';
 export const mainKey='dku.native.v2.guest';
 export function blank(s:Motion){
-  return {version:2,owner:'guest',scene:'campus',x:s.x,y:s.y,last:'',avatar:'01-qinghe',lang:'zh',
-    sky:0,zoom:1,view:0,quiet:false,music:false,marker:'',saved:[] as string[],seen:[] as string[],
+  return {version:2,owner:'guest',scene:'campus',x:s.data.spawn.x,y:s.data.spawn.y,last:'',avatar:'01-qinghe',lang:'zh',
+    sky:0,zoom:1,view:0,quiet:false,music:false,marker:'',progress:[] as string[],saved:[] as string[],seen:[] as string[],
     plans:[] as string[],stamps:[] as string[]};
 }
 export type Journal=ReturnType<typeof blank>;
@@ -15,7 +15,7 @@ export function valid(s:Motion,v:Journal){
     Object.hasOwn(s.data.scenes,v.scene) && s.clear(v.x,v.y,v.scene) &&
     (!v.last?v.scene==='campus':Object.hasOwn(s.doors,v.last)&&(v.scene==='campus'||v.scene===s.doors[v.last].scene)) &&
     (!v.marker||Object.hasOwn(s.data.targets,v.marker)) &&
-    [v.plans,v.seen,v.saved,v.stamps].every(a=>Array.isArray(a)&&a.length<=500&&a.every(i=>typeof i==='string'&&i.length<=512)) &&
+    [v.progress,v.plans,v.seen,v.saved,v.stamps].every(a=>Array.isArray(a)&&a.length<=500&&a.every(i=>typeof i==='string'&&i.length<=512)) &&
     [...v.saved,...v.seen].every(id=>Object.hasOwn(s.data.targets,id));
 }
 export function restore(s:Motion,storage:Storage){

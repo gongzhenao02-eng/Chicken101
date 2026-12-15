@@ -28,3 +28,15 @@ store.set(mainKey,'{"version":99}');
 assert(restore(s,storage).blocked);
 assert.equal(restore(s,storage).j.saved.length,0);
 console.log('Web guest persistence, write failure, recovery, future schema, malformed and owner refusal OK');
+const {progress}=await import('../../dku-online/native/tasks.mjs');
+const q=blank(s);
+q.progress=d.tasks.map(t=>t.id);
+q.saved.push('resource:library','club:heart');
+const events=['talk:npc:south-guard','mark:place:library','enter:library','talk:npc:library-it','read:resource:it-help','observe:point:tower',
+  'talk:npc:library-librarian','sit:library','talk:facility:library-booking','read:resource:room-booking','talk:npc:innovation-project','plan:study',
+  'talk:npc:ccte-reception','talk:club:heart','talk:club:heart','talk:club:acg','talk:club:ai','talk:npc:cctw-services','read:mail','observe:point:lake'];
+for(const e of events)progress(d,q,e);
+assert.deepEqual(q.stamps,['first-footsteps','study-explorer','beyond-classroom']);
+assert(valid(s,q));
+fs.writeFileSync('build/native/app/tasks-test.json',JSON.stringify({events,progress:q.progress,stamps:q.stamps}));
+console.log('3 quest rewards, held bookmarks and duplicate club dialogue OK');
