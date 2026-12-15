@@ -77,13 +77,18 @@ jobs:
       - run: bash tools/native/verify.sh
       - run: node tests/pond/tasks.mjs && node tests/pond/path.mjs
       - name: Capture Godot with software graphics
+        timeout-minutes: 5
         run: |
+          # Each script exercises the language gate on its own first run.
+          export XDG_DATA_HOME="$(mktemp -d)"
           mkdir -p build/pond/shots
           cp tests/pond/film.gd build/native/app/pond-film.gd
           CAST_SHOTS="$PWD/build/pond/shots" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path build/native/app --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x640 -s pond-film.gd
           test -s build/pond/shots/godot-sound-en.png
       - name: Verify player visibility behind campus buildings
+        timeout-minutes: 5
         run: |
+          export XDG_DATA_HOME="$(mktemp -d)"
           mkdir -p build/clear26/shots
           cp tests/clear26/survey.{gd,json} build/native/app/
           VISTA_OUT="$PWD/build/clear26/shots" EDITION=ci SHOTS=ab,ib,ib-low,ab-west,dorm,ab-wide,lake MASKS=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path build/native/app --rendering-method gl_compatibility --audio-driver Dummy --disable-vsync --resolution 960x600 -s survey.gd
