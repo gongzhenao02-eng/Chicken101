@@ -73,6 +73,7 @@ def convert(path):
     door=j.get('door','')
     scene='campus'
     if door:
+        door=d.get('doorAliases',{}).get(door,door)
         found=next((t for t in d['doors'] if t['id']==door),None)
         require(found,'unknown entrance')
         scene=found['scene']
@@ -85,6 +86,10 @@ def convert(path):
     bits=(PACK/(scene+'.stand')).read_bytes()
     i=math.floor(y+.5)*area['w']+math.floor(x+.5)
     require(bits[i>>3]&(1<<(i&7)),'blocked landing')
+    if door and found.get('replacement'):
+        door=found['replacement']
+        pt=next(t['inside'] for t in d['doors'] if t['id']==door)
+        x,y=pt['x'],pt['y']
     avatar=m.get('avatar','01-qinghe')
     skipped=[]
     require(avatar in d['avatars'],'avatar')
@@ -92,7 +97,7 @@ def convert(path):
     for key,val in sorted(j.items()):
         if key.startswith('favorite.'):
             item=key[9:]
-            item=d['aliases'].get(item,item)
+            item=d.get('doorAliases',{}).get(item,d['aliases'].get(item,item))
             require(item in d['targets'],'unresolved favorite')
             if item not in saved:
                 saved.append(item)

@@ -39,12 +39,33 @@ def glb(file,items,clips,cat,*,highest_only=False):
         for tier in range(levels-1 if highest_only else 0,levels):
             name=info['code']+str(tier)
             v,f=(feline if cat else human)(info,tier)
+            # The dyes use vertex colours only. Weld the duplicate seam of
+            # each ring within the same material and rig. Preserve both weights.
+            starts=np.nonzero(v[:,6]==0)[0]
+            ends=np.nonzero(v[:,6]==1)[0]
+            assert np.allclose(v[starts,:6],v[ends,:6],atol=1e-6)
+            # Open ribbons use interior UVs. Orient their faces consistently
+            # with the supplied normal even for mirrored left/right features.
+            open_face=(v[f[:,0],6]==.5)&(v[f[:,1],6]==.5)&(v[f[:,2],6]==.5)
+            i=f[open_face]
+            a,b,c=v[i.T,:3]
+            reverse=np.sum(np.cross(b-a,c-a)*v[i[:,0],3:6],axis=1)<0
+            f[open_face]=np.where(reverse[:,None],i[:,::-1],i)
+            keep=v[:,6]!=1
+            lookup=np.cumsum(keep)-1
+            lookup[ends]=lookup[starts]
+            v,f=v[keep],lookup[f]
             assert len(v)<65536 and np.isfinite(v).all()
             info['triangles'].append(len(f))
             idx=add(f.flatten(),'SCALAR',5123)
             c=np.c_[np.clip(v[:,8:11],0,1),np.ones(len(v))]
-            attrs=dict(POSITION=add(v[:,:3],'VEC3',bounds=True),NORMAL=add(v[:,3:6],'VEC3'),TEXCOORD_0=add(v[:,6:8],'VEC2'),
-                COLOR_0=add(np.round(c*255),'VEC4',5121,norm=True),JOINTS_0=add(v[:,11:15],'VEC4',5121),WEIGHTS_0=add(v[:,15:19],'VEC4'))
+            weights=np.rint(v[:,15:19]*255)
+            # A two-leg hem can have zero hip influence and two equal 1/2
+            # weights. Assign the quantisation residual to the largest joint.
+            weights[np.arange(len(v)),np.argmax(weights,axis=1)]+=255-weights.sum(axis=1)
+            assert weights.min()>=0
+            attrs=dict(POSITION=add(v[:,:3],'VEC3',bounds=True),NORMAL=add(v[:,3:6],'VEC3'),TEXCOORD_0=add(np.rint(v[:,6:8]*65535),'VEC2',5123,norm=True),
+                COLOR_0=add(np.round(c*255),'VEC4',5121,norm=True),JOINTS_0=add(v[:,11:15],'VEC4',5121),WEIGHTS_0=add(weights,'VEC4',5121,norm=True))
             root.append(len(nodes))
             nodes.append(dict(name=name,mesh=len(doc['meshes']),skin=0))
             doc['meshes'].append(dict(name=name,primitives=[dict(indices=idx,material=0,attributes=attrs)]))

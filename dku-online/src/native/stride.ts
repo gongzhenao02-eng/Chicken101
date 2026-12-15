@@ -25,7 +25,7 @@ export class Stride{
       name=s.stroll?(s.running?'run':Math.abs(dx*dz)>1e-6?'diagonal':'walk'):(s.running?'skate':'glide');
       if(s.stroll&&!s.running&&Math.abs(s.grade)>.025)name=Math.abs(s.grade)>.115?'stairs':'slope';
       const a=this.phase;
-      this.phase=(a+(s.stroll?distance/clips[name].stride:dt/clips[name].seconds))%1;
+      this.phase=(a+(s.stroll?distance/(clips[name].stride*(this.spec.people[avatar]?.heightScale??1)):dt/clips[name].seconds))%1;
       if(s.stroll)for(const [side,k] of clips[name].events){
         if((a<k&&this.phase>=k)||(this.phase<a&&(k>a||k<=this.phase))){this.contacts++;step(side);}
       }

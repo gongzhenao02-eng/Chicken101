@@ -1,0 +1,21 @@
+DKU Online  ·  26 晴廊  /  Clear Campus
+独立网页体验  /  Local Web edition
+
+1. 完整解压。在终端输入 node 和一个空格，再把 Start-DKU.cjs 拖进窗口按回车。
+   Extract the entire folder. Run node Start-DKU.cjs in that folder.
+2. 打开 http://127.0.0.1:4173/native/ 选择语言，点游客进入。
+   Choose your language, then enter as a guest. Leave the terminal open.
+3. WASD 或方向键移动，Shift 跑步，F 切换滑板，F7 看角色动作，F8 切换镜头，滚轮缩放。
+   Move with WASD or arrows. Shift runs, F toggles the board, F7 opens the studio, F8 changes lens.
+   F7 可切换水庭画幕或校园实景。选择动作后左右拖动查看造型，滚轮拉近，移动即可退出。
+   F7 offers a painted backdrop or campus scenery. Pick a pose, drag to turn and scroll to zoom in. Move to exit.
+4. Q 互动，M 地图，H 隐藏界面，N 切换时段。推荐保留动态画质。关闭本地服务按 Ctrl+C。
+   Q interacts, M opens the map, H hides the HUD, N changes light. Ctrl+C stops the host.
+
+需要 Node.js。无需 npm 安装依赖或 Java。首次加载请等离线文件校验完成。
+静态包用于单人探索。账号、联机、社区写入和在线公告请用完整服务版。
+Node.js only. This edition serves local assets for solo exploration. Accounts, live services and
+multiplayer require the separate server edition. Locations and directions are for in-game use.
+
+若 4173 被占用，可先设置 DKU_PORT 为 1024–65535 之间的空闲端口；启动器会打印实际地址。
+If 4173 is occupied, set DKU_PORT to a free port from 1024 to 65535; the launcher prints the URL.

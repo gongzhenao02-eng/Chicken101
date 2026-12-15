@@ -155,6 +155,27 @@ export function channelTools(c, refresh) {
 export async function workbench(view, refresh, target) {
   view.append(cover(CampusLocale.word("online.5b2580e61"), CampusLocale.t("online.9f96b8d81") + me.profile.nickname));
   if (me.role === "DEVELOPER") {
+    view.append(button(CampusLocale.word("door.edit"),async()=>{
+      const {openReview}=await import("./review.js");
+      await openReview();
+    },"action primary"));
+    view.append(button(CampusLocale.word("talk.preview"),async()=>{
+      const [feed,places]=await Promise.all([api("hosts"),api("landmarks")]);
+      const box=section(CampusLocale.t("talk.notice"));box.open=true;
+      if(!feed.events.length)box.append(el("p",CampusLocale.t("talk.empty")));
+      for(const e of feed.events){
+        const pick=el("select");pick.append(new Option("—",""));
+        for(const t of Object.values(places))if(t.kind==="CLUB")pick.append(new Option(t.title,t.id));
+        pick.value=e.club_id||"";
+        const change=async consent=>{
+          if(!pick.value)return;
+          await api("hosts","PUT",{club:pick.value,event:e.id,revision:e.revision,consent});
+          await refresh();
+        };
+        box.append(el("p",e.title+" · "+(e.gate_id||"—")),pick,button(CampusLocale.word("talk.allow"),()=>change(true)),button(CampusLocale.word("talk.withdraw"),()=>change(false)));
+      }
+      view.append(box);
+    }));
     const create = form(
       CampusLocale.word("online.d33995ad6"),
       [
@@ -306,7 +327,8 @@ export async function workbench(view, refresh, target) {
       },
     );
     editor.replaceChildren(f);
-    if (/^(npc:|club:|cat-)/.test(item.id)) {
+    if (item.id.startsWith("club:")) f.prepend(el("p",CampusLocale.t("talk.preview")));
+    if (/^(npc:|cat-)/.test(item.id)) {
       const {portrait}=await import("./journal/portrait.js");
       await portrait(f,item.id,item.fields.name || item.id);
     }

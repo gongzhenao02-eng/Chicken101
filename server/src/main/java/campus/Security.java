@@ -43,13 +43,34 @@ class Security {
     @Bean
     @ConditionalOnWebApplication
     SecurityFilterChain web(HttpSecurity http, JdbcTemplate db) throws Exception {
+        // Limit the import map and the mesh decoder to the native game.
+        http.addFilterAfter(new OncePerRequestFilter(){
+            protected void doFilterInternal(HttpServletRequest q,HttpServletResponse r,FilterChain chain)throws IOException,ServletException{
+                if(q.getServletPath().startsWith("/native/"))
+                    r.setHeader("Content-Security-Policy","default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval' 'sha256-himuDWmHJj9k7NqZPO91aLforE+939ndLhAWdZKgCrc='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+                String page=q.getServletPath();
+                if(page.equals("/api/pond/ws")){
+                    String origin=q.getHeader("Origin");
+                    String host=q.getHeader("Host");
+                    if(host==null||!((q.isSecure()?"https://":"http://")+host).equals(origin)||(!q.isSecure()&&!q.getRemoteAddr().equals("127.0.0.1")&&!q.getRemoteAddr().equals("0:0:0:0:0:0:0:1"))){r.sendError(403);return;}
+                }
+                if(page.equals("/social.html")||page.equals("/rooms.html")){
+                    boolean embedded=page.equals("/rooms.html");
+                    if(embedded) r.setHeader("X-Frame-Options","SAMEORIGIN");
+                    r.setHeader("Content-Security-Policy","default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors "+(embedded?"'self'":"'none'"));
+                }
+                chain.doFilter(q,r);
+            }
+        },org.springframework.security.web.header.HeaderWriterFilter.class);
         return http.authorizeHttpRequests(
                         a ->
                                 a.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR)
                                         .permitAll()
+                                        .requestMatchers("/review.js").hasRole("DEVELOPER")
                                         .requestMatchers(
                                                 "/",
-                                                "/index.html",
+                                                "/index.html","/native/**","/assets/**","/vendor/**","/walk.html","/design/**",
+                                                "/rooms.html","/channels.js","/channels.css","/workspace.css","/ocean.css","/reef.css","/current.css","/tides.css","/sky.css","/campus-space.css","/campus-space.js","/space-directory.js","/space-bodies.css","/social.html","/social-hub.css","/social-hub.js","/social-posts.js","/social-live.css","/social-live.js",
                                                 "/app.js",
                                                 "/ui.js",
                                                 "/work.js",
@@ -69,6 +90,8 @@ class Security {
                                         .successHandler((q, r, a) -> {
                                             q.getSession().setAttribute("session_epoch",db.queryForObject(
                                                 "select session_epoch from account where username=?",Long.class,a.getName()));
+                                            PlayerBridge.register(q.getSession(),a.getName(),(long)q.getSession().getAttribute("session_epoch"),
+                                                "Godot".equals(q.getHeader("X-Campus-Client"))?"Godot":"Web");
                                             r.setStatus(204);
                                         })
                                         .failureHandler((q, r, e) -> r.sendError(401)))

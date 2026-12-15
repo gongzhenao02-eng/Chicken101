@@ -1,0 +1,37 @@
+.leafStrip{display:flex;flex-wrap:wrap;gap:7px;margin:12px auto 22px;align-items:center}
+.leafStrip a.action{border-radius:24px;background:#fffdf5;color:#195951;border:1px solid #bcd7c9;min-height:40px;font-size:.91rem}
+.leafStrip a:first-child{color:#fff9de;background:#123653;border-color:#284d6a}
+.lifeHero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(21px,3vw,41px);margin:0 auto 23px;border-radius:30px 68px 30px 30px;color:#fff9df;background:radial-gradient(ellipse at 82% -40%,#82a789,transparent 65%),linear-gradient(117deg,#063f4a,#185750 80%,#276b60);box-shadow:0 10px 32px #244f4317}
+.lifeHero:after,.lifeHero:before{content:"";position:absolute;z-index:-1;height:210%;width:40%;right:-3%;top:-50%;transform:rotate(25deg);background:repeating-linear-gradient(90deg,transparent 0 16%,#eeecb652 16.4%,transparent 16.9% 27%,#1c584456 28% 32%,transparent 33%),repeating-radial-gradient(ellipse at 35% 85%,transparent 0 19px,#e9e6b436 20px,transparent 22px 32px);border-radius:100% 0}
+.lifeHero:before{width:15%;transform:rotate(-31deg);right:15%;opacity:.65}
+.lifeHero h1{font:600 clamp(1.75rem,4vw,3rem)/1.2 Georgia,serif;letter-spacing:.015em;color:#fff9df;margin:12px 0}
+.lifeHero p,.lifeHero small{color:#edf5dd;max-width:68ch;margin:5px 0}.lifeHero small{letter-spacing:.12em}
+.lifeCols,.agendaGrid,.studyRow{display:grid;align-items:start;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:18px;margin-bottom:20px}
+.agendaGrid{grid-template-columns:minmax(260px,.96fr) minmax(0,1.2fr) minmax(0,1.05fr)}
+.studyRow{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+.lifeCard,.change15{background:linear-gradient(122deg,#fffef7 50%,#edf6ed);border:1px solid #c9dcd1;padding:clamp(16px,2vw,26px);border-radius:26px;box-shadow:0 8px 22px #153d3520;min-width:0;overflow-wrap:anywhere}
+.lifeCard h2{margin:6px 0 14px;color:#103f46;font:600 1.4rem/1.35 Georgia,serif}.lifeCard li{margin:1em 0}.lifeCard :is(button,a.action),.change15 button{border-radius:24px;margin:3px 4px 4px 0;white-space:normal;height:auto;max-width:100%;min-height:42px;overflow-wrap:anywhere}
+.lifeCard input:not([type=checkbox]),.lifeCard select,.lifeCard textarea{width:100%;max-width:100%;min-width:0;border-radius:14px}
+.lifeCard label{min-width:0;display:block;margin:.65rem 0}.lifeCard summary{cursor:pointer}
+.lifeFilter,.lifeDays{display:grid;gap:12px;grid-template-columns:1fr 1fr 1fr;align-items:center}
+.lifeDays{grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px;margin-block:1rem}
+.dayCell{display:grid;place-items:center;text-decoration:none;border-radius:45%;font-size:.9rem;min-height:34px;color:#194941;position:relative}
+.dayCell:is(:hover,[aria-current]){background:#11584f;color:white}.dayCell.marked:after{content:"";position:absolute;bottom:1px;width:5px;height:5px;border-radius:100%;background:#e8ac38}.dim{opacity:.58}
+.agendaLine,.change15{display:grid;gap:5px;border-left:3px solid #48896c;padding:13px;background:#e6f1e6;margin:10px 0;border-radius:5px 19px 19px 5px}
+.change15{border-left-color:#cb9039;background:#fcf3de;box-shadow:none}
+.directoryList .list{display:flex;flex-direction:column;overflow:auto;max-height:47vh}
+.lifeCard table{width:100%;border-collapse:collapse}.lifeCard td,.lifeCard th{border-bottom:1px solid #b9d6c8;padding:.65rem}
+.clubSeal{display:flex;align-items:center;gap:18px}.clubSeal b{background:radial-gradient(ellipse at 75% 15%,#428973,#103c4c);color:#fff2c7;font:600 28px Georgia;letter-spacing:.04em;border-radius:60% 32% 54% 43%;border:6px double #e4d197;padding:28px 17px}
+.album15{max-width:100%;max-height:480px;object-fit:contain;border-radius:20px}
+@media(max-width:930px){.agendaGrid,.lifeCols{grid-template-columns:1fr}.studyRow{grid-template-columns:repeat(3,80%);overflow-x:auto;scroll-snap-type:x proximity;padding:6px}.studyRow>*{scroll-snap-align:start}.dayCell.away{display:none}.lifeCard table{font-size:.84rem}.lifeCard td,.lifeCard th{padding:.36rem}.lifeFilter{grid-template-columns:1fr 1fr}.lifeFilter details{grid-column:1/-1}.leafStrip{flex-wrap:nowrap;overflow:auto;max-width:100%;padding:3px}.leafStrip a.action{white-space:nowrap;flex:none}.lifeHero:after{opacity:.36}.lifeCard{max-width:100%}}
+:focus-visible{outline:3px solid #062c45!important;outline-offset:2px;box-shadow:0 0 0 6px #ffedac!important}
+.leafStrip a.action,.lifeCard :is(button,input,select,a.action),.agendaGrid :is(button,a.action){min-height:44px;min-width:44px}
+:where(.lifeCard,.lifeHero,.agendaGrid,.lifeCols,.leafStrip) :is(a,button,h1,h2,p,strong){overflow-wrap:anywhere;white-space:normal;max-width:100%}
+@media(max-width:480px),(max-height:440px){
+ .lifeHero,.lifeCard{padding:1rem;min-width:0}
+ .leafStrip{gap:5px;padding-bottom:env(safe-area-inset-bottom)}
+ :is(input,textarea,select){font-size:max(1rem,16px);max-width:100%;scroll-margin:15dvh 0 30dvh}
+ .agendaGrid,.lifeCols,.studyRow{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+@media(prefers-contrast:more){.lifeCard,.leafStrip a.action{background:#fff;color:#001f35;border:2px solid currentColor}}

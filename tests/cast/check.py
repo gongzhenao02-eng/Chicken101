@@ -27,7 +27,7 @@ with (report/'roster.tsv').open('w',encoding='utf-8-sig',newline='') as f:
             lo,mid,hi=r['triangles']
             assert 1000<=lo<=3000 and 4000<=mid<=9000 and 12000<=hi<=24000
         w.writerow([id,*d['words'][key],r['kind'],t.get('scene','*'),t.get('x',''),t.get('y',''),r['role'],r['code'],r['triangles'],face,','.join(map(str,r['style'])),','.join(k for k,v in d['aliases'].items() if v==id)])
-for file,k,rig in [('people05.bin','clips',29),('cats05.bin','catClips',14)]:
+for file,k,rig in [('people05.bin','clips',30),('cats05.bin','catClips',14)]:
     raw=(pack/file).read_bytes()
     assert raw[:4]==b'glTF' and len(raw)==struct.unpack_from('<I',raw,8)[0]
     assert hashlib.sha256(raw).hexdigest()==d['assets'][file]['sha256']

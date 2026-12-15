@@ -399,17 +399,36 @@
         const b=make('button','',member?CampusLocale.t('orbit.leave'):CampusLocale.t('orbit.join'));b.dataset.join=g.id;b.setAttribute('aria-label',(member?CampusLocale.t('orbit.leave'):CampusLocale.t('orbit.join'))+' '+g.name);row.append(b);panel.append(row);
       }
     }
+    const lookup=make('input','star-lookup');
+    lookup.type='search';
+    lookup.placeholder=CampusLocale.t('pond.directory');
+    lookup.setAttribute('aria-label',lookup.placeholder);
+    const total=make('small');
+    total.setAttribute('role','status');
+    panel.insertBefore(lookup,channels);
+    panel.insertBefore(total,channels);
+    lookup.addEventListener('input',()=>{
+      const q=lookup.value.trim().normalize('NFKC').toLowerCase();
+      let count=0;
+      for(const item of panel.querySelectorAll('.group-row,[data-official]')){
+        const label=(item.querySelector('strong')||item).textContent;
+        item.hidden=!label.normalize('NFKC').toLowerCase().includes(q);
+        if(!item.hidden)count++;
+      }
+      total.textContent=String(count);
+    });
     destBody.replaceChildren(panel);
   }
   function showDestination(path){
     const key=path.split('/').at(-1),official=path==='space/official',entry=roomEntries.find(g=>g.id===key);
     $('#depart').textContent=(path.startsWith('space/official/')||history.state?.from==='space/official')?CampusLocale.t('orbit.official'):CampusLocale.t('orbit.back');
     $('#destination-title').textContent=official?CampusLocale.t('orbit.account'):key==='people'?CampusLocale.t('orbit.friends'):entry.name;
-    if(official){displayOfficial();return}
+    if(official){displayOfficial();window.campusLive?.bind(destBody,'point:south-gate-space');return}
     const query=new URLSearchParams({embed:'space'});
     if(key==='people')query.set('tab','people');else if(entry.room){query.set('server',entry.server);query.set('room',entry.room)}else query.set('group',key);
     const frame=make('iframe');frame.title=key==='people'?'Friends bubble ocean':entry.name+' chat';
     frame.src='./rooms.html?'+query;destBody.replaceChildren(frame);
+    if(entry?.layer==='club')window.campusLive?.bind(destBody,'club:'+entry.id);
   }
   async function route(){
     const next=target();if(next===current)return;

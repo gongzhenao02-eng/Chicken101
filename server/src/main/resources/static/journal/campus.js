@@ -1,3 +1,4 @@
+import {find as ranked} from "./language/finder.js";
 import { me, el, link, row, button, api, cover, say, input, date } from "../ui.js";
 import {
   nav, placeName,
@@ -25,7 +26,7 @@ import { noticeLine, eventLine } from "./feed.js";
 
 function walk(target) {
   const a = el("a", CampusLocale.word("online.2123215b0"), "action primary");
-  a.href = "http://127.0.0.1:4173/walk.html" + (target?.id ? "?target=" + encodeURIComponent(target.id) : "");
+  a.href = "/native/index.html" + (target?.id ? "?target=" + encodeURIComponent(target.id) : "");
   a.target = "_blank";
   a.rel = "noopener noreferrer";
   a.title = CampusLocale.t("online.ceb1bf6fe");
@@ -117,10 +118,10 @@ export async function map(view, ctx) {
   const buildings = Object.values(items).filter((v) => v.kind === "PLACE"),
     target = items[ctx.id];
   const selected =
-    target?.kind === "GATE" ? buildings.find((v) => v.doors.includes(target.id)) : target;
+    target?.kind === "GATE" ? buildings.find((v) => v.doors.includes(target.replacement || target.id)) : target;
   if (ctx.id && selected?.kind !== "PLACE") throw Error(CampusLocale.t("online.bec0d46fd"));
   const panel = box("schedule"),
-    map = mapDrawing({ ...data, items }, buildings, selected, target);
+    map = mapDrawing({ ...data, items }, buildings, selected, target?.retired ? items[target.replacement] : target);
   view.append(box("section-title", el("h1", CampusLocale.word("online.38d08b702")), walk(target)), box("split", map, panel));
   const selector = picker(panel, CampusLocale.t("online.5b46860a8"), "destination", buildings, selected?.id);
   selector.addEventListener("change", () => (location.hash = "map/" + selector.value));
@@ -128,7 +129,7 @@ export async function map(view, ctx) {
     panel.append(
       el("h2", placeName(selected)),
       target.kind === "GATE" ? el("p", {readCopy:()=>CampusLocale.t("online.3e9dca79a") + placeName(target)}) : "",
-      target.kind === "GATE" ? pill(CampusLocale.word("ui.state.unverified")) : "",
+      target.kind === "GATE" ? pill(CampusLocale.word(target.retired ? "door.retired" : "door.game")) : "",
     );
     for (const door of selected.doors)
       if (items[door])
@@ -206,7 +207,8 @@ export async function place(view, ctx) {
     ),
     main = box("reading"),
     aside = box("schedule", el("h2", CampusLocale.word("online.91a0f26d2")));
-  if (/^(npc:|club:|cat-)/.test(v.id)) {
+  if (v.kind==="CLUB") view.append(el("p",CampusLocale.t("talk.query")));
+  if (/^(npc:|cat-)/.test(v.id)) {
     const {portrait}=await import("./portrait.js");
     await portrait(banner,v.id,v.cn||v.title);
   }
@@ -220,6 +222,7 @@ export async function place(view, ctx) {
     for (const d of v.doors)
       if (items[d]) aside.append(nav(placeName(items[d]), "map/" + d, "tab"));
   }
+  if (v.kind === "GATE") aside.append(el("p", CampusLocale.word(v.retired ? "door.retired" : "door.game")));
   if (v.kind === "GATE") aside.append(nav(CampusLocale.word("online.4f50b403f"), "map/" + v.id));
   if (v.resource) {
     const r = v.resource;
@@ -255,7 +258,7 @@ export async function place(view, ctx) {
     ),
   );
   const resources = all.filter((o) => o.resource && related(v, o)),
-    clubs = all.filter((o) => o.profile && related(v, o));
+    clubs = all.filter((o) => o.profile && (v.id==="place:community-center-e" || v.id==="point:clubs" || related(v, o)));
   if (resources.length) main.append(el("h2", CampusLocale.word("online.e2efc1749")));
   for (const r of resources) directory(main, r);
   if (guide.length) main.append(el("h2", CampusLocale.word("online.d0bce342d")));
@@ -308,16 +311,22 @@ export async function search(view, ctx) {
     return;
   }
   if (ctx.params.schedule === "empty") view.append(el("p",CampusLocale.word("letters.clubs")));
+  const index=await fetch('/journal/finder-index.json').then(r=>r.json());
+  const hits=ranked(index,q);
+  const rank=new Map(hits.map((h,i)=>[h.id,i]));
+  if(hits[0]?.id==="events")view.append(nav(CampusLocale.word("talk.today"),"events"));
+  if(hits[0]?.photo)view.append(el("p",CampusLocale.t("find.photo")));
+  if(hits[0]?.reason==="room")view.append(el("p",CampusLocale.t("find.room")));
   const all = Object.values(await atlas()),
     related = all.filter(
       (v) =>
-        !v.aliasFor &&
+        !v.aliasFor && !v.retired &&
         (!kind ||
           (kind === "study" && v.id.startsWith("study:")) ||
           kind === v.kind ||
           (kind === "PLACE" && ["POINT", "GATE"].includes(v.kind))) &&
-        matches(v, q),
-    );
+        (rank.has(v.id)||matches(v,q)),
+    ).sort((a,b)=>(rank.get(a.id)??1e6)-(rank.get(b.id)??1e6));
   const list = box("reading");
   view.append(list);
   if (/丢了|失物|招领|遗失|lost|found/i.test(q))
@@ -399,11 +408,13 @@ export async function channelPage(view, ctx, c) {
 export async function ask(view, ctx) {
   const { place, event, channel, notice, title: subject } = ctx.params;
   let n = notice ? await api("notices/" + notice) : null;
+  const attached = event ? await api("events/" + event) : null;
   const rooms = (await api("rooms")).filter(
     (r) =>
       r.kind === "TOPIC" &&
       (!r.owner_only || r.govern) &&
       (!channel || r.channel_id == channel) &&
+      (!attached?.channel_id || (r.channel_id===attached.channel_id && (!attached.members_only || !r.public_read))) &&
       (!n?.channel_id || (r.channel_id === n.channel_id && !r.public_read)),
   );
   view.append(el("h1", CampusLocale.word("online.0876b6630")));

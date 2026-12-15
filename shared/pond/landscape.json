@@ -1,0 +1,7 @@
+{
+ "modes":{"neutral":["#b9dfd9","#fff2c7",1,90,65],"mist":["#adc8d2","#fff0d9",0.78,-170,50],"noon":["#cce9eb","#fff6de",1.08,-24,18],"gold":["#ffc49e","#ffa95b",0.88,310,80],"night":["#132b4c","#93bfff",0.39,105,-70]},
+ "hours":["night","night","night","night","night","mist","mist","mist","mist","noon","noon","noon","noon","noon","noon","noon","gold","gold","gold","night","night","night","night","night"],
+ "legacy":["neutral","gold","night","mist"],
+ "zones":[["water","point:lake",110],["sports","place:soccer-field",115],["grass","place:residence-hall",85],["water","place:innovation-building",58]],
+ "prefs":{"mode":"legacy","quality":"dynamic","ambience":0.16,"music":0.22,"steps":0.26,"ui":0.14,"rain":false,"left":false,"large":false,"contrast":false,"mute":false,"captions":false,"bind":"Q"}
+}

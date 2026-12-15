@@ -66,6 +66,8 @@ export async function profile(view, ctx) {
     api("notices?filter=inbox"),
   ]);
   profileHeader(view, me.profile, ctx, false);
+  const native=el("a",CampusLocale.t("mine.title"),"action primary");
+  native.href="/native/index.html#mine";view.append(native);
   const aside = box("aside"),
     main = box("reading", el("h2", CampusLocale.word("online.999a459c3")));
   for (const [label, route] of [
@@ -107,6 +109,37 @@ export async function profile(view, ctx) {
 export async function settings(view, ctx) {
   const a = me.profile,
     lib = await library();
+  const state=await api("player"),T=k=>CampusLocale.t("mine."+k);
+  const card=el("section","","sheet");
+  card.append(el("h2",T("title")));
+  const launch=el("a",T("marks"),"action primary");
+  launch.href="/native/index.html#mine";
+  card.append(row(launch,nav(T("public"),"public/"+me.id)),el("h3",T("sessions")));
+  for(const d of state.sessions)card.append(el("p",(d.current?"● ":"")+d.kind+" · "+date(d.since)));
+  card.append(row(button(T("other"),async()=>{await api("player/other-sessions","POST",{});location.reload();}),
+    button(T("export"),async()=>{
+      const response=await api("player/export");
+      if(!card.isConnected||response.account!==me.id)return;
+      const a=el("a");a.download="campus-export.json";
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(response,null,2)],{type:"application/json"}));a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    })));
+  for(const t of state.bindings)card.append(row(el("span",t.player.slice(0,8)),button(T("unlink"),async()=>{
+    await api("player/unlink","POST",{target:state.account,player:t.player});location.reload();
+  })));
+  for(const t of state.items){
+    const k=t.item_key, plan=k.startsWith("plan:");
+    const input=el("input");input.value=t.item_value;input.maxLength=240;
+    const update=async remove=>{
+      await api("player/item","PUT",{target:state.account,key:k,revision:state.revision,value:input.value,remove});
+      location.reload();
+    };
+    card.append(row(...(plan?[input,button(T("edit"),()=>update(false))]:[nav(CampusLocale.t("target."+k.slice(5)+".title"),"place/"+k.slice(5))]),button(T("remove"),()=>update(true))));
+  }
+  for(const b of state.batches)if(!b.undone)card.append(button(T("undo")+" · "+b.batch.slice(0,8),async()=>{
+    await api("player/undo","POST",{target:state.account,batch:b.batch});location.reload();
+  }));
+  view.append(card);
   const prefs = el("form", "", "sheet");
   prefs.append(el("h2", CampusLocale.word("online.b63514bf5")));
   options(

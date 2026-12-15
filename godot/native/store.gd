@@ -1,10 +1,12 @@
 extends RefCounted
 
-const PATH="user://visitor-v2.json"
+var owner="guest"
+var PATH:
+    get:return "user://visitor-v2.json" if owner=="guest" else "user://player-"+owner+".json"
 var blocked=false
 
 func blank(s):
-    return {"version":2,"owner":"guest","scene":"campus","x":s.data.spawn.x,"y":s.data.spawn.y,
+    return {"version":2,"owner":owner,"scene":"campus","x":s.data.spawn.x,"y":s.data.spawn.y,
         "last":"","avatar":"01-qinghe","lang":"zh","sky":0,"zoom":1,"view":0,"quiet":false,
         "music":false,"marker":"","progress":[],"saved":[],"seen":[],"plans":[],"stamps":[]}
 
@@ -22,7 +24,7 @@ func valid(s,v) -> bool:
                 return false
         elif typeof(schema[k])!=typeof(v[k]):
             return false
-    if v.version!=2 or v.owner!="guest" or not s.data.avatars.has(v.avatar) or v.lang not in ["zh","en"]:
+    if v.version!=2 or v.owner!=owner or not s.data.avatars.has(v.avatar) or v.lang not in ["zh","en"]:
         return false
     if v.zoom<.5 or v.zoom>4 or not s.clear(v.x,v.y,v.scene):
         return false
@@ -54,11 +56,31 @@ func read(path):
         return null
     return parser.data
 
+func recover_doors(s,value):
+    if not value is Dictionary or value.get("version")!=2 or value.get("owner")!=owner:return value
+    var v=value.duplicate(true)
+    var aliases=s.data.doorAliases
+    for k in ["last","marker"]:
+        if v.get(k) is String:v[k]=aliases.get(v[k],v[k])
+    for k in ["saved","seen"]:
+        if v.get(k) is Array:
+            for i in range(v[k].size()):
+                var id=v[k][i]
+                if id is String:v[k][i]=aliases.get(id,id)
+    if not valid(s,v):return v
+    if v.last and s.doors[v.last].replacement:
+        v.last=s.doors[v.last].replacement
+        if v.scene!="campus":
+            v.x=s.doors[v.last].inside.x
+            v.y=s.doors[v.last].inside.y
+    if s.doors.has(v.marker) and s.doors[v.marker].replacement:v.marker=s.doors[v.marker].replacement
+    return v
+
 func restore(s):
     for path in [PATH,PATH+".bak"]:
         if not FileAccess.file_exists(path):
             continue
-        var value=read(path)
+        var value=recover_doors(s,read(path))
         if valid(s,value):
             return value
         blocked=true
@@ -84,6 +106,6 @@ func commit(s,j):
         return false
     var dir=DirAccess.open("user://")
     if FileAccess.file_exists(PATH):
-        if not valid(s,read(PATH)) or dir.copy(PATH,PATH+".bak.tmp")!=OK or dir.rename(PATH+".bak.tmp",PATH+".bak")!=OK:
+        if not valid(s,recover_doors(s,read(PATH))) or dir.copy(PATH,PATH+".bak.tmp")!=OK or dir.rename(PATH+".bak.tmp",PATH+".bak")!=OK:
             return false
     return dir.rename(PATH+".tmp",PATH)==OK

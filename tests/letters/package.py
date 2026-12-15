@@ -18,6 +18,11 @@ with tempfile.TemporaryDirectory() as tmp,zipfile.ZipFile('server/target/dku-cam
         for f in base.infolist():
             if not f.filename.startswith('BOOT-INF/classes/'):
                 z.writestr(f,base.read(f))
+        if os.environ.get('INCLUDE_GAME'):
+            with zipfile.ZipFile(os.environ['INCLUDE_GAME']) as game:
+                for name in game.namelist():
+                    if (name.startswith(('native/','assets/','vendor/','design/')) or name=='walk.html' or name in ['rooms.html', 'channels.js', 'channels.css', 'workspace.css', 'ocean.css', 'reef.css', 'current.css', 'tides.css', 'sky.css', 'campus-space.css', 'campus-space.js', 'space-directory.js', 'space-bodies.css', 'social.html', 'social-hub.css', 'social-hub.js', 'social-posts.js', 'social-live.css', 'social-live.js']) and '..' not in name.split('/'):
+                        z.writestr('BOOT-INF/classes/static/'+name,game.read(name))
         for folder in (out,Path('server/src/main/resources')):
             for f in folder.rglob('*'):
                 if f.is_file():z.write(f,'BOOT-INF/classes/'+f.relative_to(folder).as_posix())
@@ -27,6 +32,6 @@ with tempfile.TemporaryDirectory() as tmp,zipfile.ZipFile('server/target/dku-cam
         for f in Path('shared/cast/portraits').iterdir():
             z.write(f,'BOOT-INF/classes/static/journal/img/cast/'+f.name)
         for f in Path('dku-online/design').iterdir():
-            if f.stem in ('words','static-labels','language','watercourt','book','leaf','letters','postmark'):
+            if f.stem in ('finder','words','static-labels','language','watercourt','book','leaf','letters','postmark'):
                 z.write(f,'BOOT-INF/classes/static/journal/language/'+f.name)
 print('Rebuilt',root/os.environ.get('JOURNAL_NAME','DKU-Journal-04.jar'))

@@ -1,3 +1,4 @@
+import {eventTools} from "./life.js";
 import { me, el, link, row, button, api, date, say, input, form, cover } from "../ui.js";
 import {
   nav,
@@ -502,6 +503,7 @@ export async function eventDetail(view, ctx) {
     ),
     side = box("schedule", el("h2", CampusLocale.word("online.6a21df238")), el("p", e.participation));
   view.append(link(CampusLocale.word("online.445c5b7df"), "events/" + day(e.starts_at)), box("split", body, side));
+  await eventTools(e,body,side,ctx);
   if (!e.cancelled && Date.parse(e.starts_at)>Date.now()) {
     const remaining = el("p");
     const tick=()=>remaining.textContent=CampusLocale.countdown(e.starts_at);
@@ -514,7 +516,7 @@ export async function eventDetail(view, ctx) {
   if (!e.cancelled && (!e.deadline || Date.parse(e.deadline) > Date.parse(ctx.now)))
     side.append(external(CampusLocale.t("online.abc60f359"), e.signup_url));
   side.append(
-    row(saveEvent(ctx, e), toggle(ctx, "event:" + e.id, e.following, true)),
+    row(saveEvent(ctx, e), e.members_only?"":toggle(ctx, "event:" + e.id, e.following, true)),
     el("small", CampusLocale.word("online.a35036e9d")),
   );
   if (e.saved)
@@ -559,10 +561,10 @@ export async function eventDetail(view, ctx) {
       (r) =>
         r.kind === "TOPIC" &&
         (!r.owner_only || r.govern) &&
-        threads.some((t) => t.room_id === r.id),
+        (e.channel_id ? r.channel_id===e.channel_id&&(!e.members_only||!r.public_read) : threads.some((t) => t.room_id === r.id)),
     );
     body.append(
-      contextLink(CampusLocale.word("online.ccf73a5f2"), { event: e.id, place: e.place_id, room: room?.id }),
+      contextLink(CampusLocale.word("online.ccf73a5f2"), { event: e.id, place: e.place_id, room: room?.id,channel:e.channel_id }),
     );
   }
 }

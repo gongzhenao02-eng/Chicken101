@@ -7,6 +7,11 @@
 <script src="design/actions.js"></script><script src="design/hud.js"></script>
 <link rel="stylesheet" href="./design/language.css"><script src="./design/words.js"></script><script src="./design/language.js" data-mode="native"></script><link rel="stylesheet" href="design/letters.css"><script src="design/letters.js"></script></head><body>
 <canvas id="world" tabindex="0" aria-label="DKU Online"></canvas>
+<div id="cinema" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<aside id="sceneMeta" hidden>
+  <div><small id="sceneKicker"></small><strong id="sceneTitle"></strong><span id="sceneNote"></span></div>
+  <button id="contextMission" type="button"><span id="missionLabel"></span><b id="missionValue"></b><i></i></button>
+</aside>
 <div id="head" role="status">DKU ONLINE · WATER COURT</div>
 <div id="pad"><button data-move="KeyW">↑</button><button data-move="KeyA">←</button><button data-move="KeyS">↓</button><button data-move="KeyD">→</button></div>
 <dialog aria-labelledby="heading"><header><h1 id="heading"></h1><button id="language" type="button"></button><button id="close">×</button></header><article></article></dialog>

@@ -1,0 +1,8488 @@
+{
+ "revision": 6,
+ "base": "222483e5996a188b8d63902d278b85596330e137",
+ "modelHash": "1d55bb6a5f320d83b2dc47bc5e7bd057839db7c5655828e5c8ff770490b5854c",
+ "doors": [
+  {
+   "building": "Conference Center",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:conference-center-west-1lva3mb",
+   "inner": {
+    "east": 0.0,
+    "north": -24.111571164518825,
+    "x": 0.0,
+    "y": 50.39999999999998
+   },
+   "inside": {
+    "east": 4.018595194086462,
+    "north": -24.111571164518825,
+    "x": 8.399999999999977,
+    "y": 50.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 251.84019682677808,
+    "y": 608.742341265702,
+    "east": -320.74171360082084,
+    "north": 35.01124037236647
+   },
+   "scene": "conference-center",
+   "sill": {
+    "x": 258.8401968267781,
+    "y": 608.742341265702,
+    "east": -317.3928842724155,
+    "north": 35.01124037236647
+   },
+   "title": "会议中心西门",
+   "no": 1,
+   "revision": 6,
+   "sceneId": "conference-center",
+   "buildingId": "building:conference-center",
+   "placeId": "place:conference-center",
+   "legacyAliases": [
+    "会议中心西门"
+   ],
+   "plan": [
+    251.0,
+    613.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 258.8401968267781,
+    "y": 608.742341265702,
+    "east": -317.3928842724155,
+    "north": 35.01124037236647
+   },
+   "localAnchor": [
+    -317.3928842724155,
+    0,
+    -35.01124037236647
+   ],
+   "trigger": {
+    "x": 255.84019682677808,
+    "y": 608.742341265702,
+    "east": -318.8280968417321,
+    "north": 35.01124037236647
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -317.3928842724155,
+    "north": 35.01124037236646,
+    "x": 258.8401968267781,
+    "y": 608.742341265702
+   },
+   "oldOutside": {
+    "east": -320.7417136008209,
+    "north": 35.01124037236646,
+    "x": 251.84019682677808,
+    "y": 608.742341265702
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "west",
+    "observedOn": null,
+    "photos": [
+     64,
+     56
+    ],
+    "sources": [
+     "S04",
+     "S05"
+    ],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "door.hotelWest",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Conference Center",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:conference-center-south-1lv0vzv",
+   "inner": {
+    "east": 144.669426987113,
+    "north": -182.8460813309345,
+    "x": 302.4,
+    "y": 382.20000000000005
+   },
+   "inside": {
+    "east": 144.669426987113,
+    "north": -178.827486136848,
+    "x": 302.4,
+    "y": 373.79999999999995
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 475.67115803923275,
+    "y": 864.8439229828521,
+    "east": -213.66004395604398,
+    "north": -87.50882932840537
+   },
+   "scene": "conference-center",
+   "sill": {
+    "x": 475.67115803923275,
+    "y": 857.8439229828521,
+    "east": -213.66004395604398,
+    "north": -84.15999999999998
+   },
+   "title": "会议中心南门",
+   "no": 2,
+   "revision": 6,
+   "sceneId": "conference-center",
+   "buildingId": "building:conference-center",
+   "placeId": "place:conference-center",
+   "legacyAliases": [
+    "会议中心南门"
+   ],
+   "plan": [
+    467.0,
+    850.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 475.67115803923275,
+    "y": 857.8439229828521,
+    "east": -213.66004395604398,
+    "north": -84.15999999999998
+   },
+   "localAnchor": [
+    -213.66004395604398,
+    0,
+    84.15999999999998
+   ],
+   "trigger": {
+    "x": 475.67115803923275,
+    "y": 860.8439229828521,
+    "east": -213.66004395604398,
+    "north": -85.59521256931657
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -213.66004395604398,
+    "north": -84.15999999999998,
+    "x": 475.67115803923275,
+    "y": 857.8439229828521
+   },
+   "oldOutside": {
+    "east": -213.66004395604398,
+    "north": -87.50882932840538,
+    "x": 475.67115803923275,
+    "y": 864.8439229828521
+   },
+   "active": false,
+   "nav": "retired",
+   "publicAccess": "unknown",
+   "purpose": "legacy-link",
+   "evidence": {
+    "field": "absent",
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "door:conference-center-east-1luzzyu",
+   "conflict": "field-vs-legacy",
+   "review": "retired"
+  },
+  {
+   "building": "Conference Center",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:conference-center-north-1lv0ugr",
+   "inner": {
+    "east": 36.16735674677826,
+    "north": -0.0,
+    "x": 75.60000000000002,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 36.16735674677826,
+    "north": -4.018595194086462,
+    "x": 75.60000000000002,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 312.5601972633168,
+    "y": 569.3748161505752,
+    "east": -291.693010989011,
+    "north": 53.84482932840541
+   },
+   "scene": "conference-center",
+   "sill": {
+    "x": 312.5601972633168,
+    "y": 576.3748161505752,
+    "east": -291.693010989011,
+    "north": 50.49600000000001
+   },
+   "title": "会议中心北门",
+   "no": 3,
+   "revision": 6,
+   "sceneId": "conference-center",
+   "buildingId": "building:conference-center",
+   "placeId": "place:conference-center",
+   "legacyAliases": [
+    "会议中心北门"
+   ],
+   "plan": [
+    305.0,
+    577.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 312.5601972633168,
+    "y": 576.3748161505752,
+    "east": -291.693010989011,
+    "north": 50.49600000000001
+   },
+   "localAnchor": [
+    -291.693010989011,
+    0,
+    -50.49600000000001
+   ],
+   "trigger": {
+    "x": 312.5601972633168,
+    "y": 573.3748161505752,
+    "east": -291.693010989011,
+    "north": 51.931212569316614
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -291.693010989011,
+    "north": 50.496,
+    "x": 312.5601972633168,
+    "y": 576.3748161505752
+   },
+   "oldOutside": {
+    "east": -291.693010989011,
+    "north": 53.844829328405396,
+    "x": 312.5601972633168,
+    "y": 569.3748161505752
+   },
+   "active": false,
+   "nav": "retired",
+   "publicAccess": "unknown",
+   "purpose": "legacy-link",
+   "evidence": {
+    "field": "absent",
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "door:conference-center-west-1lva3mb",
+   "conflict": "field-vs-legacy",
+   "review": "retired"
+  },
+  {
+   "building": "Conference Center",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:conference-center-east-1luzzyu",
+   "inner": {
+    "east": 182.84608133093445,
+    "north": -164.7624029575453,
+    "x": 382.19999999999993,
+    "y": 344.39999999999986
+   },
+   "inside": {
+    "east": 178.827486136848,
+    "north": -164.7624029575453,
+    "x": 373.79999999999995,
+    "y": 344.39999999999986
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 540.0620516455735,
+    "y": 829.4626158078427,
+    "east": -182.85517067159464,
+    "north": -70.58226373626371
+   },
+   "scene": "conference-center",
+   "sill": {
+    "x": 533.0620516455735,
+    "y": 829.4626158078427,
+    "east": -186.204,
+    "north": -70.58226373626371
+   },
+   "title": "会议中心东门",
+   "no": 4,
+   "revision": 6,
+   "sceneId": "conference-center",
+   "buildingId": "building:conference-center",
+   "placeId": "place:conference-center",
+   "legacyAliases": [
+    "会议中心东门"
+   ],
+   "plan": [
+    524.0,
+    823.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 533.0620516455735,
+    "y": 829.4626158078427,
+    "east": -186.204,
+    "north": -70.58226373626371
+   },
+   "localAnchor": [
+    -186.204,
+    0,
+    70.58226373626371
+   ],
+   "trigger": {
+    "x": 536.0620516455735,
+    "y": 829.4626158078427,
+    "east": -184.7687874306834,
+    "north": -70.58226373626371
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -186.20400000000004,
+    "north": -70.58226373626371,
+    "x": 533.0620516455735,
+    "y": 829.4626158078427
+   },
+   "oldOutside": {
+    "east": -182.85517067159464,
+    "north": -70.58226373626371,
+    "x": 540.0620516455735,
+    "y": 829.4626158078427
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "east",
+    "observedOn": null,
+    "photos": [
+     36,
+     64
+    ],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "door.hotel",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Academic Building",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:academic-building-west-fo8vj0",
+   "inner": {
+    "east": 78.02772335184564,
+    "north": -111.18113370305906,
+    "x": 163.0999999999999,
+    "y": 232.39999999999998
+   },
+   "inside": {
+    "east": 82.0463185459321,
+    "north": -111.18113370305906,
+    "x": 171.4999999999999,
+    "y": 232.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 698.1550260804399,
+    "y": 727.5849266264945,
+    "east": -107.2228293284054,
+    "north": -21.843550387596906
+   },
+   "scene": "academic-building",
+   "sill": {
+    "x": 705.1550260804399,
+    "y": 727.5849266264945,
+    "east": -103.87399999999997,
+    "north": -21.843550387596906
+   },
+   "title": "学术楼西门",
+   "no": 5,
+   "revision": 6,
+   "sceneId": "academic-building",
+   "buildingId": "building:academic-building",
+   "placeId": "place:academic-building",
+   "legacyAliases": [
+    "学术楼西门"
+   ],
+   "plan": [
+    681.5,
+    711.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 705.1550260804399,
+    "y": 727.5849266264945,
+    "east": -103.87399999999997,
+    "north": -21.843550387596906
+   },
+   "localAnchor": [
+    -103.87399999999997,
+    0,
+    21.843550387596906
+   ],
+   "trigger": {
+    "x": 702.1550260804399,
+    "y": 727.5849266264945,
+    "east": -105.30921256931657,
+    "north": -21.843550387596906
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -103.874,
+    "north": -21.843550387596913,
+    "x": 705.1550260804399,
+    "y": 727.5849266264945
+   },
+   "oldOutside": {
+    "east": -107.22282932840538,
+    "north": -21.843550387596913,
+    "x": 698.1550260804399,
+    "y": 727.5849266264945
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "west",
+    "observedOn": null,
+    "photos": [
+     24,
+     27,
+     36
+    ],
+    "sources": [
+     "S06"
+    ],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "door.abWest",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Academic Building",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:academic-building-east-fnyrvj",
+   "inner": {
+    "east": 137.30200246462115,
+    "north": -46.21384473199439,
+    "x": 287.0,
+    "y": 96.59999999999991
+   },
+   "inside": {
+    "east": 133.28340727053464,
+    "north": -46.21384473199439,
+    "x": 278.5999999999999,
+    "y": 96.59999999999991
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 778.1219015304199,
+    "y": 614.7152042160645,
+    "east": -68.96634107014336,
+    "north": 32.15379771197786
+   },
+   "scene": "academic-building",
+   "sill": {
+    "x": 771.1219015304199,
+    "y": 614.7152042160645,
+    "east": -72.31517039854873,
+    "north": 32.15379771197786
+   },
+   "title": "学术楼东门",
+   "no": 6,
+   "revision": 6,
+   "sceneId": "academic-building",
+   "buildingId": "building:academic-building",
+   "placeId": "place:academic-building",
+   "legacyAliases": [
+    "学术楼东门"
+   ],
+   "plan": [
+    770.0,
+    614.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 771.1219015304199,
+    "y": 614.7152042160645,
+    "east": -72.31517039854873,
+    "north": 32.15379771197786
+   },
+   "localAnchor": [
+    -72.31517039854873,
+    0,
+    -32.15379771197786
+   ],
+   "trigger": {
+    "x": 774.1219015304199,
+    "y": 614.7152042160645,
+    "east": -70.87995782923215,
+    "north": 32.15379771197786
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -72.31517039854876,
+    "north": 32.153797711977866,
+    "x": 771.1219015304199,
+    "y": 614.7152042160645
+   },
+   "oldOutside": {
+    "east": -68.96634107014336,
+    "north": 32.153797711977866,
+    "x": 778.1219015304199,
+    "y": 614.7152042160645
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "east",
+    "observedOn": null,
+    "photos": [
+     25,
+     26,
+     28
+    ],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": {
+    "node": "AB | Vestibules | door tracks and thresholds",
+    "group": "01 Academic Building",
+    "center": [
+     770.619055,
+     638.23834
+    ],
+    "min": [
+     768.59201,
+     0.22964,
+     622.59306
+    ],
+    "max": [
+     772.6461,
+     4.19286,
+     653.88362
+    ],
+    "vertices": 180
+   },
+   "oldError": 23.529,
+   "newError": 23.529,
+   "hint": "door.abEast",
+   "replacement": "",
+   "conflict": "ambiguous-bank",
+   "review": "pending"
+  },
+  {
+   "building": "Academic Building",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:academic-building-north-fnzmdg",
+   "inner": {
+    "east": 73.67424522491861,
+    "north": -0.0,
+    "x": 153.9999999999999,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 73.67424522491861,
+    "north": -4.018595194086462,
+    "x": 153.9999999999999,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 682.0556275114895,
+    "y": 529.7932230022861,
+    "east": -114.92484905660376,
+    "north": 72.78082932840542
+   },
+   "scene": "academic-building",
+   "sill": {
+    "x": 682.0556275114895,
+    "y": 536.7932230022861,
+    "east": -114.92484905660376,
+    "north": 69.43200000000004
+   },
+   "title": "学术楼北门",
+   "no": 7,
+   "revision": 6,
+   "sceneId": "academic-building",
+   "buildingId": "building:academic-building",
+   "placeId": "place:academic-building",
+   "legacyAliases": [
+    "学术楼北门"
+   ],
+   "plan": [
+    675.0,
+    545.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 682.0556275114895,
+    "y": 536.7932230022861,
+    "east": -114.92484905660376,
+    "north": 69.43200000000004
+   },
+   "localAnchor": [
+    -114.92484905660376,
+    0,
+    -69.43200000000004
+   ],
+   "trigger": {
+    "x": 682.0556275114895,
+    "y": 533.7932230022861,
+    "east": -114.92484905660376,
+    "north": 70.86721256931662
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -114.9248490566038,
+    "north": 69.43200000000003,
+    "x": 682.0556275114895,
+    "y": 536.7932230022861
+   },
+   "oldOutside": {
+    "east": -114.9248490566038,
+    "north": 72.78082932840543,
+    "x": 682.0556275114895,
+    "y": 529.7932230022861
+   },
+   "active": false,
+   "nav": "retired",
+   "publicAccess": "unknown",
+   "purpose": "legacy-link",
+   "evidence": {
+    "field": "absent",
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "door:academic-building-west-fo8vj0",
+   "conflict": "field-vs-legacy",
+   "review": "retired"
+  },
+  {
+   "building": "Academic Building",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:academic-building-south-fnznwk",
+   "inner": {
+    "east": 105.82300677761042,
+    "north": -172.79959334571822,
+    "x": 221.19999999999993,
+    "y": 361.1999999999998
+   },
+   "inside": {
+    "east": 105.82300677761042,
+    "north": -168.78099815163182,
+    "x": 221.19999999999993,
+    "y": 352.79999999999995
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 732.6776994717843,
+    "y": 838.4561942173261,
+    "east": -90.70703773584898,
+    "north": -74.88482932840539
+   },
+   "scene": "academic-building",
+   "sill": {
+    "x": 732.6776994717843,
+    "y": 831.4561942173261,
+    "east": -90.70703773584898,
+    "north": -71.536
+   },
+   "title": "学术楼南门",
+   "no": 8,
+   "revision": 6,
+   "sceneId": "academic-building",
+   "buildingId": "building:academic-building",
+   "placeId": "place:academic-building",
+   "legacyAliases": [
+    "学术楼南门"
+   ],
+   "plan": [
+    723.0,
+    803.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 732.6776994717843,
+    "y": 831.4561942173261,
+    "east": -90.70703773584898,
+    "north": -71.536
+   },
+   "localAnchor": [
+    -90.70703773584898,
+    0,
+    71.536
+   ],
+   "trigger": {
+    "x": 732.6776994717843,
+    "y": 834.4561942173261,
+    "east": -90.70703773584898,
+    "north": -72.97121256931659
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -90.70703773584903,
+    "north": -71.536,
+    "x": 732.6776994717843,
+    "y": 831.4561942173261
+   },
+   "oldOutside": {
+    "east": -90.70703773584903,
+    "north": -74.88482932840539,
+    "x": 732.6776994717843,
+    "y": 838.4561942173261
+   },
+   "active": false,
+   "nav": "retired",
+   "publicAccess": "unknown",
+   "purpose": "legacy-link",
+   "evidence": {
+    "field": "absent",
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "door:academic-building-east-fnyrvj",
+   "conflict": "field-vs-legacy",
+   "review": "retired"
+  },
+  {
+   "building": "Innovation Building",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:innovation-building-south-1e68mag",
+   "inner": {
+    "east": 115.19972889714558,
+    "north": -60.27892791129709,
+    "x": 240.80000000000007,
+    "y": 126.0
+   },
+   "inside": {
+    "east": 115.19972889714558,
+    "north": -56.260332717210574,
+    "x": 240.80000000000007,
+    "y": 117.59999999999991
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 640.2058547668153,
+    "y": 1001.1805216047362,
+    "east": -134.94595567867037,
+    "north": -152.7328293284054
+   },
+   "scene": "innovation-building",
+   "sill": {
+    "x": 640.2058547668153,
+    "y": 994.1805216047362,
+    "east": -134.94595567867037,
+    "north": -149.384
+   },
+   "title": "创新楼南门",
+   "no": 9,
+   "revision": 6,
+   "sceneId": "innovation-building",
+   "buildingId": "building:innovation-building",
+   "placeId": "place:innovation-building",
+   "legacyAliases": [
+    "创新楼南门"
+   ],
+   "plan": [
+    596.0,
+    987.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 640.2058547668153,
+    "y": 994.1805216047362,
+    "east": -134.94595567867037,
+    "north": -149.384
+   },
+   "localAnchor": [
+    -134.94595567867037,
+    0,
+    149.384
+   ],
+   "trigger": {
+    "x": 640.2058547668153,
+    "y": 997.1805216047362,
+    "east": -134.94595567867037,
+    "north": -150.8192125693166
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -134.94595567867037,
+    "north": -149.384,
+    "x": 640.2058547668153,
+    "y": 994.1805216047362
+   },
+   "oldOutside": {
+    "east": -134.94595567867037,
+    "north": -152.7328293284054,
+    "x": 640.2058547668153,
+    "y": 1001.1805216047362
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "south",
+    "observedOn": null,
+    "photos": [
+     76,
+     77,
+     80
+    ],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Innovation Building",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:innovation-building-north-1e68krc",
+   "inner": {
+    "east": 137.97176833030227,
+    "north": -6.027892791129665,
+    "x": 288.4000000000001,
+    "y": 12.599999999999909
+   },
+   "inside": {
+    "east": 137.97176833030227,
+    "north": -10.046487985216181,
+    "x": 288.4000000000001,
+    "y": 21.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 612.5011552581409,
+    "y": 917.9127335952305,
+    "east": -148.19999999999993,
+    "north": -112.89717067159458
+   },
+   "scene": "innovation-building",
+   "sill": {
+    "x": 612.5011552581409,
+    "y": 924.9127335952305,
+    "east": -148.19999999999993,
+    "north": -116.24599999999997
+   },
+   "title": "创新楼北门",
+   "poolAxis": {
+    "modelEast": -148.2,
+    "modelNorth": -116.246,
+    "scope": "approach-axis-only"
+   },
+   "no": 10,
+   "revision": 6,
+   "sceneId": "innovation-building",
+   "buildingId": "building:innovation-building",
+   "placeId": "place:innovation-building",
+   "legacyAliases": [
+    "创新楼北门"
+   ],
+   "plan": [
+    630.0,
+    906.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 612.5011552581409,
+    "y": 924.9127335952305,
+    "east": -148.19999999999993,
+    "north": -116.24599999999997
+   },
+   "localAnchor": [
+    -148.19999999999993,
+    0,
+    116.24599999999997
+   ],
+   "trigger": {
+    "x": 612.5011552581409,
+    "y": 921.9127335952305,
+    "east": -148.19999999999993,
+    "north": -114.81078743068338
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -148.19999999999996,
+    "north": -116.24599999999997,
+    "x": 612.5011552581409,
+    "y": 924.9127335952305
+   },
+   "oldOutside": {
+    "east": -148.19999999999996,
+    "north": -112.89717067159458,
+    "x": 612.5011552581409,
+    "y": 917.9127335952305
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "north-pools",
+    "observedOn": null,
+    "photos": [
+     81,
+     82,
+     83,
+     84,
+     86
+    ],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "door.ib",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Innovation Building",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:innovation-building-west-1e6htww",
+   "inner": {
+    "east": 0.0,
+    "north": -36.16735674677821,
+    "x": 0.0,
+    "y": 75.59999999999991
+   },
+   "inside": {
+    "east": 4.018595194086516,
+    "north": -36.16735674677821,
+    "x": 8.400000000000091,
+    "y": 75.59999999999991
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 498.574834181484,
+    "y": 961.5839154826159,
+    "east": -202.70282932840541,
+    "north": -133.7896470588235
+   },
+   "scene": "innovation-building",
+   "sill": {
+    "x": 505.574834181484,
+    "y": 961.5839154826159,
+    "east": -199.35399999999998,
+    "north": -133.7896470588235
+   },
+   "title": "创新楼西门",
+   "no": 11,
+   "revision": 6,
+   "sceneId": "innovation-building",
+   "buildingId": "building:innovation-building",
+   "placeId": "place:innovation-building",
+   "legacyAliases": [
+    "创新楼西门"
+   ],
+   "plan": [
+    424.0,
+    951.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 505.574834181484,
+    "y": 961.5839154826159,
+    "east": -199.35399999999998,
+    "north": -133.7896470588235
+   },
+   "localAnchor": [
+    -199.35399999999998,
+    0,
+    133.7896470588235
+   ],
+   "trigger": {
+    "x": 502.574834181484,
+    "y": 961.5839154826159,
+    "east": -200.7892125693166,
+    "north": -133.7896470588235
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -199.354,
+    "north": -133.7896470588235,
+    "x": 505.574834181484,
+    "y": 961.5839154826159
+   },
+   "oldOutside": {
+    "east": -202.70282932840541,
+    "north": -133.7896470588235,
+    "x": 498.574834181484,
+    "y": 961.5839154826159
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     85
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "WHU-DUKE Research Institute",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:whu-duke-research-institute-south-x0thdc",
+   "inner": {
+    "east": 16.074380776345848,
+    "north": -103.8137091805672,
+    "x": 33.59999999999991,
+    "y": 217.0
+   },
+   "inside": {
+    "east": 16.074380776345848,
+    "north": -99.79511398648069,
+    "x": 33.59999999999991,
+    "y": 208.5999999999999
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 879.5873457098076,
+    "y": 1018.7723407817535,
+    "east": -20.424847457627095,
+    "north": -161.14882932840538
+   },
+   "scene": "whu-duke-research-institute",
+   "sill": {
+    "x": 879.5873457098076,
+    "y": 1011.7723407817535,
+    "east": -20.424847457627095,
+    "north": -157.8
+   },
+   "title": "武大–杜克研究院南门",
+   "no": 12,
+   "revision": 6,
+   "sceneId": "whu-duke-research-institute",
+   "buildingId": "building:whu-duke-research-institute",
+   "placeId": "place:whu-duke-research-institute",
+   "legacyAliases": [
+    "武大–杜克研究院南门"
+   ],
+   "plan": [
+    883.0,
+    994.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 879.5873457098076,
+    "y": 1011.7723407817535,
+    "east": -20.424847457627095,
+    "north": -157.8
+   },
+   "localAnchor": [
+    -20.424847457627095,
+    0,
+    157.8
+   ],
+   "trigger": {
+    "x": 879.5873457098076,
+    "y": 1014.7723407817535,
+    "east": -20.424847457627095,
+    "north": -159.2352125693166
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -20.424847457627116,
+    "north": -157.8,
+    "x": 879.5873457098076,
+    "y": 1011.7723407817535
+   },
+   "oldOutside": {
+    "east": -20.424847457627116,
+    "north": -161.14882932840538,
+    "x": 879.5873457098076,
+    "y": 1018.7723407817535
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     65
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "WHU-DUKE Research Institute",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:whu-duke-research-institute-east-x0slcb",
+   "inner": {
+    "east": 79.03237215036731,
+    "north": -66.30682070242675,
+    "x": 165.20000000000005,
+    "y": 138.5999999999999
+   },
+   "inside": {
+    "east": 75.0137769562808,
+    "north": -66.30682070242675,
+    "x": 156.79999999999995,
+    "y": 138.5999999999999
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 982.0565084681334,
+    "y": 949.9551252575452,
+    "east": 28.59682932840539,
+    "north": -128.2263850931677
+   },
+   "scene": "whu-duke-research-institute",
+   "sill": {
+    "x": 975.0565084681334,
+    "y": 949.9551252575452,
+    "east": 25.24799999999999,
+    "north": -128.2263850931677
+   },
+   "title": "武大–杜克研究院东门",
+   "no": 13,
+   "revision": 6,
+   "sceneId": "whu-duke-research-institute",
+   "buildingId": "building:whu-duke-research-institute",
+   "placeId": "place:whu-duke-research-institute",
+   "legacyAliases": [
+    "武大–杜克研究院东门"
+   ],
+   "plan": [
+    977.0,
+    938.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 975.0565084681334,
+    "y": 949.9551252575452,
+    "east": 25.24799999999999,
+    "north": -128.2263850931677
+   },
+   "localAnchor": [
+    25.24799999999999,
+    0,
+    128.2263850931677
+   ],
+   "trigger": {
+    "x": 978.0565084681334,
+    "y": 949.9551252575452,
+    "east": 26.683212569316595,
+    "north": -128.2263850931677
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 25.247999999999973,
+    "north": -128.2263850931677,
+    "x": 975.0565084681334,
+    "y": 949.9551252575452
+   },
+   "oldOutside": {
+    "east": 28.596829328405367,
+    "north": -128.2263850931677,
+    "x": 982.0565084681334,
+    "y": 949.9551252575452
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "WHU-DUKE Research Institute",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:whu-duke-research-institute-west-x12ozs",
+   "inner": {
+    "east": 0.0,
+    "north": -25.451102895881014,
+    "x": 0.0,
+    "y": 53.200000000000045
+   },
+   "inside": {
+    "east": 4.018595194086516,
+    "north": -25.451102895881014,
+    "x": 8.400000000000091,
+    "y": 53.200000000000045
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 848.2122403247031,
+    "y": 889.1349615966305,
+    "east": -35.43482932840536,
+    "north": -99.12976397515527
+   },
+   "scene": "whu-duke-research-institute",
+   "sill": {
+    "x": 855.2122403247031,
+    "y": 889.1349615966305,
+    "east": -32.085999999999984,
+    "north": -99.12976397515527
+   },
+   "title": "武大–杜克研究院西门",
+   "no": 14,
+   "revision": 6,
+   "sceneId": "whu-duke-research-institute",
+   "buildingId": "building:whu-duke-research-institute",
+   "placeId": "place:whu-duke-research-institute",
+   "legacyAliases": [
+    "武大–杜克研究院西门"
+   ],
+   "plan": [
+    859.0,
+    877.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 855.2122403247031,
+    "y": 889.1349615966305,
+    "east": -32.085999999999984,
+    "north": -99.12976397515527
+   },
+   "localAnchor": [
+    -32.085999999999984,
+    0,
+    99.12976397515527
+   ],
+   "trigger": {
+    "x": 852.2122403247031,
+    "y": 889.1349615966305,
+    "east": -33.52121256931656,
+    "north": -99.12976397515527
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -32.085999999999984,
+    "north": -99.12976397515527,
+    "x": 855.2122403247031,
+    "y": 889.1349615966305
+   },
+   "oldOutside": {
+    "east": -35.43482932840538,
+    "north": -99.12976397515527,
+    "x": 848.2122403247031,
+    "y": 889.1349615966305
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     66,
+     67
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Library",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:library-east-1ujcrvu",
+   "inner": {
+    "east": 119.88808995691316,
+    "north": -25.451102895880904,
+    "x": 250.60000000000014,
+    "y": 53.19999999999982
+   },
+   "inside": {
+    "east": 115.86949476282665,
+    "north": -25.451102895880904,
+    "x": 242.20000000000005,
+    "y": 53.19999999999982
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1182.372431608149,
+    "y": 790.3795206903158,
+    "east": 124.42880623667469,
+    "north": -51.88474728277346
+   },
+   "scene": "library",
+   "sill": {
+    "x": 1175.372431608149,
+    "y": 790.3795206903158,
+    "east": 121.0799769082693,
+    "north": -51.88474728277346
+   },
+   "title": "图书馆东门",
+   "no": 15,
+   "revision": 6,
+   "sceneId": "library",
+   "buildingId": "building:library",
+   "placeId": "place:library",
+   "legacyAliases": [
+    "图书馆东门"
+   ],
+   "plan": [
+    1172.0,
+    773.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1175.372431608149,
+    "y": 790.3795206903158,
+    "east": 121.0799769082693,
+    "north": -51.88474728277346
+   },
+   "localAnchor": [
+    121.0799769082693,
+    0,
+    51.88474728277346
+   ],
+   "trigger": {
+    "x": 1178.372431608149,
+    "y": 790.3795206903158,
+    "east": 122.51518947758589,
+    "north": -51.88474728277346
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 121.07997690826929,
+    "north": -51.88474728277346,
+    "x": 1175.372431608149,
+    "y": 790.3795206903158
+   },
+   "oldOutside": {
+    "east": 124.42880623667467,
+    "north": -51.88474728277346,
+    "x": 1182.372431608149,
+    "y": 790.3795206903158
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "east",
+    "observedOn": null,
+    "photos": [
+     20,
+     23
+    ],
+    "sources": [
+     "S07",
+     "S08"
+    ],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "door.lib",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Library",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:library-south-1ujdnwv",
+   "inner": {
+    "east": 58.26963031425394,
+    "north": -50.90220579176192,
+    "x": 121.80000000000018,
+    "y": 106.39999999999986
+   },
+   "inside": {
+    "east": 58.26963031425394,
+    "north": -46.88361059767551,
+    "x": 121.80000000000018,
+    "y": 98.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1088.8803658326813,
+    "y": 848.1427588599674,
+    "east": 79.70181025923286,
+    "north": -79.51892243794424
+   },
+   "scene": "library",
+   "sill": {
+    "x": 1088.8803658326813,
+    "y": 841.1427588599674,
+    "east": 79.70181025923286,
+    "north": -76.17009310953884
+   },
+   "title": "图书馆南门",
+   "no": 16,
+   "revision": 6,
+   "sceneId": "library",
+   "buildingId": "building:library",
+   "placeId": "place:library",
+   "legacyAliases": [
+    "图书馆南门"
+   ],
+   "plan": [
+    1080.0,
+    811.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1088.8803658326813,
+    "y": 841.1427588599674,
+    "east": 79.70181025923286,
+    "north": -76.17009310953884
+   },
+   "localAnchor": [
+    79.70181025923286,
+    0,
+    76.17009310953884
+   ],
+   "trigger": {
+    "x": 1088.8803658326813,
+    "y": 844.1427588599674,
+    "east": 79.70181025923286,
+    "north": -77.60530567885544
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 79.70181025923284,
+    "north": -76.17009310953885,
+    "x": 1088.8803658326813,
+    "y": 841.1427588599674
+   },
+   "oldOutside": {
+    "east": 79.70181025923284,
+    "north": -79.51892243794424,
+    "x": 1088.8803658326813,
+    "y": 848.1427588599674
+   },
+   "active": false,
+   "nav": "retired",
+   "publicAccess": "unknown",
+   "purpose": "legacy-link",
+   "evidence": {
+    "field": "not-an-entrance",
+    "observedOn": null,
+    "photos": [
+     21,
+     22
+    ],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": {
+    "node": "LIB | Entry | door hardware",
+    "group": "11 Library",
+    "center": [
+     1089.844125,
+     840.464975
+    ],
+    "min": [
+     1070.58036,
+     0.8223,
+     839.77508
+    ],
+    "max": [
+     1109.10789,
+     1.3021,
+     841.15487
+    ],
+    "vertices": 136
+   },
+   "oldError": 1.178,
+   "newError": 1.178,
+   "hint": "",
+   "replacement": "door:library-east-1ujcrvu",
+   "conflict": "field-vs-legacy",
+   "review": "retired"
+  },
+  {
+   "building": "Service Building I",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:service-building-i-south-1uzl6re",
+   "inner": {
+    "east": 59.60916204561597,
+    "north": -49.562674060399814,
+    "x": 124.59999999999991,
+    "y": 103.59999999999997
+   },
+   "inside": {
+    "east": 59.60916204561597,
+    "north": -45.54407886631335,
+    "x": 124.59999999999991,
+    "y": 95.19999999999999
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 713.8297703942944,
+    "y": 338.68109041004584,
+    "east": -99.72396597504945,
+    "north": 164.20967427683323
+   },
+   "scene": "service-building-i",
+   "sill": {
+    "x": 713.8297703942944,
+    "y": 331.68109041004584,
+    "east": -99.72396597504945,
+    "north": 167.55850360523866
+   },
+   "title": "一期服务楼南门",
+   "no": 17,
+   "revision": 6,
+   "sceneId": "service-building-i",
+   "buildingId": "building:service-building-i",
+   "placeId": "place:service-building",
+   "legacyAliases": [
+    "一期服务楼南门"
+   ],
+   "plan": [
+    710.0,
+    340.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 713.8297703942944,
+    "y": 331.68109041004584,
+    "east": -99.72396597504945,
+    "north": 167.55850360523866
+   },
+   "localAnchor": [
+    -99.72396597504945,
+    0,
+    -167.55850360523866
+   ],
+   "trigger": {
+    "x": 713.8297703942944,
+    "y": 334.68109041004584,
+    "east": -99.72396597504945,
+    "north": 166.12329103592205
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -99.72396597504944,
+    "north": 167.55850360523863,
+    "x": 713.8297703942944,
+    "y": 331.68109041004584
+   },
+   "oldOutside": {
+    "east": -99.72396597504944,
+    "north": 164.20967427683323,
+    "x": 713.8297703942944,
+    "y": 338.68109041004584
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Service Building I",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:service-building-i-north-1uzl58a",
+   "inner": {
+    "east": 95.10675292671321,
+    "north": -0.0,
+    "x": 198.80000000000007,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 95.10675292671321,
+    "north": -4.018595194086462,
+    "x": 198.80000000000007,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 771.4193873499739,
+    "y": 241.94391123164675,
+    "east": -72.17285193607628,
+    "north": 210.48914610252328
+   },
+   "scene": "service-building-i",
+   "sill": {
+    "x": 771.4193873499739,
+    "y": 248.94391123164675,
+    "east": -72.17285193607628,
+    "north": 207.1403167741179
+   },
+   "title": "一期服务楼北门",
+   "no": 18,
+   "revision": 6,
+   "sceneId": "service-building-i",
+   "buildingId": "building:service-building-i",
+   "placeId": "place:service-building",
+   "legacyAliases": [
+    "一期服务楼北门"
+   ],
+   "plan": [
+    763.0,
+    266.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 771.4193873499739,
+    "y": 248.94391123164675,
+    "east": -72.17285193607628,
+    "north": 207.1403167741179
+   },
+   "localAnchor": [
+    -72.17285193607628,
+    0,
+    -207.1403167741179
+   ],
+   "trigger": {
+    "x": 771.4193873499739,
+    "y": 245.94391123164675,
+    "east": -72.17285193607628,
+    "north": 208.5755293434345
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -72.17285193607628,
+    "north": 207.1403167741179,
+    "x": 771.4193873499739,
+    "y": 248.94391123164675
+   },
+   "oldOutside": {
+    "east": -72.17285193607628,
+    "north": 210.48914610252328,
+    "x": 771.4193873499739,
+    "y": 241.94391123164675
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Service Building II",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:service-building-ii-south-1pyvcp2",
+   "inner": {
+    "east": 41.52548367222697,
+    "north": -50.90220579176197,
+    "x": 86.80000000000018,
+    "y": 106.39999999999998
+   },
+   "inside": {
+    "east": 41.52548367222697,
+    "north": -46.88361059767551,
+    "x": 86.80000000000018,
+    "y": 98.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 911.1639985404943,
+    "y": 346.9847459594051,
+    "east": -5.3184444444443955,
+    "north": 160.2371706715946
+   },
+   "scene": "service-building-ii",
+   "sill": {
+    "x": 911.1639985404943,
+    "y": 339.9847459594051,
+    "east": -5.3184444444443955,
+    "north": 163.58600000000004
+   },
+   "title": "二期服务楼南门",
+   "no": 19,
+   "revision": 6,
+   "sceneId": "service-building-ii",
+   "buildingId": "building:service-building-ii",
+   "placeId": "place:service-building",
+   "legacyAliases": [
+    "二期服务楼南门"
+   ],
+   "plan": [
+    920.0,
+    354.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 911.1639985404943,
+    "y": 339.9847459594051,
+    "east": -5.3184444444443955,
+    "north": 163.58600000000004
+   },
+   "localAnchor": [
+    -5.3184444444443955,
+    0,
+    -163.58600000000004
+   ],
+   "trigger": {
+    "x": 911.1639985404943,
+    "y": 342.9847459594051,
+    "east": -5.3184444444443955,
+    "north": 162.15078743068344
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -5.318444444444417,
+    "north": 163.586,
+    "x": 911.1639985404943,
+    "y": 339.9847459594051
+   },
+   "oldOutside": {
+    "east": -5.318444444444417,
+    "north": 160.2371706715946,
+    "x": 911.1639985404943,
+    "y": 346.9847459594051
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Service Building II",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:service-building-ii-west-1pz4kbi",
+   "inner": {
+    "east": 0.0,
+    "north": -30.809229821329613,
+    "x": 0.0,
+    "y": 64.39999999999998
+   },
+   "inside": {
+    "east": 4.018595194086516,
+    "north": -30.809229821329613,
+    "x": 8.400000000000091,
+    "y": 64.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 850.4112177218302,
+    "y": 302.65999803448346,
+    "east": -34.38282932840539,
+    "north": 181.44231578947367
+   },
+   "scene": "service-building-ii",
+   "sill": {
+    "x": 857.4112177218302,
+    "y": 302.65999803448346,
+    "east": -31.033999999999992,
+    "north": 181.44231578947367
+   },
+   "title": "二期服务楼西门",
+   "no": 20,
+   "revision": 6,
+   "sceneId": "service-building-ii",
+   "buildingId": "building:service-building-ii",
+   "placeId": "place:service-building",
+   "legacyAliases": [
+    "二期服务楼西门"
+   ],
+   "plan": [
+    858.0,
+    324.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 857.4112177218302,
+    "y": 302.65999803448346,
+    "east": -31.033999999999992,
+    "north": 181.44231578947367
+   },
+   "localAnchor": [
+    -31.033999999999992,
+    0,
+    -181.44231578947367
+   ],
+   "trigger": {
+    "x": 854.4112177218302,
+    "y": 302.65999803448346,
+    "east": -32.469212569316596,
+    "north": 181.44231578947367
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -31.034000000000002,
+    "north": 181.4423157894737,
+    "x": 857.4112177218302,
+    "y": 302.65999803448346
+   },
+   "oldOutside": {
+    "east": -34.3828293284054,
+    "north": 181.4423157894737,
+    "x": 850.4112177218302,
+    "y": 302.65999803448346
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     9
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Faculty Residence Quad",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:faculty-residence-quad-west-south-rsi9ok",
+   "inner": {
+    "east": 20.092975970432363,
+    "north": -54.92080098584844,
+    "x": 42.0,
+    "y": 114.79999999999995
+   },
+   "inside": {
+    "east": 20.092975970432363,
+    "north": -50.90220579176197,
+    "x": 42.0,
+    "y": 106.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 201.32432151496974,
+    "y": 497.61469766261575,
+    "east": -344.9087199999999,
+    "north": 88.17517067159463
+   },
+   "scene": "faculty-residence-quad-west",
+   "sill": {
+    "x": 201.32432151496974,
+    "y": 490.61469766261575,
+    "east": -344.9087199999999,
+    "north": 91.524
+   },
+   "title": "教师公寓西翼南门",
+   "no": 21,
+   "revision": 6,
+   "sceneId": "faculty-residence-quad-west",
+   "buildingId": "building:faculty-residence-quad-west",
+   "placeId": "place:faculty-residence-quad",
+   "legacyAliases": [
+    "教师公寓西翼南门"
+   ],
+   "plan": [
+    185.0,
+    493.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 201.32432151496974,
+    "y": 490.61469766261575,
+    "east": -344.9087199999999,
+    "north": 91.524
+   },
+   "localAnchor": [
+    -344.9087199999999,
+    0,
+    -91.524
+   ],
+   "trigger": {
+    "x": 201.32432151496974,
+    "y": 493.61469766261575,
+    "east": -344.9087199999999,
+    "north": 90.08878743068342
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -344.90872,
+    "north": 91.52400000000002,
+    "x": 201.32432151496974,
+    "y": 490.61469766261575
+   },
+   "oldOutside": {
+    "east": -344.90872,
+    "north": 88.17517067159461,
+    "x": 201.32432151496974,
+    "y": 497.61469766261575
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Faculty Residence Quad",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:faculty-residence-quad-west-north-rsi85g",
+   "inner": {
+    "east": 14.734849044983724,
+    "north": -0.0,
+    "x": 30.799999999999983,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 14.734849044983724,
+    "north": -4.018595194086462,
+    "x": 30.799999999999983,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 201.38296091222645,
+    "y": 390.1581582847113,
+    "east": -344.8806666666666,
+    "north": 139.58282932840538
+   },
+   "scene": "faculty-residence-quad-west",
+   "sill": {
+    "x": 201.38296091222645,
+    "y": 397.1581582847113,
+    "east": -344.8806666666666,
+    "north": 136.234
+   },
+   "title": "教师公寓西翼北门",
+   "no": 22,
+   "revision": 6,
+   "sceneId": "faculty-residence-quad-west",
+   "buildingId": "building:faculty-residence-quad-west",
+   "placeId": "place:faculty-residence-quad",
+   "legacyAliases": [
+    "教师公寓西翼北门"
+   ],
+   "plan": [
+    177.0,
+    411.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 201.38296091222645,
+    "y": 397.1581582847113,
+    "east": -344.8806666666666,
+    "north": 136.234
+   },
+   "localAnchor": [
+    -344.8806666666666,
+    0,
+    -136.234
+   ],
+   "trigger": {
+    "x": 201.38296091222645,
+    "y": 394.1581582847113,
+    "east": -344.8806666666666,
+    "north": 137.66921256931656
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -344.8806666666666,
+    "north": 136.234,
+    "x": 201.38296091222645,
+    "y": 397.1581582847113
+   },
+   "oldOutside": {
+    "east": -344.8806666666666,
+    "north": 139.5828293284054,
+    "x": 201.38296091222645,
+    "y": 390.1581582847113
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Faculty Residence Quad",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:faculty-residence-quad-west-east-katw2q",
+   "inner": {
+    "east": 83.72073321013484,
+    "north": -16.0743807763459,
+    "x": 175.0,
+    "y": 33.60000000000002
+   },
+   "inside": {
+    "east": 79.70213801604835,
+    "north": -16.0743807763459,
+    "x": 166.59999999999997,
+    "y": 33.60000000000002
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 289.37862837307694,
+    "y": 424.51129176117115,
+    "east": -302.7831706715946,
+    "north": 123.14814634146344
+   },
+   "scene": "faculty-residence-quad-west",
+   "sill": {
+    "x": 282.37862837307694,
+    "y": 424.51129176117115,
+    "east": -306.132,
+    "north": 123.14814634146344
+   },
+   "title": "教师公寓东翼东门",
+   "no": 23,
+   "revision": 6,
+   "sceneId": "faculty-residence-quad-west",
+   "buildingId": "building:faculty-residence-quad-west",
+   "placeId": "place:faculty-residence-quad",
+   "legacyAliases": [
+    "教师公寓东翼东门"
+   ],
+   "plan": [
+    280.0,
+    435.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 282.37862837307694,
+    "y": 424.51129176117115,
+    "east": -306.132,
+    "north": 123.14814634146344
+   },
+   "localAnchor": [
+    -306.132,
+    0,
+    -123.14814634146344
+   ],
+   "trigger": {
+    "x": 285.37862837307694,
+    "y": 424.51129176117115,
+    "east": -304.6967874306834,
+    "north": 123.14814634146344
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -306.132,
+    "north": 123.14814634146342,
+    "x": 282.37862837307694,
+    "y": 424.51129176117115
+   },
+   "oldOutside": {
+    "east": -302.78317067159463,
+    "north": 123.14814634146342,
+    "x": 289.37862837307694,
+    "y": 424.51129176117115
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Faculty Residence Quad",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:faculty-residence-quad-west-north-kauqkn",
+   "inner": {
+    "east": 68.31611829947,
+    "north": -0.0,
+    "x": 142.79999999999995,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 68.31611829947,
+    "north": -4.018595194086462,
+    "x": 142.79999999999995,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 262.75495408111414,
+    "y": 392.35713568183854,
+    "east": -315.520048,
+    "north": 138.53082932840536
+   },
+   "scene": "faculty-residence-quad-west",
+   "sill": {
+    "x": 262.75495408111414,
+    "y": 399.35713568183854,
+    "east": -315.520048,
+    "north": 135.18199999999993
+   },
+   "title": "教师公寓东翼北门",
+   "no": 24,
+   "revision": 6,
+   "sceneId": "faculty-residence-quad-west",
+   "buildingId": "building:faculty-residence-quad-west",
+   "placeId": "place:faculty-residence-quad",
+   "legacyAliases": [
+    "教师公寓东翼北门"
+   ],
+   "plan": [
+    257.0,
+    411.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 262.75495408111414,
+    "y": 399.35713568183854,
+    "east": -315.520048,
+    "north": 135.18199999999993
+   },
+   "localAnchor": [
+    -315.520048,
+    0,
+    -135.18199999999993
+   ],
+   "trigger": {
+    "x": 262.75495408111414,
+    "y": 396.35713568183854,
+    "east": -315.520048,
+    "north": 136.61721256931654
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -315.520048,
+    "north": 135.182,
+    "x": 262.75495408111414,
+    "y": 399.35713568183854
+   },
+   "oldOutside": {
+    "east": -315.520048,
+    "north": 138.53082932840536,
+    "x": 262.75495408111414,
+    "y": 392.35713568183854
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Faculty Residence Quad",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:faculty-residence-quad-west-south-kylrjg",
+   "inner": {
+    "east": 65.63705483674572,
+    "north": -54.92080098584844,
+    "x": 137.2,
+    "y": 114.79999999999995
+   },
+   "inside": {
+    "east": 65.63705483674572,
+    "north": -50.90220579176197,
+    "x": 137.2,
+    "y": 106.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 257.805055960181,
+    "y": 497.61469766261575,
+    "east": -317.88809999999995,
+    "north": 88.17517067159463
+   },
+   "scene": "faculty-residence-quad-west",
+   "sill": {
+    "x": 257.805055960181,
+    "y": 490.61469766261575,
+    "east": -317.88809999999995,
+    "north": 91.524
+   },
+   "title": "教师公寓南翼南门",
+   "no": 25,
+   "revision": 6,
+   "sceneId": "faculty-residence-quad-west",
+   "buildingId": "building:faculty-residence-quad-west",
+   "placeId": "place:faculty-residence-quad",
+   "legacyAliases": [
+    "教师公寓南翼南门"
+   ],
+   "plan": [
+    253.0,
+    493.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 257.805055960181,
+    "y": 490.61469766261575,
+    "east": -317.88809999999995,
+    "north": 91.524
+   },
+   "localAnchor": [
+    -317.88809999999995,
+    0,
+    -91.524
+   ],
+   "trigger": {
+    "x": 257.805055960181,
+    "y": 493.61469766261575,
+    "east": -317.88809999999995,
+    "north": 90.08878743068342
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -317.88809999999995,
+    "north": 91.52400000000002,
+    "x": 257.805055960181,
+    "y": 490.61469766261575
+   },
+   "oldOutside": {
+    "east": -317.88809999999995,
+    "north": 88.17517067159461,
+    "x": 257.805055960181,
+    "y": 497.61469766261575
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Faculty Residence Quad",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:faculty-residence-quad-west-east-kykvif",
+   "inner": {
+    "east": 81.04166974741052,
+    "north": -46.88361059767551,
+    "x": 169.39999999999998,
+    "y": 98.0
+   },
+   "inside": {
+    "east": 77.02307455332405,
+    "north": -46.88361059767551,
+    "x": 161.0,
+    "y": 98.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 268.488343100369,
+    "y": 476.93813092438586,
+    "east": -312.77717067159455,
+    "north": 98.06692682926828
+   },
+   "scene": "faculty-residence-quad-west",
+   "sill": {
+    "x": 261.488343100369,
+    "y": 476.93813092438586,
+    "east": -316.1259999999999,
+    "north": 98.06692682926828
+   },
+   "title": "教师公寓南翼东门",
+   "no": 26,
+   "revision": 6,
+   "sceneId": "faculty-residence-quad-west",
+   "buildingId": "building:faculty-residence-quad-west",
+   "placeId": "place:faculty-residence-quad",
+   "legacyAliases": [
+    "教师公寓南翼东门"
+   ],
+   "plan": [
+    276.0,
+    481.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 261.488343100369,
+    "y": 476.93813092438586,
+    "east": -316.1259999999999,
+    "north": 98.06692682926828
+   },
+   "localAnchor": [
+    -316.1259999999999,
+    0,
+    -98.06692682926828
+   ],
+   "trigger": {
+    "x": 264.488343100369,
+    "y": 476.93813092438586,
+    "east": -314.6907874306834,
+    "north": 98.06692682926828
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -316.126,
+    "north": 98.0669268292683,
+    "x": 261.488343100369,
+    "y": 476.93813092438586
+   },
+   "oldOutside": {
+    "east": -312.77717067159455,
+    "north": 98.0669268292683,
+    "x": 268.488343100369,
+    "y": 476.93813092438586
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Residence Hall",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:residence-hall-north-13xg05t",
+   "inner": {
+    "east": 101.13464571784289,
+    "north": 0.020092975970446722,
+    "x": 211.39999999999998,
+    "y": -0.04200000000003001
+   },
+   "inside": {
+    "east": 101.13464571784289,
+    "north": -3.998502218116015,
+    "x": 211.39999999999998,
+    "y": 8.357999999999947
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 470.2194007182989,
+    "y": 372.56633910769403,
+    "east": -216.2681875,
+    "north": 147.99882932840538
+   },
+   "scene": "residence-hall",
+   "sill": {
+    "x": 470.2194007182989,
+    "y": 379.56633910769403,
+    "east": -216.2681875,
+    "north": 144.65
+   },
+   "title": "学生公寓北门",
+   "no": 27,
+   "revision": 6,
+   "sceneId": "residence-hall",
+   "buildingId": "building:residence-hall",
+   "placeId": "place:residence-hall",
+   "legacyAliases": [
+    "学生公寓北门"
+   ],
+   "plan": [
+    466.0,
+    388.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 470.2194007182989,
+    "y": 379.56633910769403,
+    "east": -216.2681875,
+    "north": 144.65
+   },
+   "localAnchor": [
+    -216.2681875,
+    0,
+    -144.65
+   ],
+   "trigger": {
+    "x": 470.2194007182989,
+    "y": 376.56633910769403,
+    "east": -216.2681875,
+    "north": 146.0852125693166
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -216.26818749999998,
+    "north": 144.65,
+    "x": 470.2194007182989,
+    "y": 379.56633910769403
+   },
+   "oldOutside": {
+    "east": -216.26818749999998,
+    "north": 147.99882932840538,
+    "x": 470.2194007182989,
+    "y": 372.56633910769403
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Residence Hall",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:residence-hall-south-13xg1ox",
+   "inner": {
+    "east": 164.76240295754536,
+    "north": -70.30532292054282,
+    "x": 344.4,
+    "y": 146.95799999999997
+   },
+   "inside": {
+    "east": 164.76240295754536,
+    "north": -66.28672772645636,
+    "x": 344.4,
+    "y": 138.558
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 564.8785058602573,
+    "y": 492.1172541697979,
+    "east": -170.98287499999998,
+    "north": 90.8051706715946
+   },
+   "scene": "residence-hall",
+   "sill": {
+    "x": 564.8785058602573,
+    "y": 485.1172541697979,
+    "east": -170.98287499999998,
+    "north": 94.154
+   },
+   "title": "学生公寓南门",
+   "no": 28,
+   "revision": 6,
+   "sceneId": "residence-hall",
+   "buildingId": "building:residence-hall",
+   "placeId": "place:residence-hall",
+   "legacyAliases": [
+    "学生公寓南门"
+   ],
+   "plan": [
+    561.0,
+    493.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 564.8785058602573,
+    "y": 485.1172541697979,
+    "east": -170.98287499999998,
+    "north": 94.154
+   },
+   "localAnchor": [
+    -170.98287499999998,
+    0,
+    -94.154
+   ],
+   "trigger": {
+    "x": 564.8785058602573,
+    "y": 488.1172541697979,
+    "east": -170.98287499999998,
+    "north": 92.71878743068339
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -170.98287499999998,
+    "north": 94.154,
+    "x": 564.8785058602573,
+    "y": 485.1172541697979
+   },
+   "oldOutside": {
+    "east": -170.98287499999998,
+    "north": 90.8051706715946,
+    "x": 564.8785058602573,
+    "y": 492.1172541697979
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     29,
+     30,
+     31,
+     32
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Residence Hall",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:residence-hall-west-13xp9bd",
+   "inner": {
+    "east": 0.0,
+    "north": -57.57977147260232,
+    "x": 0.0,
+    "y": 120.35799999999995
+   },
+   "inside": {
+    "east": 4.018595194086462,
+    "north": -57.57977147260232,
+    "x": 8.399999999999977,
+    "y": 120.35799999999995
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 312.7612441242387,
+    "y": 468.71353638439786,
+    "east": -291.59682932840536,
+    "north": 102.0016073163761
+   },
+   "scene": "residence-hall",
+   "sill": {
+    "x": 319.7612441242387,
+    "y": 468.71353638439786,
+    "east": -288.248,
+    "north": 102.0016073163761
+   },
+   "title": "学生公寓西门",
+   "no": 29,
+   "revision": 6,
+   "sceneId": "residence-hall",
+   "buildingId": "building:residence-hall",
+   "placeId": "place:residence-hall",
+   "legacyAliases": [
+    "学生公寓西门"
+   ],
+   "plan": [
+    315.0,
+    474.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 319.7612441242387,
+    "y": 468.71353638439786,
+    "east": -288.248,
+    "north": 102.0016073163761
+   },
+   "localAnchor": [
+    -288.248,
+    0,
+    -102.0016073163761
+   ],
+   "trigger": {
+    "x": 316.7612441242387,
+    "y": 468.71353638439786,
+    "east": -289.6832125693166,
+    "north": 102.0016073163761
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -288.248,
+    "north": 102.00160731637611,
+    "x": 319.7612441242387,
+    "y": 468.71353638439786
+   },
+   "oldOutside": {
+    "east": -291.5968293284054,
+    "north": 102.00160731637611,
+    "x": 312.7612441242387,
+    "y": 468.71353638439786
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Faculty Residence Quad",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:faculty-residence-quad-north-north-kxguuk",
+   "inner": {
+    "east": 15.404614910664806,
+    "north": -0.0,
+    "x": 32.19999999999999,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 15.404614910664806,
+    "north": -4.018595194086462,
+    "x": 32.19999999999999,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 229.273324232456,
+    "y": 374.76531650482116,
+    "east": -331.5378,
+    "north": 146.9468293284054
+   },
+   "scene": "faculty-residence-quad-north",
+   "sill": {
+    "x": 229.273324232456,
+    "y": 381.76531650482116,
+    "east": -331.5378,
+    "north": 143.59800000000004
+   },
+   "title": "教师公寓北翼北门",
+   "no": 30,
+   "revision": 6,
+   "sceneId": "faculty-residence-quad-north",
+   "buildingId": "building:faculty-residence-quad-north",
+   "placeId": "place:faculty-residence-quad",
+   "legacyAliases": [
+    "教师公寓北翼北门"
+   ],
+   "plan": [
+    216.0,
+    378.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 229.273324232456,
+    "y": 381.76531650482116,
+    "east": -331.5378,
+    "north": 143.59800000000004
+   },
+   "localAnchor": [
+    -331.5378,
+    0,
+    -143.59800000000004
+   ],
+   "trigger": {
+    "x": 229.273324232456,
+    "y": 378.76531650482116,
+    "east": -331.5378,
+    "north": 145.0332125693166
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -331.5378,
+    "north": 143.598,
+    "x": 229.273324232456,
+    "y": 381.76531650482116
+   },
+   "oldOutside": {
+    "east": -331.5378,
+    "north": 146.9468293284054,
+    "x": 229.273324232456,
+    "y": 374.76531650482116
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Faculty Residence Quad",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:faculty-residence-quad-north-east-kxg0cn",
+   "inner": {
+    "east": 33.48829328405394,
+    "north": -9.376722119535113,
+    "x": 70.0,
+    "y": 19.600000000000023
+   },
+   "inside": {
+    "east": 29.469698089967448,
+    "north": -9.376722119535113,
+    "x": 61.599999999999966,
+    "y": 19.600000000000023
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 262.990899607551,
+    "y": 394.2261884218751,
+    "east": -315.4071706715946,
+    "north": 137.63666666666668
+   },
+   "scene": "faculty-residence-quad-north",
+   "sill": {
+    "x": 255.990899607551,
+    "y": 394.2261884218751,
+    "east": -318.756,
+    "north": 137.63666666666668
+   },
+   "title": "教师公寓北翼东门",
+   "no": 31,
+   "revision": 6,
+   "sceneId": "faculty-residence-quad-north",
+   "buildingId": "building:faculty-residence-quad-north",
+   "placeId": "place:faculty-residence-quad",
+   "legacyAliases": [
+    "教师公寓北翼东门"
+   ],
+   "plan": [
+    243.0,
+    392.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 255.990899607551,
+    "y": 394.2261884218751,
+    "east": -318.756,
+    "north": 137.63666666666668
+   },
+   "localAnchor": [
+    -318.756,
+    0,
+    -137.63666666666668
+   ],
+   "trigger": {
+    "x": 258.990899607551,
+    "y": 394.2261884218751,
+    "east": -317.32078743068337,
+    "north": 137.63666666666668
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -318.756,
+    "north": 137.63666666666666,
+    "x": 255.990899607551,
+    "y": 394.2261884218751
+   },
+   "oldOutside": {
+    "east": -315.4071706715946,
+    "north": 137.63666666666666,
+    "x": 262.990899607551,
+    "y": 394.2261884218751
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Graduate Student Center",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:graduate-student-center-south-17s2pes",
+   "inner": {
+    "east": 38.84642020950248,
+    "north": -28.799932224286408,
+    "x": 81.19999999999982,
+    "y": 60.200000000000045
+   },
+   "inside": {
+    "east": 38.84642020950248,
+    "north": -24.781337030199946,
+    "x": 81.19999999999982,
+    "y": 51.80000000000007
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 911.4662930626689,
+    "y": 552.5201219675965,
+    "east": -5.173825478490869,
+    "north": 61.90818564287147
+   },
+   "scene": "graduate-student-center",
+   "sill": {
+    "x": 911.4662930626689,
+    "y": 545.5201219675965,
+    "east": -5.173825478490869,
+    "north": 65.25701497127687
+   },
+   "title": "研究生中心南门",
+   "no": 32,
+   "revision": 6,
+   "sceneId": "graduate-student-center",
+   "buildingId": "building:graduate-student-center",
+   "placeId": "place:graduate-student-center",
+   "legacyAliases": [
+    "研究生中心南门"
+   ],
+   "plan": [
+    918.0,
+    552.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 911.4662930626689,
+    "y": 545.5201219675965,
+    "east": -5.173825478490869,
+    "north": 65.25701497127687
+   },
+   "localAnchor": [
+    -5.173825478490869,
+    0,
+    -65.25701497127687
+   ],
+   "trigger": {
+    "x": 911.4662930626689,
+    "y": 548.5201219675965,
+    "east": -5.173825478490869,
+    "north": 63.82180240196027
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -5.173825478490887,
+    "north": 65.25701497127687,
+    "x": 911.4662930626689,
+    "y": 545.5201219675965
+   },
+   "oldOutside": {
+    "east": -5.173825478490887,
+    "north": 61.90818564287148,
+    "x": 911.4662930626689,
+    "y": 552.5201219675965
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Graduate Student Center",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:graduate-student-center-west-17sbx18",
+   "inner": {
+    "east": 0.0,
+    "north": -14.734849044983765,
+    "x": 0.0,
+    "y": 30.800000000000068
+   },
+   "inside": {
+    "east": 4.018595194086407,
+    "north": -14.734849044983765,
+    "x": 8.399999999999864,
+    "y": 30.800000000000068
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 841.0779592428528,
+    "y": 525.1698747529796,
+    "east": -38.8478992889751,
+    "north": 74.99265850164966
+   },
+   "scene": "graduate-student-center",
+   "sill": {
+    "x": 848.0779592428528,
+    "y": 525.1698747529796,
+    "east": -35.4990699605697,
+    "north": 74.99265850164966
+   },
+   "title": "研究生中心西门",
+   "no": 33,
+   "revision": 6,
+   "sceneId": "graduate-student-center",
+   "buildingId": "building:graduate-student-center",
+   "placeId": "place:graduate-student-center",
+   "legacyAliases": [
+    "研究生中心西门"
+   ],
+   "plan": [
+    860.0,
+    531.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 848.0779592428528,
+    "y": 525.1698747529796,
+    "east": -35.4990699605697,
+    "north": 74.99265850164966
+   },
+   "localAnchor": [
+    -35.4990699605697,
+    0,
+    -74.99265850164966
+   ],
+   "trigger": {
+    "x": 845.0779592428528,
+    "y": 525.1698747529796,
+    "east": -36.9342825298863,
+    "north": 74.99265850164966
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -35.499069960569706,
+    "north": 74.99265850164964,
+    "x": 848.0779592428528,
+    "y": 525.1698747529796
+   },
+   "oldOutside": {
+    "east": -38.8478992889751,
+    "north": 74.99265850164964,
+    "x": 841.0779592428528,
+    "y": 525.1698747529796
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard IV",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:undergraduate-student-residence-courtyard-iv-north-1ib64o0",
+   "inner": {
+    "east": 57.599864448572816,
+    "north": -0.0,
+    "x": 120.40000000000009,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 57.599864448572816,
+    "north": -4.018595194086489,
+    "x": 120.40000000000009,
+    "y": 8.400000000000034
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1103.397912097202,
+    "y": 226.78584326126565,
+    "east": 86.64706521739129,
+    "north": 217.7408293284054
+   },
+   "scene": "undergraduate-student-residence-courtyard-iv",
+   "sill": {
+    "x": 1103.397912097202,
+    "y": 233.78584326126565,
+    "east": 86.64706521739129,
+    "north": 214.39200000000002
+   },
+   "title": "本科生宿舍四院北门",
+   "no": 34,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-iv",
+   "buildingId": "building:undergraduate-student-residence-courtyard-iv",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍四院北门"
+   ],
+   "plan": [
+    1099.0,
+    257.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1103.397912097202,
+    "y": 233.78584326126565,
+    "east": 86.64706521739129,
+    "north": 214.39200000000002
+   },
+   "localAnchor": [
+    86.64706521739129,
+    0,
+    -214.39200000000002
+   ],
+   "trigger": {
+    "x": 1103.397912097202,
+    "y": 230.78584326126565,
+    "east": 86.64706521739129,
+    "north": 215.82721256931657
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 86.64706521739127,
+    "north": 214.392,
+    "x": 1103.397912097202,
+    "y": 233.78584326126565
+   },
+   "oldOutside": {
+    "east": 86.64706521739127,
+    "north": 217.7408293284054,
+    "x": 1103.397912097202,
+    "y": 226.78584326126565
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard IV",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:undergraduate-student-residence-courtyard-iv-south-1ib6674",
+   "inner": {
+    "east": 66.30682070242686,
+    "north": -95.10675292671316,
+    "x": 138.60000000000014,
+    "y": 198.79999999999995
+   },
+   "inside": {
+    "east": 66.30682070242686,
+    "north": -91.0881577326267,
+    "x": 138.60000000000014,
+    "y": 190.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1117.1474963113042,
+    "y": 390.8974048556479,
+    "east": 93.22492391304348,
+    "north": 139.22917067159463
+   },
+   "scene": "undergraduate-student-residence-courtyard-iv",
+   "sill": {
+    "x": 1117.1474963113042,
+    "y": 383.8974048556479,
+    "east": 93.22492391304348,
+    "north": 142.578
+   },
+   "title": "本科生宿舍四院南门",
+   "no": 35,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-iv",
+   "buildingId": "building:undergraduate-student-residence-courtyard-iv",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍四院南门"
+   ],
+   "plan": [
+    1112.0,
+    399.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1117.1474963113042,
+    "y": 383.8974048556479,
+    "east": 93.22492391304348,
+    "north": 142.578
+   },
+   "localAnchor": [
+    93.22492391304348,
+    0,
+    -142.578
+   ],
+   "trigger": {
+    "x": 1117.1474963113042,
+    "y": 386.8974048556479,
+    "east": 93.22492391304348,
+    "north": 141.1427874306834
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 93.22492391304347,
+    "north": 142.578,
+    "x": 1117.1474963113042,
+    "y": 383.8974048556479
+   },
+   "oldOutside": {
+    "east": 93.22492391304347,
+    "north": 139.2291706715946,
+    "x": 1117.1474963113042,
+    "y": 390.8974048556479
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard IV",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:undergraduate-student-residence-courtyard-iv-west-1jfewzh",
+   "inner": {
+    "east": 0.0,
+    "north": -14.734849044983738,
+    "x": 0.0,
+    "y": 30.80000000000001
+   },
+   "inside": {
+    "east": 4.018595194086516,
+    "north": -14.734849044983738,
+    "x": 8.400000000000091,
+    "y": 30.80000000000001
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1005.4391242192953,
+    "y": 259.56721340108567,
+    "east": 39.78317067159465,
+    "north": 202.05808450704225
+   },
+   "scene": "undergraduate-student-residence-courtyard-iv",
+   "sill": {
+    "x": 1012.4391242192953,
+    "y": 259.56721340108567,
+    "east": 43.13200000000005,
+    "north": 202.05808450704225
+   },
+   "title": "本科生宿舍四院北翼西门",
+   "no": 36,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-iv",
+   "buildingId": "building:undergraduate-student-residence-courtyard-iv",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍四院北翼西门"
+   ],
+   "plan": [
+    1013.0,
+    279.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1012.4391242192953,
+    "y": 259.56721340108567,
+    "east": 43.13200000000005,
+    "north": 202.05808450704225
+   },
+   "localAnchor": [
+    43.13200000000005,
+    0,
+    -202.05808450704225
+   ],
+   "trigger": {
+    "x": 1009.4391242192953,
+    "y": 259.56721340108567,
+    "east": 41.69678743068344,
+    "north": 202.05808450704225
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 43.132000000000026,
+    "north": 202.05808450704225,
+    "x": 1012.4391242192953,
+    "y": 259.56721340108567
+   },
+   "oldOutside": {
+    "east": 39.78317067159463,
+    "north": 202.05808450704225,
+    "x": 1005.4391242192953,
+    "y": 259.56721340108567
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard IV",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:undergraduate-student-residence-courtyard-iv-east-1jg9ohs",
+   "inner": {
+    "east": 123.23691928531855,
+    "north": -73.67424522491866,
+    "x": 257.60000000000014,
+    "y": 154.0
+   },
+   "inside": {
+    "east": 119.21832409123203,
+    "north": -73.67424522491866,
+    "x": 249.20000000000005,
+    "y": 154.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1212.773551419947,
+    "y": 364.49869821047764,
+    "east": 138.97282932840537,
+    "north": 151.85842253521125
+   },
+   "scene": "undergraduate-student-residence-courtyard-iv",
+   "sill": {
+    "x": 1205.773551419947,
+    "y": 364.49869821047764,
+    "east": 135.62399999999997,
+    "north": 151.85842253521125
+   },
+   "title": "本科生宿舍四院南翼东门",
+   "no": 37,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-iv",
+   "buildingId": "building:undergraduate-student-residence-courtyard-iv",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍四院南翼东门"
+   ],
+   "plan": [
+    1197.0,
+    367.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1205.773551419947,
+    "y": 364.49869821047764,
+    "east": 135.62399999999997,
+    "north": 151.85842253521125
+   },
+   "localAnchor": [
+    135.62399999999997,
+    0,
+    -151.85842253521125
+   ],
+   "trigger": {
+    "x": 1208.773551419947,
+    "y": 364.49869821047764,
+    "east": 137.05921256931657,
+    "north": 151.85842253521125
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 135.62399999999997,
+    "north": 151.85842253521125,
+    "x": 1205.773551419947,
+    "y": 364.49869821047764
+   },
+   "oldOutside": {
+    "east": 138.97282932840537,
+    "north": 151.85842253521125,
+    "x": 1212.773551419947,
+    "y": 364.49869821047764
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard II",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:undergraduate-student-residence-courtyard-ii-north-1h9fzkf",
+   "inner": {
+    "east": 50.2324399260808,
+    "north": -0.0,
+    "x": 104.99999999999977,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 50.2324399260808,
+    "north": -4.018595194086462,
+    "x": 104.99999999999977,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1351.8254151435538,
+    "y": 205.89555798855758,
+    "east": 205.49582352941175,
+    "north": 227.73482932840543
+   },
+   "scene": "undergraduate-student-residence-courtyard-ii",
+   "sill": {
+    "x": 1351.8254151435538,
+    "y": 212.89555798855758,
+    "east": 205.49582352941175,
+    "north": 224.386
+   },
+   "title": "本科生宿舍二院北门",
+   "no": 38,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-ii",
+   "buildingId": "building:undergraduate-student-residence-courtyard-ii",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍二院北门"
+   ],
+   "plan": [
+    1315.0,
+    241.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1351.8254151435538,
+    "y": 212.89555798855758,
+    "east": 205.49582352941175,
+    "north": 224.386
+   },
+   "localAnchor": [
+    205.49582352941175,
+    0,
+    -224.386
+   ],
+   "trigger": {
+    "x": 1351.8254151435538,
+    "y": 209.89555798855758,
+    "east": 205.49582352941175,
+    "north": 225.8212125693166
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 205.49582352941175,
+    "north": 224.386,
+    "x": 1351.8254151435538,
+    "y": 212.89555798855758
+   },
+   "oldOutside": {
+    "east": 205.49582352941175,
+    "north": 227.7348293284054,
+    "x": 1351.8254151435538,
+    "y": 205.89555798855758
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard II",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:undergraduate-student-residence-courtyard-ii-south-1h9g13j",
+   "inner": {
+    "east": 50.2324399260808,
+    "north": -86.39979667285917,
+    "x": 104.99999999999977,
+    "y": 180.60000000000002
+   },
+   "inside": {
+    "east": 50.2324399260808,
+    "north": -82.38120147877268,
+    "x": 104.99999999999977,
+    "y": 172.2
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1351.8254151435538,
+    "y": 367.557308262186,
+    "east": 205.49582352941175,
+    "north": 150.39517067159463
+   },
+   "scene": "undergraduate-student-residence-courtyard-ii",
+   "sill": {
+    "x": 1351.8254151435538,
+    "y": 360.557308262186,
+    "east": 205.49582352941175,
+    "north": 153.744
+   },
+   "title": "本科生宿舍二院南门",
+   "no": 39,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-ii",
+   "buildingId": "building:undergraduate-student-residence-courtyard-ii",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍二院南门"
+   ],
+   "plan": [
+    1315.0,
+    370.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1351.8254151435538,
+    "y": 360.557308262186,
+    "east": 205.49582352941175,
+    "north": 153.744
+   },
+   "localAnchor": [
+    205.49582352941175,
+    0,
+    -153.744
+   ],
+   "trigger": {
+    "x": 1351.8254151435538,
+    "y": 363.557308262186,
+    "east": 205.49582352941175,
+    "north": 152.3087874306834
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 205.49582352941175,
+    "north": 153.744,
+    "x": 1351.8254151435538,
+    "y": 360.557308262186
+   },
+   "oldOutside": {
+    "east": 205.49582352941175,
+    "north": 150.39517067159463,
+    "x": 1351.8254151435538,
+    "y": 367.557308262186
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard II",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:undergraduate-student-residence-courtyard-ii-west-16s5jzg",
+   "inner": {
+    "east": 0.0,
+    "north": -14.734849044983738,
+    "x": 0.0,
+    "y": 30.80000000000001
+   },
+   "inside": {
+    "east": 4.018595194086407,
+    "north": -14.734849044983738,
+    "x": 8.399999999999864,
+    "y": 30.80000000000001
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1247.3266379032832,
+    "y": 239.678799207486,
+    "east": 155.5031706715946,
+    "north": 211.5727851851852
+   },
+   "scene": "undergraduate-student-residence-courtyard-ii",
+   "sill": {
+    "x": 1254.3266379032832,
+    "y": 239.678799207486,
+    "east": 158.852,
+    "north": 211.5727851851852
+   },
+   "title": "本科生宿舍二院北翼西门",
+   "no": 40,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-ii",
+   "buildingId": "building:undergraduate-student-residence-courtyard-ii",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍二院北翼西门"
+   ],
+   "plan": [
+    1240.0,
+    263.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1254.3266379032832,
+    "y": 239.678799207486,
+    "east": 158.852,
+    "north": 211.5727851851852
+   },
+   "localAnchor": [
+    158.852,
+    0,
+    -211.5727851851852
+   ],
+   "trigger": {
+    "x": 1251.3266379032832,
+    "y": 239.678799207486,
+    "east": 157.4167874306834,
+    "north": 211.5727851851852
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 158.85199999999998,
+    "north": 211.57278518518518,
+    "x": 1254.3266379032832,
+    "y": 239.678799207486
+   },
+   "oldOutside": {
+    "east": 155.50317067159457,
+    "north": 211.57278518518518,
+    "x": 1247.3266379032832,
+    "y": 239.678799207486
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard II",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:undergraduate-student-residence-courtyard-ii-east-16t0bhr",
+   "inner": {
+    "east": 113.86019716578328,
+    "north": -68.31611829947003,
+    "x": 237.99999999999977,
+    "y": 142.8
+   },
+   "inside": {
+    "east": 109.84160197169687,
+    "north": -68.31611829947003,
+    "x": 229.5999999999999,
+    "y": 142.8
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1482.323866314563,
+    "y": 338.7142256855094,
+    "east": 267.92682932840535,
+    "north": 164.19382222222222
+   },
+   "scene": "undergraduate-student-residence-courtyard-ii",
+   "sill": {
+    "x": 1475.323866314563,
+    "y": 338.7142256855094,
+    "east": 264.5779999999999,
+    "north": 164.19382222222222
+   },
+   "title": "本科生宿舍二院南翼东门",
+   "no": 41,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-ii",
+   "buildingId": "building:undergraduate-student-residence-courtyard-ii",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍二院南翼东门"
+   ],
+   "plan": [
+    1410.0,
+    343.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1475.323866314563,
+    "y": 338.7142256855094,
+    "east": 264.5779999999999,
+    "north": 164.19382222222222
+   },
+   "localAnchor": [
+    264.5779999999999,
+    0,
+    -164.19382222222222
+   ],
+   "trigger": {
+    "x": 1478.323866314563,
+    "y": 338.7142256855094,
+    "east": 266.0132125693165,
+    "north": 164.19382222222222
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 264.5779999999999,
+    "north": 164.19382222222222,
+    "x": 1475.323866314563,
+    "y": 338.7142256855094
+   },
+   "oldOutside": {
+    "east": 267.9268293284053,
+    "north": 164.19382222222222,
+    "x": 1482.323866314563,
+    "y": 338.7142256855094
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard III",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:undergraduate-student-residence-courtyard-iii-north-1h74caa",
+   "inner": {
+    "east": 64.96728897106462,
+    "north": -0.0,
+    "x": 135.79999999999995,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 64.96728897106462,
+    "north": -4.018595194086462,
+    "x": 135.79999999999995,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1106.3764286174842,
+    "y": 387.9591808875842,
+    "east": 88.07200000000003,
+    "north": 140.6348293284054
+   },
+   "scene": "undergraduate-student-residence-courtyard-iii",
+   "sill": {
+    "x": 1106.3764286174842,
+    "y": 394.9591808875842,
+    "east": 88.07200000000003,
+    "north": 137.28600000000003
+   },
+   "title": "本科生宿舍三院北门",
+   "no": 42,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-iii",
+   "buildingId": "building:undergraduate-student-residence-courtyard-iii",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍三院北门"
+   ],
+   "plan": [
+    1087.0,
+    421.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1106.3764286174842,
+    "y": 394.9591808875842,
+    "east": 88.07200000000003,
+    "north": 137.28600000000003
+   },
+   "localAnchor": [
+    88.07200000000003,
+    0,
+    -137.28600000000003
+   ],
+   "trigger": {
+    "x": 1106.3764286174842,
+    "y": 391.9591808875842,
+    "east": 88.07200000000003,
+    "north": 138.72121256931663
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 88.07200000000002,
+    "north": 137.286,
+    "x": 1106.3764286174842,
+    "y": 394.9591808875842
+   },
+   "oldOutside": {
+    "east": 88.07200000000002,
+    "north": 140.63482932840537,
+    "x": 1106.3764286174842,
+    "y": 387.9591808875842
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard III",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:undergraduate-student-residence-courtyard-iii-south-1h74dte",
+   "inner": {
+    "east": 76.35330868764294,
+    "north": -88.40909426990237,
+    "x": 159.5999999999999,
+    "y": 184.79999999999995
+   },
+   "inside": {
+    "east": 76.35330868764294,
+    "north": -84.39049907581591,
+    "x": 159.5999999999999,
+    "y": 176.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1108.2539871825245,
+    "y": 553.6886212893585,
+    "east": 88.970231884058,
+    "north": 61.34917067159461
+   },
+   "scene": "undergraduate-student-residence-courtyard-iii",
+   "sill": {
+    "x": 1108.2539871825245,
+    "y": 546.6886212893585,
+    "east": 88.970231884058,
+    "north": 64.69799999999998
+   },
+   "title": "本科生宿舍三院南门",
+   "no": 43,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-iii",
+   "buildingId": "building:undergraduate-student-residence-courtyard-iii",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍三院南门"
+   ],
+   "plan": [
+    1104.0,
+    553.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1108.2539871825245,
+    "y": 546.6886212893585,
+    "east": 88.970231884058,
+    "north": 64.69799999999998
+   },
+   "localAnchor": [
+    88.970231884058,
+    0,
+    -64.69799999999998
+   ],
+   "trigger": {
+    "x": 1108.2539871825245,
+    "y": 549.6886212893585,
+    "east": 88.970231884058,
+    "north": 63.2627874306834
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 88.97023188405798,
+    "north": 64.698,
+    "x": 1108.2539871825245,
+    "y": 546.6886212893585
+   },
+   "oldOutside": {
+    "east": 88.97023188405798,
+    "north": 61.34917067159459,
+    "x": 1108.2539871825245,
+    "y": 553.6886212893585
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard III",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:undergraduate-student-residence-courtyard-iii-west-1fsd4b3",
+   "inner": {
+    "east": 0.0,
+    "north": -20.092975970432363,
+    "x": 0.0,
+    "y": 42.0
+   },
+   "inside": {
+    "east": 4.018595194086407,
+    "north": -20.092975970432363,
+    "x": 8.399999999999864,
+    "y": 42.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 980.1508841523329,
+    "y": 429.44314461526017,
+    "east": 27.68517067159462,
+    "north": 120.78872727272724
+   },
+   "scene": "undergraduate-student-residence-courtyard-iii",
+   "sill": {
+    "x": 987.1508841523329,
+    "y": 429.44314461526017,
+    "east": 31.03400000000002,
+    "north": 120.78872727272724
+   },
+   "title": "本科生宿舍三院北翼西门",
+   "no": 44,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-iii",
+   "buildingId": "building:undergraduate-student-residence-courtyard-iii",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍三院北翼西门"
+   ],
+   "plan": [
+    990.0,
+    451.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 987.1508841523329,
+    "y": 429.44314461526017,
+    "east": 31.03400000000002,
+    "north": 120.78872727272724
+   },
+   "localAnchor": [
+    31.03400000000002,
+    0,
+    -120.78872727272724
+   ],
+   "trigger": {
+    "x": 984.1508841523329,
+    "y": 429.44314461526017,
+    "east": 29.598787430683416,
+    "north": 120.78872727272724
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 31.034000000000002,
+    "north": 120.78872727272726,
+    "x": 987.1508841523329,
+    "y": 429.44314461526017
+   },
+   "oldOutside": {
+    "east": 27.68517067159461,
+    "north": 120.78872727272726,
+    "x": 980.1508841523329,
+    "y": 429.44314461526017
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard III",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:undergraduate-student-residence-courtyard-iii-east-1ft7vte",
+   "inner": {
+    "east": 138.64153419598327,
+    "north": -68.31611829947,
+    "x": 289.79999999999995,
+    "y": 142.79999999999995
+   },
+   "inside": {
+    "east": 134.62293900189675,
+    "north": -68.31611829947,
+    "x": 281.39999999999986,
+    "y": 142.79999999999995
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1214.0486238650492,
+    "y": 512.2046575616826,
+    "east": 139.58282932840538,
+    "north": 81.19527272727268
+   },
+   "scene": "undergraduate-student-residence-courtyard-iii",
+   "sill": {
+    "x": 1207.0486238650492,
+    "y": 512.2046575616826,
+    "east": 136.234,
+    "north": 81.19527272727268
+   },
+   "title": "本科生宿舍三院南翼东门",
+   "no": 45,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-iii",
+   "buildingId": "building:undergraduate-student-residence-courtyard-iii",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍三院南翼东门"
+   ],
+   "plan": [
+    1197.0,
+    523.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1207.0486238650492,
+    "y": 512.2046575616826,
+    "east": 136.234,
+    "north": 81.19527272727268
+   },
+   "localAnchor": [
+    136.234,
+    0,
+    -81.19527272727268
+   ],
+   "trigger": {
+    "x": 1210.0486238650492,
+    "y": 512.2046575616826,
+    "east": 137.66921256931658,
+    "north": 81.19527272727268
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 136.23399999999998,
+    "north": 81.1952727272727,
+    "x": 1207.0486238650492,
+    "y": 512.2046575616826
+   },
+   "oldOutside": {
+    "east": 139.58282932840538,
+    "north": 81.1952727272727,
+    "x": 1214.0486238650492,
+    "y": 512.2046575616826
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard I",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:undergraduate-student-residence-courtyard-i-north-1h6ylej",
+   "inner": {
+    "east": 48.22314232903765,
+    "north": -0.0,
+    "x": 100.79999999999995,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 48.22314232903765,
+    "north": -4.018595194086516,
+    "x": 100.79999999999995,
+    "y": 8.400000000000091
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1362.059931058745,
+    "y": 371.4668504091305,
+    "east": 210.39205882352948,
+    "north": 148.52482932840533
+   },
+   "scene": "undergraduate-student-residence-courtyard-i",
+   "sill": {
+    "x": 1362.059931058745,
+    "y": 378.4668504091305,
+    "east": 210.39205882352948,
+    "north": 145.17599999999996
+   },
+   "title": "本科生宿舍一院北门",
+   "no": 46,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-i",
+   "buildingId": "building:undergraduate-student-residence-courtyard-i",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍一院北门"
+   ],
+   "plan": [
+    1318.0,
+    409.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1362.059931058745,
+    "y": 378.4668504091305,
+    "east": 210.39205882352948,
+    "north": 145.17599999999996
+   },
+   "localAnchor": [
+    210.39205882352948,
+    0,
+    -145.17599999999996
+   ],
+   "trigger": {
+    "x": 1362.059931058745,
+    "y": 375.4668504091305,
+    "east": 210.39205882352948,
+    "north": 146.61121256931656
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 210.39205882352945,
+    "north": 145.176,
+    "x": 1362.059931058745,
+    "y": 378.4668504091305
+   },
+   "oldOutside": {
+    "east": 210.39205882352945,
+    "north": 148.5248293284054,
+    "x": 1362.059931058745,
+    "y": 371.4668504091305
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard I",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:undergraduate-student-residence-courtyard-i-south-1h6ymxn",
+   "inner": {
+    "east": 50.90220579176203,
+    "north": -86.39979667285917,
+    "x": 106.40000000000009,
+    "y": 180.60000000000002
+   },
+   "inside": {
+    "east": 50.90220579176203,
+    "north": -82.38120147877271,
+    "x": 106.40000000000009,
+    "y": 172.20000000000005
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1359.1760018352438,
+    "y": 534.7213960977882,
+    "east": 209.01237500000005,
+    "north": 70.42317067159462
+   },
+   "scene": "undergraduate-student-residence-courtyard-i",
+   "sill": {
+    "x": 1359.1760018352438,
+    "y": 527.7213960977882,
+    "east": 209.01237500000005,
+    "north": 73.77199999999999
+   },
+   "title": "本科生宿舍一院南门",
+   "no": 47,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-i",
+   "buildingId": "building:undergraduate-student-residence-courtyard-i",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍一院南门"
+   ],
+   "plan": [
+    1322.0,
+    538.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1359.1760018352438,
+    "y": 527.7213960977882,
+    "east": 209.01237500000005,
+    "north": 73.77199999999999
+   },
+   "localAnchor": [
+    209.01237500000005,
+    0,
+    -73.77199999999999
+   ],
+   "trigger": {
+    "x": 1359.1760018352438,
+    "y": 534.7213960977882,
+    "east": 209.01237500000005,
+    "north": 70.42317067159462
+   },
+   "contactOffset": 7.0,
+   "oldSill": {
+    "east": 209.01237500000005,
+    "north": 73.772,
+    "x": 1359.1760018352438,
+    "y": 527.7213960977882
+   },
+   "oldOutside": {
+    "east": 209.01237500000005,
+    "north": 70.4231706715946,
+    "x": 1359.1760018352438,
+    "y": 534.7213960977882
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard I",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:undergraduate-student-residence-courtyard-i-east-1biof3v",
+   "inner": {
+    "east": 109.84160197169687,
+    "north": -14.734849044983765,
+    "x": 229.5999999999999,
+    "y": 30.800000000000068
+   },
+   "inside": {
+    "east": 105.82300677761046,
+    "north": -14.734849044983765,
+    "x": 221.20000000000005,
+    "y": 30.800000000000068
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1479.0254002188724,
+    "y": 403.55148145784034,
+    "east": 266.3488293284054,
+    "north": 133.1754074074074
+   },
+   "scene": "undergraduate-student-residence-courtyard-i",
+   "sill": {
+    "x": 1472.0254002188724,
+    "y": 403.55148145784034,
+    "east": 263.0,
+    "north": 133.1754074074074
+   },
+   "title": "本科生宿舍一院北翼东门",
+   "no": 48,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-i",
+   "buildingId": "building:undergraduate-student-residence-courtyard-i",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍一院北翼东门"
+   ],
+   "plan": [
+    1410.0,
+    431.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1472.0254002188724,
+    "y": 403.55148145784034,
+    "east": 263.0,
+    "north": 133.1754074074074
+   },
+   "localAnchor": [
+    263.0,
+    0,
+    -133.1754074074074
+   ],
+   "trigger": {
+    "x": 1475.0254002188724,
+    "y": 403.55148145784034,
+    "east": 264.4352125693166,
+    "north": 133.1754074074074
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 263.0,
+    "north": 133.1754074074074,
+    "x": 1472.0254002188724,
+    "y": 403.55148145784034
+   },
+   "oldOutside": {
+    "east": 266.3488293284054,
+    "north": 133.1754074074074,
+    "x": 1479.0254002188724,
+    "y": 403.55148145784034
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Undergraduate Student Residence Courtyard I",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:undergraduate-student-residence-courtyard-i-west-1bk3dx4",
+   "inner": {
+    "east": 0.0,
+    "north": -73.67424522491866,
+    "x": 0.0,
+    "y": 154.0
+   },
+   "inside": {
+    "east": 4.018595194086516,
+    "north": -73.67424522491866,
+    "x": 8.400000000000091,
+    "y": 154.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1248.610071479173,
+    "y": 503.8900056526798,
+    "east": 156.1171706715946,
+    "north": 85.17303703703703
+   },
+   "scene": "undergraduate-student-residence-courtyard-i",
+   "sill": {
+    "x": 1255.610071479173,
+    "y": 503.8900056526798,
+    "east": 159.466,
+    "north": 85.17303703703703
+   },
+   "title": "本科生宿舍一院南翼西门",
+   "no": 49,
+   "revision": 6,
+   "sceneId": "undergraduate-student-residence-courtyard-i",
+   "buildingId": "building:undergraduate-student-residence-courtyard-i",
+   "placeId": "place:undergraduate-student-residence-courtyard",
+   "legacyAliases": [
+    "本科生宿舍一院南翼西门"
+   ],
+   "plan": [
+    1246.0,
+    519.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1255.610071479173,
+    "y": 503.8900056526798,
+    "east": 159.466,
+    "north": 85.17303703703703
+   },
+   "localAnchor": [
+    159.466,
+    0,
+    -85.17303703703703
+   ],
+   "trigger": {
+    "x": 1252.610071479173,
+    "y": 503.8900056526798,
+    "east": 158.0307874306834,
+    "north": 85.17303703703703
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 159.46599999999998,
+    "north": 85.17303703703702,
+    "x": 1255.610071479173,
+    "y": 503.8900056526798
+   },
+   "oldOutside": {
+    "east": 156.1171706715946,
+    "north": 85.17303703703702,
+    "x": 1248.610071479173,
+    "y": 503.8900056526798
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Community Center W",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:community-center-w-south-a44qgw",
+   "inner": {
+    "east": 53.5812692544863,
+    "north": -34.158059149735,
+    "x": 112.0,
+    "y": 71.39999999999998
+   },
+   "inside": {
+    "east": 53.5812692544863,
+    "north": -30.139463955648544,
+    "x": 112.0,
+    "y": 63.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1080.2409272973828,
+    "y": 661.4385137485895,
+    "east": 75.56866666666667,
+    "north": 9.801170671594605
+   },
+   "scene": "community-center-w",
+   "sill": {
+    "x": 1080.2409272973828,
+    "y": 654.4385137485895,
+    "east": 75.56866666666667,
+    "north": 13.150000000000006
+   },
+   "title": "社区中心西楼南门",
+   "no": 50,
+   "revision": 6,
+   "sceneId": "community-center-w",
+   "buildingId": "building:community-center-w",
+   "placeId": "place:community-center-w",
+   "legacyAliases": [
+    "社区中心西楼南门"
+   ],
+   "plan": [
+    1088.0,
+    660.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1080.2409272973828,
+    "y": 654.4385137485895,
+    "east": 75.56866666666667,
+    "north": 13.150000000000006
+   },
+   "localAnchor": [
+    75.56866666666667,
+    0,
+    -13.150000000000006
+   ],
+   "trigger": {
+    "x": 1080.2409272973828,
+    "y": 657.4385137485895,
+    "east": 75.56866666666667,
+    "north": 11.714787430683401
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 75.56866666666666,
+    "north": 13.150000000000004,
+    "x": 1080.2409272973828,
+    "y": 654.4385137485895
+   },
+   "oldOutside": {
+    "east": 75.56866666666666,
+    "north": 9.80117067159461,
+    "x": 1080.2409272973828,
+    "y": 661.4385137485895
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "south-west-segment",
+    "observedOn": null,
+    "photos": [
+     69,
+     70,
+     72
+    ],
+    "sources": [
+     "S12"
+    ],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": {
+    "node": "CC | Entry | recessed glazing and pull bars",
+    "group": "13 Community Center",
+    "center": [
+     1084.8369,
+     654.126575
+    ],
+    "min": [
+     1076.32699,
+     0.14511,
+     653.75809
+    ],
+    "max": [
+     1093.34681,
+     2.78938,
+     654.49506
+    ],
+    "vertices": 164
+   },
+   "oldError": 4.607,
+   "newError": 4.607,
+   "hint": "door.cw",
+   "replacement": "",
+   "conflict": "",
+   "review": "aligned"
+  },
+  {
+   "building": "Community Center W",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:community-center-w-north-a44oxs",
+   "inner": {
+    "east": 62.95799137402147,
+    "north": -0.0,
+    "x": 131.60000000000014,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 62.95799137402147,
+    "north": -4.018595194086516,
+    "x": 131.60000000000014,
+    "y": 8.400000000000091
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1093.0682954472911,
+    "y": 600.1604997103555,
+    "east": 81.70533333333329,
+    "north": 39.1168293284054
+   },
+   "scene": "community-center-w",
+   "sill": {
+    "x": 1093.0682954472911,
+    "y": 607.1604997103555,
+    "east": 81.70533333333329,
+    "north": 35.768
+   },
+   "title": "社区中心西楼北门",
+   "no": 51,
+   "revision": 6,
+   "sceneId": "community-center-w",
+   "buildingId": "building:community-center-w",
+   "placeId": "place:community-center-w",
+   "legacyAliases": [
+    "社区中心西楼北门"
+   ],
+   "plan": [
+    1102.0,
+    609.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1093.0682954472911,
+    "y": 607.1604997103555,
+    "east": 81.70533333333329,
+    "north": 35.768
+   },
+   "localAnchor": [
+    81.70533333333329,
+    0,
+    -35.768
+   ],
+   "trigger": {
+    "x": 1093.0682954472911,
+    "y": 604.1604997103555,
+    "east": 81.70533333333329,
+    "north": 37.203212569316605
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 81.70533333333327,
+    "north": 35.768,
+    "x": 1093.0682954472911,
+    "y": 607.1604997103555
+   },
+   "oldOutside": {
+    "east": 81.70533333333327,
+    "north": 39.116829328405395,
+    "x": 1093.0682954472911,
+    "y": 600.1604997103555
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     70
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Community Center W",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:community-center-w-west-a4dy3c",
+   "inner": {
+    "east": 0.0,
+    "north": -14.734849044983765,
+    "x": 0.0,
+    "y": 30.800000000000068
+   },
+   "inside": {
+    "east": 4.018595194086516,
+    "north": -14.734849044983765,
+    "x": 8.400000000000091,
+    "y": 30.800000000000068
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1000.6041271713082,
+    "y": 632.3110784926861,
+    "east": 37.47008782630138,
+    "north": 23.735857735337248
+   },
+   "scene": "community-center-w",
+   "sill": {
+    "x": 1007.6041271713082,
+    "y": 632.3110784926861,
+    "east": 40.81891715470678,
+    "north": 23.735857735337248
+   },
+   "title": "社区中心西楼西门",
+   "no": 52,
+   "revision": 6,
+   "sceneId": "community-center-w",
+   "buildingId": "building:community-center-w",
+   "placeId": "place:community-center-w",
+   "legacyAliases": [
+    "社区中心西楼西门"
+   ],
+   "plan": [
+    1008.0,
+    631.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1007.6041271713082,
+    "y": 632.3110784926861,
+    "east": 40.81891715470678,
+    "north": 23.735857735337248
+   },
+   "localAnchor": [
+    40.81891715470678,
+    0,
+    -23.735857735337248
+   ],
+   "trigger": {
+    "x": 1004.6041271713082,
+    "y": 632.3110784926861,
+    "east": 39.38370458539018,
+    "north": 23.735857735337248
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 40.81891715470676,
+    "north": 23.73585773533725,
+    "x": 1007.6041271713082,
+    "y": 632.3110784926861
+   },
+   "oldOutside": {
+    "east": 37.470087826301366,
+    "north": 23.73585773533725,
+    "x": 1000.6041271713082,
+    "y": 632.3110784926861
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Community Center E",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:community-center-e-south-2mh8w3",
+   "inner": {
+    "east": 56.260332717210574,
+    "north": -49.562674060399836,
+    "x": 117.59999999999991,
+    "y": 103.60000000000002
+   },
+   "inside": {
+    "east": 56.260332717210574,
+    "north": -45.54407886631332,
+    "x": 117.59999999999991,
+    "y": 95.19999999999993
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1297.02677,
+    "y": 666.9359572414073,
+    "east": 179.27992209889564,
+    "north": 7.171170671594638
+   },
+   "scene": "community-center-e",
+   "sill": {
+    "x": 1297.02677,
+    "y": 659.9359572414073,
+    "east": 179.27992209889564,
+    "north": 10.520000000000039
+   },
+   "title": "社区中心东楼南门",
+   "no": 53,
+   "revision": 6,
+   "sceneId": "community-center-e",
+   "buildingId": "building:community-center-e",
+   "placeId": "place:community-center-e",
+   "legacyAliases": [
+    "社区中心东楼南门"
+   ],
+   "plan": [
+    1254.0,
+    661.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1297.02677,
+    "y": 659.9359572414073,
+    "east": 179.27992209889564,
+    "north": 10.520000000000039
+   },
+   "localAnchor": [
+    179.27992209889564,
+    0,
+    -10.520000000000039
+   ],
+   "trigger": {
+    "x": 1297.02677,
+    "y": 662.9359572414073,
+    "east": 179.27992209889564,
+    "north": 9.084787430683434
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 173.3479411764705,
+    "north": 10.520000000000024,
+    "x": 1284.6272529195794,
+    "y": 659.9359572414073
+   },
+   "oldOutside": {
+    "east": 173.3479411764705,
+    "north": 7.1711706715946315,
+    "x": 1284.6272529195794,
+    "y": 666.9359572414073
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "south-pools",
+    "observedOn": null,
+    "photos": [
+     71,
+     73
+    ],
+    "sources": [
+     "S03"
+    ],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": {
+    "node": "CC | Entry | recessed glazing and pull bars",
+    "group": "13 Community Center",
+    "center": [
+     1297.02677,
+     659.626035
+    ],
+    "min": [
+     1289.91258,
+     0.14511,
+     659.25755
+    ],
+    "max": [
+     1304.14096,
+     2.78938,
+     659.99452
+    ],
+    "vertices": 144
+   },
+   "oldError": 12.403,
+   "newError": 0.31,
+   "hint": "door.cc",
+   "replacement": "",
+   "conflict": "",
+   "review": "aligned"
+  },
+  {
+   "building": "Community Center E",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:community-center-e-north-2mh7cz",
+   "inner": {
+    "east": 41.52548367222686,
+    "north": -0.0,
+    "x": 86.79999999999995,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 41.52548367222686,
+    "north": -4.018595194086462,
+    "x": 86.79999999999995,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1256.0754890546898,
+    "y": 579.2702144376474,
+    "east": 159.68865771812085,
+    "north": 49.1108293284054
+   },
+   "scene": "community-center-e",
+   "sill": {
+    "x": 1256.0754890546898,
+    "y": 586.2702144376474,
+    "east": 159.68865771812085,
+    "north": 45.762
+   },
+   "title": "社区中心东楼北门",
+   "no": 54,
+   "revision": 6,
+   "sceneId": "community-center-e",
+   "buildingId": "building:community-center-e",
+   "placeId": "place:community-center-e",
+   "legacyAliases": [
+    "社区中心东楼北门"
+   ],
+   "plan": [
+    1232.0,
+    587.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1256.0754890546898,
+    "y": 586.2702144376474,
+    "east": 159.68865771812085,
+    "north": 45.762
+   },
+   "localAnchor": [
+    159.68865771812085,
+    0,
+    -45.762
+   ],
+   "trigger": {
+    "x": 1256.0754890546898,
+    "y": 583.2702144376474,
+    "east": 159.68865771812085,
+    "north": 47.197212569316605
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 159.68865771812082,
+    "north": 45.76200000000001,
+    "x": 1256.0754890546898,
+    "y": 586.2702144376474
+   },
+   "oldOutside": {
+    "east": 159.68865771812082,
+    "north": 49.1108293284054,
+    "x": 1256.0754890546898,
+    "y": 579.2702144376474
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "north",
+    "observedOn": null,
+    "photos": [
+     73
+    ],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Community Center E",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:community-center-e-east-2mgcv2",
+   "inner": {
+    "east": 99.79511398648069,
+    "north": -30.809229821329613,
+    "x": 208.5999999999999,
+    "y": 64.39999999999998
+   },
+   "inside": {
+    "east": 95.77651879239417,
+    "north": -30.809229821329613,
+    "x": 200.19999999999982,
+    "y": 64.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1350.3852224869333,
+    "y": 632.062432937282,
+    "east": 204.8068293284054,
+    "north": 23.854810810810818
+   },
+   "scene": "community-center-e",
+   "sill": {
+    "x": 1343.3852224869333,
+    "y": 632.062432937282,
+    "east": 201.458,
+    "north": 23.854810810810818
+   },
+   "title": "社区中心东楼东门",
+   "no": 55,
+   "revision": 6,
+   "sceneId": "community-center-e",
+   "buildingId": "building:community-center-e",
+   "placeId": "place:community-center-e",
+   "legacyAliases": [
+    "社区中心东楼东门"
+   ],
+   "plan": [
+    1319.0,
+    633.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1343.3852224869333,
+    "y": 632.062432937282,
+    "east": 201.458,
+    "north": 23.854810810810818
+   },
+   "localAnchor": [
+    201.458,
+    0,
+    -23.854810810810818
+   ],
+   "trigger": {
+    "x": 1346.3852224869333,
+    "y": 632.062432937282,
+    "east": 202.8932125693166,
+    "north": 23.854810810810818
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 201.458,
+    "north": 23.854810810810807,
+    "x": 1343.3852224869333,
+    "y": 632.062432937282
+   },
+   "oldOutside": {
+    "east": 204.80682932840537,
+    "north": 23.854810810810807,
+    "x": 1350.3852224869333,
+    "y": 632.062432937282
+   },
+   "active": false,
+   "nav": "retired",
+   "publicAccess": "unknown",
+   "purpose": "legacy-link",
+   "evidence": {
+    "field": "absent",
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "door:community-center-e-south-2mh8w3",
+   "conflict": "field-vs-legacy",
+   "review": "retired"
+  },
+  {
+   "building": "Administration Building",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:administration-building-south-1cwu2l6",
+   "inner": {
+    "east": 26.79063462724315,
+    "north": -77.02307455332401,
+    "x": 56.0,
+    "y": 160.9999999999999
+   },
+   "inside": {
+    "east": 26.79063462724315,
+    "north": -73.00447935923759,
+    "x": 56.0,
+    "y": 152.60000000000002
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1399.6531735310696,
+    "y": 864.6181724515881,
+    "east": 228.37682352941175,
+    "north": -87.40082932840538
+   },
+   "scene": "administration-building",
+   "sill": {
+    "x": 1399.6531735310696,
+    "y": 857.6181724515881,
+    "east": 228.37682352941175,
+    "north": -84.05199999999999
+   },
+   "title": "行政楼南门",
+   "no": 56,
+   "revision": 6,
+   "sceneId": "administration-building",
+   "buildingId": "building:administration-building",
+   "placeId": "place:administration-building",
+   "legacyAliases": [
+    "行政楼南门"
+   ],
+   "plan": [
+    1376.0,
+    846.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1399.6531735310696,
+    "y": 857.6181724515881,
+    "east": 228.37682352941175,
+    "north": -84.05199999999999
+   },
+   "localAnchor": [
+    228.37682352941175,
+    0,
+    84.05199999999999
+   ],
+   "trigger": {
+    "x": 1399.6531735310696,
+    "y": 860.6181724515881,
+    "east": 228.37682352941175,
+    "north": -85.48721256931658
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 228.37682352941175,
+    "north": -84.05199999999999,
+    "x": 1399.6531735310696,
+    "y": 857.6181724515881
+   },
+   "oldOutside": {
+    "east": 228.37682352941175,
+    "north": -87.40082932840538,
+    "x": 1399.6531735310696,
+    "y": 864.6181724515881
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Administration Building",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:administration-building-west-1cx3a7m",
+   "inner": {
+    "east": 0.0,
+    "north": -41.525483672226805,
+    "x": 0.0,
+    "y": 86.79999999999984
+   },
+   "inside": {
+    "east": 4.018595194086516,
+    "north": -41.525483672226805,
+    "x": 8.400000000000091,
+    "y": 86.79999999999984
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1351.7780642668235,
+    "y": 792.25085,
+    "east": 205.47317067159463,
+    "north": -52.77999906496993
+   },
+   "scene": "administration-building",
+   "sill": {
+    "x": 1358.7780642668235,
+    "y": 792.25085,
+    "east": 208.82200000000003,
+    "north": -52.77999906496993
+   },
+   "title": "行政楼西门",
+   "no": 57,
+   "revision": 6,
+   "sceneId": "administration-building",
+   "buildingId": "building:administration-building",
+   "placeId": "place:administration-building",
+   "legacyAliases": [
+    "行政楼西门"
+   ],
+   "plan": [
+    1336.0,
+    793.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1358.7780642668235,
+    "y": 792.25085,
+    "east": 208.82200000000003,
+    "north": -52.77999906496993
+   },
+   "localAnchor": [
+    208.82200000000003,
+    0,
+    52.77999906496993
+   ],
+   "trigger": {
+    "x": 1355.7780642668235,
+    "y": 792.25085,
+    "east": 207.38678743068343,
+    "north": -52.77999906496993
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 208.82200000000003,
+    "north": -57.03839669421487,
+    "x": 1358.7780642668235,
+    "y": 801.1521048808836
+   },
+   "oldOutside": {
+    "east": 205.47317067159463,
+    "north": -57.03839669421487,
+    "x": 1351.7780642668235,
+    "y": 801.1521048808836
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     33
+    ],
+    "sources": [],
+    "level": "M",
+    "scope": "model-only"
+   },
+   "model": {
+    "node": "AD | Entry | stainless pull bars",
+    "group": "10 Administration Building",
+    "center": [
+     1363.5878050000001,
+     792.25085
+    ],
+    "min": [
+     1363.49486,
+     0.87999,
+     788.17375
+    ],
+    "max": [
+     1363.68075,
+     1.40001,
+     796.32795
+    ],
+    "vertices": 32
+   },
+   "oldError": 10.118,
+   "newError": 4.81,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "aligned"
+  },
+  {
+   "building": "Visitor Center",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:visitor-center-south-1ak4hgq",
+   "inner": {
+    "east": 29.46969808996753,
+    "north": -37.50688847814035,
+    "x": 61.600000000000136,
+    "y": 78.39999999999986
+   },
+   "inside": {
+    "east": 29.46969808996753,
+    "north": -33.48829328405394,
+    "x": 61.600000000000136,
+    "y": 70.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1376.729405,
+    "y": 973.6933041406467,
+    "east": 217.40999661878,
+    "north": -139.58282932840538
+   },
+   "scene": "visitor-center",
+   "sill": {
+    "x": 1376.729405,
+    "y": 966.6933041406467,
+    "east": 217.40999661878,
+    "north": -136.23399999999998
+   },
+   "title": "访客中心南门",
+   "no": 58,
+   "revision": 6,
+   "sceneId": "visitor-center",
+   "buildingId": "building:visitor-center",
+   "placeId": "place:visitor-center",
+   "legacyAliases": [
+    "访客中心南门"
+   ],
+   "plan": [
+    1379.0,
+    978.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1376.729405,
+    "y": 966.6933041406467,
+    "east": 217.40999661878,
+    "north": -136.23399999999998
+   },
+   "localAnchor": [
+    217.40999661878,
+    0,
+    136.23399999999998
+   ],
+   "trigger": {
+    "x": 1376.729405,
+    "y": 969.6933041406467,
+    "east": 217.40999661878,
+    "north": -137.66921256931658
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 228.45575510204085,
+    "north": -136.23399999999998,
+    "x": 1399.8181628315745,
+    "y": 966.6933041406467
+   },
+   "oldOutside": {
+    "east": 228.45575510204085,
+    "north": -139.58282932840538,
+    "x": 1399.8181628315745,
+    "y": 973.6933041406467
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "M",
+    "scope": "model-only"
+   },
+   "model": {
+    "node": "VC | Entry | door frame and pulls",
+    "group": "08 Visitor Center",
+    "center": [
+     1376.729405,
+     966.076675
+    ],
+    "min": [
+     1373.34314,
+     0.49999,
+     965.92197
+    ],
+    "max": [
+     1380.11567,
+     3.12001,
+     966.23138
+    ],
+    "vertices": 64
+   },
+   "oldError": 23.097,
+   "newError": 0.617,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "aligned"
+  },
+  {
+   "building": "Visitor Center",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:visitor-center-north-1ak4fxm",
+   "inner": {
+    "east": 30.809229821329666,
+    "north": -0.0,
+    "x": 64.40000000000009,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 30.809229821329666,
+    "north": -4.018595194086407,
+    "x": 64.40000000000009,
+    "y": 8.399999999999864
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1401.4337380621168,
+    "y": 931.1065979779936,
+    "east": 229.22865306122455,
+    "north": -119.20917067159462
+   },
+   "scene": "visitor-center",
+   "sill": {
+    "x": 1401.4337380621168,
+    "y": 938.1065979779936,
+    "east": 229.22865306122455,
+    "north": -122.55800000000002
+   },
+   "title": "访客中心北门",
+   "no": 59,
+   "revision": 6,
+   "sceneId": "visitor-center",
+   "buildingId": "building:visitor-center",
+   "placeId": "place:visitor-center",
+   "legacyAliases": [
+    "访客中心北门"
+   ],
+   "plan": [
+    1381.0,
+    922.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1401.4337380621168,
+    "y": 938.1065979779936,
+    "east": 229.22865306122455,
+    "north": -122.55800000000002
+   },
+   "localAnchor": [
+    229.22865306122455,
+    0,
+    122.55800000000002
+   ],
+   "trigger": {
+    "x": 1401.4337380621168,
+    "y": 935.1065979779936,
+    "east": 229.22865306122455,
+    "north": -121.12278743068342
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 229.22865306122452,
+    "north": -122.55800000000002,
+    "x": 1401.4337380621168,
+    "y": 938.1065979779936
+   },
+   "oldOutside": {
+    "east": 229.22865306122452,
+    "north": -119.20917067159462,
+    "x": 1401.4337380621168,
+    "y": 931.1065979779936
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Employee Center Courtyard II",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:employee-center-courtyard-ii-south-qkxsui",
+   "inner": {
+    "east": 60.27892791129698,
+    "north": -72.33471349355652,
+    "x": 125.99999999999977,
+    "y": 151.20000000000005
+   },
+   "inside": {
+    "east": 60.27892791129698,
+    "north": -68.31611829947,
+    "x": 125.99999999999977,
+    "y": 142.79999999999995
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1578.3549005794807,
+    "y": 860.2954678344217,
+    "east": 313.8684784688996,
+    "north": -85.33282932840538
+   },
+   "scene": "employee-center-courtyard-ii",
+   "sill": {
+    "x": 1578.3549005794807,
+    "y": 853.2954678344217,
+    "east": 313.8684784688996,
+    "north": -81.98399999999998
+   },
+   "title": "员工中心二院南门",
+   "no": 60,
+   "revision": 6,
+   "sceneId": "employee-center-courtyard-ii",
+   "buildingId": "building:employee-center-courtyard-ii",
+   "placeId": "place:employee-center-courtyard",
+   "legacyAliases": [
+    "员工中心二院南门"
+   ],
+   "plan": [
+    1552.0,
+    847.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1578.3549005794807,
+    "y": 853.2954678344217,
+    "east": 313.8684784688996,
+    "north": -81.98399999999998
+   },
+   "localAnchor": [
+    313.8684784688996,
+    0,
+    81.98399999999998
+   ],
+   "trigger": {
+    "x": 1578.3549005794807,
+    "y": 856.2954678344217,
+    "east": 313.8684784688996,
+    "north": -83.41921256931658
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 313.8684784688996,
+    "north": -81.984,
+    "x": 1578.3549005794807,
+    "y": 853.2954678344217
+   },
+   "oldOutside": {
+    "east": 313.8684784688996,
+    "north": -85.33282932840538,
+    "x": 1578.3549005794807,
+    "y": 860.2954678344217
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Employee Center Courtyard II",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:employee-center-courtyard-ii-north-qkxrbe",
+   "inner": {
+    "east": 68.31611829947,
+    "north": -0.0,
+    "x": 142.79999999999995,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 68.31611829947,
+    "north": -4.018595194086516,
+    "x": 142.79999999999995,
+    "y": 8.400000000000091
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1591.359379349094,
+    "y": 726.7814643570998,
+    "east": 320.0898755980862,
+    "north": -21.45917067159462
+   },
+   "scene": "employee-center-courtyard-ii",
+   "sill": {
+    "x": 1591.359379349094,
+    "y": 733.7814643570998,
+    "east": 320.0898755980862,
+    "north": -24.808000000000007
+   },
+   "title": "员工中心二院北门",
+   "no": 61,
+   "revision": 6,
+   "sceneId": "employee-center-courtyard-ii",
+   "buildingId": "building:employee-center-courtyard-ii",
+   "placeId": "place:employee-center-courtyard",
+   "legacyAliases": [
+    "员工中心二院北门"
+   ],
+   "plan": [
+    1564.0,
+    739.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1591.359379349094,
+    "y": 733.7814643570998,
+    "east": 320.0898755980862,
+    "north": -24.808000000000007
+   },
+   "localAnchor": [
+    320.0898755980862,
+    0,
+    24.808000000000007
+   ],
+   "trigger": {
+    "x": 1591.359379349094,
+    "y": 730.7814643570998,
+    "east": 320.0898755980862,
+    "north": -23.372787430683417
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 320.0898755980862,
+    "north": -24.808000000000007,
+    "x": 1591.359379349094,
+    "y": 733.7814643570998
+   },
+   "oldOutside": {
+    "east": 320.0898755980862,
+    "north": -21.459170671594613,
+    "x": 1591.359379349094,
+    "y": 726.7814643570998
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Employee Center Courtyard I",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:employee-center-courtyard-i-west-qipmb2",
+   "inner": {
+    "east": 0.0,
+    "north": -46.88361059767551,
+    "x": 0.0,
+    "y": 98.0
+   },
+   "inside": {
+    "east": 4.018595194086407,
+    "north": -46.88361059767551,
+    "x": 8.399999999999864,
+    "y": 98.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1480.4182419987624,
+    "y": 969.4008174567456,
+    "east": 267.01517067159455,
+    "north": -137.52928571428572
+   },
+   "scene": "employee-center-courtyard-i",
+   "sill": {
+    "x": 1487.4182419987624,
+    "y": 969.4008174567456,
+    "east": 270.3639999999999,
+    "north": -137.52928571428572
+   },
+   "title": "员工中心一院西门",
+   "no": 62,
+   "revision": 6,
+   "sceneId": "employee-center-courtyard-i",
+   "buildingId": "building:employee-center-courtyard-i",
+   "placeId": "place:employee-center-courtyard",
+   "legacyAliases": [
+    "员工中心一院西门"
+   ],
+   "plan": [
+    1461.0,
+    963.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1487.4182419987624,
+    "y": 969.4008174567456,
+    "east": 270.3639999999999,
+    "north": -137.52928571428572
+   },
+   "localAnchor": [
+    270.3639999999999,
+    0,
+    137.52928571428572
+   ],
+   "trigger": {
+    "x": 1484.4182419987624,
+    "y": 969.4008174567456,
+    "east": 268.9287874306833,
+    "north": -137.52928571428572
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 270.3639999999999,
+    "north": -137.52928571428572,
+    "x": 1487.4182419987624,
+    "y": 969.4008174567456
+   },
+   "oldOutside": {
+    "east": 267.0151706715945,
+    "north": -137.52928571428572,
+    "x": 1480.4182419987624,
+    "y": 969.4008174567456
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Employee Center Courtyard I",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:employee-center-courtyard-i-east-qifinl",
+   "inner": {
+    "east": 139.98106592734553,
+    "north": -46.88361059767551,
+    "x": 292.60000000000014,
+    "y": 98.0
+   },
+   "inside": {
+    "east": 135.962470733259,
+    "north": -46.88361059767551,
+    "x": 284.20000000000005,
+    "y": 98.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1711.5024612014663,
+    "y": 971.2812133749808,
+    "east": 377.56682932840533,
+    "north": -138.42887499999998
+   },
+   "scene": "employee-center-courtyard-i",
+   "sill": {
+    "x": 1704.5024612014663,
+    "y": 971.2812133749808,
+    "east": 374.21799999999996,
+    "north": -138.42887499999998
+   },
+   "title": "员工中心一院东门",
+   "no": 63,
+   "revision": 6,
+   "sceneId": "employee-center-courtyard-i",
+   "buildingId": "building:employee-center-courtyard-i",
+   "placeId": "place:employee-center-courtyard",
+   "legacyAliases": [
+    "员工中心一院东门"
+   ],
+   "plan": [
+    1670.0,
+    963.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1704.5024612014663,
+    "y": 971.2812133749808,
+    "east": 374.21799999999996,
+    "north": -138.42887499999998
+   },
+   "localAnchor": [
+    374.21799999999996,
+    0,
+    138.42887499999998
+   ],
+   "trigger": {
+    "x": 1707.5024612014663,
+    "y": 971.2812133749808,
+    "east": 375.65321256931657,
+    "north": -138.42887499999998
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 374.21799999999996,
+    "north": -138.42887499999998,
+    "x": 1704.5024612014663,
+    "y": 971.2812133749808
+   },
+   "oldOutside": {
+    "east": 377.56682932840533,
+    "north": -138.42887499999998,
+    "x": 1711.5024612014663,
+    "y": 971.2812133749808
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Employee Center Courtyard I",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:employee-center-courtyard-i-north-1kcs703",
+   "inner": {
+    "east": 41.52548367222686,
+    "north": -0.0,
+    "x": 86.79999999999995,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 41.52548367222686,
+    "north": -4.018595194086516,
+    "x": 86.79999999999995,
+    "y": 8.400000000000091
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1551.998736082813,
+    "y": 897.1687681113048,
+    "east": 301.25957894736837,
+    "north": -102.9731706715946
+   },
+   "scene": "employee-center-courtyard-i",
+   "sill": {
+    "x": 1551.998736082813,
+    "y": 904.1687681113048,
+    "east": 301.25957894736837,
+    "north": -106.322
+   },
+   "title": "员工中心一院西翼北门",
+   "no": 64,
+   "revision": 6,
+   "sceneId": "employee-center-courtyard-i",
+   "buildingId": "building:employee-center-courtyard-i",
+   "placeId": "place:employee-center-courtyard",
+   "legacyAliases": [
+    "员工中心一院西翼北门"
+   ],
+   "plan": [
+    1523.0,
+    893.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1551.998736082813,
+    "y": 904.1687681113048,
+    "east": 301.25957894736837,
+    "north": -106.322
+   },
+   "localAnchor": [
+    301.25957894736837,
+    0,
+    106.322
+   ],
+   "trigger": {
+    "x": 1551.998736082813,
+    "y": 901.1687681113048,
+    "east": 301.25957894736837,
+    "north": -104.8867874306834
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 301.25957894736837,
+    "north": -106.322,
+    "x": 1551.998736082813,
+    "y": 904.1687681113048
+   },
+   "oldOutside": {
+    "east": 301.25957894736837,
+    "north": -102.9731706715946,
+    "x": 1551.998736082813,
+    "y": 897.1687681113048
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Employee Center Courtyard I",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:employee-center-courtyard-i-north-1cv4pfa",
+   "inner": {
+    "east": 95.10675292671316,
+    "north": -0.0,
+    "x": 198.79999999999995,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 95.10675292671316,
+    "north": -4.018595194086516,
+    "x": 198.79999999999995,
+    "y": 8.400000000000091
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1637.3061433445778,
+    "y": 886.8176881963108,
+    "east": 342.071,
+    "north": -98.02117067159463
+   },
+   "scene": "employee-center-courtyard-i",
+   "sill": {
+    "x": 1637.3061433445778,
+    "y": 893.8176881963108,
+    "east": 342.071,
+    "north": -101.37000000000002
+   },
+   "title": "员工中心一院东翼北门",
+   "no": 65,
+   "revision": 6,
+   "sceneId": "employee-center-courtyard-i",
+   "buildingId": "building:employee-center-courtyard-i",
+   "placeId": "place:employee-center-courtyard",
+   "legacyAliases": [
+    "员工中心一院东翼北门"
+   ],
+   "plan": [
+    1603.0,
+    893.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1637.3061433445778,
+    "y": 893.8176881963108,
+    "east": 342.071,
+    "north": -101.37000000000002
+   },
+   "localAnchor": [
+    342.071,
+    0,
+    101.37000000000002
+   ],
+   "trigger": {
+    "x": 1637.3061433445778,
+    "y": 890.8176881963108,
+    "east": 342.071,
+    "north": -99.93478743068343
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 342.071,
+    "north": -101.37000000000002,
+    "x": 1637.3061433445778,
+    "y": 893.8176881963108
+   },
+   "oldOutside": {
+    "east": 342.071,
+    "north": -98.02117067159462,
+    "x": 1637.3061433445778,
+    "y": 886.8176881963108
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Sports Complex",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:sports-complex-south-ribwp8",
+   "inner": {
+    "east": 103.14394331488609,
+    "north": -54.92080098584844,
+    "x": 215.5999999999999,
+    "y": 114.79999999999995
+   },
+   "inside": {
+    "east": 103.14394331488609,
+    "north": -50.90220579176197,
+    "x": 215.5999999999999,
+    "y": 106.39999999999998
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1631.742025,
+    "y": 668.0354459399709,
+    "east": 339.4091024715657,
+    "north": 6.645170671594627
+   },
+   "scene": "sports-complex",
+   "sill": {
+    "x": 1631.742025,
+    "y": 661.0354459399709,
+    "east": 339.4091024715657,
+    "north": 9.994
+   },
+   "title": "综合体育馆南门",
+   "no": 66,
+   "revision": 6,
+   "sceneId": "sports-complex",
+   "buildingId": "building:sports-complex",
+   "placeId": "place:sports-complex",
+   "legacyAliases": [
+    "综合体育馆南门"
+   ],
+   "plan": [
+    1518.0,
+    663.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1631.742025,
+    "y": 661.0354459399709,
+    "east": 339.4091024715657,
+    "north": 9.994
+   },
+   "localAnchor": [
+    339.4091024715657,
+    0,
+    -9.994
+   ],
+   "trigger": {
+    "x": 1631.742025,
+    "y": 664.0354459399709,
+    "east": 339.4091024715657,
+    "north": 8.558787430683424
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 300.00194968553456,
+    "north": 9.994000000000007,
+    "x": 1549.3699353977004,
+    "y": 661.0354459399709
+   },
+   "oldOutside": {
+    "east": 300.00194968553456,
+    "north": 6.645170671594614,
+    "x": 1549.3699353977004,
+    "y": 668.0354459399709
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": "south-east-segment",
+    "observedOn": null,
+    "photos": [
+     47,
+     48,
+     49
+    ],
+    "sources": [],
+    "level": "F",
+    "scope": "side/absence"
+   },
+   "model": {
+    "node": "SC | Main entry | door pulls",
+    "group": "12 Sports Complex",
+    "center": [
+     1631.742025,
+     660.31012
+    ],
+    "min": [
+     1620.78217,
+     0.90997,
+     660.22115
+    ],
+    "max": [
+     1642.70188,
+     1.43003,
+     660.39909
+    ],
+    "vertices": 80
+   },
+   "oldError": 82.375,
+   "newError": 0.725,
+   "hint": "door.sc",
+   "replacement": "",
+   "conflict": "",
+   "review": "aligned"
+  },
+  {
+   "building": "Sports Complex",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:sports-complex-west-ril4bo",
+   "inner": {
+    "east": 0.0,
+    "north": -25.45110289588096,
+    "x": 0.0,
+    "y": 53.19999999999993
+   },
+   "inside": {
+    "east": 4.018595194086407,
+    "north": -25.45110289588096,
+    "x": 8.399999999999864,
+    "y": 53.19999999999993
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1384.762725223731,
+    "y": 620.3275472955925,
+    "east": 221.2531706715946,
+    "north": 29.468829268292694
+   },
+   "scene": "sports-complex",
+   "sill": {
+    "x": 1391.762725223731,
+    "y": 620.3275472955925,
+    "east": 224.602,
+    "north": 29.468829268292694
+   },
+   "title": "综合体育馆西门",
+   "no": 67,
+   "revision": 6,
+   "sceneId": "sports-complex",
+   "buildingId": "building:sports-complex",
+   "placeId": "place:sports-complex",
+   "legacyAliases": [
+    "综合体育馆西门"
+   ],
+   "plan": [
+    1364.0,
+    619.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1391.762725223731,
+    "y": 620.3275472955925,
+    "east": 224.602,
+    "north": 29.468829268292694
+   },
+   "localAnchor": [
+    224.602,
+    0,
+    -29.468829268292694
+   ],
+   "trigger": {
+    "x": 1388.762725223731,
+    "y": 620.3275472955925,
+    "east": 223.16678743068343,
+    "north": 29.468829268292694
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 224.602,
+    "north": 29.468829268292694,
+    "x": 1391.762725223731,
+    "y": 620.3275472955925
+   },
+   "oldOutside": {
+    "east": 221.2531706715946,
+    "north": 29.468829268292694,
+    "x": 1384.762725223731,
+    "y": 620.3275472955925
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Sports Complex",
+   "dx": 1,
+   "dy": 0,
+   "id": "door:sports-complex-east-rib0o7",
+   "inner": {
+    "east": 212.98554528658295,
+    "north": -25.45110289588096,
+    "x": 445.1999999999998,
+    "y": 53.19999999999993
+   },
+   "inside": {
+    "east": 208.96695009249643,
+    "north": -25.45110289588096,
+    "x": 436.7999999999997,
+    "y": 53.19999999999993
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 1724.2113799985511,
+    "y": 618.6404552394752,
+    "east": 383.6468293284054,
+    "north": 30.27594117647061
+   },
+   "scene": "sports-complex",
+   "sill": {
+    "x": 1717.2113799985511,
+    "y": 618.6404552394752,
+    "east": 380.298,
+    "north": 30.27594117647061
+   },
+   "title": "综合体育馆东门",
+   "no": 68,
+   "revision": 6,
+   "sceneId": "sports-complex",
+   "buildingId": "building:sports-complex",
+   "placeId": "place:sports-complex",
+   "legacyAliases": [
+    "综合体育馆东门"
+   ],
+   "plan": [
+    1682.0,
+    619.0
+   ],
+   "floor": 1,
+   "normal": [
+    1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 1717.2113799985511,
+    "y": 618.6404552394752,
+    "east": 380.298,
+    "north": 30.27594117647061
+   },
+   "localAnchor": [
+    380.298,
+    0,
+    -30.27594117647061
+   ],
+   "trigger": {
+    "x": 1720.2113799985511,
+    "y": 618.6404552394752,
+    "east": 381.7332125693166,
+    "north": 30.27594117647061
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": 380.298,
+    "north": 30.275941176470607,
+    "x": 1717.2113799985511,
+    "y": 618.6404552394752
+   },
+   "oldOutside": {
+    "east": 383.6468293284054,
+    "north": 30.275941176470607,
+    "x": 1724.2113799985511,
+    "y": 618.6404552394752
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Duke Kunshan Observatory",
+   "dx": 0,
+   "dy": 1,
+   "id": "door:duke-kunshan-observatory-south-1x690nd",
+   "inner": {
+    "east": 12.055785582259439,
+    "north": -10.716253850897303,
+    "x": 25.200000000000045,
+    "y": 22.40000000000009
+   },
+   "inside": {
+    "east": 12.055785582259439,
+    "north": -6.697658656810788,
+    "x": 25.200000000000045,
+    "y": 14.0
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 426.8885664114259,
+    "y": 1051.233117108562,
+    "east": -236.99784017873293,
+    "north": -176.6782007264088
+   },
+   "scene": "duke-kunshan-observatory",
+   "sill": {
+    "x": 426.8885664114259,
+    "y": 1044.233117108562,
+    "east": -236.99784017873293,
+    "north": -173.32937139800342
+   },
+   "title": "昆山杜克天文台南门",
+   "no": 69,
+   "revision": 6,
+   "sceneId": "duke-kunshan-observatory",
+   "buildingId": "building:duke-kunshan-observatory",
+   "placeId": "place:duke-kunshan-observatory",
+   "legacyAliases": [
+    "昆山杜克天文台南门"
+   ],
+   "plan": [
+    310.0,
+    975.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 426.8885664114259,
+    "y": 1044.233117108562,
+    "east": -236.99784017873293,
+    "north": -173.32937139800342
+   },
+   "localAnchor": [
+    -236.99784017873293,
+    0,
+    173.32937139800342
+   ],
+   "trigger": {
+    "x": 426.8885664114259,
+    "y": 1047.233117108562,
+    "east": -236.99784017873293,
+    "north": -174.76458396732
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -236.99784017873296,
+    "north": -173.32937139800342,
+    "x": 426.8885664114259,
+    "y": 1044.233117108562
+   },
+   "oldOutside": {
+    "east": -236.99784017873296,
+    "north": -176.6782007264088,
+    "x": 426.8885664114259,
+    "y": 1051.233117108562
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Duke Kunshan Observatory",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:duke-kunshan-observatory-north-1x68z49",
+   "inner": {
+    "east": 12.055785582259439,
+    "north": -0.0,
+    "x": 25.200000000000045,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 12.055785582259439,
+    "north": -4.018595194086516,
+    "x": 25.200000000000045,
+    "y": 8.400000000000091
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 426.8795371373802,
+    "y": 1026.6589145740575,
+    "east": -237.002159821267,
+    "north": -164.9217992735912
+   },
+   "scene": "duke-kunshan-observatory",
+   "sill": {
+    "x": 426.8795371373802,
+    "y": 1033.6589145740575,
+    "east": -237.002159821267,
+    "north": -168.2706286019966
+   },
+   "title": "昆山杜克天文台北门",
+   "no": 70,
+   "revision": 6,
+   "sceneId": "duke-kunshan-observatory",
+   "buildingId": "building:duke-kunshan-observatory",
+   "placeId": "place:duke-kunshan-observatory",
+   "legacyAliases": [
+    "昆山杜克天文台北门"
+   ],
+   "plan": [
+    310.0,
+    959.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 426.8795371373802,
+    "y": 1033.6589145740575,
+    "east": -237.002159821267,
+    "north": -168.2706286019966
+   },
+   "localAnchor": [
+    -237.002159821267,
+    0,
+    168.2706286019966
+   ],
+   "trigger": {
+    "x": 426.8795371373802,
+    "y": 1030.6589145740575,
+    "east": -237.002159821267,
+    "north": -166.83541603268
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -237.002159821267,
+    "north": -168.2706286019966,
+    "x": 426.8795371373802,
+    "y": 1033.6589145740575
+   },
+   "oldOutside": {
+    "east": -237.002159821267,
+    "north": -164.9217992735912,
+    "x": 426.8795371373802,
+    "y": 1026.6589145740575
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     38
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Water Pavilion",
+   "dx": 0,
+   "dy": -1,
+   "id": "door:water-pavilion-north-hmvky9",
+   "inner": {
+    "east": 18.083678373389105,
+    "north": -0.0,
+    "x": 37.799999999999955,
+    "y": 0.0
+   },
+   "inside": {
+    "east": 18.083678373389105,
+    "north": -4.018595194086462,
+    "x": 37.799999999999955,
+    "y": 8.399999999999977
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 509.7595801406557,
+    "y": 627.9236344904343,
+    "east": -197.35199999999998,
+    "north": 25.83482932840539
+   },
+   "scene": "water-pavilion",
+   "sill": {
+    "x": 509.7595801406557,
+    "y": 634.9236344904343,
+    "east": -197.35199999999998,
+    "north": 22.48600000000002
+   },
+   "title": "湖心亭北门",
+   "no": 71,
+   "revision": 6,
+   "sceneId": "water-pavilion",
+   "buildingId": "building:water-pavilion",
+   "placeId": "place:water-pavilion",
+   "legacyAliases": [
+    "湖心亭北门"
+   ],
+   "plan": [
+    473.0,
+    654.0
+   ],
+   "floor": 1,
+   "normal": [
+    0,
+    -1
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 509.7595801406557,
+    "y": 634.9236344904343,
+    "east": -197.35199999999998,
+    "north": 22.48600000000002
+   },
+   "localAnchor": [
+    -197.35199999999998,
+    0,
+    -22.48600000000002
+   ],
+   "trigger": {
+    "x": 509.7595801406557,
+    "y": 631.9236344904343,
+    "east": -197.35199999999998,
+    "north": 23.921212569316594
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -197.352,
+    "north": 22.486000000000004,
+    "x": 509.7595801406557,
+    "y": 634.9236344904343
+   },
+   "oldOutside": {
+    "east": -197.352,
+    "north": 25.834829328405398,
+    "x": 509.7595801406557,
+    "y": 627.9236344904343
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     35
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  },
+  {
+   "building": "Water Pavilion",
+   "dx": -1,
+   "dy": 0,
+   "id": "door:water-pavilion-west-hn4u3t",
+   "inner": {
+    "east": 0.0,
+    "north": -12.055785582259439,
+    "x": 0.0,
+    "y": 25.200000000000045
+   },
+   "inside": {
+    "east": 4.018595194086462,
+    "north": -12.055785582259439,
+    "x": 8.399999999999977,
+    "y": 25.200000000000045
+   },
+   "javaClear": true,
+   "outside": {
+    "x": 475.0758761030586,
+    "y": 648.9410702557716,
+    "east": -213.94482932840538,
+    "north": 15.779999999999973
+   },
+   "scene": "water-pavilion",
+   "sill": {
+    "x": 482.0758761030586,
+    "y": 648.9410702557716,
+    "east": -210.596,
+    "north": 15.779999999999973
+   },
+   "title": "湖心亭西门",
+   "no": 72,
+   "revision": 6,
+   "sceneId": "water-pavilion",
+   "buildingId": "building:water-pavilion",
+   "placeId": "place:water-pavilion",
+   "legacyAliases": [
+    "湖心亭西门"
+   ],
+   "plan": [
+    446.0,
+    672.0
+   ],
+   "floor": 1,
+   "normal": [
+    -1,
+    0
+   ],
+   "width": 6,
+   "widthScope": "game opening, not surveyed",
+   "worldSill": {
+    "x": 482.0758761030586,
+    "y": 648.9410702557716,
+    "east": -210.596,
+    "north": 15.779999999999973
+   },
+   "localAnchor": [
+    -210.596,
+    0,
+    -15.779999999999973
+   ],
+   "trigger": {
+    "x": 479.0758761030586,
+    "y": 648.9410702557716,
+    "east": -212.0312125693166,
+    "north": 15.779999999999973
+   },
+   "contactOffset": 3.0,
+   "oldSill": {
+    "east": -210.596,
+    "north": 15.779999999999983,
+    "x": 482.0758761030586,
+    "y": 648.9410702557716
+   },
+   "oldOutside": {
+    "east": -213.9448293284054,
+    "north": 15.779999999999983,
+    "x": 475.0758761030586,
+    "y": 648.9410702557716
+   },
+   "active": true,
+   "nav": "in-game",
+   "publicAccess": "unknown",
+   "purpose": "game-only",
+   "evidence": {
+    "field": null,
+    "observedOn": null,
+    "photos": [
+     36,
+     37
+    ],
+    "sources": [],
+    "level": "G",
+    "scope": "configuration"
+   },
+   "model": null,
+   "oldError": null,
+   "newError": null,
+   "hint": "",
+   "replacement": "",
+   "conflict": "",
+   "review": "pending"
+  }
+ ],
+ "candidates": [
+  {
+   "id": "candidate:library-west",
+   "scene": "library",
+   "model": {
+    "node": "LIB | Entry | door hardware",
+    "group": "11 Library",
+    "center": [
+     1011.78387,
+     794.875585
+    ],
+    "min": [
+     1010.71487,
+     0.8223,
+     782.74424
+    ],
+    "max": [
+     1012.85287,
+     1.3021,
+     807.00693
+    ],
+    "vertices": 96
+   },
+   "evidence": "F/H/M · S09",
+   "note": "西侧有门，尚缺室内对应落点及具体门组",
+   "active": false,
+   "placeId": "place:library",
+   "sill": {
+    "x": 1011.78387,
+    "y": 794.875585,
+    "east": 42.818523636123246,
+    "north": -54.03568328601165
+   },
+   "preview": {
+    "x": 1004.78387,
+    "y": 794.875585,
+    "east": 39.469694307717845,
+    "north": -54.03568328601165
+   },
+   "standable": true
+  },
+  {
+   "id": "candidate:administration-north",
+   "scene": "administration-building",
+   "model": null,
+   "evidence": "P · S11/S15",
+   "note": "一层学业指导，方向有依据，门洞未定位",
+   "active": false,
+   "placeId": "place:administration-building",
+   "association": {
+    "service": "academic-advising",
+    "floor": 1,
+    "direction": "north",
+    "sources": [
+     "S11",
+     "S15"
+    ],
+    "route": false
+   }
+  },
+  {
+   "id": "candidate:research-north",
+   "scene": "whu-duke-research-institute",
+   "model": {
+    "node": "WDR | Entrance door pulls",
+    "group": "09 WHU-Duke Research Institute",
+    "center": [
+     929.287675,
+     850.00536
+    ],
+    "min": [
+     922.00931,
+     1.01996,
+     849.9134
+    ],
+    "max": [
+     936.56604,
+     1.52004,
+     850.09732
+    ],
+    "vertices": 32
+   },
+   "evidence": "M",
+   "note": "北侧门件，未确认入口用途",
+   "active": false,
+   "placeId": "place:whu-duke-research-institute",
+   "sill": {
+    "x": 929.287675,
+    "y": 850.00536,
+    "east": 3.351998307858935,
+    "north": -80.40999862721029
+   }
+  },
+  {
+   "id": "candidate:academic-east-second",
+   "scene": "academic-building",
+   "model": {
+    "node": "AB | Vestibules | door tracks and thresholds",
+    "group": "01 Academic Building",
+    "center": [
+     770.54682,
+     757.90749
+    ],
+    "min": [
+     768.51977,
+     0.22964,
+     745.29262
+    ],
+    "max": [
+     772.57387,
+     3.29223,
+     770.52236
+    ],
+    "vertices": 180
+   },
+   "evidence": "M",
+   "note": "第二组东侧门轨，尚未核实与东门对应关系",
+   "active": false,
+   "placeId": "place:academic-building",
+   "sill": {
+    "x": 770.54682,
+    "y": 757.90749,
+    "east": -72.5902918121622,
+    "north": -36.349991750114995
+   }
+  }
+ ],
+ "gates": [
+  {
+   "id": "old-north",
+   "kind": "perimeter",
+   "mapPoint": {
+    "east": 368.7151743685263,
+    "north": 256.3891152188751,
+    "x": 1693.0,
+    "y": 146.0
+   },
+   "label": "door.north"
+  },
+  {
+   "id": "south",
+   "kind": "perimeter",
+   "mapPoint": {
+    "east": 166.111,
+    "north": -230.49718083798516,
+    "x": 1269.5,
+    "y": 1163.73
+   },
+   "label": "door.south"
+  },
+  {
+   "id": "west",
+   "kind": "perimeter",
+   "mapPoint": {
+    "east": -374.8445375849142,
+    "north": -6.001230745482998,
+    "x": 138.75,
+    "y": 694.47
+   },
+   "label": "door.west"
+  },
+  {
+   "id": "phase2-north",
+   "kind": "perimeter",
+   "mapPoint": null,
+   "area": "NW",
+   "faces": "west",
+   "sources": [
+    "S04",
+    "F"
+   ],
+   "label": "door.north"
+  }
+ ],
+ "parts": [
+  {
+   "node": "AB | Vestibules | door tracks and thresholds",
+   "group": "01 Academic Building",
+   "center": [
+    770.54682,
+    757.90749
+   ],
+   "min": [
+    768.51977,
+    0.22964,
+    745.29262
+   ],
+   "max": [
+    772.57387,
+    3.29223,
+    770.52236
+   ],
+   "vertices": 180
+  },
+  {
+   "node": "AB | Vestibules | door tracks and thresholds",
+   "group": "01 Academic Building",
+   "center": [
+    770.619055,
+    638.23834
+   ],
+   "min": [
+    768.59201,
+    0.22964,
+    622.59306
+   ],
+   "max": [
+    772.6461,
+    4.19286,
+    653.88362
+   ],
+   "vertices": 180
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    617.7194400000001,
+    300.50501499999996
+   ],
+   "min": [
+    617.67019,
+    0.12058,
+    298.97967
+   ],
+   "max": [
+    617.76869,
+    2.47942,
+    302.03036
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    618.26541,
+    326.72574
+   ],
+   "min": [
+    618.21616,
+    0.12058,
+    325.2004
+   ],
+   "max": [
+    618.31466,
+    2.47942,
+    328.25108
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    632.193325,
+    279.65114
+   ],
+   "min": [
+    630.66939,
+    0.12058,
+    279.57797
+   ],
+   "max": [
+    633.71726,
+    2.47942,
+    279.72431
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    638.687295,
+    333.449075
+   ],
+   "min": [
+    637.16195,
+    0.12058,
+    333.40405
+   ],
+   "max": [
+    640.21264,
+    2.47942,
+    333.4941
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    657.0251949999999,
+    278.71398
+   ],
+   "min": [
+    655.49985,
+    0.12058,
+    278.64081
+   ],
+   "max": [
+    658.55054,
+    2.47942,
+    278.78715
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    664.871435,
+    332.97768499999995
+   ],
+   "min": [
+    663.34609,
+    0.12058,
+    332.93125
+   ],
+   "max": [
+    666.39678,
+    2.47942,
+    333.02412
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    688.0217700000001,
+    264.501825
+   ],
+   "min": [
+    686.50487,
+    0.12058,
+    264.33015
+   ],
+   "max": [
+    689.53867,
+    2.47942,
+    264.6735
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    691.05276,
+    332.507695
+   ],
+   "min": [
+    689.52742,
+    0.12058,
+    332.46126
+   ],
+   "max": [
+    692.5781,
+    2.47942,
+    332.55413
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    717.236895,
+    332.03771
+   ],
+   "min": [
+    715.71155,
+    0.12058,
+    331.99127
+   ],
+   "max": [
+    718.76224,
+    2.47942,
+    332.08415
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    719.93721,
+    276.89595
+   ],
+   "min": [
+    718.41046,
+    0.12058,
+    276.87625
+   ],
+   "max": [
+    721.46396,
+    2.47942,
+    276.91565
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    738.24838,
+    271.43201
+   ],
+   "min": [
+    738.22868,
+    0.12058,
+    269.90526
+   ],
+   "max": [
+    738.26808,
+    2.47942,
+    272.95876
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    743.41963,
+    331.56631500000003
+   ],
+   "min": [
+    741.89288,
+    0.12058,
+    331.52129
+   ],
+   "max": [
+    744.94638,
+    2.47942,
+    331.61134
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    745.120865,
+    251.890995
+   ],
+   "min": [
+    743.60678,
+    0.12058,
+    251.69118
+   ],
+   "max": [
+    746.63495,
+    2.47942,
+    252.09081
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    769.602365,
+    331.09633
+   ],
+   "min": [
+    768.07702,
+    0.12058,
+    331.0513
+   ],
+   "max": [
+    771.12771,
+    2.47942,
+    331.14136
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    770.79281,
+    248.61376
+   ],
+   "min": [
+    769.27872,
+    0.12058,
+    248.41254
+   ],
+   "max": [
+    772.3069,
+    2.47942,
+    248.81498
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    792.17718,
+    260.7546
+   ],
+   "min": [
+    792.01536,
+    0.12058,
+    259.23629
+   ],
+   "max": [
+    792.339,
+    2.47942,
+    262.27291
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    795.78509,
+    330.626345
+   ],
+   "min": [
+    794.25834,
+    0.12058,
+    330.58132
+   ],
+   "max": [
+    797.31184,
+    2.47942,
+    330.67137
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    800.9282049999999,
+    284.885715
+   ],
+   "min": [
+    800.84659,
+    0.12058,
+    283.36037
+   ],
+   "max": [
+    801.00982,
+    2.47942,
+    286.41106
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 06 | Service access doors",
+   "group": "06 Service Building I",
+   "center": [
+    802.021555,
+    310.556245
+   ],
+   "min": [
+    801.94135,
+    0.12058,
+    309.03231
+   ],
+   "max": [
+    802.10176,
+    2.47942,
+    312.08018
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "VC | Entry | door frame and pulls",
+   "group": "08 Visitor Center",
+   "center": [
+    1376.729405,
+    966.076675
+   ],
+   "min": [
+    1373.34314,
+    0.49999,
+    965.92197
+   ],
+   "max": [
+    1380.11567,
+    3.12001,
+    966.23138
+   ],
+   "vertices": 64
+  },
+  {
+   "node": "WDR | Entrance door pulls",
+   "group": "09 WHU-Duke Research Institute",
+   "center": [
+    929.287675,
+    850.00536
+   ],
+   "min": [
+    922.00931,
+    1.01996,
+    849.9134
+   ],
+   "max": [
+    936.56604,
+    1.52004,
+    850.09732
+   ],
+   "vertices": 32
+  },
+  {
+   "node": "AD | Entry | stainless pull bars",
+   "group": "10 Administration Building",
+   "center": [
+    1363.5878050000001,
+    792.25085
+   ],
+   "min": [
+    1363.49486,
+    0.87999,
+    788.17375
+   ],
+   "max": [
+    1363.68075,
+    1.40001,
+    796.32795
+   ],
+   "vertices": 32
+  },
+  {
+   "node": "LIB | Entry | door hardware",
+   "group": "11 Library",
+   "center": [
+    1011.78387,
+    794.875585
+   ],
+   "min": [
+    1010.71487,
+    0.8223,
+    782.74424
+   ],
+   "max": [
+    1012.85287,
+    1.3021,
+    807.00693
+   ],
+   "vertices": 96
+  },
+  {
+   "node": "LIB | Entry | door hardware",
+   "group": "11 Library",
+   "center": [
+    1089.844125,
+    840.464975
+   ],
+   "min": [
+    1070.58036,
+    0.8223,
+    839.77508
+   ],
+   "max": [
+    1109.10789,
+    1.3021,
+    841.15487
+   ],
+   "vertices": 136
+  },
+  {
+   "node": "SC | Main entry | door pulls",
+   "group": "12 Sports Complex",
+   "center": [
+    1631.742025,
+    660.31012
+   ],
+   "min": [
+    1620.78217,
+    0.90997,
+    660.22115
+   ],
+   "max": [
+    1642.70188,
+    1.43003,
+    660.39909
+   ],
+   "vertices": 80
+  },
+  {
+   "node": "CC | Entry | recessed glazing and pull bars",
+   "group": "13 Community Center",
+   "center": [
+    1084.8369,
+    654.126575
+   ],
+   "min": [
+    1076.32699,
+    0.14511,
+    653.75809
+   ],
+   "max": [
+    1093.34681,
+    2.78938,
+    654.49506
+   ],
+   "vertices": 164
+  },
+  {
+   "node": "CC | Entry | recessed glazing and pull bars",
+   "group": "13 Community Center",
+   "center": [
+    1297.02677,
+    659.626035
+   ],
+   "min": [
+    1289.91258,
+    0.14511,
+    659.25755
+   ],
+   "max": [
+    1304.14096,
+    2.78938,
+    659.99452
+   ],
+   "vertices": 144
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    854.601905,
+    340.40402
+   ],
+   "min": [
+    853.07573,
+    0.11975,
+    340.384
+   ],
+   "max": [
+    856.12808,
+    2.48025,
+    340.42404
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    856.99269,
+    308.68703500000004
+   ],
+   "min": [
+    856.97267,
+    0.11975,
+    307.16086
+   ],
+   "max": [
+    857.01271,
+    2.48025,
+    310.21321
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    862.4892050000001,
+    274.60214499999995
+   ],
+   "min": [
+    862.46919,
+    0.11975,
+    273.07597
+   ],
+   "max": [
+    862.50922,
+    2.48025,
+    276.12832
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    879.766155,
+    340.40402
+   ],
+   "min": [
+    878.23998,
+    0.11975,
+    340.384
+   ],
+   "max": [
+    881.29233,
+    2.48025,
+    340.42404
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    886.6544349999999,
+    251.52173
+   ],
+   "min": [
+    885.14351,
+    0.11975,
+    251.29962
+   ],
+   "max": [
+    888.16536,
+    2.48025,
+    251.74384
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    904.9304050000001,
+    340.40402
+   ],
+   "min": [
+    903.40423,
+    0.11975,
+    340.384
+   ],
+   "max": [
+    906.45658,
+    2.48025,
+    340.42404
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    912.50599,
+    247.82878
+   ],
+   "min": [
+    910.99602,
+    0.11975,
+    247.60667
+   ],
+   "max": [
+    914.01596,
+    2.48025,
+    248.05089
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    930.094655,
+    340.40402
+   ],
+   "min": [
+    928.56848,
+    0.11975,
+    340.384
+   ],
+   "max": [
+    931.62083,
+    2.48025,
+    340.42404
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    954.14073,
+    261.98856
+   ],
+   "min": [
+    952.61551,
+    0.11975,
+    261.9266
+   ],
+   "max": [
+    955.66595,
+    2.48025,
+    262.05052
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    955.25986,
+    340.40402
+   ],
+   "min": [
+    953.73464,
+    0.11975,
+    340.384
+   ],
+   "max": [
+    956.78508,
+    2.48025,
+    340.42404
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    975.7474,
+    269.45070499999997
+   ],
+   "min": [
+    975.66542,
+    0.11975,
+    267.92644
+   ],
+   "max": [
+    975.82938,
+    2.48025,
+    270.97497
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    976.8426999999999,
+    294.99435500000004
+   ],
+   "min": [
+    976.76167,
+    0.11975,
+    293.47009
+   ],
+   "max": [
+    976.92373,
+    2.48025,
+    296.51862
+   ],
+   "vertices": 8
+  },
+  {
+   "node": "OC | 16 | Service access doors",
+   "group": "16 Service Building II",
+   "center": [
+    977.9370449999999,
+    320.53705
+   ],
+   "min": [
+    977.85602,
+    0.11975,
+    319.01183
+   ],
+   "max": [
+    978.01807,
+    2.48025,
+    322.06227
+   ],
+   "vertices": 8
+  }
+ ],
+ "photoScope": "private reference only; camera direction is not a door normal",
+ "sources": {
+  "S01": "https://www.dukekunshan.edu.cn/about/maps-directions/",
+  "S02": "https://dnas.dukekunshan.edu.cn/wp-content/uploads/2024/05/DKU-campus-map-PDF.pdf#page=1",
+  "S03": "https://news.dukekunshan.edu.cn/campus-news/a-look-inside-duke-kunshans-bigger-and-better-campus/",
+  "S04": "https://commencement.dukekunshan.edu.cn/for-guests/",
+  "S05": "https://newstatic.dukekunshan.edu.cn/admissions/sites/3/2024/10/09093818/Parents-Campus-Visit-Guide-2024.pdf#page=28",
+  "S06": "https://newstatic.dukekunshan.edu.cn/wp-content/uploads/lcc/2025/02/17201815/LCC-2025-Conference-Program-2.pdf#page=51",
+  "S07": "https://library.dukekunshan.edu.cn/blog/discover-the-yamaha-electronic-piano-in-dku-library/",
+  "S08": "https://it.dukekunshan.edu.cn/eprint-information/",
+  "S09": "https://library.dukekunshan.edu.cn/events_news/notice-renew-or-return-your-books-by-12-31-2023/",
+  "S10": "https://newstatic.dukekunshan.edu.cn/library/2026/08/19111542/2026Aug_LibraryBrochure.pdf#page=2",
+  "S11": "https://academic-advising.dukekunshan.edu.cn/resources-for-students/",
+  "S12": "https://newstatic.dukekunshan.edu.cn/mainsite/2026/01/22160859/26.01.16-Student-Residence-Hall.pdf#page=2",
+  "S13": "https://www.gensler.com/projects/duke-kunshan-university",
+  "S14": "https://news.dukekunshan.edu.cn/zh-hans/campus-news/a-look-inside-duke-kunshans-bigger-and-better-campus/",
+  "S15": "https://academic-advising.dukekunshan.edu.cn/",
+  "S16": "https://library.dukekunshan.edu.cn/library-spaces/"
+ }
+}

@@ -39,7 +39,7 @@ func run():
                     var b=s.world(s.x,s.y)
                     var distance=b.distance_to(a)
                     assert(distance>0)
-                    phase=fposmod(phase+distance/info.stride,1)
+                    phase=fposmod(phase+distance/(info.stride*chara.pivot.scale.y),1)
                     cast.paint(chara,clip,phase)
                     for side in ["L","R"]:
                         var contact=info.contact[side]
@@ -47,7 +47,7 @@ func run():
                             last.erase(side)
                             continue
                         var foot=rig.get_bone_global_pose(rig.find_bone("Ankle"+side))*Vector3(0,-.082,0)
-                        var pos=b+rot*foot
+                        var pos=b+rot*(foot*chara.pivot.scale.y)
                         if not last.has(side):last[side]=pos
                         var deviation=Vector2(pos.x-last[side].x,pos.z-last[side].z).length()/.284*100
                         if deviation>maximum:

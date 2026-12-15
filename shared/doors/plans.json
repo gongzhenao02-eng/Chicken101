@@ -1,0 +1,506 @@
+[
+ {
+  "id": "door:conference-center-west-1lva3mb",
+  "plan": [
+   251.0,
+   613.0
+  ]
+ },
+ {
+  "id": "door:conference-center-south-1lv0vzv",
+  "plan": [
+   467.0,
+   850.0
+  ]
+ },
+ {
+  "id": "door:conference-center-north-1lv0ugr",
+  "plan": [
+   305.0,
+   577.0
+  ]
+ },
+ {
+  "id": "door:conference-center-east-1luzzyu",
+  "plan": [
+   524.0,
+   823.0
+  ]
+ },
+ {
+  "id": "door:academic-building-west-fo8vj0",
+  "plan": [
+   681.5,
+   711.0
+  ]
+ },
+ {
+  "id": "door:academic-building-east-fnyrvj",
+  "plan": [
+   770.0,
+   614.0
+  ]
+ },
+ {
+  "id": "door:academic-building-north-fnzmdg",
+  "plan": [
+   675.0,
+   545.0
+  ]
+ },
+ {
+  "id": "door:academic-building-south-fnznwk",
+  "plan": [
+   723.0,
+   803.0
+  ]
+ },
+ {
+  "id": "door:innovation-building-south-1e68mag",
+  "plan": [
+   596.0,
+   987.0
+  ]
+ },
+ {
+  "id": "door:innovation-building-north-1e68krc",
+  "plan": [
+   630.0,
+   906.0
+  ]
+ },
+ {
+  "id": "door:innovation-building-west-1e6htww",
+  "plan": [
+   424.0,
+   951.0
+  ]
+ },
+ {
+  "id": "door:whu-duke-research-institute-south-x0thdc",
+  "plan": [
+   883.0,
+   994.0
+  ]
+ },
+ {
+  "id": "door:whu-duke-research-institute-east-x0slcb",
+  "plan": [
+   977.0,
+   938.0
+  ]
+ },
+ {
+  "id": "door:whu-duke-research-institute-west-x12ozs",
+  "plan": [
+   859.0,
+   877.0
+  ]
+ },
+ {
+  "id": "door:library-east-1ujcrvu",
+  "plan": [
+   1172.0,
+   773.0
+  ]
+ },
+ {
+  "id": "door:library-south-1ujdnwv",
+  "plan": [
+   1080.0,
+   811.0
+  ]
+ },
+ {
+  "id": "door:service-building-i-south-1uzl6re",
+  "plan": [
+   710.0,
+   340.0
+  ]
+ },
+ {
+  "id": "door:service-building-i-north-1uzl58a",
+  "plan": [
+   763.0,
+   266.0
+  ]
+ },
+ {
+  "id": "door:service-building-ii-south-1pyvcp2",
+  "plan": [
+   920.0,
+   354.0
+  ]
+ },
+ {
+  "id": "door:service-building-ii-west-1pz4kbi",
+  "plan": [
+   858.0,
+   324.0
+  ]
+ },
+ {
+  "id": "door:faculty-residence-quad-west-south-rsi9ok",
+  "plan": [
+   185.0,
+   493.0
+  ]
+ },
+ {
+  "id": "door:faculty-residence-quad-west-north-rsi85g",
+  "plan": [
+   177.0,
+   411.0
+  ]
+ },
+ {
+  "id": "door:faculty-residence-quad-west-east-katw2q",
+  "plan": [
+   280.0,
+   435.0
+  ]
+ },
+ {
+  "id": "door:faculty-residence-quad-west-north-kauqkn",
+  "plan": [
+   257.0,
+   411.0
+  ]
+ },
+ {
+  "id": "door:faculty-residence-quad-west-south-kylrjg",
+  "plan": [
+   253.0,
+   493.0
+  ]
+ },
+ {
+  "id": "door:faculty-residence-quad-west-east-kykvif",
+  "plan": [
+   276.0,
+   481.0
+  ]
+ },
+ {
+  "id": "door:residence-hall-north-13xg05t",
+  "plan": [
+   466.0,
+   388.0
+  ]
+ },
+ {
+  "id": "door:residence-hall-south-13xg1ox",
+  "plan": [
+   561.0,
+   493.0
+  ]
+ },
+ {
+  "id": "door:residence-hall-west-13xp9bd",
+  "plan": [
+   315.0,
+   474.0
+  ]
+ },
+ {
+  "id": "door:faculty-residence-quad-north-north-kxguuk",
+  "plan": [
+   216.0,
+   378.0
+  ]
+ },
+ {
+  "id": "door:faculty-residence-quad-north-east-kxg0cn",
+  "plan": [
+   243.0,
+   392.0
+  ]
+ },
+ {
+  "id": "door:graduate-student-center-south-17s2pes",
+  "plan": [
+   918.0,
+   552.0
+  ]
+ },
+ {
+  "id": "door:graduate-student-center-west-17sbx18",
+  "plan": [
+   860.0,
+   531.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-iv-north-1ib64o0",
+  "plan": [
+   1099.0,
+   257.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-iv-south-1ib6674",
+  "plan": [
+   1112.0,
+   399.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-iv-west-1jfewzh",
+  "plan": [
+   1013.0,
+   279.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-iv-east-1jg9ohs",
+  "plan": [
+   1197.0,
+   367.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-ii-north-1h9fzkf",
+  "plan": [
+   1315.0,
+   241.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-ii-south-1h9g13j",
+  "plan": [
+   1315.0,
+   370.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-ii-west-16s5jzg",
+  "plan": [
+   1240.0,
+   263.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-ii-east-16t0bhr",
+  "plan": [
+   1410.0,
+   343.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-iii-north-1h74caa",
+  "plan": [
+   1087.0,
+   421.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-iii-south-1h74dte",
+  "plan": [
+   1104.0,
+   553.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-iii-west-1fsd4b3",
+  "plan": [
+   990.0,
+   451.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-iii-east-1ft7vte",
+  "plan": [
+   1197.0,
+   523.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-i-north-1h6ylej",
+  "plan": [
+   1318.0,
+   409.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-i-south-1h6ymxn",
+  "plan": [
+   1322.0,
+   538.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-i-east-1biof3v",
+  "plan": [
+   1410.0,
+   431.0
+  ]
+ },
+ {
+  "id": "door:undergraduate-student-residence-courtyard-i-west-1bk3dx4",
+  "plan": [
+   1246.0,
+   519.0
+  ]
+ },
+ {
+  "id": "door:community-center-w-south-a44qgw",
+  "plan": [
+   1088.0,
+   660.0
+  ]
+ },
+ {
+  "id": "door:community-center-w-north-a44oxs",
+  "plan": [
+   1102.0,
+   609.0
+  ]
+ },
+ {
+  "id": "door:community-center-w-west-a4dy3c",
+  "plan": [
+   1008.0,
+   631.0
+  ]
+ },
+ {
+  "id": "door:community-center-e-south-2mh8w3",
+  "plan": [
+   1254.0,
+   661.0
+  ]
+ },
+ {
+  "id": "door:community-center-e-north-2mh7cz",
+  "plan": [
+   1232.0,
+   587.0
+  ]
+ },
+ {
+  "id": "door:community-center-e-east-2mgcv2",
+  "plan": [
+   1319.0,
+   633.0
+  ]
+ },
+ {
+  "id": "door:administration-building-south-1cwu2l6",
+  "plan": [
+   1376.0,
+   846.0
+  ]
+ },
+ {
+  "id": "door:administration-building-west-1cx3a7m",
+  "plan": [
+   1336.0,
+   793.0
+  ]
+ },
+ {
+  "id": "door:visitor-center-south-1ak4hgq",
+  "plan": [
+   1379.0,
+   978.0
+  ]
+ },
+ {
+  "id": "door:visitor-center-north-1ak4fxm",
+  "plan": [
+   1381.0,
+   922.0
+  ]
+ },
+ {
+  "id": "door:employee-center-courtyard-ii-south-qkxsui",
+  "plan": [
+   1552.0,
+   847.0
+  ]
+ },
+ {
+  "id": "door:employee-center-courtyard-ii-north-qkxrbe",
+  "plan": [
+   1564.0,
+   739.0
+  ]
+ },
+ {
+  "id": "door:employee-center-courtyard-i-west-qipmb2",
+  "plan": [
+   1461.0,
+   963.0
+  ]
+ },
+ {
+  "id": "door:employee-center-courtyard-i-east-qifinl",
+  "plan": [
+   1670.0,
+   963.0
+  ]
+ },
+ {
+  "id": "door:employee-center-courtyard-i-north-1kcs703",
+  "plan": [
+   1523.0,
+   893.0
+  ]
+ },
+ {
+  "id": "door:employee-center-courtyard-i-north-1cv4pfa",
+  "plan": [
+   1603.0,
+   893.0
+  ]
+ },
+ {
+  "id": "door:sports-complex-south-ribwp8",
+  "plan": [
+   1518.0,
+   663.0
+  ]
+ },
+ {
+  "id": "door:sports-complex-west-ril4bo",
+  "plan": [
+   1364.0,
+   619.0
+  ]
+ },
+ {
+  "id": "door:sports-complex-east-rib0o7",
+  "plan": [
+   1682.0,
+   619.0
+  ]
+ },
+ {
+  "id": "door:duke-kunshan-observatory-south-1x690nd",
+  "plan": [
+   310.0,
+   975.0
+  ]
+ },
+ {
+  "id": "door:duke-kunshan-observatory-north-1x68z49",
+  "plan": [
+   310.0,
+   959.0
+  ]
+ },
+ {
+  "id": "door:water-pavilion-north-hmvky9",
+  "plan": [
+   473.0,
+   654.0
+  ]
+ },
+ {
+  "id": "door:water-pavilion-west-hn4u3t",
+  "plan": [
+   446.0,
+   672.0
+  ]
+ }
+]

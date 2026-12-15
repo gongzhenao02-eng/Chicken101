@@ -50,6 +50,33 @@ class Landmarks implements ApplicationRunner {
         try (var in = getClass().getResourceAsStream("/landmarks.json")) {
             items = mapper.readValue(in, new TypeReference<>() {});
         }
+        try(var in=getClass().getResourceAsStream("/entrances06.json")){
+            var registry=mapper.readTree(in);
+            Map<String,com.fasterxml.jackson.databind.JsonNode> all=new LinkedHashMap<>();
+            for(var door:registry.get("doors"))all.put(door.get("id").asText(),door);
+            all.forEach((id,d)->{
+                var item=items.get(id);
+                boolean retired=!d.get("active").asBoolean();
+                var route=retired?all.get(d.get("replacement").asText()):d;
+                item.put("retired",retired);
+                item.put("replacement",d.get("replacement").asText());
+                item.put("hint",d.get("hint").asText());
+                item.put("doors",List.of(route.get("id").asText()));
+                for(var axis:List.of("x","y"))item.put(axis,route.get("outside").get(axis).asDouble());
+            });
+            var desk=items.get("point:clubs");
+            desk.put("title","CCTE 社团名录");
+            for(var item:items.values())if("CLUB".equals(item.get("kind"))){
+                for(String axis:List.of("x","y"))item.put(axis,desk.get(axis));
+                item.put("directory",true);
+                item.put("doors",List.of(registry.get("doors").get(52).get("id").asText()));
+            }
+            for(var item:items.values())if("PLACE".equals(item.get("kind")) && item.get("doors") instanceof List<?> ids){
+                var active=ids.stream().filter(id->all.containsKey(id)&&all.get(id).get("active").asBoolean()).toList();
+                item.put("doors",active);
+                if(!active.isEmpty())for(var axis:List.of("x","y"))item.put(axis,items.get(active.get(0)).get(axis));
+            }
+        }
     }
 
     @GetMapping("/clock")

@@ -9,6 +9,9 @@ var y: float
 var lock := ""
 var last := ""
 var portal := false
+var peers={}
+var prefs={}
+var hide_peers=false
 var stroll=false
 var running=false
 var facing := Vector2.DOWN
@@ -43,9 +46,10 @@ func nearest() -> String:
     var best := ""
     var distance := INF
     for t in data.targets.values():
-        if t.get("scene")!=scene or t.kind not in ["NPC","CAT","POINT","SEAT","CLUB","FACILITY"]:
+        if (t.get("silent",false) and not t.has("live")) or t.get("scene")!=scene or t.kind not in ["NPC","CAT","POINT","SEAT","CLUB","FACILITY"]:
             continue
-        var r := sqrt((t.x-x)**2+(t.y-y)**2)
+        var p=t.get("live",t)
+        var r := sqrt((p.x-x)**2+(p.y-y)**2)
         if r<distance and r<=(data.motion.cat if t.kind=="CAT" else data.motion.reach):
             distance=r
             best=t.id
@@ -66,7 +70,7 @@ func step(ax: float, ay: float, run := false) -> String:
     for i in range(n):
         for id in data.scenes[scene].doors:
             var door=doors[id]
-            var p=door.outside if outside else door.inside
+            var p=door.trigger if outside else door.inside
             var u=x-p.x
             var v=y-p.y
             if id==lock:
@@ -79,7 +83,12 @@ func step(ax: float, ay: float, run := false) -> String:
             var side=1 if outside else -1
             var a=(u*door.dx+v*door.dy)*side
             var b=(dx*door.dx+dy*door.dy)*side
-            if a<=-c.plane or a+b> -c.plane or b>=0 or absf(u*door.dy-v*door.dx)>c.halfWidth:
+            if a<=-c.plane or a+b> -c.plane or b>=0:
+                continue
+            var f=(-c.plane-a)/b
+            var cx=u+dx*f
+            var cy=v+dy*f
+            if absf(cx*door.dy-cy*door.dx)>door.width/2 or not clear(p.x+cx,p.y+cy):
                 continue
             var dest=door.inside if outside else door.outside
             var to=door.scene if outside else "campus"

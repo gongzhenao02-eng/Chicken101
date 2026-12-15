@@ -24,10 +24,26 @@ def pose(k,p):
     def scale(name,x,y,z):a[name+'#']=[x,y,z]
     scale('Board',.0001,.0001,.0001)
     scale('Device',*([1.0 if k=='phone' else .0001]*3))
-    scale('Eyes',1,max(.04,min(1,abs(p-.73)*38)) if k=='idle' else 1,1)
+    blink=min(1,abs(p-.726)*31) if k in ('idle','listen','finish','read') else 1
+    scale('Eyes',1,.036+.964*blink*blink*(3-2*blink),1)
     xyz('ArmL',-.08,0,.09);xyz('ArmR',.06,0,-.09)
     xyz('ForearmL',-.12);xyz('ForearmR',-.16)
     xyz('Chest',.02+.022*u);xyz('Head',-.026*u,.065*u)
+    if k=='idle':
+        breathe=sin(q-.36)
+        move('Chest',0,.005*breathe,.002*u)
+        xyz('Spine',-.018*breathe,-.06+.045*u,-.036+.012*u)
+        xyz('Chest',.022+.012*u,.026,.048)
+        xyz('Head',-.049+.019*sin(q-.5),.112*sin(q-.62),.032*sin(q+.24))
+        xyz('ThighL',-.082,.085,.015)
+        xyz('ShinL',.122)
+        xyz('AnkleL',-.04,.063,-.015)
+        xyz('ThighR',.054,-.092,-.019)
+        xyz('AnkleR',-.054,-.07,.019)
+        for sign,side in [(1,'L'),(-1,'R')]:
+            xyz('Arm'+side,sign*.019*cos(q),0,sign*(.098+.014*breathe))
+            xyz('Forearm'+side,-.137+.016*sin(q-.7))
+        xyz('Bag',.028*u,0,.041*sin(q-.86))
     if k in ['walk','run','diagonal','reverse','slope','stairs','start','slow','brake']:
         fast=k=='run'; span=.32 if fast else .5; length=run if fast else walk
         power={'start':p,'brake':1-p,'slow':1-.85*p}.get(k,1)
@@ -36,8 +52,9 @@ def pose(k,p):
         bounce=(-.124-.025*sin(pi*half/span)**2 if half<=span else -.124+.163*sin(pi*(half-span)/(.5-span))**2) if fast else (-.052-.035*cos(2*q))
         move('Hips',.008*u*power,bounce*power,0)
         xyz('Spine',.24 if fast else .17 if k=='slope' else .055,.082*cos(q),.027*u)
-        xyz('Chest',0,-.20*cos(q),-.035*u);xyz('Head',-.12 if fast else -.035,.09*cos(q))
-        xyz('Bag',-.11*u,.08*cos(q),-.04*u);xyz('Charm',.04*u,0,.19*sin(q-.8))
+        xyz('Chest',0,-.20*cos(q),-.035*u);xyz('Head',(-.245 if fast else -.144)+.023*sin(2*q-.94),.079*cos(q-.54),.029*sin(q-.67))
+        move('Head',0,.006*sin(2*q-.85),.006*u)
+        xyz('Bag',-.136*sin(q-.53),.054*cos(q-.65),-.105*sin(q-.48));xyz('Charm',.04*u,0,.19*sin(q-.8))
         for h,side in [(0,'L'),(.5,'R')]:
             f=(p+h)%1;v=max(0,(f-span)/(1-span))
             z=(length*(span*.5-f) if f<=span else length*span*(-.5+v*v*(3-2*v)))*power
@@ -51,8 +68,11 @@ def pose(k,p):
             xyz('Shin'+side,2*bend)
             xyz('Ankle'+side,-theta-2*bend+.38*sin(TAU*v)*sin(pi*v)*power)
             xyz('Toe'+side,-.17*sin(TAU*v)*power)
-            xyz('Arm'+side,(.73 if fast else .44)*cos(TAU*f)*power,0,.1 if h==0 else -.1)
-            xyz('Forearm'+side,-1.12 if fast else -.33+.13*cos(TAU*f))
+            sign=1 if h==0 else -1
+            xyz('Shoulder'+side,.057*cos(TAU*f-.62)*power,0,sign*(.024+.035*cos(2*q)))
+            xyz('Arm'+side,(.78 if fast else .43)*cos(TAU*f-.25)*power,0,sign*(.125+.036*sin(TAU*f)))
+            xyz('Hand'+side,.23*sin(TAU*f-.67)*power,0,.092*sin(q-.91))
+            xyz('Forearm'+side,-1.12 if fast else -.27+.089*cos(TAU*f))
     if k in ('skate','glide'):
         move('Hips',.012*u,.056+.021*u,0)
         scale('Board',1,1,1);move('Board',0,.147,0)
@@ -79,13 +99,28 @@ def pose(k,p):
         for sign,side in [(1,'L'),(-1,'R')]:
             if k in ['strap','phone'] and sign>0:continue
             if k in ['holdBook','page'] and sign<0 and k!='page':continue
-            xyz('Arm'+side,-.25-.72*f,-sign*.34,-sign*.026)
-            xyz('Forearm'+side,-1.95+.09*u-.09*f,0,-sign*.24)
-        move('Prop',0,.328*f,.012*f)
+            if k in ('holdBook','page','read') and sign>0:
+                xyz('Arm'+side,.19,-.179,.399)
+                xyz('Forearm'+side,-1.767+.009*u,.221,-.176)
+                xyz('Hand'+side,-.041,.166,-1.01)
+            elif k=='strap':
+                xyz('ArmR',-.191+.073*pulse,.239,-.088)
+                xyz('ForearmR',-2.313+.082*u,0,.41)
+            else:
+                xyz('Arm'+side,.137-1.324*f,-sign*(.247-.038*f),sign*(.176-.339*f))
+                xyz('Forearm'+side,-2.01+.018*u+.207*f,0,-sign*(.326-.143*f))
+        move('Prop',0,.344*f,.061*f)
         if k=='page':xyz('Page',0,-1.28*pulse)
         if k=='phone':xyz('Head',.34,-.21)
     if k=='wave':
-        xyz('ArmR',-.23,0,-1.22*pulse);xyz('ForearmR',-.22,0,(-1.73+.4*sin(3*q))*pulse)
+        lift=min(1,pulse*2.6)
+        lift=lift*lift*(3-2*lift)
+        xyz('Chest',-.048*lift,.18*lift,.09*lift)
+        xyz('Head',-.056-.04*lift,.082*u,.074*lift+.019*sin(3*q-.52)*lift)
+        xyz('ArmR',-.51*lift,0,-.12-.86*lift)
+        xyz('ForearmR',-.19-.27*lift,0,(-1.95+.21*sin(3*q))*lift)
+        xyz('HandR',.036,1.22*lift,(-.18+.38*sin(3*q-.91))*lift)
+        move('Chest',0,.008*sin(3*q)*lift,0)
     if k in ('point','door','ask','finish','glasses'):
         xyz('ArmR',(-1.49 if k=='point' else -.95)*pulse,0,-.25*pulse)
         xyz('ForearmR',(-1.94 if k=='glasses' else -.64)*pulse,0,.31*pulse)
@@ -102,6 +137,13 @@ def pose(k,p):
         for side in 'LR':
             xyz('Thigh'+side,-.98*pulse);xyz('Shin'+side,1.96*pulse);xyz('Ankle'+side,-.98*pulse)
         xyz('ArmR',-.91*pulse,0,-.14*u)
+    if k in ['walk','diagonal','reverse','slope','stairs','run']:
+        strength=1.42 if k=='run' else 1.
+        xyz('HairTail',strength*(.078+.085*sin(2*q-.91)),.08*cos(q-.6),strength*.088*sin(q-.93))
+    elif k=='idle':
+        xyz('HairTail',.014*sin(q-.74),-.071*sin(q-.98),-.023*sin(q-.34))
+    elif k=='wave':
+        xyz('HairTail',.027*u,.065*u,-.085*pulse)
     return a
 
 def catpose(k,p):
@@ -122,7 +164,7 @@ def catpose(k,p):
 def tracks(cat=False):
     result={}
     for k in cats if cat else names:
-        n=100 if k=='run' else (48 if k in ('walk','idle','diagonal','reverse','stairs','slope') else 16)
+        n=100 if k=='run' else 96 if k=='idle' else 48 if k in ('wave','walk','diagonal','reverse','stairs','slope','glide','skate','listen','photo') else 32
         frames=[(catpose if cat else pose)(k,i/n) for i in range(n+1)]
         x=description(k,cat)
         x['frames']=n

@@ -1,0 +1,277 @@
+{
+  "npc:south-guard": {
+    "duty": "service",
+    "script": "guard",
+    "reason": "今天想先认路，还是直接找一场活动？"
+  },
+  "npc:security_west": {
+    "duty": "service",
+    "script": "west",
+    "reason": "会议中心在西门一侧。可以先核对校方地图。"
+  },
+  "npc:security_1": {
+    "duty": "service",
+    "script": "north",
+    "reason": "北侧有新旧两个标记，先看校园图。"
+  },
+  "npc:library_1": {
+    "duty": "service",
+    "script": "booking",
+    "reason": "想和三位同学一起学习？先按人数找，再到预约页核对空位。"
+  },
+  "npc:library_2": {
+    "duty": "service",
+    "script": "books",
+    "reason": "找电子资料，还是借一本纸质书？"
+  },
+  "npc:library-it": {
+    "duty": "service",
+    "script": "help",
+    "reason": "打印和设备问题可以从这里开始。"
+  },
+  "npc:library-librarian": {
+    "duty": "service",
+    "script": "desk",
+    "reason": "查借阅规则、空间或设备。"
+  },
+  "npc:ccte_1": {
+    "duty": "service",
+    "script": "clubs",
+    "reason": "第一次来？先挑一个感兴趣的组织，再看活动或准备问题。"
+  },
+  "npc:ccte-reception": {
+    "duty": "service",
+    "script": "clubs",
+    "reason": "第一次来？先挑一个感兴趣的组织，再看活动或准备问题。"
+  },
+  "npc:indoor_Community_Center_E_1170_1": {
+    "duty": "service",
+    "script": "clubs",
+    "reason": "第一次来？先挑一个感兴趣的组织，再看活动或准备问题。"
+  },
+  "npc:cctw-services": {
+    "duty": "service",
+    "script": "mail",
+    "reason": "领取包裹前，核对邮件中心的说明。"
+  },
+  "npc:delivery_1": {
+    "duty": "service",
+    "script": "mail",
+    "reason": "领取包裹前，核对邮件中心的说明。"
+  },
+  "npc:community_west_1": {
+    "duty": "service",
+    "script": "food",
+    "reason": "西楼的生活服务从这里查。"
+  },
+  "npc:indoor_Community_Center_W_1008_0": {
+    "duty": "service",
+    "script": "food",
+    "reason": "西楼的生活服务从这里查。"
+  },
+  "npc:academic_1": {
+    "duty": "service",
+    "script": "academic",
+    "reason": "需要同伴辅导，还是写作方面的帮助？"
+  },
+  "npc:indoor_Academic_Building_565_0": {
+    "duty": "service",
+    "script": "academic",
+    "reason": "需要同伴辅导，还是写作方面的帮助？"
+  },
+  "npc:innovation-project": {
+    "duty": "service",
+    "script": "projects",
+    "reason": "从原型制作或游戏项目开始，记下下一步。"
+  },
+  "npc:innovation_2": {
+    "duty": "service",
+    "script": "projects",
+    "reason": "从原型制作或游戏项目开始，记下下一步。"
+  },
+  "npc:wdr_1": {
+    "duty": "service",
+    "script": "research",
+    "reason": "从本科研究渠道了解项目方向。"
+  },
+  "npc:innovation_1": {
+    "duty": "service",
+    "script": "research",
+    "reason": "从本科研究渠道了解项目方向。"
+  },
+  "npc:indoor_WHU-DUKE_Research_Institute_859_0": {
+    "duty": "service",
+    "script": "research",
+    "reason": "从本科研究渠道了解项目方向。"
+  },
+  "npc:indoor_Innovation_Building_424_1": {
+    "duty": "service",
+    "script": "research",
+    "reason": "从本科研究渠道了解项目方向。"
+  },
+  "npc:field_1": {
+    "duty": "service",
+    "script": "sports",
+    "reason": "先选场地，也可以查活动。"
+  },
+  "npc:sports_1": {
+    "duty": "service",
+    "script": "sports",
+    "reason": "先选场地，也可以查活动。"
+  },
+  "npc:indoor_Sports_Complex_1364_1": {
+    "duty": "service",
+    "script": "sports",
+    "reason": "先选场地，也可以查活动。"
+  },
+  "npc:indoor_Sports_Complex_1364_0": {
+    "duty": "service",
+    "script": "hours",
+    "reason": "场馆开放安排请以体育部门公布的信息为准。"
+  },
+  "npc:indoor_Visitor_Center_1335_0": {
+    "duty": "service",
+    "script": "visit",
+    "reason": "从访客指南和到校交通开始。"
+  },
+  "npc:conference_1": {
+    "duty": "service",
+    "script": "visit",
+    "reason": "从访客指南和到校交通开始。"
+  },
+  "npc:indoor_Conference_Center_251_0": {
+    "duty": "service",
+    "script": "hotel",
+    "reason": "查会议住宿资料或西门方向。"
+  },
+  "npc:indoor_Administration_Building_1336_0": {
+    "duty": "service",
+    "script": "advice",
+    "reason": "在找学业指导或注册服务？"
+  },
+  "npc:indoor_Duke_Kunshan_Observatory_292_0": {
+    "duty": "service",
+    "script": "stars",
+    "reason": "观测活动要先核对主办方的安排。"
+  },
+  "npc:residence_1": {
+    "duty": "service",
+    "script": "home",
+    "reason": "需要查看住区指南还是报修入口？"
+  },
+  "npc:indoor_Residence_Hall_315_0": {
+    "duty": "service",
+    "script": "home",
+    "reason": "需要查看住区指南还是报修入口？"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_0": {
+    "duty": "service",
+    "script": "home",
+    "reason": "需要查看住区指南还是报修入口？"
+  },
+  "npc:indoor_Service_Building_I_621_0": {
+    "duty": "service",
+    "script": "support",
+    "reason": "按服务名称查询负责部门。"
+  },
+  "npc:employee_1": {
+    "duty": "service",
+    "script": "support",
+    "reason": "按服务名称查询负责部门。"
+  },
+  "npc:lake_1": {
+    "duty": "story",
+    "script": "lake",
+    "reason": "我画水面时先画倒影。你想从湖边看，还是从亭子看？"
+  },
+  "npc:indoor_Water_Pavilion_446_0": {
+    "duty": "story",
+    "script": "lake",
+    "reason": "我画水面时先画倒影。你想从湖边看，还是从亭子看？"
+  },
+  "npc:landmark_1": {
+    "duty": "story",
+    "script": "tower",
+    "reason": "我习惯把塔当作地图的书签。试试从那里认路。"
+  },
+  "npc:indoor_Residence_Hall_315_1": {
+    "duty": "story",
+    "script": "common",
+    "reason": "我在公共客厅写下第二天要做的第一件事。你也可以试试。"
+  },
+  "npc:indoor_Graduate_Student_Center_860_0": {
+    "duty": "story",
+    "script": "study",
+    "reason": "我把长作业分成几段，换个地方再读一遍。"
+  },
+  "npc:indoor_Academic_Building_565_1": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "phone"
+  },
+  "npc:indoor_Conference_Center_251_1": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "page"
+  },
+  "npc:indoor_Employee_Center_Courtyard_II_1462_0": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "holdBook"
+  },
+  "npc:indoor_Employee_Center_Courtyard_I_1461_0": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "read"
+  },
+  "npc:indoor_Faculty_Residence_Quad_155_0": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "phone"
+  },
+  "npc:indoor_Faculty_Residence_Quad_193_0": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "page"
+  },
+  "npc:indoor_Service_Building_II_858_0": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "holdBook"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_0": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "read"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_1": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "phone"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_0": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "page"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_1": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "holdBook"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_0": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "read"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_1": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "phone"
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_1": {
+    "duty": "ambient",
+    "reason": "同类咨询由住区指南或服务台承接，保留安静的场景动作",
+    "idle": "page"
+  }
+}

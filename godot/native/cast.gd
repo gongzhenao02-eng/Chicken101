@@ -6,8 +6,11 @@ var shapes={}
 var people={}
 var shadow_mesh
 var shadow_material
+var ink=ShaderMaterial.new()
+var local_ink=ShaderMaterial.new()
 var phase=0.0
 var yaw=0.0
+var portrait_yaw=0.0
 var prev=Vector3.ZERO
 var last_scene=""
 var playing="idle"
@@ -31,8 +34,9 @@ func load_cast(data,reader):
     spec=data
     for r in spec.get("ground",[]):
         for key in range(int(r[0]),int(r[0])+int(r[1])):heights[key]=r[2]*.001
-    var ink=ShaderMaterial.new()
     ink.shader=preload("res://pigment.gdshader")
+    local_ink.shader=ink.shader
+    local_ink.set_shader_parameter("local_lift",.62)
     for is_cat in [false,true]:
         var doc=GLTFDocument.new()
         var state=GLTFState.new()
@@ -49,15 +53,10 @@ func load_cast(data,reader):
         template.get_parent().remove_child(template)
         templates[is_cat]=template
         src.free()
-    shadow_mesh=CylinderMesh.new()
-    shadow_mesh.top_radius=.31
-    shadow_mesh.bottom_radius=.31
-    shadow_mesh.height=.006
-    shadow_mesh.radial_segments=24
-    shadow_material=StandardMaterial3D.new()
-    shadow_material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-    shadow_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-    shadow_material.albedo_color=Color(.065,.109,.139,.34)
+    shadow_mesh=PlaneMesh.new()
+    shadow_mesh.size=Vector2(1.18,1.18)
+    shadow_material=ShaderMaterial.new()
+    shadow_material.shader=preload("res://contact.gdshader")
     shadow_mesh.material=shadow_material
     return true
 
@@ -66,23 +65,25 @@ func _notification(what):
         for template in templates.values():
             if is_instance_valid(template):template.free()
 
-func spawn(id):
+func spawn(id,alias=""):
     var recipe=spec.people[id]
     var cat=recipe.kind=="cat"
     var pivot=Node3D.new()
+    pivot.scale=Vector3.ONE*recipe.get("heightScale",1.0)
     add_child(pivot)
     var rig=templates[cat].duplicate()
     pivot.add_child(rig)
     var mesh=MeshInstance3D.new()
     rig.add_child(mesh)
     mesh.skeleton=NodePath("..")
+    if alias=="" and id==actor_id:mesh.material_override=local_ink
     var shadow=MeshInstance3D.new()
     shadow.mesh=shadow_mesh
-    shadow.scale=Vector3(.62,1,1.12) if cat else Vector3(1.12,1,.73)
-    shadow.position.y=.006
+    shadow.scale=Vector3(.77,1,1.38) if cat else Vector3(.82,1,.52)
+    shadow.position.y=.032
     pivot.add_child(shadow)
     var obj={"pivot":pivot,"rig":rig,"mesh":mesh,"shadow":shadow,"id":id,"tier":-1,"cat":cat,"previous":{},"last":"","age":0.0,"mix":{},"seed":float(recipe.code.substr(1).to_int())*.137}
-    people[id]=obj
+    people[alias if alias else id]=obj
     lod(obj,240)
     return obj
 
@@ -111,13 +112,19 @@ func paint(obj,name,p,dt=1.0):
     var rig=obj.rig
     var clips=spec.catClips if obj.cat else spec.clips
     var keys=sample(clips[name],p)
+    if name=="idle":
+        var pose=spec.people[obj.id].get("idlePose",{})
+        for k in pose:
+            keys[k]+=Vector3(pose[k][0],pose[k][1],pose[k][2])
     var style=spec.people[obj.id].style
-    if not obj.cat and name in ["walk","run","idle","diagonal","slope","stairs","glide","skate","listen"]:
+    if not obj.cat and name in ["walk","run","idle","diagonal","slope","stairs","glide","skate","listen","wave","ask","point","door","finish"]:
         var hold="holdCamera" if style[7]=="CAMERA" else ("holdBook" if style[7] in ["BOOK","PORTFOLIO","NOTES","TABLET","LAPTOP"] else "")
         if hold:
             var overlay=sample(clips[hold],p)
+            var two_hands=hold=="holdCamera" and name not in ["wave","ask","point","door","finish"]
             for k in ["ArmL","ForearmL","ArmR","ForearmR"]:
-                if hold=="holdCamera" or k.ends_with("L"):keys[k]=overlay[k]
+                if two_hands or k.ends_with("L"):keys[k]=overlay[k]
+            if overlay.has("HandL"):keys["HandL"]=overlay["HandL"]
     if obj.id==actor_id and not demo and (requested.begins_with("left") or requested.begins_with("right")):
         var twist=sample(clips[requested],action_time/clips[requested].seconds)
         keys["Head"]=twist["Head"]
@@ -128,6 +135,7 @@ func paint(obj,name,p,dt=1.0):
         obj.age=0
     obj.age+=dt
     var fade=minf(1,obj.age/(.18 if name=="run" else (.12 if name=="walk" else .15)))
+    fade=fade*fade*(3-2*fade)
     var combined=keys.duplicate()
     for k in obj.mix:
         if not combined.has(k) and fade<1:combined[k]=Vector3.ONE if k.ends_with("#") else Vector3.ZERO
@@ -194,7 +202,7 @@ func update(s,j,pos,dt,wants,sitting,pixels):
         if walk_mode:
             if abs(delta.x*delta.z)>.000001 and not run_mode:name="diagonal"
             if not run_mode and abs(grade)>.025:name="stairs" if abs(grade)>.115 else "slope"
-            var stride=spec.clips[name].stride
+            var stride=spec.clips[name].stride*player.pivot.scale.y
             var a=phase
             phase=fposmod(phase+dist/stride,1)
             for event in spec.clips[name].events:
@@ -224,26 +232,61 @@ func update(s,j,pos,dt,wants,sitting,pixels):
     if requested==name:p=action_time/spec.clips[name].seconds
     playing=name
     last_speed=velocity
-    player.pivot.rotation.y=yaw
+    player.pivot.rotation.y=yaw+portrait_yaw
     paint(player,name,p,dt if not changed else 1.0)
     var keep={}
     keep[actor_id]=true
+    var index=0
+    for r in s.peers.values():
+        if r.sceneId!=s.scene:continue
+        var k="peer-"+r.id
+        var remote=people.get(k)
+        if not remote:
+            remote=spawn("01-qinghe",k)
+            var tag=Label3D.new()
+            tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+            tag.pixel_size=.032
+            tag.font_size=42
+            tag.modulate=Color("b6ffe1")
+            remote.pivot.add_child(tag)
+            remote.tag=tag
+        keep[k]=true
+        var v=s.world(r.a,r.b)
+        v.y=ground(v.x,v.z)
+        if v.distance_to(pos)<.75:v.x+=.88 if index%2==0 else -.88
+        remote.pivot.position=v
+        remote.pivot.rotation.y=r.get("yaw",0.0)
+        remote.tag.position.y=2.24+(index%4)*1.8
+        remote.tag.text="❧ "+("" if s.hide_peers else r.name)
+        var act="wave" if r.wave and not s.hide_peers else ("walk" if r.get("walk",false) else "idle")
+        lod(remote,pixels)
+        paint(remote,act,fposmod(clock/spec.clips[act].seconds,1),dt)
+        index+=1
     var cat_show=spec.catClips.has(demo)
+    player.mesh.layers=3
+    player.shadow.layers=3
     player.pivot.visible=not cat_show
+    if not cat_show and people.has("cat-0"):
+        people["cat-0"].mesh.layers=1
+        people["cat-0"].shadow.layers=1
     if cat_show:
         var preview=people.get("cat-0")
         if not preview:preview=spawn("cat-0")
+        preview.mesh.layers=3
+        preview.shadow.layers=3
         preview.pivot.position=pos
-        preview.pivot.rotation.y=.51
+        preview.pivot.rotation.y=.51+portrait_yaw
         paint(preview,demo,fposmod(clock/spec.catClips[demo].seconds,1),dt)
         keep["cat-0"]=true
     for id in spec.people:
         if cat_show and id=="cat-0":continue
         var point=s.data.targets.get(id)
         if not point or point.get("scene")!=s.scene:continue
-        var anchor=s.world(point.x,point.y)
+        if point.get("directory",false) and not point.has("live"):continue
+        var live=point.get("live",point)
+        var anchor=s.world(live.x,live.y)
         var d=anchor.distance_to(pos)
-        if d>clampf(760.0/maxf(pixels,1)*2.4,25,115):continue
+        if d>clampf(760.0/maxf(pixels,1)*3.4,25,115):continue
         keep[id]=true
         var obj=people.get(id)
         if not obj:obj=spawn(id)
@@ -261,6 +304,7 @@ func update(s,j,pos,dt,wants,sitting,pixels):
                 if s.clear(point.x+dx*s.data.meterScale,point.y):
                     anchor.x+=dx
                     turn=PI*.5 if cos(f*TAU)>0 else -PI*.5
+        elif point.has("idle"):act=point.idle
         elif spec.people[id].role=="skater":act="skate"
         elif obj.last=="ask" and not active:act="finish"
         elif obj.last=="finish" and obj.age<1.2:act="finish"

@@ -1,4 +1,14 @@
 {
+  "portrait.court": ["切换到水庭画幕", "Use painted Water Court"],
+  "portrait.real": ["切换到校园实景", "Use campus scenery"],
+  "portrait.controls": ["特写时左右拖动看转身，滚轮或双指缩放。移动即可结束动作预览。", "In close-up, drag to turn and scroll or pinch to zoom. Move to end a pose."],
+  "portrait.01-qinghe": ["白花发夹 · 湖绿针织衫", "Blossom clip · Jade knit"],
+  "portrait.02-moning": ["编发 · 胶片相机", "Braid · Film camera"],
+  "portrait.03-zhenshu": ["琥珀发带 · 金边手记", "Amber ribbon · Journal"],
+  "portrait.04-xingran": ["银紫长发 · 雾蓝挎包", "Lilac hair · Blue satchel"],
+  "portrait.05-linyue": ["圆框眼镜 · 松绿背包", "Round frames · Pine pack"],
+  "portrait.06-wenche": ["麦色侧分 · 赤陶画册", "Wheat hair · Sketchbook"],
+  "portrait.legacy": ["初代配色 · 水庭校服", "Original Water Court colours"],
   "ui.avatar.legacy": [
     "初代访客",
     "Original visitor"

@@ -58,7 +58,7 @@ func run():
     var door=s.doors["door:conference-center-west-1lva3mb"]
     s.x=door.outside.x
     s.y=door.outside.y
-    for i in range(10):
+    for i in range(110):
         s.step(1,0,false)
         game.world.draw_world(dt,true)
         if s.scene==door.scene:break
@@ -75,5 +75,7 @@ func run():
     assert(s.scene=="campus" and cast.playing=="door")
     print("PASS return through same door")
     game.queue_free()
+    # Give the audio server time to retire its pending playback references.
+    await create_timer(.36).timeout
     await process_frame
     quit()

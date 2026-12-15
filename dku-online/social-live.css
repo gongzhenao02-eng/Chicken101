@@ -1,0 +1,22 @@
+#sky-open,.sky-bound,#live-sky button,#live-sky a{background:#20396a;color:#ebf5ff;padding:10px 15px;border-radius:2em;display:inline-flex;text-decoration:none;align-items:center;font:600 14px/1.4 system-ui;border:1px solid #83a6ff3d;cursor:pointer}
+#sky-open,.sky-bound{background:linear-gradient(120deg,#482f7c99,#155d8488);color:#dcf6ff}
+.sky-bound{position:absolute;z-index:3;right:1rem;top:1rem}
+#live-sky{color:#e8efff;background:radial-gradient(ellipse at 12% 2%,#273467,#0b1632 61%);width:min(610px,96vw);max-height:86dvh;padding:clamp(13px,3vw,26px);border-radius:32px;border:1px solid #94bef560;overflow-wrap:anywhere;font:15px/1.55 system-ui}
+#live-sky::backdrop{background:#060a23ab;backdrop-filter:blur(7px)}
+body:has(#live-sky[open]) #social-main *{animation-play-state:paused!important}
+#live-sky nav,#live-sky article div{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#live-sky nav{margin-top:0}
+#live-sky nav :last-child{margin-left:auto;background:transparent}
+#live-sky article{background:linear-gradient(115deg,#4264a240,#1965792e);border:1px solid #779ff230;border-radius:23px;padding:19px;margin:14px 0}
+#live-sky h2{margin:4px 0;font-size:21px}
+#live-sky small{color:#8de0d7}
+#live-sky p{white-space:pre-line;margin:7px 0 13px;color:#ced9f5}
+#live-sky input:not([type=checkbox]),#live-sky textarea,#live-sky select{display:block;font:inherit;width:100%;padding:12px;border:1px solid #89aaf742;border-radius:16px;background:#0a1935;color:white;margin:9px 0}
+#live-sky label{display:block;margin:12px 0}
+#live-sky img{max-width:100%;max-height:32vh}
+#live-sky a:last-of-type{background:#a1e7dd;color:#0a2143}
+@media(max-width:610px){.mast:has(#sky-open) .wordmark span:not(.brand-orbit),.mast:has(#sky-open) .home-label{display:none}#live-sky nav :is(button,a){font-size:13px;padding:8px}#sky-open{font-size:12px;padding:8px}.mast:has(#sky-open){gap:5px}}
+.directory .star-lookup{display:block;min-height:46px;width:100%;padding:.7rem 1rem;background:#fff9ed;color:#123653;border:2px solid #95cebe;border-radius:24px}
+.directory [hidden]{display:none!important}
+.directory button,#live-sky :is(button,a){min-height:44px;min-width:44px}
+.directory :focus-visible,#live-sky :focus-visible{outline:3px solid #ffe69a;outline-offset:3px;box-shadow:0 0 0 4px #063242}

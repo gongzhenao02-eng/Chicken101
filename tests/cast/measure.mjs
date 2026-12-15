@@ -14,6 +14,16 @@ function foot(keys,side){
   const drop=.418*(Math.cos(hip)+Math.cos(hip+knee));
   return [x+Math.sin(roll)*drop,y+.836-Math.cos(roll)*drop,z-.418*(Math.sin(hip)+Math.sin(hip+knee))];
 }
+// Check the distance advanced by a quarter cycle for every playable rig.
+for(const [id,recipe] of Object.entries(d.cast.people)){
+  if(recipe.kind!=='player')continue;
+  for(const running of [true,false]){
+    const clip=d.cast.clips[running?'run':'walk'];
+    const step=new Stride(d.cast);
+    for(let i=0;i<12;i++)step.tick(0,clip.stride*recipe.heightScale/48,1/60,true,false,{stroll:true,running},id,'',false);
+    assert(Math.abs(step.phase-.25)<1e-6,'scaled stride '+id);
+  }
+}
 const report=[];
 for(const field of [false,true])for(const fps of [30,60,120])for(const running of [false,true]){
   let drift=[],height=[],worst=[0],stops=0;
@@ -35,7 +45,7 @@ for(const field of [false,true])for(const fps of [30,60,120])for(const running o
       const keys=sample(d.cast.clips[row.name],row.p);
       for(const [side,[lo,hi]] of Object.entries(clip.contact)){
         if(row.p<lo||row.p>=hi){delete last[side];continue;}
-        const pos=foot(keys,side);pos[2]+=root;
+        const pos=foot(keys,side).map(v=>v*d.cast.people['01-qinghe'].heightScale);pos[2]+=root;
         height.push(pos[1]);
         if(!last[side])last[side]=pos;
         const err=100*Math.hypot(pos[0]-last[side][0],pos[2]-last[side][2])/.284;

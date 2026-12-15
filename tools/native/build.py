@@ -108,6 +108,12 @@ for l in Path('data/campus-model/furniture.tsv').read_text().splitlines():
     kind,points=l.split('\t')
     pairs=[list(map(float,p.split(','))) for p in points.split()]
     rules['furniture'].append([kind,pairs])
+import sys
+sys.path.insert(0,str(Path('tools/doors').resolve()))
+from registry import patch
+patch(rules,targets)
+from journey import apply as apply_journey
+apply_journey(rules)
 from scenery import make
 make(rules)
 rules['copy']=read('shared/campus/copy.json')
@@ -116,8 +122,15 @@ for q,(id,reward,steps) in zip(rules['tasks'],read('shared/campus/steps.json'),s
 rules['services']={'notices':'/campus/notices','events':'/campus/events','ask':'/campus/go/point:south-gate-space'}
 from locale_catalog import compile_catalog
 compile_catalog(rules)
+from paths import compile_routes
+compile_routes(rules)
+from life import compile_life
+compile_life(rules)
 shutil.copy('dku-online/design/letters.png',pack)
 shutil.copy('dku-online/design/watercourt.png',pack)
+from pond import soundbank
+soundbank(pack)
+rules['pond']=read('shared/pond/landscape.json')
 rules['audio']=[]
 for p in sorted(Path('music').glob('*.wav')):
     shutil.copy(p,pack)
@@ -127,8 +140,13 @@ sys.path.insert(0,str(Path('tools/cast').resolve()))
 from export05 import compile_cast
 rules['avatars']['legacy']='初代访客'
 rules['cast']=compile_cast(rules,pack)
+from bloom import make
+rules['iris']=make(pack/'iris.bin',app/'campus.bin',rules)
 from ground import runs
 rules['cast']['ground']=runs(app/'campus.bin',rules)
+import finish
+finish.build(app,pack,rules)
+shutil.copy('shared/cast/magnolia.png',pack)
 for p in Path('shared/cast/portraits').glob('*.png'):
     shutil.copy(p,pack)
 rules['assets']={p.name:{'sha256':sha(p),'bytes':p.stat().st_size} for p in sorted(pack.iterdir()) if p.suffix in ('.stand','.wav','.png','.bin')}
@@ -136,7 +154,9 @@ for name,a in rules['assets'].items():
     if name.endswith('.png'):
         a['pixels']=struct.unpack('>II',(pack/name).read_bytes()[16:24])
 rules['sourceHash']=hashlib.sha256(json.dumps(rules,sort_keys=True).encode()).hexdigest()
-rules['contentRevision']='campus-5-'+rules['sourceHash'][:16]
+rules['contentRevision']='campus-26-'+rules['sourceHash'][:16]
+from pond import publish
+publish(rules)
 write(pack/'campus.json',rules)
 for out in (app,web):
     shutil.copytree(pack,out/'pack',dirs_exist_ok=True)
@@ -153,10 +173,11 @@ for path in Path('dku-online/src/native').glob('*.ts'):
     subprocess.run(['node','--disable-warning=ExperimentalWarning','--input-type=module','-e',
         'import {stripTypeScriptTypes as strip} from "node:module";import fs from "node:fs";fs.writeFileSync(process.argv[2],strip(fs.readFileSync(process.argv[1],"utf8")));',
         path,web/(path.stem+'.mjs')],check=True)
+finish.shaders(app,web)
 print(rules['contentRevision'],len(doors),'doors',len(targets),'targets',len(rules['scenes']),'scenes')
 # Only declared public inputs are part of the installation. Offline never
 # intercepts authentication, API responses, profile or community requests.
-inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','cast.mjs','stride.mjs','motion.mjs','save.mjs','tasks.mjs']]
+inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','stride.mjs','motion.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','iris.mjs','surface.mjs']]
 inputs += [web/'pack'/n for n in [*rules['assets'],'campus.json']]
 inputs += [web/'design'/p.name for p in Path('dku-online/design').iterdir() if p.suffix in ('.css','.svg','.js')]
 inputs += [model]+[Path('dku-online/vendor')/n for n in ['three.module.js','three.core.min.js','GLTFLoader.js','BufferGeometryUtils.js','meshopt_decoder.module.js']]

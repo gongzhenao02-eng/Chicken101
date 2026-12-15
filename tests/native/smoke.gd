@@ -28,7 +28,7 @@ func run():
         game.j.avatar=id
         game.world.draw_world(.1,false)
         var model=cast.people[id]
-        check(model.rig.get_bone_count()==29 and model.mesh.mesh!=null,"skinned "+id)
+        check(model.rig.get_bone_count()==30 and model.rig.find_bone("HairTail")>=0 and model.mesh.mesh!=null,"skinned "+id)
         check(game.world.avatars[id].get_width()==512,"portrait "+id)
     game.j.avatar=original
     game.world.draw_world(.1,false)
@@ -44,6 +44,19 @@ func run():
     cast.demo=""
     game.world.draw_world(.1,false)
     check(visitor.pivot.visible,"return from cat preview")
+    var original_zoom=game.j.zoom
+    game.preview_motion("idle")
+    game.world.draw_world(.1,false)
+    check(game.world.garden.visible and game.world.camera.cull_mask==2,"studio illustration")
+    check(visitor.mesh.layers==3 and game.world.sun.layers==3 and game.world.fill.layers==3,"studio lighting")
+    var wheel=InputEventMouseButton.new()
+    wheel.button_index=MOUSE_BUTTON_WHEEL_UP
+    wheel.pressed=true
+    game._unhandled_input(wheel)
+    check(game.world.portrait_zoom>1 and game.j.zoom==original_zoom,"isolated closeup")
+    game.toggle_close()
+    game.world.draw_world(.1,false)
+    check(game.world.portrait_zoom==1 and cast.demo=="" and game.world.camera.cull_mask==1,"exit studio")
     game.j.avatar=original
     var fixture=JSON.parse_string(FileAccess.get_file_as_string("res://tasks-test.json"))
     var test=game.store.blank(game.s)
@@ -101,6 +114,8 @@ func run():
     game.audio.stream=null
     await create_timer(.12).timeout
     game.queue_free()
+    # Give the audio server time to retire its pending playback references.
+    await create_timer(.36).timeout
     await process_frame
     print("Godot UI, audio, scene, journal and recovery OK")
     quit()

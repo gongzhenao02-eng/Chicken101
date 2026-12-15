@@ -11,5 +11,6 @@ lookup={id:a['code'] for id,a in cast['people'].items() if a['kind']!='player'}
 d=json.loads(Path('dku-online/native/pack/campus.json').read_text())
 lookup.update({old:lookup[key] for old,key in d['aliases'].items() if key in lookup})
 (dst/'index.json').write_text(json.dumps(lookup,indent=2)+'\n')
-for k in ['front','side','back','campus']:
+(root/'shots').mkdir(exist_ok=True)
+for k in ['front','side','back','campus','walk','wave','run']:
     shutil.copyfile(root/(k+'.png'),root/'shots'/('lineup-'+k+'.png'))

@@ -69,6 +69,11 @@ public class GameGeometry implements Geometry {
             var json=new ObjectMapper();
             data=json.readTree(resource("index.json"));
             if(data.path("schemaVersion").asInt()!=1)throw new IOException("Unknown campus schema");
+            try(var in=GameGeometry.class.getResourceAsStream("/entrances06.json")){
+                var active=json.createArrayNode();
+                for(var door:json.readTree(in).get("doors"))if(door.get("active").asBoolean())active.add(door);
+                ((com.fasterxml.jackson.databind.node.ObjectNode)data).set("doors",active);
+            }
             defaults=json.convertValue(data.required("defaults"),new TypeReference<>(){});
             var keys=data.required("scenes").fieldNames();
             while(keys.hasNext()){

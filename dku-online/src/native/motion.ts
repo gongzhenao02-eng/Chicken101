@@ -1,9 +1,10 @@
 type Point={x:number,y:number};
-type Door={id:string,dx:number,dy:number,inside:Point,outside:Point,scene:string};
+type Door={id:string,dx:number,dy:number,trigger:Point,width:number,inside:Point,outside:Point,scene:string};
 type Data={anchor:number[],meterScale:number,bounds:number[],spawn:Point,scenes:Record<string,{w:number,h:number,doors:string[]}>,doors:Door[],motion:Record<string,number>,portal:number[],targets:Record<string,Point & {id:string,scene:string,kind:string}>};
 export class Motion {
   data:Data; grids:Record<string,Uint8Array>; doors:Record<string,Door>;
   stroll=false;running=false;closeup=false;focus='';demo='';gesture='';
+  portraitYaw=0;portraitZoom=1;portraitBackdrop=true;
   scene='campus'; x:number; y:number; lock=''; last=''; portal=false; facing=[0,1];
   constructor(data:Data,grids:Record<string,Uint8Array>){
     this.data=data;this.grids=grids;this.x=data.spawn.x;this.y=data.spawn.y;
@@ -23,8 +24,8 @@ export class Motion {
   nearest(){
     let best='',distance=Infinity;
     for(const t of Object.values(this.data.targets)){
-      if(t.scene!==this.scene||!['NPC','CAT','POINT','SEAT','CLUB','FACILITY'].includes(t.kind))continue;
-      const r=Math.hypot(t.x-this.x,t.y-this.y);
+      if(t.silent&&!t.live||t.scene!==this.scene||!['NPC','CAT','POINT','SEAT','CLUB','FACILITY'].includes(t.kind))continue;
+      const r=Math.hypot((t.live?.x??t.x)-this.x,(t.live?.y??t.y)-this.y);
       if(r<distance && r<=(t.kind==='CAT'?this.data.motion.cat:this.data.motion.reach)){
         best=t.id;distance=r;
       }
@@ -41,7 +42,7 @@ export class Motion {
     const outside=this.scene==='campus';
     for(let i=0;i<n;i++){
       for(const id of this.data.scenes[this.scene].doors){
-        const door=this.doors[id], p=outside?door.outside:door.inside;
+        const door=this.doors[id], p=outside?door.trigger:door.inside;
         const u=this.x-p.x,v=this.y-p.y;
         if(id===this.lock){
           if(u*u+v*v>=c.release*c.release)this.lock='';
@@ -50,7 +51,10 @@ export class Motion {
         if(Math.abs(u)>5||Math.abs(v)>5)continue;
         const side=outside?1:-1;
         const a=(u*door.dx+v*door.dy)*side,b=(dx*door.dx+dy*door.dy)*side;
-        if(a<=-c.plane||a+b> -c.plane||b>=0||Math.abs(u*door.dy-v*door.dx)>c.halfWidth)continue;
+        if(a<=-c.plane||a+b> -c.plane||b>=0)continue;
+        const f=(-c.plane-a)/b;
+        const cx=u+dx*f,cy=v+dy*f;
+        if(Math.abs(cx*door.dy-cy*door.dx)>door.width/2||!this.clear(p.x+cx,p.y+cy))continue;
         const dest=outside?door.inside:door.outside,to=outside?door.scene:'campus';
         if(!this.clear(dest.x,dest.y,to))continue;
         this.x=dest.x;this.y=dest.y;this.scene=to;this.lock=id;this.last=id;

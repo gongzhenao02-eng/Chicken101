@@ -52,7 +52,7 @@
   }
   function render(){
     const cols=Array.from(feed.children);cols.forEach(c=>c.replaceChildren());const heights=[0,0];
-    for(const p of [...mine,...samples]){
+    for(const p of window.campusLive?mine:[...mine,...samples]){
       const i=heights[0]<=heights[1]?0:1;cols[i].append(card(p));heights[i]+=p.ratio+.32;
     }
   }
@@ -162,5 +162,6 @@
   window.addEventListener('storage',e=>{if(e.key==='dku-social-hearts-v1')loadPosts()});
   window.addEventListener('focus',()=>{if(!activePost&&!editor.open)loadPosts()});
   detail.addEventListener('close',()=>{activePost=null});
-  window.DKUPosts={init(getJoined){joinedGroups=getJoined;loadPosts()}};
+  window.addEventListener("campus-live",render);
+  window.DKUPosts={snapshot:()=>mine.slice(),init(getJoined){joinedGroups=getJoined;loadPosts()}};
 })();

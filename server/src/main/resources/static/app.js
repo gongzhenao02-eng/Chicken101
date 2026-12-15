@@ -17,6 +17,7 @@ import {
 import { workbench, channelTools } from "./work.js";
 import { archive, archiveCalendar } from "./legacy.js";
 import { drafts, preserve, hydrate, nav } from "./journal/tools.js";
+import {L,report} from "./journal/life.js";
 import { route, setupComposer, guide } from "./journal/routes.js";
 const cleanup = [];
 const broadcast = window.BroadcastChannel ? new BroadcastChannel("campus-account") : null;
@@ -110,7 +111,10 @@ authForm.onsubmit = async (e) => {
 };
 document.querySelector("#identity").onclick = () =>
   me.id ? (location.hash = "profile/" + me.id) : login();
+window.addEventListener("pagehide",resetPrivate);
 async function logout() {
+  resetPrivate();
+  pendingLogin=null;
   await fetch("/logout", {
     method: "POST",
     headers: { "X-CSRF-TOKEN": me.csrf },
@@ -220,8 +224,10 @@ function composer(r, parent = null, replyTarget = null, context = {}) {
   if (r.kind === "TOPIC") {
     const file = input(f, CampusLocale.word("online.7835b4770"), "attachment", "", "file");
     file.accept = "image/png,image/jpeg";
+    input(f,L("alt"),"alt");
   }
   const { key, value, store } = preserve(f, path());
+  if(Number.isInteger(value.caret))requestAnimationFrame(()=>{body.focus();body.setSelectionRange(value.caret,value.caret);delete value.caret;});
   const ready = chat ? Promise.resolve() : setupComposer(f, r, value, context);
   ready.catch((err) => say(err.message));
   const b = el(
@@ -260,7 +266,7 @@ function composer(r, parent = null, replyTarget = null, context = {}) {
     b.disabled = false;
     store();
     if (!me.id) {
-      const saved = { ...value };
+      const saved = { ...value, caret:body.selectionStart };
       login(() => {
         drafts.set(me.id + "|" + path(), saved);
         drafts.delete(key);
@@ -370,8 +376,7 @@ function controls(e, room, refresh, extra = []) {
       });
   }
   op(CampusLocale.t("online.d2433b5ad"), () => {
-    const reason = prompt(CampusLocale.t("online.bb11e99ca"));
-    return reason && action(e.id, "report", { reason });
+    return report(e.id);
   });
   if (me.id !== e.author_id)
     op(CampusLocale.t("online.2cb429cc1"), () => api("blocks/" + e.author_id, "PUT", { blocked: true }));
@@ -576,11 +581,7 @@ async function render() {
             );
             actions.append(
               button(CampusLocale.word("online.d2433b5ad"), async () => {
-                const reason = prompt(CampusLocale.t("online.bb11e99ca"));
-                if (reason) {
-                  await action(e.id, "report", { reason });
-                  say(CampusLocale.t("online.ac148b24a"));
-                }
+                await report(e.id);
               }),
             );
             if (e.author_id === me.id)
@@ -696,7 +697,8 @@ async function render() {
         cover(e.title || CampusLocale.t("online.5f900c914"), e.nickname + " · " + date(e.edited_at)),
         el("p", e.body, "body"),
       );
-      if (e.has_image) photo(view, e.id);
+      if(e.edit_count)view.append(el("small",L('edits')+" "+e.edit_count+" · "+date(e.edited_at)));
+      if (e.has_image) photo(view,e.id,"entries",e.alt_text||undefined);
       if (e.event) view.append(eventCard(e.event), link(CampusLocale.word("online.995864983"), "events"));
       await guide(view, e, r, ctx);
       if (me.id) await api("messages/" + (anchor || e.id), "PUT", { seen: true });
@@ -724,7 +726,7 @@ async function render() {
             tip.scrollIntoView();
           }),
         ];
-        if (x.has_image) photo(box, x.id, "entries", CampusLocale.t("online.b015041b3"));
+        if (x.has_image) photo(box, x.id, "entries", x.alt_text||CampusLocale.t("online.b015041b3"));
         if (e.kind === "QUESTION" && me.id === e.author_id)
           ex.push(
             button(e.accepted_id === x.id ? CampusLocale.t("online.f18368c59") : CampusLocale.t("online.8f6eb9ec5"), async () => {
@@ -905,7 +907,7 @@ async function render() {
           view.append(
             row(
               el("span", t.reason + " · " + t.status),
-              t.status === "OPEN" && t.reporter_id !== me.id
+              t.status === "OPEN" && !t.mine
                 ? button(CampusLocale.word("online.e99a6717b"), async () => {
                     const reason = prompt(CampusLocale.t("online.67b3ee9d6"));
                     if (reason) {

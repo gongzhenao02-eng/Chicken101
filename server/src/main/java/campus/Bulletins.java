@@ -400,7 +400,7 @@ class Bulletins {
             String place = field(b, "place_id", 100, false);
             if (!place.isEmpty()) catalog.require(place, "PLACE", "POINT", "CLUB", "NPC");
             Long event = b.get("event_id") == null ? null : Long.valueOf(number(b, "event_id"));
-            if (event != null) s.one("select id from campus_event where id=?", event);
+            if (event != null) s.one("select id from campus_event where id=? and not members_only", event);
             var fields = new LinkedHashMap<String, String>();
             fields.put("title", field(b, "title", 120, true));
             fields.put("body", field(b, "body", 8000, !stage.equals("DRAFT")));

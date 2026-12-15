@@ -11,9 +11,9 @@ enum PlayableAvatar {
             CharacterDesign.Hair.CURL_BUN, CharacterDesign.Outfit.SKIRT, CharacterDesign.Prop.BOOK, false),
     XINGRAN("04-xingran", "星苒", "浅紫半扎发、星月拉链与蓝色小包", 0xe8b48b, 0x9684a3, 0x9273a2, 0x739fb5, 0xcfb797,
             CharacterDesign.Hair.HALF_BUN, CharacterDesign.Outfit.HOODIE, CharacterDesign.Prop.SATCHEL, false),
-    LINYUE("05-linyue", "林越", "黑色卷发、方框眼镜与青绿背包", 0xd99a63, 0x3b2b28, 0x304568, 0xb46550, 0xc2a780,
+    LINYUE("05-linyue", "林越", "黑色卷发、细框眼镜与青绿结构西装", 0xd99a63, 0x3b2b28, 0x27373a, 0x4c9682, 0x2e3139,
             CharacterDesign.Hair.CURLS, CharacterDesign.Outfit.BLAZER, CharacterDesign.Prop.BACKPACK, true),
-    WENCHE("06-wenche", "闻澈", "金棕侧分、米白工装与红棕作品夹", 0xeac094, 0xa17746, 0xf1ddbc, 0x39543b, 0x423e40,
+    WENCHE("06-wenche", "闻澈", "金棕侧分、暖白长外套与陶土色作品夹", 0xeac094, 0xa17746, 0xefe7d7, 0xcf765b, 0x363638,
             CharacterDesign.Hair.SIDE_PART, CharacterDesign.Outfit.COAT, CharacterDesign.Prop.PORTFOLIO, false);
 
     final String id;

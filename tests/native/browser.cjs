@@ -32,7 +32,12 @@ fs.mkdirSync(evidence,{recursive:true});
       }
       await page.getByRole('button',{name:'游客进入'}).click();
       await page.waitForFunction(()=>document.querySelector('#head').textContent.includes('离线包已校验')&&!document.querySelector('#head').textContent.includes('…'),null,{timeout:120000});
-      await page.waitForFunction(()=>document.querySelector('#world').width===innerWidth);
+      await page.waitForFunction(()=>{
+        const c=document.querySelector('#world');
+        const ratio=Math.min(2.5,devicePixelRatio);
+        return c.clientWidth===innerWidth&&c.width>=Math.floor(.68*innerWidth*ratio)&&
+          c.width<=Math.ceil(innerWidth*ratio*1.22)&&Math.abs(c.height/c.width-innerHeight/innerWidth)<.015;
+      });
       assert(!await page.getByText(/三维场景无法载入/).count());
       await page.screenshot({path:evidence+'/'+name+'-zh.png'});
       await page.keyboard.press('Tab');

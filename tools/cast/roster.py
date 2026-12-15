@@ -50,6 +50,24 @@ def roster(d):
             elif re.search('员|服务|助理|接待|导师',title):role='duty'
             elif key=='lake_1':role='skater'
             entry(id,'npc',style,role)
+    # Offsets in local XYZ radians. Keep the hands holding props and both
+    # ankle contacts intact. All clients consume these same six poses.
+    poses=[
+        (.978,{'Head':[.01,-.08,.04], 'ArmR':[-.191,.239,.010], 'ForearmR':[-2.175,0,.41],
+               'ThighL':[-.04,.014,.043], 'AnkleL':[.04,-.03,-.043]}),
+        (1.006,{'Head':[.045,-.13,-.041], 'Spine':[0,.14,.023], 'ThighR':[.032,-.035,-.083], 'AnkleR':[-.032,-.076,.083]}),
+        (.954,{'Head':[.052,.072,-.037], 'Spine':[.019,-.071,.054], 'ArmR':[.20,-.12,.012], 'ForearmR':[-.21,0,.056]}),
+        (.986,{'Head':[-.008,.14,.062], 'ArmR':[.595,.242,-.4], 'ForearmR':[-1.371,-.07,.43],
+               'ThighR':[.076,-.035,-.141], 'AnkleR':[-.076,-.09,.141]}),
+        (1.041,{'Head':[.017,.125,-.015], 'Spine':[.05,.059,.035], 'ArmR':[.039,.171,-.232], 'ForearmR':[-2.21,-.059,.298],
+                'ThighL':[.053,0,.086], 'AnkleL':[-.053,.085,-.086]}),
+        (1.03,{'Head':[-.025,-.085,.018], 'Spine':[0,.102,.026], 'ArmR':[.34,0,-.012], 'ForearmR':[-.39,.04,.21],
+               'ThighR':[.049,-.05,-.112], 'AnkleR':[-.049,-.035,.112]}),
+        (1.,{'Head':[0,.058,-.03], 'ArmR':[-.085,0,.02]})]
+    for i,item in enumerate(result.values()):
+        if item['kind']=='cat':continue
+        height,pose=poses[i] if i<len(poses) else (1.+((i*11)%13-6)*.006,{'Head':[0,((i*7)%11-5)*.022,((i*3)%7-3)*.013]})
+        item.update(heightScale=height,idlePose=pose)
     return result
 
 if __name__=='__main__':

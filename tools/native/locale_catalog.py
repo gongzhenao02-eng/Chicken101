@@ -29,6 +29,9 @@ def compile_catalog(rules):
     for name in ['messages','pages']:
         for k,pair in read('shared/language/'+name+'.json').items():add(k,pair)
     for k,pair in read('shared/cast/messages.json').items():add(k,pair)
+    for k,pair in read('shared/doors/messages.json').items():add(k,pair)
+    for k,pair in read('shared/journey/messages.json').items():add(k,pair)
+    for k,pair in read('shared/pond/messages.json').items():add(k,pair)
     book=read('shared/letters/book.json')
     rules['letters']=book
     for k,pair in read('shared/letters/messages.json').items():add(k,pair)
@@ -44,6 +47,7 @@ def compile_catalog(rules):
     if catalog.keys()!=rules['targets'].keys():raise ValueError('target drift '+str(catalog.keys()^rules['targets'].keys()))
     for id,t in rules['targets'].items():
         item=catalog[id]
+        if id=='point:clubs':item=dict(item,title=['社团名录','Club directory'])
         base='target.'+id+'.'
         add(base+'title',item['title'])
         if 'body' in item:add(base+'body',item['body'])

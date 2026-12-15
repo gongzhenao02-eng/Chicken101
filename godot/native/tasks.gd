@@ -8,21 +8,28 @@ static func held(data,j,code):
             return true
     return false
 
+static func once(logbook,key):
+    if key not in logbook and logbook.size()<495:logbook.append(key)
+
 static func progress(data,j,event):
+    if event.begins_with("talk:club:") and data.targets.get(event.substr(5),{}).get("kind")=="CLUB":
+        once(j.progress,"met/"+event.substr(5))
     for q in data.tasks:
-        if q.id not in j.progress or q.reward in j.stamps:continue
-        for i in range(q.steps.size()):
-            var code=q.steps[i][0]
+        for step in q.steps:
+            if step[0]==event:once(j.progress,"v17/"+event)
+    var clubs={}
+    for k in j.progress:
+        if k.begins_with("met/") and data.targets.get(k.substr(4),{}).get("kind")=="CLUB":clubs[k]=true
+    for q in data.tasks:
+        if q.id not in j.progress or "pause/"+q.id in j.progress or q.reward in j.stamps:continue
+        var done=true
+        for step in q.steps:
+            var code=step[0]
             var key=q.id+"/"+code
-            if key in j.progress:continue
-            if code=="clubs:3" and event.begins_with("talk:club:"):
-                var met="met/"+event.substr(5)
-                if met not in j.progress:j.progress.append(met)
-            var n=j.progress.filter(func(a):return a.begins_with("met/")).size()
-            if code==event or held(data,j,code) or (code=="clubs:3" and n>=3):
-                j.progress.append(key)
-                if i+1==q.steps.size():
-                    j.stamps.append(q.reward)
-                elif held(data,j,q.steps[i+1][0]):
-                    j.progress.append(q.id+"/"+q.steps[i+1][0])
-            break
+            if key not in j.progress:
+                if "v17/"+code in j.progress or held(data,j,code) or (code=="clubs:3" and clubs.size()>=3):
+                    once(j.progress,key)
+                if key not in j.progress:
+                    done=false
+                    break
+        if done:j.stamps.append(q.reward)

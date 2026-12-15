@@ -148,6 +148,7 @@ class Accounts {
         s.db.update("update account set session_epoch=session_epoch+1,password_hash=? where id=?",encoded,p.id());
         req.changeSessionId();
         req.getSession().setAttribute("session_epoch",id(account,"session_epoch")+1);
+        PlayerBridge.register(req.getSession(),auth.getName(),id(account,"session_epoch")+1,"current");
     }
 
     @GetMapping("/blocks")

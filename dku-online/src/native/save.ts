@@ -18,6 +18,22 @@ export function valid(s:Motion,v:Journal){
     [v.progress,v.plans,v.seen,v.saved,v.stamps].every(a=>Array.isArray(a)&&a.length<=500&&a.every(i=>typeof i==='string'&&i.length<=512)) &&
     [...v.saved,...v.seen].every(id=>Object.hasOwn(s.data.targets,id));
 }
+// Resolve old labels before validation, but only relocate a valid save. Bookmarks retain identity.
+export function recoverDoors(s,v){
+  if(!v||v.version!==2||v.owner!=='guest')return v;
+  const names=s.data.doorAliases,alias=id=>typeof id==='string'&&Object.hasOwn(names,id)?names[id]:id;
+  const j={...v,last:alias(v.last),marker:alias(v.marker)};
+  for(const field of ['saved','seen'])if(Array.isArray(v[field]))j[field]=v[field].map(alias);
+  if(!valid(s,j))return j;
+  const prior=s.doors[j.last];
+  if(prior?.replacement){
+    const target=s.doors[prior.replacement];
+    j.last=target.id;
+    if(j.scene!=='campus'){j.x=target.inside.x;j.y=target.inside.y;}
+  }
+  if(s.doors[j.marker]?.replacement)j.marker=s.doors[j.marker].replacement;
+  return j;
+}
 export function restore(s:Motion,storage:Storage){
   let blocked=false;
   for(const key of [mainKey,mainKey+'.bak']){
@@ -25,7 +41,7 @@ export function restore(s:Motion,storage:Storage){
       const raw=storage.getItem(key);
       if(raw===null)continue;
       if(raw.length>2000000)throw Error('oversize');
-      const j=JSON.parse(raw);
+      const j=recoverDoors(s,JSON.parse(raw));
       if(j?.version>2)return {j:blank(s),blocked:true};
       if(valid(s,j))return {j,blocked};
       blocked=true;
@@ -38,7 +54,7 @@ export function persist(s:Motion,j:Journal,storage:Storage){
   if(!valid(s,j))throw Error('journal');
   const old=storage.getItem(mainKey);
   if(old!==null){
-    if(!valid(s,JSON.parse(old)))throw Error('readonly');
+    if(!valid(s,recoverDoors(s,JSON.parse(old))))throw Error('readonly');
     storage.setItem(mainKey+'.bak',old);
   }
   storage.setItem(mainKey,JSON.stringify(j));

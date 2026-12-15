@@ -42,12 +42,13 @@ class Events {
         @RequestParam(defaultValue = "false") boolean manage,
         @RequestParam(defaultValue = "false") boolean upcoming,
         @RequestParam(defaultValue = "") String place,
+        @RequestParam(required=false) Long channel,
         @RequestParam(defaultValue = "") String q
     ) {
         var p = s.who(auth);
         if (mine || manage) s.login(p);
         if (days < 1 || days > 42 || offset < 0 || q.length() > 120) throw error(400, "请缩小查询范围");
-        String sql = SELECT + " where 1=1 ";
+        String sql = SELECT + " where "+Registration.visible(p);
         List<Object> args = new ArrayList<>(List.of(p.id(), p.id()));
         if (mine) sql += " and v.event_id is not null";
         if (manage && !p.dev()) {
@@ -71,6 +72,7 @@ class Events {
             sql += " and locate(lower(?),lower(concat(e.title,' ',e.organizer,' ',e.place,' ',e.gate)))>0";
             args.add(q.strip());
         }
+        if(channel!=null){sql+=" and e.channel_id=?";args.add(channel);}
         if (!place.isBlank()) {
             sql += " and e.place_id=?";
             args.add(place);
@@ -87,7 +89,7 @@ class Events {
     @GetMapping("/events/{id}")
     Map<String, Object> detail(Authentication auth, @PathVariable long id) {
         var p = s.who(auth);
-        var e = s.one(SELECT + " where e.id=?", p.id(), p.id(), id);
+        var e = s.one(SELECT + " where e.id=? and "+Registration.visible(p), p.id(), p.id(), id);
         e.put(
             "history",
             s.db.queryForList(
@@ -98,6 +100,13 @@ class Events {
                 id
             )
         );
+        e.put("seat",Registration.state(s,p,id));
+        e.put("ended",Registration.ended(e));
+        e.put("cover_alt",s.db.queryForObject("select max(caption) from event_art where event_id=?",String.class,id));
+        if(e.get("capacity")!=null){
+            long left=id(e,"capacity")-Registration.count(s,id,"IN");
+            e.put("availability",left==0?"full":left<=3?"few":"open");
+        }
         return e;
     }
 
@@ -122,7 +131,7 @@ class Events {
         s.login(p);
         String op = "event:" + id;
         String prev = catalog.previous(p, b, op);
-        if (prev != null) return s.one("select * from campus_event where id=?", Long.valueOf(prev));
+        if (prev != null) return s.one("select * from campus_event e where id=? and "+Registration.visible(p), Long.valueOf(prev));
         Map<String, Object> old = null;
         if (id == 0) {
             if (
@@ -186,7 +195,7 @@ class Events {
             long version = id(old, "revision");
             boolean cancelled = Boolean.TRUE.equals(b.get("cancelled"));
             String reason = field(b, "reason", 500, false);
-            if (reason.isEmpty()) reason = cancelled ? "主办方取消活动" : "主办方更新了活动安排";
+            if(reason.isEmpty())throw error(400,"必须说明修改原因");
             s.db.update(
                 """
                 update campus_event set starts_at=?,ends_at=?,deadline=?,place=?,gate=?,place_id=?,gate_id=?,organizer=?,
@@ -223,7 +232,7 @@ class Events {
                 gate,
                 cancelled
             );
-            notices.correction(
+            if(!(boolean)old.get("members_only")) notices.correction(
                 p,
                 id,
                 version + 1,
@@ -237,12 +246,13 @@ class Events {
                 insert into alert(account_id,event_id,version,kind)
                 select distinct recipient,?,?,'CHANGE' from (
                     select account_id as recipient from event_save where event_id=?
+                    union select account_id from enrolment where event_id=? and state in ('IN','WAIT')
                     union select account_id from subscription where target=? and not muted
                 ) recipients where not exists(select 1 from subscription u where u.account_id=recipient and u.target=? and u.muted)
                 """,
                 id,
                 version + 1,
-                id,
+                id,id,
                 "event:" + id,
                 "event:" + id
             );
@@ -251,6 +261,11 @@ class Events {
                 id
             );
             correctRooms(p, id, version, old, starts, place, gate, cancelled);
+        }
+        Registration.configure(s,p,id,b,old,signup);
+        if(old!=null){
+            s.db.update("update personal_alarm set fire_at=dateadd(minute,-lead_min,cast(? as timestamp with time zone)),rev=next value for queue_order,seen=false,acknowledged=false where target=?",starts,"e:"+id);
+            s.db.update("update event_save set remind_at=null where event_id=? and remind_at>=?",id,starts);
         }
         catalog.remember(p, b, op, id);
         s.log(p, null, old == null ? "EVENT_CREATE" : "EVENT_CHANGE", Long.toString(id), "活动安排");
@@ -319,7 +334,7 @@ class Events {
     void save(Authentication auth, @PathVariable long id, @RequestBody Map<String, Object> b) {
         var p = s.who(auth);
         s.login(p);
-        var event = s.one("select * from campus_event where id=? for update", id);
+        var event = s.one("select * from campus_event e where id=? and "+Registration.visible(p)+" for update", id);
         if (!Boolean.TRUE.equals(b.get("saved"))) {
             s.db.update("delete from event_save where account_id=? and event_id=?", p.id(), id);
             return;

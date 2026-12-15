@@ -4,6 +4,10 @@ import {Motion} from '../../dku-online/native/motion.mjs';
 const root='dku-online/native/pack/';
 const data=JSON.parse(fs.readFileSync(root+'campus.json'));
 const grids=Object.fromEntries(Object.keys(data.scenes).map(k=>[k,fs.readFileSync(root+k+'.stand')]));
+const active=data.doors.filter(d=>d.active);
+const retired=data.doors.filter(d=>!d.active);
+assert.equal(active.length+retired.length,72);
+assert.deepEqual(retired.map(d=>d.no),[2,3,7,8,16,55]);
 const sim=new Motion(data,grids);
 const {w,h}=data.scenes.campus;
 const index=(x,y)=>Math.round(y)*w+Math.round(x);
@@ -14,7 +18,7 @@ let total=1;
 // Block only inward crossings while finding approach routes. Sideways travel
 // along a narrow doorway remains legal. Integer paths are then physically replayed.
 const barriers=new Map();
-for(const {outside:p,dx,dy} of data.doors){
+for(const {trigger:p,dx,dy} of active){
   for(let i=-4;i<=4;i++)for(let j=-2;j<=2;j++){
     const at=index(p.x+dx*j+i*dy,p.y+dy*j-i*dx);
     const u=at%w-p.x,v=Math.floor(at/w)-p.y;
@@ -23,10 +27,13 @@ for(const {outside:p,dx,dy} of data.doors){
       barriers.set(at,at-dx-w*dy);
   }
 }
+const orbit=data.targets['point:south-gate-space'];
 for(let i=0;i<total;i++){
   const at=queue[i];
   for(const next of [at-1,at+1,at+w,at-w]){
     if(prev[next]!==-1||barriers.get(at)===next||!sim.clear(next%w,Math.floor(next/w)))continue;
+    // No scripted route should open a modal and lose part of the physics step.
+    if(Math.abs(next%w-orbit.x)<8&&Math.abs(Math.floor(next/w)-orbit.y)<6)continue;
     prev[next]=at;queue[total++]=next;
   }
 }
@@ -53,12 +60,12 @@ function execute(id,moves){
   runs.push({id,moves,events,x:s.x,y:s.y,scene:s.scene});
   return events;
 }
-for(const d of data.doors){
+for(const d of active){
   for(const [p,scene] of [[d.outside,'campus'],[d.inside,d.scene],[d.sill,'campus']]){
     const [e,s]=sim.world(p.x,p.y,scene);
     assert(Math.hypot(e-p.east,s+p.north)*data.meterScale<.05,d.id);
   }
-  const {outside:p,dx,dy}=d;
+  const {trigger:p,dx,dy}=d;
   let path,n;
   for(const shift of [0,1,-1,2,-2]){
     for(n=4;n>=1;n--){
@@ -70,8 +77,8 @@ for(const d of data.doors){
     // The standing mask separates the north deck from the shore. Walk through
     // the west entrance and turn around on the deck; never carve into water.
     const west=data.doors.find(g=>g.scene===d.scene&&g.dx===-1);
-    const steps=[...to(west.outside.x-4,west.outside.y),[1,0,5],[1,0,29],[0,-1,17],
-      [1,0,4],[-1,0,4],[0,-1,1],[0,1,2],[0,1,4],[0,-1,5]];
+    const steps=[...to(west.outside.x-4,west.outside.y),[1,0,9],[1,0,29],[0,-1,17],
+      [1,0,4],[-1,0,4],[0,-1,1],[0,1,6],[0,1,4],[0,-1,5]];
     const events=execute(d.id,steps);
     assert.deepEqual(events.filter(x=>x.startsWith('door:')),[west.id,d.id,d.id,d.id]);
     continue;
@@ -80,15 +87,19 @@ for(const d of data.doors){
   const events=execute(d.id,[...path,[-dx,-dy,n+5],[dx,dy,6]]);
   if(events.filter(x=>x.startsWith('door:')).join()!==[d.id,d.id].join())results.push([d.id,events,runs.at(-1).scene]);
 }
+assert.deepEqual(execute('axis',[[0,-1,65]]),[]);
 assert.deepEqual(execute('portal',[[0,-1,38],[1,0,26],[-1,0,10]]),['point:south-gate-space','point:south-gate-space']);
+assert.deepEqual(execute("portal-south",[[0,-1,30],[1,0,14],[0,-1,10]]),["point:south-gate-space"]);
+assert.deepEqual(execute("portal-north",[[0,-1,50],[1,0,14],[0,1,16]]),["point:south-gate-space"]);
 execute('diagonal',[[1,1,120],[-1,1,50],[0,-1,85]]);
 // Find another exit in each multi-door interior. Start at the first
 // physical crossing of the earlier route, then walk along free grid edges.
+if(results.length)console.error("same-door",results);
 const failures=[],isolated=[];
 let alternate=0;
-for(const first of data.doors){
-  const exits=data.doors.filter(d=>d.scene===first.scene&&d.id!==first.id);
-  if(!exits.length)continue;
+for(const first of active){
+  const exits=active.filter(d=>d.scene===first.scene&&d.id!==first.id);
+  if(!exits.length){isolated.push({id:first.id,reason:'single operational entrance'});continue;}
   const route=runs.find(r=>r.id===first.id), s=new Motion(data,grids), path=[];
   reached:for(const [x,y,n] of route.moves){
     for(let i=0;i<n;i++){
@@ -142,7 +153,13 @@ for(const first of data.doors){
 }
 fs.writeFileSync('build/native/isolated.json',JSON.stringify(isolated,null,2));
 console.log(isolated.length,'stand components without another exit');
-assert.equal(alternate+isolated.length,data.doors.length);
+for(const d of retired){
+  const repl=active.find(q=>q.id===d.replacement);
+  assert(repl&&repl.scene===d.scene);
+  assert(!data.scenes.campus.doors.includes(d.id)&&!data.scenes[d.scene].doors.includes(d.id));
+  assert.equal(data.targets[d.id].x,repl.outside.x);
+}
+assert.equal(alternate+isolated.length+retired.length,data.doors.length);
 console.log(alternate,'alternate exits;',failures.length,'failures',failures.slice(0,3));
 assert.equal(failures.length,0);
 fs.writeFileSync('build/native/app/replay.json',JSON.stringify(runs));

@@ -1,0 +1,56 @@
+打印	resource:eprint
+ePrint	resource:eprint
+ＥＰＲＩＮＴ	resource:eprint
+打 印	resource:eprint
+取快递	resource:mail-center
+mail	resource:mail-center
+MAIL CENTER	resource:mail-center
+包裹	resource:mail-center
+图书馆东门	door:library-east-1ujcrvu
+LIB east	door:library-east-1ujcrvu
+library east entrance	door:library-east-1ujcrvu
+我想找自习室	resource:study-spaces
+Study room	resource:study-spaces
+自习室	resource:study-spaces
+学术楼	place:academic-building
+AB	place:academic-building
+ＡＢ　１０８７	place:academic-building
+AB West	door:academic-building-west-fo8vj0
+CCTE	place:community-center-e
+CCTW	place:community-center-w
+社区中心东楼	place:community-center-e
+社区中心西楼	place:community-center-w
+借书	resource:library-borrow
+borrow books	resource:library-borrow
+摄影社	resource:clubs
+Photography club	resource:clubs
+今天有哪些活动	events
+events today	events
+LIB	place:library
+library	place:library
+libray	place:library
+librAry	place:library
+librayr	place:library
+星轨	point:south-gate-space
+south gate orbit	point:south-gate-space
+心 理 社 团	club:heart
+HEART	club:heart
+排球社	club:volleyball
+volleyball club	club:volleyball
+AI	club:ai
+IB	place:innovation-building
+创新楼	place:innovation-building
+行政楼	place:administration-building
+WDR	place:whu-duke-research-institute
+library 1124	study:lib-1124
+LIB 2008	study:lib-2008
+IT 服务台	resource:it-help
+食堂	resource:dining
+校园卡	resource:campus-card
+academic advising	resource:advising
+南门	place:south-gate
+ccte 名录	point:clubs
+cc	place:conference-center
+打印服务	resource:eprint
+教学楼	place:academic-building
+访客中心	place:visitor-center

@@ -1,3 +1,4 @@
+import {L,life,dock,club} from "./life.js";
 import { me, el, link, input, button, api, say, cover } from "../ui.js";
 import {
   nav,
@@ -15,6 +16,12 @@ import {
 
 export async function route(view, ctx) {
   const { type, id } = ctx;
+  if(["services","study","agenda","organize","reports","following"].includes(type)){
+    await life(view,ctx);return true;
+  }
+  if(["today","events","channels","desk","settings","search","profile"].includes(type))view.append(dock());
+  if(type==="place"&&id?.startsWith("resource:"))view.append(nav(L("guide"),"services/"+id));
+  if(type==="place"&&id?.startsWith("club:"))await club(view,ctx);
   const active =
     {
       event: "events",
@@ -106,15 +113,16 @@ export async function setupComposer(f, r, value, context) {
       const ticket = ++seq,
         q = f.elements.title.value.trim();
       similar.replaceChildren();
-      if (!q && !v.value) return;
+      if (!q && !v.value && !choices.value) return;
       const rows = await api(
-        "discussions?" + urlParams({ place: v.value, q: q.slice(0, 120) }),
+        "discussions?" + urlParams({ filter:"guide",place:choices.value?null:v.value,event:choices.value,q:!v.value&&!choices.value?q.slice(0,120):"" }),
       );
       if (ticket !== seq) return;
       if (rows.length) similar.append(el("small", CampusLocale.word("online.5407d6e14")));
-      rows.slice(0, 3).forEach((t) => threadLine(similar, t));
+      rows.slice(0, 3).forEach((t) => {threadLine(similar,t);similar.append(el("small",L(t.source_kind)+" · "+t.checked_at.slice(0,10)+" → "+t.due_at.slice(0,10)));});
     }
     f.elements.title.addEventListener("change", () => refresh().catch((e) => say(e.message)));
+    choices.addEventListener("change", () => refresh().catch((e) => say(e.message)));
     v.addEventListener("change", () => refresh().catch((e) => say(e.message)));
     if (context.n && value.notice !== "") {
       const n = context.n;
@@ -152,7 +160,7 @@ export async function guide(view, e, r, ctx) {
       view.append(el("small", CampusLocale.word("online.894b5f1d7")));
     }
   }
-  if (e.place_id) {
+  if (e.place_id||e.event_id) {
     const v = (await atlas())[e.place_id];
     if (v?.image) view.prepend(photo(v.image, v.caption || v.title, "site-photo", true));
     if (v) view.append(nav(title(v), "place/" + e.place_id));
@@ -164,7 +172,10 @@ export async function guide(view, e, r, ctx) {
               CampusLocale.t("online.0898e4d9f"),
             );
             if (!reason) return;
-            await api("guide/" + e.id, "PUT", { answer: e.accepted_id, reason, remove });
+            const sourceKind=remove?"PEER":prompt("PEER · "+L("PEER")+" / ORGANIZER · "+L("ORGANIZER")+" / SCHOOL · "+L("SCHOOL"),e.event_id?"ORGANIZER":"PEER");
+            if(!sourceKind)return;
+            const source=sourceKind==="SCHOOL"?prompt("https://"):"";
+            await api("guide/" + e.id, "PUT", { answer: e.accepted_id, reason, remove,sourceKind,source });
             say(remove ? CampusLocale.t("online.a40ff7833") : CampusLocale.t("online.ff9cd0ec9"));
           }),
         );

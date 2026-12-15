@@ -1,0 +1,206 @@
+{
+  "door.game": [
+    "游戏示意 · 实际通行情况请查看现场指示",
+    "In-game entrance · Check signs on site for actual access."
+  ],
+  "door.retired": [
+    "旧入口已停用。请选择下方同楼入口，原收藏仍保留。",
+    "This entrance has been retired. Choose another entrance below. Your bookmark is preserved."
+  ],
+  "door.south": [
+    "南门 · 沿中轴向北进入校园，右侧是南门星轨。",
+    "South Gate · Head north along the central walk. Orbit is on your right."
+  ],
+  "door.north": [
+    "旧北门 · 外卖柜附近。二期新北门位于西北侧、朝西，位置待核。",
+    "Old North Gate · Near the delivery lockers. The new Phase II gate faces west in the northwest. Pin pending."
+  ],
+  "door.west": [
+    "西门 · 会议中心一侧",
+    "West Gate · Conference Center side"
+  ],
+  "door.abWest": [
+    "西侧大堂 · 湖心亭一侧",
+    "West lobby · Water Pavilion side"
+  ],
+  "door.abEast": [
+    "东侧 · 面向图书馆与学术楼之间的草地",
+    "East side · Facing the lawn between AB and the library"
+  ],
+  "door.lib": [
+    "东入口 · 一楼 IT 服务台附近",
+    "East entrance · Near the first-floor IT Service Desk"
+  ],
+  "door.ib": [
+    "北入口 · 沿两处水池之间的步道接近",
+    "North entrance · Follow the walkway between the two pools"
+  ],
+  "door.sc": [
+    "南侧偏东 · 西侧为游泳馆前场",
+    "Eastern part of the south facade · Pool forecourt to the west"
+  ],
+  "door.cc": [
+    "东楼南侧 · 两边是水池",
+    "East building, south side · Pools flank the approach"
+  ],
+  "door.cw": [
+    "西楼南侧 · 靠近西段",
+    "West building · Western stretch of the south side"
+  ],
+  "door.hotel": [
+    "东侧 · 通往湖心亭和学术楼西侧的步道",
+    "East side · Walk toward the Water Pavilion and AB west lobby"
+  ],
+  "door.hotelWest": [
+    "西侧 · 靠近校园西门",
+    "West side · Near the campus West Gate"
+  ],
+  "door.edit": [
+    "门点校准",
+    "Entrance calibration"
+  ],
+  "door.hint": [
+    "草稿仅开发者可见。不会更改游戏入口。",
+    "Developer drafts only. Live entrances stay unchanged."
+  ],
+  "review.previous": [
+    "上一扇",
+    "Previous"
+  ],
+  "review.next": [
+    "下一扇",
+    "Next"
+  ],
+  "review.step": [
+    "步长",
+    "Step"
+  ],
+  "review.turn": [
+    "旋转",
+    "Turn"
+  ],
+  "review.undo": [
+    "撤销",
+    "Undo"
+  ],
+  "review.reset": [
+    "重置",
+    "Reset"
+  ],
+  "review.export": [
+    "导出差异",
+    "Export changes"
+  ],
+  "review.import": [
+    "导入回填",
+    "Import notes"
+  ],
+  "review.preview": [
+    "预览变更",
+    "Preview changes"
+  ],
+  "review.save": [
+    "保存草稿",
+    "Save draft"
+  ],
+  "review.close": [
+    "关闭",
+    "Close"
+  ],
+  "review.key": [
+    "深绿为可走面 · 淡灰为碰撞 · 金色为模型门件 · 圆环为旧门槛 · 箭头为外法线 · 红点为触发面 · 蓝点为导航点",
+    "Teal walkable · Gray blocked · Gold hardware · Ring old sill · Arrow outward · Red trigger · Blue approach"
+  ],
+  "review.draft": [
+    "现场参照或来源，勿含个人信息",
+    "Landmark or source, no personal information"
+  ],
+  "review.map": [
+    "门外步道",
+    "Outside"
+  ],
+  "review.inside": [
+    "室内落点",
+    "Landing"
+  ],
+  "review.hardware": [
+    "模型门件",
+    "Hardware"
+  ],
+  "review.old": [
+    "旧门槛",
+    "Old sill"
+  ],
+  "review.mask": [
+    "可走区域",
+    "Walkability"
+  ],
+  "review.unknown": [
+    "仅有方向线索，暂不能放置门点",
+    "Direction only. No pin available yet."
+  ],
+  "review.choice": [
+    "选择楼宇",
+    "Choose building"
+  ],
+  "review.all": [
+    "全部楼宇",
+    "All buildings"
+  ],
+  "review.history": [
+    "变更历史",
+    "History"
+  ],
+  "review.candidate": [
+    "待审候选",
+    "Candidate"
+  ],
+  "review.loaded": [
+    "条有内容的回填，请选择后核对",
+    "filled rows. Select one to review."
+  ],
+  "review.invalid": [
+    "编号、版本或内容不匹配，未应用",
+    "Unrecognized ID, revision or content. No changes applied."
+  ],
+  "review.held": [
+    "仅留档 · 不可发布",
+    "On hold · Cannot publish"
+  ],
+  "review.conflict": [
+    "版本冲突 · 两份均已保留",
+    "Conflict · Both revisions retained"
+  ],
+  "review.saved": [
+    "草稿已保存，待审核",
+    "Draft saved for review"
+  ],
+  "review.access": [
+    "游戏示意 · 未确认现实通行",
+    "Game only · Access unverified"
+  ],
+  "review.drag": [
+    "拖动中心十字，或用方向键微调",
+    "Drag the crosshair or use the arrow keys"
+  ],
+  "review.floor": [
+    "首层",
+    "Ground floor"
+  ],
+  "review.library-west": [
+    "图书馆西侧 · 门组及室内落点待核",
+    "Library west · Door group and landing unverified"
+  ],
+  "review.administration-north": [
+    "行政楼北侧 · 一楼学业指导，入口位置待核",
+    "Administration north · Academic Advising, 1F. Entrance unlocated"
+  ],
+  "review.research-north": [
+    "研究院北侧 · 模型门件，用途待核",
+    "Research Institute north · Hardware only, use unverified"
+  ],
+  "review.academic-east-second": [
+    "学术楼东侧 · 第二组门轨待核",
+    "Academic Building east · Second set of tracks unverified"
+  ]
+}

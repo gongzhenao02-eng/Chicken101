@@ -1,3 +1,4 @@
+import {editEvent,eventFields,L} from "./life.js";
 import { me, el, row, button, api, date, say, input, link } from "../ui.js";
 import {
   nav,
@@ -100,7 +101,7 @@ export async function desk(view, ctx) {
     line(locations, e.title, "event-edit/" + e.id, e.place + " · " + e.gate);
   const todo = details(right, CampusLocale.t("online.ed16bd1db"));
   for (const q of questions.filter(
-    (q) => dev() || channels.some((c) => c.owner_id === me.id && q.channel_name === c.name),
+    (q) => dev() || channels.some((c) => c.owner_id === me.id && q.channel_id === c.id),
   ))
     threadLine(todo, q);
   const audit = details(right, CampusLocale.t("online.b2db0d03b"));
@@ -183,7 +184,7 @@ export async function editor(view, ctx) {
       record.gate_id,
     );
     const location = add(CampusLocale.word("online.1a5fb8ec3"), "place", record.place, "text", true);
-    const entrance = add(CampusLocale.word("online.00669dcf6"), "gate", record.gate, "text", true);
+    const entrance = add(CampusLocale.word("online.00669dcf6"), "gate", record.gate, "text", false);
     place.addEventListener("change", () => {
       const v = items[place.value];
       location.value = v?.cn || v?.title || "";
@@ -238,6 +239,7 @@ export async function editor(view, ctx) {
     add(CampusLocale.word("online.56f015512"), "needs_ack", record.needs_ack, "checkbox");
     if (id) add(CampusLocale.word("online.18cc1ed4d"), "cosmetic", false, "checkbox");
   }
+  if(event)await editEvent(f,add,channels,record,ctx);
   const draft = preserve(f, ctx.current);
   if (draft.value.base != null) revision = draft.value.base;
   draft.value.base = revision;
@@ -350,7 +352,7 @@ export async function editor(view, ctx) {
       const result = await api(
         apiPath + (event && id ? "/" + id : ""),
         event && id ? "PUT" : "POST",
-        { ...values(), id, revision, stage, clientId: draft.value.clientId },
+        { ...(event?await eventFields(f,values()):values()), id, revision, stage, clientId: draft.value.clientId },
       );
       drafts.delete(draft.key);
       location.hash = event
