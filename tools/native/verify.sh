@@ -7,6 +7,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 printf 'Base %s, %s, %s, %s\n' "$(git rev-parse --short HEAD)" "$(python3 --version)" "$(node --version)" "$(godot --version)"
 python3 tools/native/build.py
+python3 tests/language/audit.py
+node tests/language/check.mjs | tee "$root/language.log"
 python3 tests/native/visitor_test.py
 for script in dku-online/native/*.mjs dku-online/native/sw.js; do node --check "$script"; done
 for script in model replay save offline; do node "tests/native/$script.mjs" | tee "$root/$script.log"; done
@@ -19,9 +21,11 @@ function engine_test() {
   local log="$root/$name.log"
   env -u JAVA_HOME -u JDK_HOME PATH="$tmp/empty" HOME="$tmp" XDG_DATA_HOME="$tmp" XDG_CONFIG_HOME="$tmp" "$engine" --headless "$@" >"$log" 2>&1 || { tail -30 "$log";return 1; }
   if grep -E '(^ERROR:|SCRIPT ERROR:|FAIL )' "$log"; then return 1; fi
-  grep -E 'READY|replays|recovery OK|mesh nodes' "$log"
+  grep -E 'LANGUAGE GATE|READY|replays|recovery OK|mesh nodes' "$log"
 }
 engine_test replay-godot --path "$root/app" -s replay.gd
+engine_test cold --path "$root/app" --quit-after 3
+grep -q 'LANGUAGE GATE' "$root/cold.log"
 engine_test smoke --path "$root/app" -s smoke.gd
 grep -q 'recovery OK' "$root/smoke.log"
 python3 tools/native/package.py
@@ -29,8 +33,8 @@ engine_test desktop --path "$root/desktop" --quit-after 3
 grep -q 'READY' "$root/desktop.log"
 grep -q 'Ground UV2 overrides 2' "$root/desktop.log"
 HOME="$tmp" XDG_DATA_HOME="$tmp" "$engine" --headless --path "$root/desktop" --import >"$root/editor.log" 2>&1
-HOME="$tmp" XDG_DATA_HOME="$tmp" "$engine" --headless --path "$root/desktop" --export-pack Linux "$root/release/DKU-Native.pck" >"$root/export-pack.log" 2>&1
-engine_test pck --main-pack "$root/release/DKU-Native.pck" --quit-after 3
+HOME="$tmp" XDG_DATA_HOME="$tmp" "$engine" --headless --path "$root/desktop" --export-pack Linux "$root/release/DKU-Native-03.pck" >"$root/export-pack.log" 2>&1
+engine_test pck --main-pack "$root/release/DKU-Native-03.pck" --quit-after 3
 grep -q 'READY' "$root/pck.log"
 python3 tools/native/matrix.py
 git -c core.whitespace=cr-at-eol diff --check

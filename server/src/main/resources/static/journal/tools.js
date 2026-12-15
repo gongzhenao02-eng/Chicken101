@@ -90,7 +90,11 @@ export function options(parent, label, name, items, value = "") {
   const l = el("label", label),
     select = el("select");
   select.name = name;
-  for (const [key, text] of items) select.add(new Option(text, key));
+  for (const [key, text] of items) {
+    const option = el("option", text);
+    option.value = key;
+    select.add(option);
+  }
   l.append(select);
   parent.append(l);
   if (value !== "" || items.some(([k]) => k === "")) select.value = value;

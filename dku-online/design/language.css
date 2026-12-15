@@ -18,3 +18,11 @@ body>.wj-switch{position:fixed;z-index:40;right:12px;bottom:12px}
 #wj-conflict{position:fixed;bottom:0;left:0;right:0;z-index:5000}
 @media(prefers-reduced-motion:reduce){.wj-gate .wj-bookmarks button{transition:none;transform:none}}
 @media(max-width:28rem){.wj-gate .wj-bookmarks{grid-template-columns:1fr;width:84%}.wj-gate .wj-bookmarks button{padding:.75em}.wj-gate .wj-bookmarks button:before{display:none}}
+
+body:has(>.wj-inline)>.wj-switch{display:none}
+body[data-section]:has(>.wj-inline) #social-main{height:calc(100dvh - var(--mast) - 68px)}
+body[data-section]>.wj-inline{height:68px;flex-wrap:nowrap;padding:5px;gap:0}
+body[data-section]>.wj-inline .wj-bookmarks{grid-template-columns:1fr 1fr;width:min(96%,20rem)}
+body[data-section]>.wj-inline p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body[data-section]>.wj-switch{bottom:calc(76px + env(safe-area-inset-bottom));font-size:.85rem}
+dialog>.wj-switch{margin:.5rem 1rem}

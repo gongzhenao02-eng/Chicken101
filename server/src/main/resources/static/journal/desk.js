@@ -19,11 +19,11 @@ import {
 } from "./tools.js";
 
 const stages = {
-  DRAFT: CampusLocale.t("online.2a2fd29bd"),
-  SCHEDULED: CampusLocale.t("online.fc1ab8910"),
-  PUBLISHED: CampusLocale.t("online.d334724d6"),
-  ARCHIVED: CampusLocale.t("online.82395d423"),
-  WITHDRAWN: CampusLocale.t("online.0462a8aa7"),
+  DRAFT: CampusLocale.word("online.2a2fd29bd"),
+  SCHEDULED: CampusLocale.word("online.fc1ab8910"),
+  PUBLISHED: CampusLocale.word("online.d334724d6"),
+  ARCHIVED: CampusLocale.word("online.82395d423"),
+  WITHDRAWN: CampusLocale.word("online.0462a8aa7"),
 };
 const dev = () => me.role === "DEVELOPER";
 const publisher = () => dev() || me.profile?.organizes;
@@ -157,7 +157,7 @@ export async function editor(view, ctx) {
         CampusLocale.t("online.9adad0d8d"),
       ),
     );
-    add(CampusLocale.t("online.260eb9982"), "organizer", record.organizer || me.profile.nickname, "text", true);
+    add(CampusLocale.word("online.260eb9982"), "organizer", record.organizer || me.profile.nickname, "text", true);
   } else {
     source = options(
       f,
@@ -182,8 +182,8 @@ export async function editor(view, ctx) {
       (items[record.place_id]?.doors || []).map((k) => items[k]).filter(Boolean),
       record.gate_id,
     );
-    const location = add(CampusLocale.t("online.1a5fb8ec3"), "place", record.place, "text", true);
-    const entrance = add(CampusLocale.t("online.00669dcf6"), "gate", record.gate, "text", true);
+    const location = add(CampusLocale.word("online.1a5fb8ec3"), "place", record.place, "text", true);
+    const entrance = add(CampusLocale.word("online.00669dcf6"), "gate", record.gate, "text", true);
     place.addEventListener("change", () => {
       const v = items[place.value];
       location.value = v?.cn || v?.title || "";
@@ -202,35 +202,41 @@ export async function editor(view, ctx) {
     };
   }
   f.append(el("h2", event ? CampusLocale.t("online.91afbd43f") : CampusLocale.t("online.26de66a59")));
-  const name = add(CampusLocale.t("online.c3405f8c7"), "title", text.title, "text", true);
+  const name = add(CampusLocale.word("online.c3405f8c7"), "title", text.title, "text", true);
   name.maxLength = 120;
   name.readOnly = !!(event && id);
   if (event) {
-    add(CampusLocale.t("online.a65d67acf"), "starts_at", local(record.starts_at), "datetime-local", true);
-    add(CampusLocale.t("online.f50276449"), "ends_at", local(record.ends_at), "datetime-local");
-    add(CampusLocale.t("online.620f1001f"), "deadline", local(record.deadline), "datetime-local");
-    add(CampusLocale.t("online.6a21df238"), "participation", text.participation, "textarea", true);
-    add(CampusLocale.t("online.e355393d6"), "signup_url", record.signup_url, "url");
+    add(CampusLocale.word("online.a65d67acf"), "starts_at", local(record.starts_at), "datetime-local", true);
+    add(CampusLocale.word("online.f50276449"), "ends_at", local(record.ends_at), "datetime-local");
+    add(CampusLocale.word("online.620f1001f"), "deadline", local(record.deadline), "datetime-local");
+    add(CampusLocale.word("online.6a21df238"), "participation", text.participation, "textarea", true);
+    add(CampusLocale.word("online.e355393d6"), "signup_url", record.signup_url, "url");
     if (id) {
-      add(CampusLocale.t("online.7503d273a"), "cancelled", record.cancelled, "checkbox");
-      add(CampusLocale.t("online.e1a5e211e"), "reason", "", "textarea", true);
+      add(CampusLocale.word("online.7503d273a"), "cancelled", record.cancelled, "checkbox");
+      add(CampusLocale.word("online.e1a5e211e"), "reason", "", "textarea", true);
     }
   } else {
-    add(CampusLocale.t("online.6746d4671"), "summary", text.summary, "textarea");
-    add(CampusLocale.t("online.99dc3230f"), "body", text.body, "textarea");
-    add(CampusLocale.t("online.19f328333"), "url", text.url, "url");
+    add(CampusLocale.word("online.6746d4671"), "summary", text.summary, "textarea");
+    add(CampusLocale.word("online.99dc3230f"), "body", text.body, "textarea");
+    options(f, CampusLocale.word("notice.language"), "original_language", [
+      ["", CampusLocale.word("notice.unspecified")], ["zh", CampusLocale.word("notice.chinese")],
+      ["en", CampusLocale.word("notice.english")],
+    ], text.original_language || "");
+    for (const key of ["title","summary","body"])
+      add(CampusLocale.word("notice.other." + key), "alternate_" + key, text["alternate_" + key], key === "title" ? "text" : "textarea");
+    add(CampusLocale.word("online.19f328333"), "url", text.url, "url");
     add(
       CampusLocale.t("online.0567f8bd9"),
       "starts_at",
       copy ? "" : local(record.starts_at),
       "datetime-local",
     );
-    add(CampusLocale.t("online.2b526c352"), "remind_until", copy ? "" : local(record.remind_until), "datetime-local");
-    add(CampusLocale.t("online.78e5d5fc9"), "expires_at", copy ? "" : local(record.expires_at), "datetime-local");
-    add(CampusLocale.t("online.c78a978a4"), "pin_until", copy ? "" : local(record.pin_until), "datetime-local");
-    add(CampusLocale.t("online.95e062099"), "important", record.important, "checkbox");
-    add(CampusLocale.t("online.56f015512"), "needs_ack", record.needs_ack, "checkbox");
-    if (id) add(CampusLocale.t("online.18cc1ed4d"), "cosmetic", false, "checkbox");
+    add(CampusLocale.word("online.2b526c352"), "remind_until", copy ? "" : local(record.remind_until), "datetime-local");
+    add(CampusLocale.word("online.78e5d5fc9"), "expires_at", copy ? "" : local(record.expires_at), "datetime-local");
+    add(CampusLocale.word("online.c78a978a4"), "pin_until", copy ? "" : local(record.pin_until), "datetime-local");
+    add(CampusLocale.word("online.95e062099"), "important", record.important, "checkbox");
+    add(CampusLocale.word("online.56f015512"), "needs_ack", record.needs_ack, "checkbox");
+    if (id) add(CampusLocale.word("online.18cc1ed4d"), "cosmetic", false, "checkbox");
   }
   const draft = preserve(f, ctx.current);
   if (draft.value.base != null) revision = draft.value.base;

@@ -53,7 +53,8 @@ func _ready():
 func _exit_tree():
     language.release()
     if not initialized:
-        for n in [world,hud,ui,panel,list,caption,audio]:
+        # The language gate can close before setup() parents these child nodes.
+        for n in [world.furniture,world.camera,world.sun,world.actor,hud.dock,world,hud,ui,panel,list,caption,audio]:
             if is_instance_valid(n) and not n.get_parent():n.free()
 
 func select_language(choice,remember=true):

@@ -2,7 +2,8 @@ export const page = document.querySelector("#page"),
   me = { id: 0, role: "GUEST" };
 export function el(tag, text = "", cls = "") {
   const n = document.createElement(tag);
-  if (text?.wjKey) CampusLocale.bind(n, text.wjKey);
+  if (typeof text?.readCopy === "function") CampusLocale.watch(n,()=>n.textContent=text.readCopy());
+  else if (text?.wjKey) CampusLocale.bind(n, text.wjKey);
   else if (text !== null) n.textContent = text;
   if (cls) n.className = cls;
   return n;

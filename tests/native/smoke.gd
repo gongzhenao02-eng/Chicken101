@@ -12,7 +12,9 @@ func run():
     root.add_child(game)
     await process_frame
     check(game.chooser!=null and game.s==null,"first choice before scene")
-    game.select_language("zh")
+    var first=game.chooser.find_child("Chinese",true,false)
+    check(first!=null and first.accessibility_name=="简体中文","accessible language buttons")
+    first.pressed.emit()
     await process_frame
     check(game.title("door:library-east-1ujcrvu")=="图书馆东门","zh door")
     check(game.world.model_count==2904,"missing model")
@@ -31,6 +33,8 @@ func run():
     check(game.title("door:library-east-1ujcrvu")=="Library east entrance","en door")
     check(game.language.preference()=="en","language persistence")
     check(game.language.unread(0)=="You have no unread notifications.","zero")
+    check(game.language.unread(1)=="You have one unread notification.","one")
+    check(game.language.unread(9)=="You have 9 unread notifications.","many")
     game.show_page("map")
     var search=game.list.find_children("*","LineEdit",false,false)[0]
     search.text="图书馆"

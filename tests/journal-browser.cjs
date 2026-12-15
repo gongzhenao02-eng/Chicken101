@@ -32,8 +32,9 @@ async function run(){
     p.on('pageerror',e=>errors.push(e.message));
     const shot=async name=>{if(out){await wait(550);await p.screenshot({path:path.join(out,name+'.png')})}};
     await p.goto(origin+'/');
+    await p.locator('.wj-gate [data-lang=en]').click();
     await p.locator('.wj-lang').click();
-    assert.equal(await p.locator('.enter-campus').innerText(),'进入昆杜');
+    assert.equal(await p.locator('.enter-campus').innerText(),'进入校园');
     await shot('gate-zh');
     for(const [width,height] of viewports){
       await p.setViewportSize({width,height});
@@ -78,6 +79,7 @@ async function run(){
     }
     if(service){
       await p.goto(service+'/#today');
+      if(await p.locator('.wj-gate').count())await p.locator('[data-lang=zh]').click();
       await p.locator('.postcard').waitFor();
       for(const [width,height] of viewports){
         await p.setViewportSize({width,height});
@@ -85,7 +87,7 @@ async function run(){
         await check(p,'.mast nav a');
       }
       await p.emulateMedia({reducedMotion:'reduce'});
-      await p.locator('.wj-prefs button').last().click({clickCount:3});
+      await p.locator('.wj-prefs button:not(.wj-switch)').last().click({clickCount:3});
       await p.reload();
       await p.locator('.postcard').waitFor();
       assert.equal(await p.locator('html').getAttribute('data-wj-scale'),'200');

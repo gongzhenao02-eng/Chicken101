@@ -22,7 +22,7 @@ import {
   library,
 } from "./tools.js";
 
-const categories = { PLATFORM: CampusLocale.t("online.d29a8a2a1"), CHANNEL: CampusLocale.t("online.32cd7ac4f"), CHANGE: CampusLocale.t("online.b885652da") };
+const categories = { PLATFORM: CampusLocale.word("online.d29a8a2a1"), CHANNEL: CampusLocale.word("online.32cd7ac4f"), CHANGE: CampusLocale.word("online.b885652da") };
 export const source = (n) => n.channel_name || categories[n.category];
 const when = (e) =>
   [date(e.starts_at), e.ends_at ? CampusLocale.t("online.83532308e") + date(e.ends_at) : "", e.place, e.gate]
@@ -56,10 +56,14 @@ function change(n) {
     ),
   );
 }
+// Render only a supplied variant. Never interpret an author's strings as message keys or HTML.
+function authored(n, field) {
+  return {readCopy:()=>CampusLocale.notice(n,field)};
+}
 export function noticeLine(parent, n) {
   return line(
     parent,
-    n.fields.title,
+    authored(n, "title"),
     "notices/" + n.id,
     [
       source(n),
@@ -125,7 +129,7 @@ export async function today(view, ctx) {
     used.add(claim(first));
     copy.append(
       pill(CampusLocale.word("online.f5d2bafe5")),
-      el("h2", first.fields.title),
+      el("h2", authored(first, "title")),
       el("p", first.cancelled ? first.fields.body : first.old_gate + " → " + first.gate),
       el("p", date(first.event_start) + " · " + first.nickname),
       nav(CampusLocale.word("online.7a848da6d"), "notices/" + first.id, "action light"),
@@ -148,8 +152,8 @@ export async function today(view, ctx) {
     used.add(claim(notice));
     copy.append(
       pill(source(notice)),
-      el("h2", notice.fields.title),
-      el("p", notice.fields.summary || notice.fields.body.slice(0, 92)),
+      el("h2", authored(notice, "title")),
+      el("p", {readCopy:()=>CampusLocale.notice(notice,"summary") || CampusLocale.notice(notice,"body").slice(0,92)}),
       nav(CampusLocale.word("online.8f55cda10"), "notices/" + notice.id, "action light"),
     );
   } else {
@@ -266,14 +270,19 @@ export async function notifications(view, ctx) {
       n.important ? pill(CampusLocale.word("online.a8cd9642a")) : "",
       n.state === "ARCHIVED" ? pill(CampusLocale.word("online.82395d423")) : "",
     ),
-    el("h2", n.fields.title, "headline"),
+    el("h2", authored(n, "title"), "headline"),
     el("small", [n.nickname || CampusLocale.t("online.910887705"), date(n.changed_at), CampusLocale.t("online.1c4883995") + n.revision].join(" · ")),
   );
-  if (n.fields.summary) reading.append(el("p", n.fields.summary, "lead"));
+  reading.append(el("small", authored(n,"language")));
+  if (n.fields.summary || n.fields.alternate_summary) reading.append(el("p", authored(n,"summary"), "lead"));
   if (n.category === "CHANGE") reading.append(change(n));
   const content = el("div", "", "body");
-  for (const para of n.fields.body.split(/\n\s*\n/))
-    content.append(para.startsWith("## ") ? el("h3", para.slice(3)) : el("p", para));
+  CampusLocale.watch(content,()=>{
+    const paragraphs = CampusLocale.notice(n,"body").split(/\n\s*\n/);
+    content.replaceChildren(...paragraphs.map(para=>para.startsWith("## ") ? el("h3", para.slice(3)) : el("p", para)));
+    const lang=n.fields.original_language;
+    if (lang) content.lang = CampusLocale.locale(n.fields.alternate_body ? CampusLocale.state.lang : lang);
+  });
   reading.append(content);
   if (n.remind_until) reading.append(el("p", CampusLocale.t("online.9e17f949f") + date(n.remind_until)));
   if (n.expires_at) reading.append(el("p", CampusLocale.t("online.d9d9ce961") + date(n.expires_at)));

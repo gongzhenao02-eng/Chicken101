@@ -8,8 +8,9 @@
   function watch(get,set){
     const original=get(),trimmed=original?.trim();
     if(!trimmed)return;
-    const k=labels.get(trimmed)||labels.get(trimmed.split(' · ')[0])&&
-      (trimmed==='本机帖子与校园示例 · Local posts & campus stories'||trimmed==='04 / Profile · 个人空间')&&labels.get(trimmed.split(' · ')[0]);
+    const originalLabel=trimmed==='本机帖子与校园示例 · Local posts & campus stories'||trimmed==='04 / Profile · 个人空间'
+      ?trimmed.split(' · ')[0]:trimmed;
+    const k=labels.get(originalLabel);
     if(!k)return;
     let last=original;
     updates.push(()=>{

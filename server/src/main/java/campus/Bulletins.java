@@ -211,6 +211,23 @@ class Bulletins {
         );
     }
 
+    static void addLanguages(Map<String, Object> body, Map<String, String> fields) {
+        String lang = field(body, "original_language", 2, false);
+        String title = field(body, "alternate_title", 120, false);
+        String summary = field(body, "alternate_summary", 300, false);
+        String text = field(body, "alternate_body", 8000, false);
+        if (!lang.isEmpty()) {
+            if (!Set.of("zh", "en").contains(lang)) throw error(400, "语言无效");
+            fields.put("original_language", lang);
+        }
+        if (title.isEmpty() && summary.isEmpty() && text.isEmpty()) return;
+        if (lang.isEmpty() || title.isEmpty() || text.isEmpty())
+            throw error(400, "请标明原文语言并补全译文标题与正文");
+        fields.put("alternate_title", title);
+        fields.put("alternate_summary", summary);
+        fields.put("alternate_body", text);
+    }
+
     private void revise(Person p, String key, long version, String before, Map<String, String> fields) {
         String after = official.encode(fields);
         if (after.length() > 16000) throw error(400, "内容过长，请精简正文");
@@ -372,6 +389,7 @@ class Bulletins {
             fields.put("url", url(b, "url"));
             fields.put("state", stage);
             fields.put("summary", field(b, "summary", 300, false));
+            addLanguages(b, fields);
             boolean quiet =
                 !fresh &&
                 Boolean.TRUE.equals(b.get("cosmetic")) &&

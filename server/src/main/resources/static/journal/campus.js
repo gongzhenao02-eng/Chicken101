@@ -303,7 +303,7 @@ export async function search(view, ctx) {
     );
   const list = box("reading");
   view.append(list);
-  if (/丢了|失物|招领|遗失/.test(q))
+  if (/丢了|失物|招领|遗失|lost|found/i.test(q))
     list.append(el("p", CampusLocale.word("online.2c1b655f5")));
   if (related.length) {
     list.append(el("h2", CampusLocale.word("online.7b3d1522c")));

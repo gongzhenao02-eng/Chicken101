@@ -22,9 +22,9 @@
       if(!id){current=explicit.get(0)||read(0)||suggest(system);return null;}
       if(old===id)return null;
       const remote=supported(synced)?synced:null;
-      const desired=explicit.get(id)||remote||read(id);
-      if(initial&&!explicit.has(0)){current=desired||current;return null;}
-      if(desired&&desired!==current&&!prompted.has(id)){
+      const desired=explicit.get(id)||remote||read(id)||suggest(system);
+      if(initial&&!explicit.has(0)){current=desired;return null;}
+      if((remote||read(id)||explicit.has(id))&&desired!==current&&!prompted.has(id)){
         prompted.add(id);
         return desired;
       }
@@ -54,7 +54,17 @@
   function intent(hash){
     return /^#(?:event|notice|map|channel|profile)\/[-a-zA-Z0-9_:]{1,140}$/.test(hash)?hash:null;
   }
-  const api={preference,format,suggest,locale,campusDate,target,intent};
+  function noticeText(words,lang,n,field){
+    const f=n.fields, original=f.original_language;
+    const other=supported(original)&&original!==lang&&!!f.alternate_title&&!!f.alternate_body;
+    const copy=(k,vars)=>format(words,lang,k,vars);
+    if(n.state==='WITHDRAWN')return field==='title'?copy('notice.withdrawn'):'';
+    if(field==='language')return copy(other?'notice.author':supported(original)?'notice.'+original+'Original':'language.original');
+    if(field==='title'&&n.category==='CHANGE'&&n.event_title)
+      return copy(n.cancelled?'notice.cancelled.title':'notice.revised.title',{event:n.event_title});
+    return f[(other?'alternate_':'')+field]||'';
+  }
+  const api={noticeText,preference,format,suggest,locale,campusDate,target,intent};
   if(typeof document==='undefined'){global.CampusLocale=api;return;}
   let storage;try{storage=localStorage;}catch{}
   const state=preference(storage,navigator.language);
@@ -78,6 +88,13 @@
     state.choose(l);setLocale();
   }
   const word=wjKey=>({wjKey,toString:()=>t(wjKey)});
+  function watch(node,apply,slot='content'){
+    node.__wjBindings??=new Map();
+    node.__wjBindings.set(slot,apply);
+    node.setAttribute('data-wj-bound','');
+    apply();
+    return node;
+  }
   function bind(node,k,attr,vars){
     const leaf=attr?null:document.createTextNode('');
     if(leaf)node.append(leaf);
@@ -86,12 +103,7 @@
       if(attr)node.setAttribute(attr,value);
       else leaf.data=value;
     };
-    apply();
-    node.addEventListener('campus-rebind',apply);
-    node.__wjBindings??=new Map();
-    node.__wjBindings.set(attr||'text',apply);
-    node.setAttribute('data-wj-bound','');
-    return node;
+    return watch(node,apply,attr||'text');
   }
   subscriptions.add(()=>{
     for(const node of document.querySelectorAll('[data-wj-bound]'))for(const apply of node.__wjBindings?.values()||[])apply();
@@ -122,6 +134,12 @@
       switcher.onclick=toggle;
       subscriptions.add(()=>{switcher.textContent=state.lang==='zh'?'English':'简体中文';switcher.title=t('ui.action.language');});
       (document.querySelector('.wj-prefs')||document.body).append(switcher);
+      for(const dlg of document.querySelectorAll('#post-editor,#auth,#gate-menu')){
+        const alt=document.createElement('button');
+        alt.type='button';alt.className='wj-switch';alt.onclick=toggle;
+        subscriptions.add(()=>alt.textContent=state.lang==='zh'?'English':'简体中文');
+        dlg.append(alt);
+      }
     }
     if(state.read(0)){launch();return;}
     const gate=document.createElement(publicPage?'section':'dialog');
@@ -157,7 +175,7 @@
   document.addEventListener('keydown',e=>{
     if((e.isComposing||composing||e.keyCode===229)&&e.key==='Enter')e.stopImmediatePropagation();
   },true);
-  global.CampusLocale=Object.assign(api,{state,t,word,bind,choose,toggle,ready,identify,
+  global.CampusLocale=Object.assign(api,{state,t,word,watch,bind,notice:(n,field)=>noticeText(words,state.lang,n,field),choose,toggle,ready,identify,
     on(fn){subscriptions.add(fn);fn(state.lang);return ()=>subscriptions.delete(fn);},
     unread(count){return t('notice.unread.'+(count===0?'zero':count===1?'one':'other'),{count:new Intl.NumberFormat(locale(state.lang)).format(count)});},
     date(value){return t('clock.campus',{time:campusDate(value,state.lang)});},
