@@ -6,7 +6,7 @@
   "bounds": [2190,1410],
   "library": {"group":"11 Library","pivot":[81.47814195100182,0,52.06012061423908]},
   "grid": "row-major, LSB first, origin 0,0, nearest integer, 1 game unit",
-  "motion":{"hz":60,"walk":90,"run":135,"radius":1.65,"substep":0.375,"reach":20,"cat":16,"halfWidth":3,"plane":0.75,"release":3},
+  "motion":{"hz":60,"walk":90,"run":135,"radius":1.65,"substep":0.375,"reach":20,"cat":16,"halfWidth":3,"plane":0.1,"release":3},
   "avatars":{"01-qinghe":"青禾","02-moning":"墨宁","03-zhenshu":"榛书","04-xingran":"星苒","05-linyue":"林越","06-wenche":"闻澈"},
   "portal":[4.4,2.3,1.7],
   "skies":[["#b9dfd9","#fff2c7",1.0],["#f1b799","#ffab66",0.86],["#142f47","#95bbff",0.42],["#c1d0d2","#e7eef4",0.73]],
