@@ -26,6 +26,7 @@ func setup(sim,journal):
     if not stage:
         return false
     add_child(stage)
+    paving_overrides(state)
     model_count=stage.find_children("*","MeshInstance3D",true,false).size()
     print("Campus ",model_count," mesh nodes, ",state.get_materials().size()," materials")
     add_child(camera)
@@ -105,3 +106,30 @@ func draw_world(dt,moving):
 func asset(file):
     var path="res://pack/"+file
     return FileAccess.get_file_as_bytes(path+".bytes" if FileAccess.file_exists(path+".bytes") else path)
+
+# StandardMaterial3D falls back to UV0 for the aggregate. Keep the road
+# paint atlas on UV0 but sample ground detail on the authored second UVs.
+func paving_overrides(state):
+    var materials={}
+    for m in state.get_materials():
+        if not m.resource_name.begins_with("DKU Ground | Campus streets") and not m.resource_name.begins_with("DKU Ground | South Gate drive"):
+            continue
+        var replacement=ShaderMaterial.new()
+        replacement.shader=preload("res://paving.gdshader")
+        replacement.set_shader_parameter("painted",m.albedo_texture)
+        replacement.set_shader_parameter("aggregate",m.normal_texture)
+        replacement.set_shader_parameter("rough",m.roughness_texture)
+        replacement.set_shader_parameter("relief",m.normal_scale)
+        materials[m]=replacement
+    var count=0
+    for node in stage.find_children("*","MeshInstance3D",true,false):
+        for i in node.mesh.get_surface_count():
+            var mat=node.mesh.surface_get_material(i)
+            if materials.has(mat):
+                if not node.mesh.surface_get_format(i)&Mesh.ARRAY_FORMAT_TEX_UV2:
+                    push_error("Missing ground UV2")
+                    continue
+                node.set_surface_override_material(i,materials[mat])
+                count+=1
+    print("Ground UV2 overrides ",count)
+    return count

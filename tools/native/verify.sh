@@ -27,5 +27,10 @@ grep -q 'recovery OK' "$root/smoke.log"
 python3 tools/native/package.py
 engine_test desktop --path "$root/desktop" --quit-after 3
 grep -q 'READY' "$root/desktop.log"
+grep -q 'Ground UV2 overrides 2' "$root/desktop.log"
+HOME="$tmp" XDG_DATA_HOME="$tmp" "$engine" --headless --path "$root/desktop" --import >"$root/editor.log" 2>&1
+HOME="$tmp" XDG_DATA_HOME="$tmp" "$engine" --headless --path "$root/desktop" --export-pack Linux "$root/release/DKU-Native.pck" >"$root/export-pack.log" 2>&1
+engine_test pck --main-pack "$root/release/DKU-Native.pck" --quit-after 3
+grep -q 'READY' "$root/pck.log"
 python3 tools/native/matrix.py
 git -c core.whitespace=cr-at-eol diff --check
