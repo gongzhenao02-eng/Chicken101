@@ -101,7 +101,8 @@ jobs:
             build/native/release/DKU-Godot-26-project.zip
   web:
     needs: replay
-    runs-on: ubuntu-latest
+    # Keep the browser runner aligned with the Playwright checks in pond.yml.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

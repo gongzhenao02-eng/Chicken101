@@ -6,7 +6,8 @@ permissions:
   contents: read
 jobs:
   databases:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 requires a supported Chromium dependency manifest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -28,6 +29,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
       - run: mvn -B -f server/pom.xml package
       - run: bash tests/spring15/race.sh
       - run: bash tests/pond/probe.sh
