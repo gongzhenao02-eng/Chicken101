@@ -52,7 +52,7 @@
     return Object.hasOwn(targets,actual)?actual:null;
   }
   function intent(hash){
-    return /^#(?:event|notice|map|channel|profile)\/[-a-zA-Z0-9_:]{1,140}$/.test(hash)?hash:null;
+    return /^#(?:event|notices?|map|channel|profile)\/[-a-zA-Z0-9_:]{1,140}$/.test(hash)?hash:null;
   }
   function noticeText(words,lang,n,field){
     const f=n.fields, original=f.original_language;

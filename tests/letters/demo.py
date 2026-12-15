@@ -55,7 +55,7 @@ class Demo:
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         self.origin=f'http://127.0.0.1:{port}'
-        self.cmd=['java','-jar',str(JAR),'--server.address=127.0.0.1','--server.port='+str(port),
+        self.cmd=['java','-jar',str(JAR),'--campus.letters-demo=true','--server.address=127.0.0.1','--server.port='+str(port),
              '--spring.datasource.url=jdbc:h2:file:./batch04;DATABASE_TO_LOWER=TRUE;WRITE_DELAY=0']
         with self.log.open('a') as out:
             self.server=subprocess.Popen(self.cmd,cwd=self.home,stdout=out,stderr=subprocess.STDOUT)

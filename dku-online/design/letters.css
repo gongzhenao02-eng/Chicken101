@@ -129,3 +129,12 @@ dialog.wc-native>article{display:block;padding:8px 2vw 28px}
  .wc-writing .difference .direction{rotate:90deg;justify-self:center}
  #page .postcard.wc-welcome:before{opacity:.23;inset:0}
 }
+.wc-extra{margin-top:17px;font-size:.9rem;color:var(--wc-muted)}
+.wc-extra .actions{margin:10px 0}
+.wc-extra summary{min-height:44px;line-height:44px}
+.wc-writing .body p{margin:8px 0 13px}
+.wc-writing .difference{margin-bottom:16px}
+.wc-writing .difference del{font-weight:400;color:#556964}
+.wc-writing .difference strong{display:block}
+.wc-writing .difference small{display:block;font-size:.86rem}
+@media(max-width:900px){#page .wc-board{--wc-bottom:calc(72px + env(safe-area-inset-bottom))}}

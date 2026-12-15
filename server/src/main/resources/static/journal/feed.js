@@ -39,19 +39,20 @@ const status = (e, now) =>
           ? CampusLocale.t("online.d79b1d0e5")
           : CampusLocale.t("online.39198d42f");
 function change(n) {
+  const rain=CampusPost.identify(n)==="rain";
   return box(
     "difference",
     box(
       "before",
       el("small", CampusLocale.word("online.b8177f6cd")),
-      el("del", n.old_place + " · " + n.old_gate),
+      el("del", rain ? CampusLocale.word("letters.lake") : n.old_place + " · " + n.old_gate),
       el("small", date(n.old_start)),
     ),
     el("span", "→", "direction"),
     box(
       "after",
       el("small", n.cancelled ? CampusLocale.t("online.a37778f17") : CampusLocale.t("online.5b42672d7")),
-      el("strong", n.place + " · " + n.gate),
+      el("strong", rain ? CampusLocale.word("letters.libraryGate") : n.place + " · " + n.gate),
       el("small", date(n.event_start)),
     ),
   );
@@ -336,7 +337,8 @@ export async function notifications(view, ctx) {
   if (n.category === "CHANGE") reading.append(change(n));
   const content = el("div", "", "body");
   CampusLocale.watch(content,()=>{
-    const paragraphs = (art==="rain"?CampusLocale.t("letters.rain.body"):CampusLocale.notice(n,"body")).split(/\n\s*\n/);
+    const copy=art==="rain"?CampusLocale.t("letters.rain.body"):CampusLocale.notice(n,"body");
+    const paragraphs = copy.split(/\n\s*\n/);
     content.replaceChildren(...paragraphs.map(para=>para.startsWith("## ") ? el("h3", para.slice(3)) : el("p", para)));
     const lang=n.fields.original_language;
     if (lang) content.lang = CampusLocale.locale(n.fields.alternate_body ? CampusLocale.state.lang : lang);
@@ -355,7 +357,15 @@ export async function notifications(view, ctx) {
   const actions = row(), main=box("wc-actions");
   if (n.event_id) {
     const e = await api("events/" + n.event_id);
-    reading.append(el("h3", CampusLocale.word("online.74db69d46")), el("p", e.cancelled ? CampusLocale.t("online.1d176587f") : when(e)));
+    if(art==="walk"){
+      const whenAndWhere=()=>{
+        const lead=day(e.starts_at)===shift(day(new Date().toISOString()),1)?CampusLocale.t("letters.soon")+" · ":"";
+        const place=CampusLocale.t(e.gate_id==="door:library-east-1ujcrvu"?"letters.libraryGate":"letters.lake");
+        return lead+date(e.starts_at)+" · "+place;
+      };
+      reading.insertBefore(el("p",{readCopy:whenAndWhere},"wc-lead"),content);
+      if(e.revision>1)reading.insertBefore(link(CampusLocale.word("letters.change"),"notices/notice:event-"+e.id),content);
+    }else if(!art)reading.append(el("h3", CampusLocale.word("online.74db69d46")), el("p", e.cancelled ? CampusLocale.t("online.1d176587f") : when(e)));
     const saving=saveEvent(ctx,e);
     actions.append(nav(CampusLocale.word("online.3a77077ca"), "event/" + e.id));
     if(art==="walk"&&!e.saved&&!e.cancelled){
@@ -371,7 +381,11 @@ export async function notifications(view, ctx) {
   if (place) {
     const { atlas } = await import("./tools.js"),
       v = (await atlas())[place];
-    if (!art&&v?.image) reading.append(photo(v.image, v.caption || v.title, "site-photo"));
+    if (!art&&v?.image){
+      const image=photo(v.image,v.caption||v.title,"site-photo");
+      image.onerror=()=>image.replaceWith(el("small",CampusLocale.word("letters.image")));
+      reading.append(image);
+    }
     if (!n.event_id) actions.append(nav(CampusLocale.word("online.91a0f26d2"), "place/" + place));
   }
   if (n.fields.url) actions.append(external(CampusLocale.t("online.000d25f98"), n.fields.url));
@@ -398,7 +412,10 @@ export async function notifications(view, ctx) {
     }),
   );
   if(!main.childElementCount)main.append(actions.firstChild);
-  reading.append(main,actions);
+  if(art==="club"&&place)main.prepend(link(CampusLocale.word("ui.action.showOnMap"),"map/"+place));
+  const extra=el("details","","wc-extra");
+  extra.append(el("summary",CampusLocale.word("letters.more")),actions);
+  reading.append(main,extra);
   if (me.id) {
     let observer,
       pending = false;
@@ -427,7 +444,7 @@ export async function notifications(view, ctx) {
       main.append(got);
     }
     if (n.needs_ack && n.state === "PUBLISHED")
-      actions.append(
+      main.prepend(
         n.confirmed
           ? pill(CampusLocale.word("online.d56a511f4"))
           : button(CampusLocale.word("online.bf3599500"), async () => {
@@ -456,7 +473,7 @@ export async function notifications(view, ctx) {
     revisions.append(
       el("p", CampusLocale.t("online.9552fe3bd") + h.version + CampusLocale.t("online.86d768b2b") + h.nickname + " · " + date(h.created_at)),
     );
-  if (n.history.length) reading.append(revisions);
+  if (n.history.length) extra.append(revisions);
 }
 
 function saveEvent(ctx, e) {

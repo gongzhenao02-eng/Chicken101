@@ -329,37 +329,126 @@ func detail(t):
         menu("resources")
 
 var plate_texture
+func letter_label(parent,value,size=17,ink="153e41"):
+    var label=Label.new()
+    label.text=value
+    label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    label.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED
+    label.add_theme_font_size_override("font_size",size)
+    label.add_theme_color_override("font_color",Color(ink))
+    label.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
+    label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    parent.add_child(label)
+    return label
+
+func letter_button(parent,value,cb,primary=false):
+    var b=Button.new()
+    b.text=value
+    b.accessibility_name=value
+    b.custom_minimum_size=Vector2(0,46)
+    b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    b.add_theme_font_size_override("font_size",16)
+    var surface=hud.surface(Color("166250") if primary else Color("fffdf5"),20,Color("125749") if primary else Color("cadacb"))
+    surface.corner_radius_bottom_left=6
+    surface.content_margin_left=10
+    surface.content_margin_right=10
+    for state in ["normal","hover","pressed","focus"]:
+        var style=surface.duplicate()
+        if state=="hover":style.bg_color=Color("114839") if primary else Color("f6edce")
+        if state=="focus":
+            style.border_color=Color("a97738")
+            style.set_border_width_all(2)
+        b.add_theme_stylebox_override(state,style)
+    for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+        b.add_theme_color_override(state,Color("fffef6") if primary else Color("145449"))
+    b.pressed.connect(cb)
+    parent.add_child(b)
+    return b
+
+func letter_tile(guide):
+    var index=data.letters.art.find(guide.art)
+    var tile=AtlasTexture.new()
+    tile.atlas=plate_texture
+    tile.region=Rect2(4+(index%2)*768,4+floori(index/2.0)*341,760,332)
+    return tile
+
+func paper_panel(enabled):
+    var half=Vector2(548,338) if enabled else Vector2(302,296)
+    panel.offset_left=-half.x
+    panel.offset_right=half.x
+    panel.offset_top=-half.y
+    panel.offset_bottom=half.y
+    var paper=hud.surface(Color("edf3e9") if enabled else Color("123e45"),30,Color("ffd59b"))
+    paper.set_content_margin_all(24)
+    panel.add_theme_stylebox_override("panel",paper)
+
 func letters(k):
-    if k=="news":
-        line(language.message("letters.offline"))
-        for guide in data.letters.guides:
-            button(language.message(guide.slug+".title"),show_page.bind(guide.slug))
-        menu("notices channels")
-        return
+    if not plate_texture:
+        var image=Image.new()
+        if image.load_png_from_buffer(world.asset("letters.png"))==OK:
+            plate_texture=ImageTexture.create_from_image(image)
+    var heading=HBoxContainer.new()
+    list.add_child(heading)
+    heading.add_theme_constant_override("separation",12)
+    var nameplate=letter_label(heading,language.message("letters.title"),30)
+    nameplate.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    var lang=letter_button(heading,text("language"),action.bind("language"))
+    lang.custom_minimum_size.x=184
+    lang.set_meta("action","language")
+    var close=letter_button(heading,text("back" if history.size()>1 else "close"),back)
+    close.custom_minimum_size.x=112
+    close.grab_focus()
+    list.add_child(HSeparator.new())
+    var columns=HBoxContainer.new()
+    columns.add_theme_constant_override("separation",24)
+    list.add_child(columns)
+    var sidebar=VBoxContainer.new()
+    sidebar.custom_minimum_size.x=310
+    sidebar.add_theme_constant_override("separation",14)
+    columns.add_child(sidebar)
+    letter_label(sidebar,language.message("letters.index"),21)
+    letter_label(sidebar,language.message("letters.offline"),16,"47655e")
+    letter_label(sidebar,language.message("letters.guides"),20)
+    var selected=data.letters.guides[0]
     for guide in data.letters.guides:
-        if guide.slug!=k:continue
-        if not plate_texture:
-            var image=Image.new()
-            if image.load_png_from_buffer(world.asset("letters.png"))==OK:
-                plate_texture=ImageTexture.create_from_image(image)
+        var active=guide.slug==k or (k=="news" and guide==selected)
+        if active:selected=guide
+        var b=letter_button(sidebar,language.message(guide.slug+".title"),show_page.bind(guide.slug,k!="news"),active)
+        b.custom_minimum_size.y=84
+        b.alignment=HORIZONTAL_ALIGNMENT_LEFT
         if plate_texture:
-            var index=data.letters.art.find(guide.art)
-            var tile=AtlasTexture.new()
-            tile.atlas=plate_texture
-            tile.region=Rect2(4+(index%2)*768,4+floori(index/2.0)*341,760,332)
-            var picture=TextureRect.new()
-            picture.texture=tile
-            picture.accessibility_name=language.message(k+".alt")
-            picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-            picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
-            picture.custom_minimum_size.y=168
-            list.add_child(picture)
-        line(language.message("letters.team")+" · "+language.message(k+".tag"),15)
-        line(language.message(k+".title"),24)
-        line(language.message(k+".summary"),18)
-        line(language.message(k+".body"))
-        for a in guide.actions:
-            button(language.message(a.label),letter_action.bind(a.id))
+            b.icon=letter_tile(guide)
+            b.add_theme_constant_override("icon_max_width",83)
+            b.add_theme_constant_override("h_separation",10)
+    letter_button(sidebar,language.message("letters.open"),show_page.bind("notices"))
+    var paper=PanelContainer.new()
+    paper.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    var surface=hud.surface(Color("fffdf6"),22,Color("d4dcc7"))
+    surface.set_content_margin_all(19)
+    paper.add_theme_stylebox_override("panel",surface)
+    columns.add_child(paper)
+    var content=VBoxContainer.new()
+    content.add_theme_constant_override("separation",11)
+    paper.add_child(content)
+    if plate_texture:
+        var picture=TextureRect.new()
+        picture.texture=letter_tile(selected)
+        picture.accessibility_name=language.message(selected.slug+".alt")
+        picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+        picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+        picture.custom_minimum_size.y=175
+        content.add_child(picture)
+    var id=selected.slug
+    letter_label(content,selected.code+"     /     "+language.message("letters.team")+"     ·     "+language.message(id+".tag"),15,"45685e")
+    letter_label(content,language.message(id+".title"),26)
+    letter_label(content,language.message(id+".summary"),17,"1e6556")
+    letter_label(content,language.message(id+".body"),17)
+    var actions=HBoxContainer.new()
+    content.add_child(actions)
+    actions.add_theme_constant_override("separation",14)
+    for a in selected.actions:
+        var b=letter_button(actions,language.message(a.label),letter_action.bind(a.id),a==selected.actions[0])
+        b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
 func letter_action(id):
     if id.begins_with("door:"):
@@ -389,14 +478,15 @@ func show_page(k,replace=false):
     list.get_parent().scroll_vertical=0
     var t=data.targets.get(k)
     var mail=k=="news" or k.begins_with("guide.")
-    line(language.message("letters.title") if mail else (title(t.id) if t else text(k)),25)
+    paper_panel(mail)
+    if mail:
+        letters(k)
+        return
+    line(title(t.id) if t else text(k),25)
     var close=button(text("back" if history.size()>1 else "close"),back)
     close.grab_focus()
     if k not in ["boot","me","settings","import"]:
         button(text("language"),action.bind("language")).set_meta("action","language")
-    if mail:
-        letters(k)
-        return
     if t:
         detail(t)
         return

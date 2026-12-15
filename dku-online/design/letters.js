@@ -84,7 +84,7 @@
   }
   function identify(n){
     const title=n.event_title||n.fields.title||'';
-    if(!title.startsWith('[Demo only]'))return '';
+    if(!n.demo || !title.startsWith('[Demo only]'))return '';
     return n.category==='CHANGE'?'rain':n.event_id?'walk':'club';
   }
   function title(n){

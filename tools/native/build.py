@@ -129,7 +129,7 @@ for name,a in rules['assets'].items():
     if name.endswith('.png'):
         a['pixels']=struct.unpack('>II',(pack/name).read_bytes()[16:24])
 rules['sourceHash']=hashlib.sha256(json.dumps(rules,sort_keys=True).encode()).hexdigest()
-rules['contentRevision']='campus-3-'+rules['sourceHash'][:16]
+rules['contentRevision']='campus-4-'+rules['sourceHash'][:16]
 write(pack/'campus.json',rules)
 for out in (app,web):
     shutil.copytree(pack,out/'pack',dirs_exist_ok=True)

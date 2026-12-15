@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 class Bulletins {
 
+    @org.springframework.beans.factory.annotation.Value("${campus.letters-demo:false}")
+    private boolean demo;
     final Store s;
     final Official official;
     final Landmarks catalog;
@@ -64,17 +66,22 @@ class Bulletins {
         return query(s.who(auth), params, null, false);
     }
 
+    private static final String VISIBLE = """
+            and (b.object_id is not null or o.fields like '%"state":"PUBLISHED"%')
+            and (b.channel_id is null or :dev or exists(select 1 from member m
+                where m.account_id=:uid and m.channel_id=b.channel_id and not m.removed))
+            and (b.object_id is null or (b.starts_at<=:now and b.stage in ('ARCHIVED','PUBLISHED')))
+            """;
+    private static final String ACTIVE = " and (b.object_id is null or (b.stage='PUBLISHED' and (b.expires_at is null or b.expires_at>:now)))";
+
     @GetMapping("/notices/unread-count")
     long unreadCount(Authentication auth) {
         var p = s.who(auth);
         s.login(p);
-        // Use the same audience, version and publication checks as the inbox.
-        long total = 0;
-        for (int offset = 0; ; offset += 40) {
-            var page = query(p, Map.of("unread","1","offset",String.valueOf(offset)), null, false);
-            total += page.size();
-            if (page.size() != 40) return total;
-        }
+        // Same publication and audience rules as the unfiltered letters list.
+        return db.queryForObject("select count(*) from (" + QUERY + VISIBLE + ACTIVE
+            + " and n.version is null) counts",
+            Map.of("uid",p.id(),"dev",p.dev(),"now",now()), Long.class);
     }
 
     List<Map<String, Object>> query(Person p, Map<String, String> options, String key, boolean editing) {
@@ -88,14 +95,8 @@ class Bulletins {
             s.login(p);
             sql += " and b.category in ('CHANNEL','PLATFORM') and (:dev or c.owner_id=:uid) ";
         } else {
-            sql += """
-            and (b.object_id is not null or o.fields like '%"state":"PUBLISHED"%')
-            and (b.channel_id is null or :dev or exists(select 1 from member m
-                where m.account_id=:uid and m.channel_id=b.channel_id and not m.removed))
-            and (b.object_id is null or (b.starts_at<=:now and b.stage in ('ARCHIVED','PUBLISHED')))
-            """;
-            if (key == null && !"archive".equals(options.get("filter")) && !options.containsKey("q")) sql +=
-                " and (b.object_id is null or (b.stage='PUBLISHED' and (b.expires_at is null or b.expires_at>:now)))";
+            sql += VISIBLE;
+            if (key == null && !"archive".equals(options.get("filter")) && !options.containsKey("q")) sql += ACTIVE;
             if ("archive".equals(options.get("filter"))) sql +=
                 " and (b.stage='ARCHIVED' or b.expires_at<=:now)";
             if ("unread".equals(options.get("filter")) || options.containsKey("unread")) sql +=
@@ -152,6 +153,7 @@ class Bulletins {
                 !editing
             ) continue;
             if ("WITHDRAWN".equals(item.get("state"))) fields = Map.of("title", "公告已撤回");
+            if (demo && fields.getOrDefault("title", "").startsWith("[Demo only]")) item.put("demo", true);
             item.put("fields", fields);
             out.add(item);
         }
