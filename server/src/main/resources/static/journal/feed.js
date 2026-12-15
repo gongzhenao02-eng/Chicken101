@@ -106,7 +106,7 @@ export async function today(view, ctx) {
       "dateline",
       el(
         "em",
-        new Date(now).toLocaleDateString("en-US", {
+        new Date(now).toLocaleDateString(document.documentElement.lang, {
           weekday: "long",
           month: "long",
           day: "numeric",
@@ -395,11 +395,19 @@ export async function eventDetail(view, ctx) {
       "reading",
       pill(status(e, ctx.now)),
       el("h1", e.title),
-      el("p", when(e), "lead"),
+      el("p", {readCopy:()=>when(e)}, "lead"),
       el("small", e.organizer + CampusLocale.t("online.1cce09717") + e.publisher + CampusLocale.t("online.96bf00637") + e.revision),
     ),
     side = box("schedule", el("h2", CampusLocale.word("online.6a21df238")), el("p", e.participation));
   view.append(link(CampusLocale.word("online.445c5b7df"), "events/" + day(e.starts_at)), box("split", body, side));
+  if (!e.cancelled && Date.parse(e.starts_at)>Date.now()) {
+    const remaining = el("p");
+    const tick=()=>remaining.textContent=CampusLocale.countdown(e.starts_at);
+    CampusLocale.watch(remaining,tick);
+    const interval=setInterval(tick,15000);
+    ctx.dispose(()=>clearInterval(interval));
+    side.append(remaining);
+  }
   if (e.deadline) side.append(el("p", CampusLocale.t("online.a5f9c8ca5") + date(e.deadline)));
   if (!e.cancelled && (!e.deadline || Date.parse(e.deadline) > Date.parse(ctx.now)))
     side.append(external(CampusLocale.t("online.abc60f359"), e.signup_url));
@@ -503,7 +511,8 @@ export async function calendar(view, ctx) {
       nav(CampusLocale.word("online.17c9e17b3"), route(shift(start, count))),
     ),
   );
-  for (const w of CampusLocale.t("online.80caf9b17")) grid.append(el("small", w));
+  for (let i=0;i<7;i++)
+    grid.append(el("small",{readCopy:()=>CampusLocale.t("online.80caf9b17")[i]}));
   for (let i = 0; i < (new Date(start).getUTCDay() + 6) % 7 && mode !== "day"; i++)
     grid.append(el("span"));
   if (mode !== "day")

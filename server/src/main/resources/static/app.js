@@ -989,6 +989,18 @@ window.addEventListener("keydown", (e) => {
 CampusLocale.on(() => {
   const a = document.querySelector("#identity");
   if (!me.id) a.textContent = CampusLocale.t("online.1e2df9c30");
+  a.title = me.id ? me.profile.nickname + CampusLocale.t("online.89e058364") : CampusLocale.t("online.1e2df9c30");
+  a.setAttribute("aria-label",a.title);
+  if (dlg.open) {
+    const visible = authForm.password.type === "text";
+    const error = document.querySelector("#authError").textContent;
+    authMode(registering);
+    if (visible) {
+      authForm.password.type = "text";
+      document.querySelector("#showPass").textContent = CampusLocale.t("online.dd1d07bd9");
+    }
+    document.querySelector("#authError").textContent = error;
+  }
   if (page.querySelector('h1')) document.title = page.querySelector('h1').textContent + ' · DKU Online';
   const bell = document.querySelector("#bell");
   if (bell.dataset.count) bell.setAttribute("aria-label",CampusLocale.unread(+bell.dataset.count));

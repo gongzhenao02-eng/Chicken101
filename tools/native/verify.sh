@@ -9,6 +9,7 @@ printf 'Base %s, %s, %s, %s\n' "$(git rev-parse --short HEAD)" "$(python3 --vers
 python3 tools/native/build.py
 python3 tests/language/audit.py
 node tests/language/check.mjs | tee "$root/language.log"
+node tests/language/gate.mjs | tee "$root/gate.log"
 python3 tests/native/visitor_test.py
 for script in dku-online/native/*.mjs dku-online/native/sw.js; do node --check "$script"; done
 for script in model replay save offline; do node "tests/native/$script.mjs" | tee "$root/$script.log"; done

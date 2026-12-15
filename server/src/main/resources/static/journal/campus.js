@@ -69,7 +69,11 @@ function mapDrawing(data, buildings, selected, target) {
       class: door === focus.id ? "door active" : "door",
     });
     pin.append(svg("circle", { cx: d.x, cy: d.y, r: 12 }), svg("title", {}));
-    pin.lastChild.textContent = d.title;
+    const name = placeName(d);
+    if (name?.wjKey) {
+      CampusLocale.bind(pin.lastChild,name.wjKey);
+      CampusLocale.bind(pin,name.wjKey,'aria-label');
+    } else pin.lastChild.textContent = name;
     canvas.append(pin);
   }
   function redraw() {
@@ -123,13 +127,14 @@ export async function map(view, ctx) {
   if (selected) {
     panel.append(
       el("h2", placeName(selected)),
-      el("p", target.kind === "GATE" ? CampusLocale.t("online.3e9dca79a") + target.title : selected.title),
+      target.kind === "GATE" ? el("p", {readCopy:()=>CampusLocale.t("online.3e9dca79a") + placeName(target)}) : "",
+      target.kind === "GATE" ? pill(CampusLocale.word("ui.state.unverified")) : "",
     );
     for (const door of selected.doors)
       if (items[door])
         panel.append(
           nav(
-            items[door].title,
+            placeName(items[door]),
             "map/" + door,
             door === target.id ? "action primary" : "action",
           ),
@@ -156,12 +161,17 @@ function related(v, o) {
     .map((t) => t.trim())
     .includes(v.title);
 }
+function description(v, original) {
+  const key = "target." + v.id + ".body";
+  if (Object.hasOwn(CampusWords,key)) return CampusLocale.word(key);
+  return original ? {readCopy:()=>CampusLocale.t("language.original") + " · " + original} : "";
+}
 function directory(parent, v) {
   return line(
     parent,
     title(v),
     "place/" + v.id,
-    v.resource?.summary || v.profile?.summary || v.summary || v.keywords,
+    description(v, v.resource?.summary || v.profile?.summary || v.summary || v.keywords),
     v.image,
   );
 }
@@ -190,8 +200,8 @@ export async function place(view, ctx) {
       "location-cover",
       box(
         "",
-        el("h1", placeName(v) || official?.name || v.title),
-        el("p", v.cn ? official?.name || v.title : v.keywords),
+        el("h1", official?.name || placeName(v) || v.title),
+        official?.name ? pill(CampusLocale.word("language.original")) : "",
       ),
     ),
     main = box("reading"),
@@ -204,14 +214,14 @@ export async function place(view, ctx) {
     aside.append(nav(CampusLocale.word("online.48ac3b45d"), "map/" + v.id), el("h3", CampusLocale.word("online.b7401ec56")));
     if (!v.doors.length) aside.append(el("p", CampusLocale.word("online.4078de825")));
     for (const d of v.doors)
-      if (items[d]) aside.append(nav(items[d].title + " →", "map/" + d, "tab"));
+      if (items[d]) aside.append(nav(placeName(items[d]), "map/" + d, "tab"));
   }
   if (v.kind === "GATE") aside.append(nav(CampusLocale.word("online.4f50b403f"), "map/" + v.id));
   if (v.resource) {
     const r = v.resource;
     main.append(
       pill(r.category),
-      el("p", r.summary, "lead"),
+      el("p", description(v,r.summary), "lead"),
       external(CampusLocale.t("online.1359ea358"), r.url || r.source),
       el(
         "p",
@@ -223,7 +233,8 @@ export async function place(view, ctx) {
     for (const b of all.filter((o) => o.kind === "PLACE" && related(o, v))) directory(aside, b);
   } else {
     const text = official?.summary || v.summary || official?.text || v.profile?.summary;
-    if (text) main.append(el("p", text, "lead"));
+    if (official?.summary || official?.text) main.append(pill(CampusLocale.word("language.original")),el("p",text,"lead"));
+    else if (text) main.append(el("p",description(v,text),"lead"));
     if (v.source_url || official?.link)
       main.append(external(v.source_label || CampusLocale.t("online.209d14597"), official?.link || v.source_url));
   }

@@ -183,7 +183,7 @@ export function preserve(f, route) {
 export function picker(parent, label, name, choices, value = "", required = false) {
   const wrap = box("picker"),
     q = input(wrap, CampusLocale.t("online.44ce7ae90") + label, "", "", "search");
-  q.placeholder = CampusLocale.t("online.1d48db175");
+  CampusLocale.bind(q,"online.1d48db175","placeholder");
   const list = options(wrap, label, name, [], value),
     preview = box("picked");
   list.required = required;
@@ -207,16 +207,16 @@ export function picker(parent, label, name, choices, value = "", required = fals
     const counts = new Map();
     for (const item of [...rows].sort((a, b) => score(a) - score(b))) {
       const text = item.text || title(item);
-      const count = (counts.get(text) || 0) + 1;
-      counts.set(text, count);
-      list.add(
-        new Option(
-          (score(item) < 99 ? CampusLocale.t("online.a62ee368c") : "") +
-            text +
-            (count > 1 ? CampusLocale.t("online.eec563b8b") + count + "）" : ""),
-          item.id,
-        ),
-      );
+      const count = (counts.get(String(text)) || 0) + 1;
+      counts.set(String(text), count);
+      const option = el("option");
+      option.value = item.id;
+      const recent = score(item) < 99;
+      CampusLocale.watch(option,()=>{
+        option.textContent = (recent ? CampusLocale.t("online.a62ee368c") : "") +
+          text + (count > 1 ? CampusLocale.t("online.eec563b8b") + count + (CampusLocale.state.lang==="en"?")":"）") : "");
+      });
+      list.add(option);
     }
     list.value = String(selected || "");
     if (list.selectedIndex < 0) list.selectedIndex = 0;

@@ -11,6 +11,7 @@ fs.mkdirSync(evidence,{recursive:true});
   try {
     for(const [name,width,height] of [['wide',1440,900],['narrow',360,740]]){
       const ctx=await browser.newContext({viewport:{width,height},hasTouch:name==='narrow',locale:'en-US'});
+      await ctx.tracing.start({screenshots:true,snapshots:true});
       const page=await ctx.newPage();
       const errors=[],requests=[];
       page.on('pageerror',e=>errors.push(e.message));
@@ -60,6 +61,37 @@ fs.mkdirSync(evidence,{recursive:true});
       assert.deepEqual(errors,[]);
       assert(!requests.some(p=>p.endsWith('/frame')||p.endsWith('.jar')));
       fs.writeFileSync(evidence+'/'+name+'-requests.json',JSON.stringify(requests));
+      await ctx.tracing.stop({path:evidence+'/'+name+'-native-trace.zip'});
+      await ctx.close();
+    }
+    const ctx=await browser.newContext({locale:'zh-CN',viewport:{width:360,height:740},hasTouch:true});
+    const page=await ctx.newPage(), errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await ctx.tracing.start({screenshots:true,snapshots:true});
+    try{
+      await page.goto(base+'native/?target=door%3Alibrary-east-1ujcrvu');
+      await page.locator('[data-lang=en]').tap();
+      await page.locator('#heading').filter({hasText:'Library east entrance'}).waitFor();
+      await page.locator('#language').click();
+      assert.equal(await page.locator('#heading').textContent(),'图书馆东门');
+      await page.evaluate(()=>localStorage.removeItem('wj.lang'));
+      await page.goto(base+'social.html?campus=1');
+      await page.locator('section.wj-inline [data-lang=en]').tap();
+      assert.equal(new URL(page.url()).search,'?campus=1');
+      await page.locator('[data-tab=posts]').click();
+      await page.locator('#create-post').click();
+      const draft=page.locator('#publish-post textarea');
+      await draft.fill('Keep this 草稿');
+      await draft.dispatchEvent('compositionstart');
+      await page.locator('#post-editor .wj-switch').evaluate(b=>b.click());
+      assert.equal(await page.locator('html').getAttribute('lang'),'en');
+      await draft.dispatchEvent('compositionend');
+      await page.waitForFunction(()=>document.documentElement.lang==='zh-CN');
+      assert.equal(await draft.inputValue(),'Keep this 草稿');
+      await page.screenshot({path:evidence+'/social-draft-zh.png'});
+      assert.deepEqual(errors,[]);
+    }finally{
+      await ctx.tracing.stop({path:evidence+'/language-deep-link.zip'});
       await ctx.close();
     }
   }finally{await browser.close();}
