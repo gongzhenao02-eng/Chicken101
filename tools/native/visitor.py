@@ -87,9 +87,6 @@ def convert(path):
     require(bits[i>>3]&(1<<(i&7)),'blocked landing')
     avatar=m.get('avatar','01-qinghe')
     skipped=[]
-    if avatar=='legacy':
-        skipped.append('legacy avatar mapped to 01-qinghe')
-        avatar='01-qinghe'
     require(avatar in d['avatars'],'avatar')
     saved,plans,stamps=[],[],[]
     for key,val in sorted(j.items()):

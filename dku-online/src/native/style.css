@@ -30,3 +30,11 @@ dialog:not(.wj-gate) h1{flex:1 1 12rem;overflow-wrap:anywhere}
 article input{max-width:100%}
 article button{white-space:normal}
 @media(max-width:400px){#fieldbook div button{padding-inline:2px;overflow-wrap:anywhere;height:auto}#fieldbook div span{font-size:.72rem}}
+
+dialog[data-page=choose]{width:min(780px,94vw)}
+dialog[data-page=choose] article{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;background:linear-gradient(135deg,#e7efdf,#fff5dc)}
+dialog[data-page=choose] article button{background:linear-gradient(180deg,#fefcf4,#e4ede2);border:1px solid #b7cbbd;color:#164542;box-shadow:0 4px 0 #ccdacb;border-radius:21px 21px 8px 21px;display:grid;justify-items:center;gap:.5rem;padding:10px}
+dialog[data-page=choose] article button:hover,dialog[data-page=choose] article button:focus-visible{outline:2px solid #bf8042;outline-offset:1px}
+dialog[data-page=choose] img,article img.cast-face{height:120px;width:120px;max-width:100%;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffefc8,#a5c4b4)}
+article img.cast-face{margin:0 auto}
+dialog[data-page=studio] button{min-height:44px}

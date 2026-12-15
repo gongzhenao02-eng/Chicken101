@@ -9,6 +9,8 @@ printf 'Base %s, %s, %s, %s\n' "$(git rev-parse --short HEAD)" "$(python3 --vers
 python3 tools/native/build.py
 python3 tests/language/audit.py
 python3 tests/letters/content.py
+python3 tests/cast/check.py
+node tests/cast/measure.mjs | tee "$root/stride.log"
 node tests/language/check.mjs | tee "$root/language.log"
 node tests/language/gate.mjs | tee "$root/gate.log"
 python3 tests/native/visitor_test.py
@@ -35,8 +37,8 @@ engine_test desktop --path "$root/desktop" --quit-after 3
 grep -q 'READY' "$root/desktop.log"
 grep -q 'Ground UV2 overrides 2' "$root/desktop.log"
 HOME="$tmp" XDG_DATA_HOME="$tmp" "$engine" --headless --path "$root/desktop" --import >"$root/editor.log" 2>&1
-HOME="$tmp" XDG_DATA_HOME="$tmp" "$engine" --headless --path "$root/desktop" --export-pack Linux "$root/release/DKU-Native-04.pck" >"$root/export-pack.log" 2>&1
-engine_test pck --main-pack "$root/release/DKU-Native-04.pck" --quit-after 3
+HOME="$tmp" XDG_DATA_HOME="$tmp" "$engine" --headless --path "$root/desktop" --export-pack Linux "$root/release/DKU-Native-05.pck" >"$root/export-pack.log" 2>&1
+engine_test pck --main-pack "$root/release/DKU-Native-05.pck" --quit-after 3
 grep -q 'READY' "$root/pck.log"
 python3 tools/native/matrix.py
 git -c core.whitespace=cr-at-eol diff --check

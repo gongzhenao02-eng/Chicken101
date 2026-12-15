@@ -28,6 +28,11 @@
           <include>letters.*</include><include>postmark.svg</include><include>watercourt.png</include><include>leaf.svg</include><include>book.svg</include>
         </includes>
       </resource>
+      <resource>
+        <directory>${project.basedir}/../shared/cast/portraits</directory>
+        <targetPath>static/journal/img/cast</targetPath>
+        <includes><include>*.png</include><include>index.json</include></includes>
+      </resource>
     </resources>
     <plugins>
       <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>

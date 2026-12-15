@@ -37,7 +37,7 @@ function profileHeader(view, a, ctx, publicPage) {
         alt: a.nickname,
       })
     : a.character_key
-      ? photo("player-selection/" + a.character_key + ".png", a.nickname, "figure", true)
+      ? photo("cast/" + a.character_key + ".png", a.nickname, "figure", true)
       : el("span", Array.from(a.nickname)[0], "monogram");
   const text = box(
     "",
@@ -138,7 +138,7 @@ export async function settings(view, ctx) {
     });
     label.append(
       radio,
-      v.id ? photo("player-selection/" + v.id + ".png", v.description, "figure") : "",
+      v.id ? photo("cast/" + v.id + ".png", v.description, "figure") : "",
       v.label,
     );
     grid.append(label);

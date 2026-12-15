@@ -1,0 +1,222 @@
+{
+  "ui.avatar.legacy": [
+    "初代访客",
+    "Original visitor"
+  ],
+  "ui.action.studio": [
+    "动作图鉴",
+    "Motion studio"
+  ],
+  "ui.action.stroll": [
+    "切换为自然漫步",
+    "Use natural walk"
+  ],
+  "ui.action.commute": [
+    "切换为快速穿行",
+    "Use fast travel"
+  ],
+  "ui.action.closeup": [
+    "人物近景",
+    "Close-up"
+  ],
+  "ui.action.returnView": [
+    "恢复镜头",
+    "Restore view"
+  ],
+  "ui.action.cancelPose": [
+    "结束预览",
+    "End preview"
+  ],
+  "ui.copy.movetip": [
+    "自然漫步按实际步幅前进。快速穿行保留原速度。选择动作后移动即可退出预览。",
+    "Walk with measured strides or keep the original speed with fast travel. Move to end a preview."
+  ],
+  "ui.copy.catMotion": [
+    "校园猫 · 动作",
+    "Campus cats · motions"
+  ],
+  "ui.copy.modeWalk": [
+    "自然漫步",
+    "Natural walk"
+  ],
+  "ui.copy.modeFast": [
+    "快速穿行",
+    "Fast travel"
+  ],
+  "cast.idle": [
+    "呼吸",
+    "Idle"
+  ],
+  "cast.start": [
+    "起步",
+    "Start"
+  ],
+  "cast.walk": [
+    "行走",
+    "Walk"
+  ],
+  "cast.run": [
+    "跑步",
+    "Run"
+  ],
+  "cast.slow": [
+    "减速",
+    "Slow"
+  ],
+  "cast.brake": [
+    "刹停",
+    "Brake"
+  ],
+  "cast.left45": [
+    "左转45°",
+    "Left 45°"
+  ],
+  "cast.right45": [
+    "右转45°",
+    "Right 45°"
+  ],
+  "cast.left90": [
+    "左转90°",
+    "Left 90°"
+  ],
+  "cast.right90": [
+    "右转90°",
+    "Right 90°"
+  ],
+  "cast.left180": [
+    "左转180°",
+    "Left 180°"
+  ],
+  "cast.right180": [
+    "右转180°",
+    "Right 180°"
+  ],
+  "cast.diagonal": [
+    "斜行",
+    "Diagonal"
+  ],
+  "cast.reverse": [
+    "后退",
+    "Reverse"
+  ],
+  "cast.slope": [
+    "上坡",
+    "Slope"
+  ],
+  "cast.stairs": [
+    "阶梯",
+    "Stairs"
+  ],
+  "cast.door": [
+    "开门",
+    "Door"
+  ],
+  "cast.sitDown": [
+    "坐下",
+    "Sit down"
+  ],
+  "cast.seated": [
+    "落座",
+    "Seated"
+  ],
+  "cast.standUp": [
+    "起身",
+    "Stand up"
+  ],
+  "cast.read": [
+    "阅读",
+    "Read"
+  ],
+  "cast.phone": [
+    "手机",
+    "Phone"
+  ],
+  "cast.listen": [
+    "倾听",
+    "Listen"
+  ],
+  "cast.wave": [
+    "挥手",
+    "Wave"
+  ],
+  "cast.point": [
+    "指路",
+    "Point"
+  ],
+  "cast.photo": [
+    "摄影",
+    "Photo"
+  ],
+  "cast.pet": [
+    "摸猫",
+    "Pet"
+  ],
+  "cast.blocked": [
+    "受阻",
+    "Blocked"
+  ],
+  "cast.skate": [
+    "滑板",
+    "Skate"
+  ],
+  "cast.glide": [
+    "穿行",
+    "Glide"
+  ],
+  "cast.ask": [
+    "询问",
+    "Ask"
+  ],
+  "cast.finish": [
+    "收尾",
+    "Finish"
+  ],
+  "cast.strap": [
+    "扶肩带",
+    "Strap"
+  ],
+  "cast.page": [
+    "翻页",
+    "Page"
+  ],
+  "cast.glasses": [
+    "扶眼镜",
+    "Glasses"
+  ],
+  "cast.holdCamera": [
+    "扶相机",
+    "Hold camera"
+  ],
+  "cast.holdBook": [
+    "抱书",
+    "Hold book"
+  ],
+  "cast.sit": [
+    "坐下",
+    "Sit"
+  ],
+  "cast.pace": [
+    "踱步",
+    "Pace"
+  ],
+  "cast.turn": [
+    "转向",
+    "Turn"
+  ],
+  "cast.stretch": [
+    "伸展",
+    "Stretch"
+  ],
+  "cast.tail": [
+    "摆尾",
+    "Tail"
+  ],
+  "cast.interact": [
+    "互动",
+    "Interact"
+  ],
+  "cast.leave": [
+    "离开",
+    "Leave"
+  ]
+}

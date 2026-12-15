@@ -29,7 +29,7 @@ for key in [*files,'sw.js']:
 redirect=r/'walk.html'
 redirect.write_text('<!doctype html><meta charset=utf-8><title>DKU Online</title><a href="./native/">Water Court</a><script>location.replace("./native/"+location.search+location.hash)</script>')
 webpaths[Path('walk.html')]=redirect
-archive('DKU-Web-04.zip',webpaths)
+archive('DKU-Web-05.zip',webpaths)
 app=r/'app'
 clean=r/'desktop'
 clean.mkdir(exist_ok=True)
@@ -38,10 +38,10 @@ for p in [*Path('godot/native').iterdir(),Path('godot/fieldbook.gd'),Path('godot
     if p.suffix in ('.tscn','.gd','.tres','.cfg','.godot','.bin','.gdshader'):
         paths[Path(p.name)]=app/p.name
 for key in [*json.loads((app/'pack/campus.json').read_text())['assets'],'campus.json']:
-    dest=key+'.bytes' if key.endswith(('.png','.wav')) else key
+    dest=key+'.bytes' if key.endswith(('.png','.wav','.bin')) else key
     paths[Path('pack')/dest]=app/'pack'/key
 for k,p in paths.items():
     (clean/k).parent.mkdir(exist_ok=True,parents=True)
     shutil.copyfile(p,clean/k)
-archive('DKU-Godot-04-project.zip',{k:clean/k for k in paths})
+archive('DKU-Godot-05-project.zip',{k:clean/k for k in paths})
 print('Clean candidate archives:',len(webpaths),'web files,',len(paths),'desktop project files')

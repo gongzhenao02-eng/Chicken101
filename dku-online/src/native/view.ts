@@ -1,3 +1,4 @@
+import {company} from './cast.mjs';
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 import {MeshoptDecoder} from '../vendor/meshopt_decoder.module.js';
@@ -28,19 +29,11 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
     }
   });
   world.add(model);
-  const tex=new T.TextureLoader(),avatars={};
-  for(const id of Object.keys(s.data.avatars)){
-    avatars[id]=await tex.loadAsync('pack/'+id+'.png');
-    avatars[id].colorSpace=T.SRGBColorSpace;
-  }
-  const actor=new T.Sprite(new T.SpriteMaterial({map:avatars[j.avatar],alphaTest:.08,transparent:true}));
-  actor.center.set(.5,.155);
-  const shadow=new T.Mesh(new T.CircleGeometry(.94,32),new T.MeshBasicMaterial({color:0x143b44,transparent:true,opacity:.35}));
-  shadow.rotation.x=-Math.PI/2;
+  const cast=await company(world,s,j);
   const ring=new T.Mesh(new T.RingGeometry(2.22,2.43,64),new T.MeshBasicMaterial({color:0xffce80,side:T.DoubleSide}));
   ring.rotation.x=-Math.PI/2;
   const furniture=new T.Group();
-  world.add(actor,shadow,ring,furniture);
+  world.add(ring,furniture);
   const cube=new T.BoxGeometry(), m=new T.Matrix4();
   function release(){
     for(const part of furniture.children){part.material.dispose();part.dispose();}
@@ -50,7 +43,8 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
   let scene='',time=0,light=-1,w=0,h=0,dpr=0;
   function draw(dt:number,moving:boolean,sitting=false){
     const [x,z]=s.world(s.x,s.y);
-    follow.set(x,0,z);
+    const kitty=Object.hasOwn(s.data.cast.catClips,s.demo);
+    follow.set(x,cast.ground(x,z)+(s.closeup?(kitty?.42:.95):0),z);
     if(scene!==s.scene){
       scene=s.scene;
       model.visible=scene==='campus';
@@ -73,21 +67,19 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
       const [sky,sun,n]=s.data.skies[light];
       world.background=new T.Color(sky);
       key.color.set(sun);key.intensity=n*2;
-      ambient.intensity=n*1.85;
+      ambient.intensity=n*1.85+.28;
     }
     time+=dt;
+    if(s.closeup)offset.setScalar(0);
     if(moving)offset.multiplyScalar(Math.exp(-dt*4));
     focus.lerp(follow,j.quiet?1:1-Math.exp(-dt*16));
-    const half=(model.visible?42:26)/j.zoom;
+    const half=s.closeup?(kitty?.85:1.67):(model.visible?42:26)/j.zoom;
     cam.top=half;cam.bottom=-half;cam.left=-half*w/h;cam.right=-cam.left;
-    const angle=[.94,1.53,.64,.39][j.view];
+    const angle=s.closeup?.24:[.94,1.53,.64,.39][j.view];
     cam.position.copy(focus).add(offset);
     cam.position.y+=Math.sin(angle)*500;cam.position.z+=Math.cos(angle)*500;
     cam.lookAt(focus.clone().add(offset));cam.updateProjectionMatrix();
-    actor.material.map=avatars[j.avatar];
-    actor.position.set(x,.08+(moving&&!j.quiet?Math.abs(Math.sin(time*11))*.24:0),z);
-    actor.scale.set(6.2,sitting?4.2:6.2,1);
-    shadow.position.set(x,.05,z);
+    cast.update(x,z,dt,moving,sitting,h*1.8*Math.cos(angle)/(2*half));
     const portal=s.data.targets['point:south-gate-space'];
     const [mx,mz]=s.world(portal.x,portal.y,'campus');
     ring.visible=model.visible;ring.position.set(mx,.21,mz);
@@ -103,7 +95,7 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
     offset.clampLength(0,cam.top*.6);
   }
   function dispose(){
-    release();
+    cast.dispose();release();
     world.traverse(o=>{
       o.geometry?.dispose();
       for(const mat of [o.material].flat().filter(Boolean)){
@@ -112,8 +104,8 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
       }
       if(o.isInstancedMesh)o.dispose();
     });
-    for(const t of Object.values(avatars))t.dispose();
+
     r.dispose();
   }
-  return {draw,zoom,dispose};
+  return {draw,zoom,dispose,cast};
 }

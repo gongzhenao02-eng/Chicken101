@@ -7,10 +7,11 @@ with tempfile.TemporaryDirectory() as temp:
     folder=Path(temp)
     z=folder/'visitor.zip'
     out=folder/'copy.json'
-    def build(role='VISITOR',schema=1,bad_hash=False,unexpected=False,door=''):
+    def build(role='VISITOR',schema=1,bad_hash=False,unexpected=False,door='',legacy=False):
         with zipfile.ZipFile(z,'w') as f:
             files={'save.properties':b'mapVersion=dku-registered-model-v36\nx=1269.5\ny=1188.73\navatar=03-zhenshu\n',
                    'companion.properties':f'role={role}\nschemaVersion={schema}\nfavorite.resource\\:it-help=\\u6D4B\\u8BD5\ndoor={door}\nx=242.2\ny=53.2\n'.encode()}
+            if legacy:files["save.properties"]=files["save.properties"].replace(b"03-zhenshu",b"legacy")
             manifest=f'format=DKU25-1\nrole={role}\n'
             for k,v in files.items():
                 f.writestr(k,v)
@@ -23,6 +24,8 @@ with tempfile.TemporaryDirectory() as temp:
     assert '测试' in save['plans'][0] and save['saved']==['resource:it-help']
     assert write_copy(out,save)=='created' and write_copy(out,save)=='unchanged'
     assert z.read_bytes()==old
+    build(legacy=True)
+    assert convert(z)[0]['avatar']=='legacy'
     build(door='door:library-east-1ujcrvu')
     assert convert(z)[0]['scene']=='library'
     try:write_copy(out,convert(z)[0])

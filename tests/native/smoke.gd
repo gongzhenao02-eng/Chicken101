@@ -18,10 +18,33 @@ func run():
     await process_frame
     check(game.title("door:library-east-1ujcrvu")=="图书馆东门","zh door")
     check(game.world.model_count==2904,"missing model")
-    for k in ["map","resources","community","clubs","choose","tasks","diary","settings","passport","news","guide.south","guide.study","guide.organizer","npc:south-guard","resource:library","point:south-gate-space"]:
+    for k in ["map","resources","community","clubs","choose","studio","tasks","diary","settings","passport","news","guide.south","guide.study","guide.organizer","npc:south-guard","resource:library","point:south-gate-space"]:
         game.show_page(k)
         check(game.list.get_child_count()>2,k)
         game.back()
+    var cast=game.world.actor
+    var original=game.j.avatar
+    for id in game.data.avatars:
+        game.j.avatar=id
+        game.world.draw_world(.1,false)
+        var model=cast.people[id]
+        check(model.rig.get_bone_count()==29 and model.mesh.mesh!=null,"skinned "+id)
+        check(game.world.avatars[id].get_width()==512,"portrait "+id)
+    game.j.avatar=original
+    game.world.draw_world(.1,false)
+    var visitor=cast.people[original]
+    check(visitor.rig!=cast.people["npc:south-guard"].rig,"independent rig")
+    for key in game.data.cast.clips:
+        cast.paint(visitor,key,.38)
+        check(visitor.rig.get_bone_global_pose(visitor.rig.find_bone("AnkleL")).origin.is_finite(),key)
+    for key in game.data.cast.catClips:
+        cast.demo=key
+        game.world.draw_world(.1,false)
+        check(cast.people["cat-0"].last==key,"preview "+key)
+    cast.demo=""
+    game.world.draw_world(.1,false)
+    check(visitor.pivot.visible,"return from cat preview")
+    game.j.avatar=original
     var fixture=JSON.parse_string(FileAccess.get_file_as_string("res://tasks-test.json"))
     var test=game.store.blank(game.s)
     test.progress=game.data.tasks.map(func(q):return q.id)

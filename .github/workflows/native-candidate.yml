@@ -6,6 +6,9 @@ on:
       - 'shared/campus/**'
       - 'shared/language/**'
       - 'shared/letters/**'
+      - 'shared/cast/**'
+      - 'tools/cast/**'
+      - 'tests/cast/**'
       - 'tests/letters/**'
       - 'tests/language/**'
       - 'server/**'
@@ -48,7 +51,7 @@ jobs:
           python-version: '3.12'
       - name: Prepare image decoding and Godot
         run: |
-          python3 -m pip install Pillow==11.3.0
+          python3 -m pip install Pillow==11.3.0 numpy==2.3.5
           base=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
           archive=Godot_v4.7.2-stable_linux.x86_64.zip
           curl -fLSs "$base/$archive" -o "$archive"
@@ -66,9 +69,9 @@ jobs:
             build/native/*.log
             build/native/*.json
             build/native/*.tsv
-            build/native/release/DKU-Native-04.pck
-            build/native/release/DKU-Web-04.zip
-            build/native/release/DKU-Godot-04-project.zip
+            build/native/release/DKU-Native-05.pck
+            build/native/release/DKU-Web-05.zip
+            build/native/release/DKU-Godot-05-project.zip
   web:
     needs: replay
     runs-on: ubuntu-latest
@@ -86,7 +89,7 @@ jobs:
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/playtest" playwright@1.56.1
           "$RUNNER_TEMP/playtest/node_modules/.bin/playwright" install --with-deps chromium
-          unzip -q build/native/release/DKU-Web-04.zip -d "$RUNNER_TEMP/public"
+          unzip -q build/native/release/DKU-Web-05.zip -d "$RUNNER_TEMP/public"
           python3 -m http.server 8112 --bind 127.0.0.1 --directory "$RUNNER_TEMP/public" &
           pid=$!
           trap 'kill "$pid"' EXIT

@@ -3,6 +3,7 @@ type Door={id:string,dx:number,dy:number,inside:Point,outside:Point,scene:string
 type Data={anchor:number[],meterScale:number,bounds:number[],spawn:Point,scenes:Record<string,{w:number,h:number,doors:string[]}>,doors:Door[],motion:Record<string,number>,portal:number[],targets:Record<string,Point & {id:string,scene:string,kind:string}>};
 export class Motion {
   data:Data; grids:Record<string,Uint8Array>; doors:Record<string,Door>;
+  stroll=false;running=false;closeup=false;focus='';demo='';gesture='';
   scene='campus'; x:number; y:number; lock=''; last=''; portal=false; facing=[0,1];
   constructor(data:Data,grids:Record<string,Uint8Array>){
     this.data=data;this.grids=grids;this.x=data.spawn.x;this.y=data.spawn.y;
@@ -34,7 +35,8 @@ export class Motion {
     const c=this.data.motion, length=Math.hypot(ax,ay);
     if(!length)return '';
     this.facing=[ax/length,ay/length];
-    const speed=(run?c.run:c.walk)/c.hz, n=Math.ceil(speed/c.substep);
+    this.running=run;
+    const speed=(this.stroll?this.data.meterScale*this.data.cast.gaits[run?"run":"walk"]:(run?c.run:c.walk))/c.hz, n=Math.ceil(speed/c.substep);
     const dx=ax*speed/Math.max(1,length)/n,dy=ay*speed/Math.max(1,length)/n;
     const outside=this.scene==='campus';
     for(let i=0;i<n;i++){

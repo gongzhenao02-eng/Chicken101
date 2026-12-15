@@ -9,6 +9,8 @@ var y: float
 var lock := ""
 var last := ""
 var portal := false
+var stroll=false
+var running=false
 var facing := Vector2.DOWN
 
 func _init(pack: Dictionary, masks: Dictionary):
@@ -55,7 +57,8 @@ func step(ax: float, ay: float, run := false) -> String:
     if length==0:
         return ""
     facing=Vector2(ax/length,ay/length)
-    var speed = (c.run if run else c.walk)/c.hz
+    running=run
+    var speed = (data.meterScale*data.cast.gaits["run" if run else "walk"] if stroll else (c.run if run else c.walk))/c.hz
     var n := ceili(speed/c.substep)
     var dx = ax*speed/maxf(1,length)/n
     var dy = ay*speed/maxf(1,length)/n

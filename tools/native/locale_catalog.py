@@ -28,6 +28,7 @@ def compile_catalog(rules):
         words[k]=pair
     for name in ['messages','pages']:
         for k,pair in read('shared/language/'+name+'.json').items():add(k,pair)
+    for k,pair in read('shared/cast/messages.json').items():add(k,pair)
     book=read('shared/letters/book.json')
     rules['letters']=book
     for k,pair in read('shared/letters/messages.json').items():add(k,pair)

@@ -206,6 +206,10 @@ export async function place(view, ctx) {
     ),
     main = box("reading"),
     aside = box("schedule", el("h2", CampusLocale.word("online.91a0f26d2")));
+  if (/^(npc:|club:|cat-)/.test(v.id)) {
+    const {portrait}=await import("./portrait.js");
+    await portrait(banner,v.id,v.cn||v.title);
+  }
   if (v.image) banner.append(photo(v.image, v.caption || v.title, "landscape", true));
   view.append(link(CampusLocale.word("online.6c0c8e268"), "map"), banner, box("split", main, aside));
   const mark = lib.marks.some((i) => i.target === v.id);

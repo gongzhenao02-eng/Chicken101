@@ -306,6 +306,10 @@ export async function workbench(view, refresh, target) {
       },
     );
     editor.replaceChildren(f);
+    if (/^(npc:|club:|cat-)/.test(item.id)) {
+      const {portrait}=await import("./journal/portrait.js");
+      await portrait(f,item.id,item.fields.name || item.id);
+    }
     if (me.role === "DEVELOPER") {
       const history = await api("official/" + encodeURIComponent(item.id) + "/history");
       if (picker.value !== item.id) return;

@@ -122,14 +122,21 @@ rules['audio']=[]
 for p in sorted(Path('music').glob('*.wav')):
     shutil.copy(p,pack)
     rules['audio'].append(p.name)
-for name in rules['avatars']:
-    shutil.copy(Path('images/player-selection/scale')/(name+'.png'),pack)
-rules['assets']={p.name:{'sha256':sha(p),'bytes':p.stat().st_size} for p in sorted(pack.iterdir()) if p.suffix in ('.stand','.wav','.png')}
+import sys
+sys.path.insert(0,str(Path('tools/cast').resolve()))
+from export05 import compile_cast
+rules['avatars']['legacy']='初代访客'
+rules['cast']=compile_cast(rules,pack)
+from ground import runs
+rules['cast']['ground']=runs(app/'campus.bin',rules)
+for p in Path('shared/cast/portraits').glob('*.png'):
+    shutil.copy(p,pack)
+rules['assets']={p.name:{'sha256':sha(p),'bytes':p.stat().st_size} for p in sorted(pack.iterdir()) if p.suffix in ('.stand','.wav','.png','.bin')}
 for name,a in rules['assets'].items():
     if name.endswith('.png'):
         a['pixels']=struct.unpack('>II',(pack/name).read_bytes()[16:24])
 rules['sourceHash']=hashlib.sha256(json.dumps(rules,sort_keys=True).encode()).hexdigest()
-rules['contentRevision']='campus-4-'+rules['sourceHash'][:16]
+rules['contentRevision']='campus-5-'+rules['sourceHash'][:16]
 write(pack/'campus.json',rules)
 for out in (app,web):
     shutil.copytree(pack,out/'pack',dirs_exist_ok=True)
@@ -149,7 +156,7 @@ for path in Path('dku-online/src/native').glob('*.ts'):
 print(rules['contentRevision'],len(doors),'doors',len(targets),'targets',len(rules['scenes']),'scenes')
 # Only declared public inputs are part of the installation. Offline never
 # intercepts authentication, API responses, profile or community requests.
-inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','motion.mjs','save.mjs','tasks.mjs']]
+inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','cast.mjs','stride.mjs','motion.mjs','save.mjs','tasks.mjs']]
 inputs += [web/'pack'/n for n in [*rules['assets'],'campus.json']]
 inputs += [web/'design'/p.name for p in Path('dku-online/design').iterdir() if p.suffix in ('.css','.svg','.js')]
 inputs += [model]+[Path('dku-online/vendor')/n for n in ['three.module.js','three.core.min.js','GLTFLoader.js','BufferGeometryUtils.js','meshopt_decoder.module.js']]

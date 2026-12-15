@@ -6,7 +6,8 @@ var furniture=Node3D.new()
 var camera=Camera3D.new()
 var sun=DirectionalLight3D.new()
 var env=Environment.new()
-var actor=Sprite3D.new()
+var actor=preload("res://cast.gd").new()
+var closeup=false
 var avatars={}
 var active=""
 var light=-1
@@ -46,11 +47,9 @@ func setup(sim,journal):
         if img.load_png_from_buffer(asset(id+".png"))!=OK:
             return false
         avatars[id]=ImageTexture.create_from_image(img)
-    actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-    actor.pixel_size=6.2/192
-    actor.offset=Vector2(0,66)
-    actor.shaded=false
+    if not actor.load_cast(s.data.cast,asset):return false
     add_child(actor)
+    get_viewport().msaa_3d=Viewport.MSAA_2X
     draw_world(0,false)
     return true
 
@@ -93,13 +92,15 @@ func draw_world(dt,moving):
         sun.light_color=Color(theme[1])
         sun.light_energy=theme[2]*1.1
     elapsed+=dt
-    actor.texture=avatars[j.avatar]
-    actor.scale.y=.67 if sitting else 1
-    actor.position=pos+Vector3.UP*(.08+(absf(sin(elapsed*11))*.24 if moving and not j.quiet else 0.0))
-    actor.flip_h=s.facing.x<0
-    focus=pos if j.quiet else focus.lerp(pos,1-exp(-dt*16))
-    var angle=[.94,1.53,.64,.39][int(j.view)]
-    camera.size=(84.0 if stage.visible else 52.0)/j.zoom
+    var cat_show=actor.spec.catClips.has(actor.demo)
+    var target=pos+Vector3.UP*(.42 if cat_show else .95) if closeup else pos
+    target.y+=actor.ground(pos.x,pos.z)
+    focus=target if j.quiet or closeup else focus.lerp(target,1-exp(-dt*16))
+    var angle=.24 if closeup else [.94,1.53,.64,.39][int(j.view)]
+    camera.size=(1.7 if cat_show else 3.34) if closeup else (84.0 if stage.visible else 52.0)/j.zoom
+    actor.walk_mode=s.stroll
+    actor.run_mode=s.running
+    actor.update(s,j,pos,dt,moving,sitting,get_viewport().get_visible_rect().size.y*1.8*cos(angle)/camera.size)
     camera.position=focus+Vector3(0,sin(angle)*500,cos(angle)*500)
     camera.look_at(focus)
 

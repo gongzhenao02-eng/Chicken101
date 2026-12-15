@@ -19,6 +19,8 @@ var s
 var j
 var near=""
 var moving=false
+var last_step=-1
+var visual_delta=0.0
 var hide_hud=false
 var elapsed=0.0
 var active=true
@@ -264,6 +266,17 @@ func destination():
     return null
 
 func detail(t):
+    if data.cast.people.has(t.id):
+        var picture=TextureRect.new()
+        var face=Image.new()
+        if face.load_png_from_buffer(world.asset(data.cast.people[t.id].code+".png"))==OK:
+            picture.texture=ImageTexture.create_from_image(face)
+            picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+            picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+            picture.custom_minimum_size=Vector2(142,142)
+            picture.accessibility_name=title(t.id)
+            list.add_child(picture)
+        else:picture.free()
     if not refreshing and near==t.id:Tasks.progress(data,j,"talk:"+t.id)
     if not refreshing and t.kind=="RESOURCE":Tasks.progress(data,j,"read:mail" if t.id in ["resource:mail-center","resource:dining"] else "read:"+t.id)
     if t.id=="facility:library-booking":button(title("resource:room-booking"),show_page.bind("resource:room-booking"))
@@ -304,6 +317,7 @@ func detail(t):
                 resume())
         if t.kind=="CAT":
             button(text("pet"),func():
+                world.actor.play("pet")
                 notice=title(t.id)+" ♡"
                 resume())
         if t.id=="point:tower":
@@ -496,7 +510,7 @@ func show_page(k,replace=false):
             menu("start language choose map resources community")
         "today":
             line(text("help"))
-            menu("go news sky scene picture diary settings")
+            menu("go news sky scene picture diary studio settings")
         "map":
             map()
             listing(k)
@@ -509,6 +523,15 @@ func show_page(k,replace=false):
             line(text("online"))
             menu("space forum channels profile clubs ask events")
         "me","settings":menu("choose language sky scene music quiet reset profile import")
+        "studio":
+            line(language.message("ui.copy.movetip"))
+            line(language.message("ui.copy.modeWalk" if s.stroll else "ui.copy.modeFast"))
+            button(text("commute" if s.stroll else "stroll"),toggle_speed)
+            button(text("returnView" if world.closeup else "closeup"),toggle_close)
+            button(text("cancelPose"),preview_motion.bind(""))
+            for key in data.cast.clips:button(language.message("cast."+key),preview_motion.bind(key))
+            line(language.message("ui.copy.catMotion"))
+            for key in data.cast.catClips:button(language.message("cast."+key),preview_motion.bind(key))
         "choose":
             for id in data.avatars:
                 var b=button(language.message("ui.avatar."+id),select_avatar.bind(id))
@@ -603,6 +626,23 @@ func toggle_plan(i):
     save()
     show_page("diary",true)
 
+func toggle_speed():
+    s.stroll=not s.stroll
+    notice=language.message("ui.copy.modeWalk" if s.stroll else "ui.copy.modeFast")
+    resume()
+
+func toggle_close():
+    world.closeup=not world.closeup
+    resume()
+
+func preview_motion(key):
+    world.actor.demo=key
+    world.actor.elapsed=0
+    world.actor.yaw=0
+    world.actor.requested=""
+    world.closeup=not key.is_empty()
+    resume()
+
 func select_avatar(id):
     j.avatar=id
     resume()
@@ -649,6 +689,7 @@ func action(k):
                     child.grab_focus()
                     break
             save()
+        "studio":show_page("studio")
         "go","start":resume()
         "interact":
             if near:
@@ -700,7 +741,7 @@ func _unhandled_input(e):
             else:show_page("today")
             return
         if panel.visible:return
-        var shortcuts={KEY_Q:"interact",KEY_TAB:"map",KEY_N:"sky",KEY_B:"music",KEY_R:"resources",KEY_F8:"scene",KEY_F2:"picture"}
+        var shortcuts={KEY_F7:"studio",KEY_Q:"interact",KEY_TAB:"map",KEY_N:"sky",KEY_B:"music",KEY_R:"resources",KEY_F8:"scene",KEY_F2:"picture"}
         if k in shortcuts:action(shortcuts[k])
         elif k==KEY_H:hide_hud=not hide_hud
         elif k==KEY_F6:hud.focus_controls()
@@ -717,6 +758,7 @@ func _physics_process(_dt):
     var y=int(KEY_S in keys or KEY_DOWN in keys)-int(KEY_W in keys or KEY_UP in keys)
     moving=x!=0 or y!=0
     if moving:
+        world.actor.demo=""
         world.sitting=false
         notice=""
         var event=s.step(x,y,KEY_SHIFT in keys)
@@ -731,7 +773,13 @@ func _process(dt):
     if elapsed>=5:
         elapsed=0
         save()
-    world.draw_world(dt,moving)
+    world.actor.focus_id=present if panel.visible and present==near else ""
+    var frozen=not active or (panel.visible and world.actor.focus_id=="")
+    visual_delta=0 if frozen else minf(.12,visual_delta+dt)
+    if not frozen and moving and Engine.get_physics_frames()==last_step:return
+    last_step=Engine.get_physics_frames()
+    if not frozen:world.draw_world(visual_delta,moving)
+    visual_delta=0.0
     near=s.nearest()
     var flags=(0 if panel.visible or hide_hud else 1)|(2 if j.sky==2 else 0)|(4 if near else 0)|(8 if j.lang=="en" else 0)|(16 if moving else 0)|(32 if j.quiet else 0)
     hud.sync(flags)

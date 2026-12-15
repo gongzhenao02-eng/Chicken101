@@ -34,20 +34,20 @@ def make(d):
             if t['kind']=='SEAT':
                 box(x,.33,z,1,.65,.9,wood)
                 box(x,.75,z-.42,1,.75,.1,leaf)
-            elif t['kind']=='CAT':
-                box(x,.31,z,.92,.55,.55,wood)
-                box(x+.35,.62,z,.54,.48,.54,paper)
-                for j in [-.17,.17]:box(x+.35,.9,z+j,.16,.18,.14,wood)
             elif t['kind'] in ['POINT','FACILITY']:
                 box(x,.07,z,3,.14,3,brass)
                 box(x,.16,z,2.7,.06,2.7,ink)
                 box(x,1.8,z,.42,1.25,.42,jade)
-            else:
-                box(x,.78,z,.78,1.26,.53,leaf if t['kind']=='NPC' else wood)
-                box(x,1.63,z,.61,.58,.59,'e8b893')
-                box(x,1.94,z,.67,.23,.65,ink)
-                box(x,2.5,z,.28,.28,.28,brass)
         if outside:
+            # Walkable south apron extends beyond the photogrammetry cut. Keep all collision cells intact.
+            sx,sz=pos(d['spawn']['x'],d['spawn']['y'])
+            box(sx,-.18,sz+12,240,.31,56,'879f92')
+            for i in range(-25,26):
+                for j in range(-4,15):
+                    box(sx+i*2,-.026,sz+j*1.3,1.988,.05,1.286,['bdc3ae','bbc2ac','c5c7b5'][(i+j)%3])
+            for x in [-3.5,3.5]:
+                box(sx+x,-.006,sz+6.5,.11,.014,24.5,'dfc28a')
+                box(sx+x+.13,-.006,sz+6.5,.05,.014,24.5,'758b7c')
             for kind,pairs in d['furniture']:
                 xs,ns=zip(*pairs)
                 x,z=sum(xs)/len(xs),-sum(ns)/len(ns)
