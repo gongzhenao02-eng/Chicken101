@@ -27,6 +27,8 @@ func run():
     game.resume()
     game.action("music")
     check(game.audio.stream!=null,"audio")
+    await create_timer(.25).timeout
+    check(game.audio.playing,"audio playing")
     game.action("music")
     game.j.saved.append("resource:it-help")
     game.j.plans.append("test")
