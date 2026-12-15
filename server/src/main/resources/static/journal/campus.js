@@ -303,11 +303,13 @@ export async function search(view, ctx) {
     requestAnimationFrame(() => input.focus());
     return;
   }
+  if (ctx.params.schedule === "empty") view.append(el("p",CampusLocale.word("letters.clubs")));
   const all = Object.values(await atlas()),
     related = all.filter(
       (v) =>
         !v.aliasFor &&
         (!kind ||
+          (kind === "study" && v.id.startsWith("study:")) ||
           kind === v.kind ||
           (kind === "PLACE" && ["POINT", "GATE"].includes(v.kind))) &&
         matches(v, q),

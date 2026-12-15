@@ -64,6 +64,19 @@ class Bulletins {
         return query(s.who(auth), params, null, false);
     }
 
+    @GetMapping("/notices/unread-count")
+    long unreadCount(Authentication auth) {
+        var p = s.who(auth);
+        s.login(p);
+        // Use the same audience, version and publication checks as the inbox.
+        long total = 0;
+        for (int offset = 0; ; offset += 40) {
+            var page = query(p, Map.of("unread","1","offset",String.valueOf(offset)), null, false);
+            total += page.size();
+            if (page.size() != 40) return total;
+        }
+    }
+
     List<Map<String, Object>> query(Person p, Map<String, String> options, String key, boolean editing) {
         var args = new HashMap<String, Object>();
         var now = now();
@@ -76,6 +89,7 @@ class Bulletins {
             sql += " and b.category in ('CHANNEL','PLATFORM') and (:dev or c.owner_id=:uid) ";
         } else {
             sql += """
+            and (b.object_id is not null or o.fields like '%"state":"PUBLISHED"%')
             and (b.channel_id is null or :dev or exists(select 1 from member m
                 where m.account_id=:uid and m.channel_id=b.channel_id and not m.removed))
             and (b.object_id is null or (b.starts_at<=:now and b.stage in ('ARCHIVED','PUBLISHED')))
@@ -126,7 +140,9 @@ class Bulletins {
         if (offset < 0) throw error(400, "请重新选择页码");
         args.put("offset", offset);
         sql +=
-            " order by case when b.pin_until>:now then 0 else 1 end,coalesce(b.changed_at,h.created_at) desc,o.id limit 40 offset :offset";
+            " order by case when x.version is not null and n.version is null then 0 "
+            + "when (b.needs_ack and k.version is null) or (b.important and n.version is null) then 1 else 2 end,"
+            + "case when b.pin_until>:now then 0 else 1 end,coalesce(b.changed_at,h.created_at) desc,o.id limit 40 offset :offset";
         var out = new ArrayList<Map<String, Object>>();
         for (var item : db.queryForList(sql, args)) {
             var fields = official.decode(item.get("fields"));

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "languages": ["zh","en"],
+  "art": ["south","study","orbit","walk","rain","club"],
+  "guides": [
+    {"slug":"guide.south","code":"G01","source":"product","art":"south","version":1,
+     "actions":[{"type":"target","id":"door:library-east-1ujcrvu","label":"ui.action.showOnMap"},{"type":"target","id":"resource:library","label":"letters.library"}]},
+    {"slug":"guide.study","code":"G02","source":"product","art":"study","version":1,
+     "actions":[{"type":"directory","id":"study","label":"letters.study"},{"type":"journal","id":"saved","label":"letters.saved"}]},
+    {"slug":"guide.organizer","code":"G03","source":"product","art":"orbit","version":1,
+     "actions":[{"type":"schedule","id":"events","label":"letters.events"},{"type":"community","id":"space","label":"letters.orbit"}]}
+  ]
+}

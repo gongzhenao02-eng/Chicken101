@@ -116,6 +116,7 @@ for q,(id,reward,steps) in zip(rules['tasks'],read('shared/campus/steps.json'),s
 rules['services']={'notices':'/campus/notices','events':'/campus/events','ask':'/campus/go/point:south-gate-space'}
 from locale_catalog import compile_catalog
 compile_catalog(rules)
+shutil.copy('dku-online/design/letters.png',pack)
 shutil.copy('dku-online/design/watercourt.png',pack)
 rules['audio']=[]
 for p in sorted(Path('music').glob('*.wav')):
@@ -136,9 +137,11 @@ for file in ('fieldbook.gd','journal_data.gd','journal.tres'):
     shutil.copy(Path('godot')/file,app)
 shutil.copytree('godot/native',app,dirs_exist_ok=True)
 shutil.copytree('dku-online/src/native',web,dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.ts'))
-shutil.copytree('dku-online/design',web/'design',dirs_exist_ok=True,ignore=shutil.ignore_patterns('watercourt.png'))
+shutil.copytree('dku-online/design',web/'design',dirs_exist_ok=True,ignore=shutil.ignore_patterns('watercourt.png','letters.png'))
 css=web/'design/language.css'
 css.write_text(css.read_text().replace('url(watercourt.png)','url(../pack/watercourt.png)'))
+css=web/'design/letters.css'
+css.write_text(css.read_text().replace('url(letters.png)','url(../pack/letters.png)'))
 for path in Path('dku-online/src/native').glob('*.ts'):
     subprocess.run(['node','--disable-warning=ExperimentalWarning','--input-type=module','-e',
         'import {stripTypeScriptTypes as strip} from "node:module";import fs from "node:fs";fs.writeFileSync(process.argv[2],strip(fs.readFileSync(process.argv[1],"utf8")));',

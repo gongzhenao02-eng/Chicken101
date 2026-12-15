@@ -18,7 +18,7 @@ func run():
     await process_frame
     check(game.title("door:library-east-1ujcrvu")=="图书馆东门","zh door")
     check(game.world.model_count==2904,"missing model")
-    for k in ["map","resources","community","clubs","choose","tasks","diary","settings","passport","news","npc:south-guard","resource:library","point:south-gate-space"]:
+    for k in ["map","resources","community","clubs","choose","tasks","diary","settings","passport","news","guide.south","guide.study","guide.organizer","npc:south-guard","resource:library","point:south-gate-space"]:
         game.show_page(k)
         check(game.list.get_child_count()>2,k)
         game.back()

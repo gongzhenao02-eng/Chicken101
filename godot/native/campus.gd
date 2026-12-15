@@ -328,6 +328,52 @@ func detail(t):
                     break
         menu("resources")
 
+var plate_texture
+func letters(k):
+    if k=="news":
+        line(language.message("letters.offline"))
+        for guide in data.letters.guides:
+            button(language.message(guide.slug+".title"),show_page.bind(guide.slug))
+        menu("notices channels")
+        return
+    for guide in data.letters.guides:
+        if guide.slug!=k:continue
+        if not plate_texture:
+            var image=Image.new()
+            if image.load_png_from_buffer(world.asset("letters.png"))==OK:
+                plate_texture=ImageTexture.create_from_image(image)
+        if plate_texture:
+            var index=data.letters.art.find(guide.art)
+            var tile=AtlasTexture.new()
+            tile.atlas=plate_texture
+            tile.region=Rect2(4+(index%2)*768,4+floori(index/2.0)*341,760,332)
+            var picture=TextureRect.new()
+            picture.texture=tile
+            picture.accessibility_name=language.message(k+".alt")
+            picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+            picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+            picture.custom_minimum_size.y=168
+            list.add_child(picture)
+        line(language.message("letters.team")+" · "+language.message(k+".tag"),15)
+        line(language.message(k+".title"),24)
+        line(language.message(k+".summary"),18)
+        line(language.message(k+".body"))
+        for a in guide.actions:
+            button(language.message(a.label),letter_action.bind(a.id))
+
+func letter_action(id):
+    if id.begins_with("door:"):
+        j.marker=id
+        Tasks.progress(data,j,"mark:"+id)
+        save()
+        show_page("map")
+    elif id=="events":
+        show_page("clubs")
+        line(language.message("letters.localClubs"))
+        list.move_child(list.get_child(-1),3)
+    else:
+        show_page(id)
+
 func show_page(k,replace=false):
     retain()
     present=k
@@ -342,11 +388,15 @@ func show_page(k,replace=false):
         c.queue_free()
     list.get_parent().scroll_vertical=0
     var t=data.targets.get(k)
-    line(title(t.id) if t else text(k),25)
+    var mail=k=="news" or k.begins_with("guide.")
+    line(language.message("letters.title") if mail else (title(t.id) if t else text(k)),25)
     var close=button(text("back" if history.size()>1 else "close"),back)
     close.grab_focus()
     if k not in ["boot","me","settings","import"]:
         button(text("language"),action.bind("language")).set_meta("action","language")
+    if mail:
+        letters(k)
+        return
     if t:
         detail(t)
         return
@@ -368,9 +418,6 @@ func show_page(k,replace=false):
         "community":
             line(text("online"))
             menu("space forum channels profile clubs ask events")
-        "news":
-            line(text("newsEmpty"))
-            menu("notices channels")
         "me","settings":menu("choose language sky scene music quiet reset profile import")
         "choose":
             for id in data.avatars:

@@ -243,6 +243,7 @@ export async function inbox(view, ctx) {
     api("discussions?filter=replies&offset=" + (ctx.params.replies || 0)),
   ]);
   view.append(el("h1", CampusLocale.word("online.797c0c6bb")));
+  view.append(nav(CampusLocale.word("letters.title"), "notices"));
   for (const [label, change] of [
     [CampusLocale.t("online.41b48fab2"), true],
     [CampusLocale.t("online.b2e9090ef"), false],

@@ -141,15 +141,37 @@ async function start(){
       menu('resources');
     }
   }
+  function letters(k:string){
+    const P=window.CampusPost;
+    const selected=data.letters.guides.find(g=>g.slug===k);
+    const {reading,controls}=P.layout(body,{current:selected?.slug,detail:!!selected,online:false,state:'offline',
+      select:g=>g?show(g.slug):back()});
+    controls.append(P.link('wc-clear',data.services.notices,P.word('span','','letters.open')));
+    P.guide(reading,selected||data.letters.guides[0],a=>{
+      const b=document.createElement('button');
+      b.onclick=()=>{
+        if(a.id.startsWith('door:')){
+          j.marker=a.id;progress(data,j,'mark:'+a.id);save();show('map');
+        }else if(a.id==='events'){
+          show('clubs');body.prepend(P.word('p','','letters.localClubs'));
+        }else if(a.id==='space')openLink('space');
+        else show(a.id);
+      };
+      return b;
+    });
+  }
   function show(k:string,replace=false,repaint=false){
     if(!replace&&page!==k)capture();clear();page=k;if(!replace)stack.push(k);
     document.documentElement.lang=L.locale(j.lang);
     const target=data.targets[k];
-    document.querySelector('h1')!.textContent=target?title(k):tr(k);
+    const mail=k==='news'||k.startsWith('guide.');
+    dialog.classList.toggle('wc-native',mail);
+    document.querySelector('h1')!.textContent=mail?L.t('letters.title'):target?title(k):tr(k);
     document.querySelector('#close')!.textContent=stack.length>1?'‹ '+tr('back'):'×';
     document.querySelector('#close')!.setAttribute('aria-label',tr('close'));
     body.replaceChildren();
-    if(target)detail(target,repaint);
+    if(mail)letters(k);
+    else if(target)detail(target,repaint);
     else switch(k){
       case 'boot':line(tr('help'));menu('start','language','choose','map','resources','community');break;
       case 'today':line(tr('help'));menu('go','news','sky','scene','picture','diary','settings');break;
@@ -160,7 +182,6 @@ async function start(){
       case 'study':list(t=>t.id.startsWith('study:'));break;
       case 'clubs':list(t=>t.kind==='CLUB');break;
       case 'community':line(tr('online'));menu('space','forum','channels','profile','clubs','ask','events');break;
-      case 'news':line(tr('newsEmpty'));menu('notices','channels');break;
       case 'me':case 'settings':menu('choose','language','sky','scene','music','quiet','reset','profile','import');break;
       case 'choose':
         for(const [id,name] of Object.entries(data.avatars)){
@@ -294,7 +315,7 @@ async function start(){
     }
   });
   const id=L.target(location.search,data.targets,data.aliases);
-  show(id||'boot');requestAnimationFrame(frame);
+  show(id||(location.hash==='#notices'?'news':'boot'));requestAnimationFrame(frame);
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(reg=>{
     const channel=new MessageChannel();
     channel.port1.onmessage=e=>{ready=e.data===true;channel.port1.close();};

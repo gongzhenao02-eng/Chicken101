@@ -63,7 +63,7 @@ function authored(n, field) {
 export function noticeLine(parent, n) {
   return line(
     parent,
-    authored(n, "title"),
+    {readCopy:()=>CampusPost.identify(n)?CampusLocale.t("letters.demo")+" · "+CampusPost.title(n):CampusPost.title(n)},
     "notices/" + n.id,
     [
       source(n),
@@ -157,11 +157,12 @@ export async function today(view, ctx) {
       nav(CampusLocale.word("online.8f55cda10"), "notices/" + notice.id, "action light"),
     );
   } else {
+    hero.classList.add("wc-welcome");
     copy.append(
-      pill(CampusLocale.word("online.028a4ff53")),
-      el("h2", CampusLocale.word("online.47d47e1c4")),
-      el("p", CampusLocale.word("online.95f8d1dd5")),
-      nav(CampusLocale.word("online.b3ecb4ca0"), "map", "action light"),
+      pill(CampusLocale.word("letters.empty")),
+      el("h2", CampusLocale.word("guide.south.title")),
+      el("p", CampusLocale.word("guide.south.summary")),
+      nav(CampusLocale.word("letters.title"), "notices?guide=guide.south", "action light"),
     );
   }
   hero.append(copy);
@@ -209,14 +210,62 @@ export async function today(view, ctx) {
   view.append(header, hero, box("split home", left, right));
 }
 
+function guideAction(a) {
+  const destinations={
+    "door:library-east-1ujcrvu":"map/"+a.id,
+    "resource:library":"place/"+a.id,
+    study:"search?kind=study",saved:"saved/place",
+    space:"go/point:south-gate-space"
+  };
+  if(a.id==="events")return button("",async()=>{
+    const events=await api("events?upcoming=true");
+    location.hash=events.length?"event/"+events[0].id:"search?kind=CLUB&schedule=empty";
+  });
+  return link("",destinations[a.id]);
+}
+function offlineLetters(view,ctx,params) {
+  const P=CampusPost;
+  const choice=CampusLetters.guides.find(g=>g.slug===params.guide);
+  const board=P.layout(view,{detail:!!choice,state:"failed",current:choice?.slug,owner:me.id});
+  board.controls.append(button(CampusLocale.word("letters.retry"),ctx.render));
+  P.guide(board.reading,choice||CampusLetters.guides[0],guideAction);
+}
 export async function notifications(view, ctx) {
-  const { params, id } = ctx;
-  const side = box("aside"),
-    reading = box("reading");
-  view.append(
-    box("section-title", el("h1", CampusLocale.word("online.f9324ecdc")), el("small", CampusLocale.word("online.287abe2c7"))),
-    box("split notices", side, reading),
-  );
+  const {id}=ctx, {guide,...params}=ctx.params, P=CampusPost;
+  const choice=CampusLetters.guides.find(g=>g.slug===guide);
+  const query=urlParams(params).toString(), suffix=query?"?"+query:"";
+  const filtered=Object.entries(params).some(([k,v])=>v&&!(k==="offset"&&v==="0"));
+  let rows,n,unread;
+  try{
+    [rows,n,unread]=await Promise.all([
+      params.filter==="personal"?[]:api("notices"+suffix),
+      id?api("notices/"+encodeURIComponent(id)):null,
+      me.id?api("notices/unread-count"):null,
+    ]);
+  }catch(e){
+    if(e.status===403||e.status===404||e.status===401) throw e;
+    offlineLetters(view,ctx,ctx.params);
+    return;
+  }
+  const state=rows.length||id?null:filtered?"none":"empty";
+  const board=P.layout(view,{current:choice?.slug||(!rows.length&&!filtered&&!id?CampusLetters.guides[0].slug:null),
+    detail:!!(id||choice||params.filter==="personal"),state,count:unread,filtered,params:suffix,owner:me.id});
+  const side=box("wc-options"), filters=el("details","","wc-filter");
+  filters.append(el("summary",CampusLocale.word("letters.filter")),side);
+  board.section.append(filters);
+  searchForm(filters,"notices",params,CampusLocale.t("online.11f84fe6c"));
+  const oldPosition=history.state?.lettersPosition;
+  if(oldPosition) requestAnimationFrame(()=>{
+    if(ctx.valid())board.index.scrollTop=oldPosition;
+  });
+  board.index.addEventListener("click",e=>{
+    const a=e.target.closest(".wc-card");
+    if(a)history.replaceState({...history.state,lettersPosition:board.index.scrollTop},"");
+  });
+  for(const item of rows.sort((a,b)=>P.priority(a)-P.priority(b))){
+    board.letters.append(P.item(item,id===item.id,suffix,!!me.id));
+  }
+  if(rows.length||+params.offset)more(board.controls,"notices",params,rows.length,40);
   const filter = params.filter || "";
   for (const [key, label] of [
     ["", CampusLocale.t("online.ecdf21dfb")],
@@ -250,55 +299,79 @@ export async function notifications(view, ctx) {
       ),
     );
   if (!id) {
-    if (filter === "personal" && me.id) {
-      await reminders(reading, ctx);
-      return;
-    }
-    searchForm(reading, "notices", params, CampusLocale.t("online.11f84fe6c"));
-    const rows = await api("notices?" + urlParams(params));
-    for (const n of rows) noticeLine(reading, n);
-    if (!rows.length) reading.append(el("p", CampusLocale.word("online.5a99ad2b8")));
-    more(reading, "notices", params, rows.length, 40);
+    if(filter==="personal"&&me.id&&!choice){
+      await reminders(board.reading,ctx);
+    }else if(rows.length&&!choice){
+      const first=rows[0],art=P.identify(first);
+      if(art)board.reading.append(P.hero(art,"letters."+art+".alt",art==="walk"?"D01":art==="rain"?"D02":"D03"));
+      const article=box("wc-writing",pill(art?CampusLocale.word("letters.demo"):source(first)),
+        el("h2",{readCopy:()=>P.title(first)},"wc-title"),el("p",{readCopy:()=>CampusLocale.notice(first,"summary")||CampusLocale.notice(first,"body").slice(0,150)},"wc-lead"),
+        box("wc-actions",link(CampusLocale.word("online.8f55cda10"),"notices/"+first.id+suffix)));
+      board.reading.append(article);
+    }else P.guide(board.reading,choice||CampusLetters.guides[0],guideAction);
     return;
   }
-  const n = await api("notices/" + id);
+  const art=P.identify(n);
+  if(art)board.reading.append(P.hero(art,"letters."+art+".alt",art==="walk"?"D01":art==="rain"?"D02":"D03"));
+  const reading=box("wc-writing");
+  board.reading.append(reading);
+  if(n.state==="ARCHIVED")board.reading.classList.add("wc-archived");
+  if(me.id&&!n.seen){
+    board.reading.classList.add("wc-first");
+    board.reading.append(P.node("span","wc-decor",P.node("i","wc-seal")));
+  }
   reading.append(
-    link(CampusLocale.word("online.cf582bb1d"), "notices"),
+    link(CampusLocale.word("online.cf582bb1d"), "notices"+suffix),
     row(
-      pill(source(n)),
+      pill(art?CampusLocale.word("letters.demo"):source(n)),
       el("small", n.channel_id ? CampusLocale.t("online.830067c2c") : CampusLocale.t("online.fc6e09ec8")),
       n.important ? pill(CampusLocale.word("online.a8cd9642a")) : "",
       n.state === "ARCHIVED" ? pill(CampusLocale.word("online.82395d423")) : "",
     ),
-    el("h2", authored(n, "title"), "headline"),
+    el("h2",{readCopy:()=>P.title(n)}, "headline"),
     el("small", [n.nickname || CampusLocale.t("online.910887705"), date(n.changed_at), CampusLocale.t("online.1c4883995") + n.revision].join(" · ")),
   );
-  reading.append(el("small", authored(n,"language")));
+  if(!art)reading.append(el("small", authored(n,"language")));
   if (n.fields.summary || n.fields.alternate_summary) reading.append(el("p", authored(n,"summary"), "lead"));
   if (n.category === "CHANGE") reading.append(change(n));
   const content = el("div", "", "body");
   CampusLocale.watch(content,()=>{
-    const paragraphs = CampusLocale.notice(n,"body").split(/\n\s*\n/);
+    const paragraphs = (art==="rain"?CampusLocale.t("letters.rain.body"):CampusLocale.notice(n,"body")).split(/\n\s*\n/);
     content.replaceChildren(...paragraphs.map(para=>para.startsWith("## ") ? el("h3", para.slice(3)) : el("p", para)));
     const lang=n.fields.original_language;
     if (lang) content.lang = CampusLocale.locale(n.fields.alternate_body ? CampusLocale.state.lang : lang);
   });
   reading.append(content);
+  if(n.fields.body?.length>1800){
+    const toc=el("details","","wc-toc");
+    toc.append(el("summary",CampusLocale.word("letters.toc")));
+    for(const [i,part] of Array.from(content.children).entries()){
+      if(part.tagName==="H3"||i%5===0)toc.append(button(part.textContent.slice(0,30),()=>content.children[i]?.scrollIntoView({block:"center"})));
+    }
+    reading.insertBefore(toc,content);
+  }
   if (n.remind_until) reading.append(el("p", CampusLocale.t("online.9e17f949f") + date(n.remind_until)));
   if (n.expires_at) reading.append(el("p", CampusLocale.t("online.d9d9ce961") + date(n.expires_at)));
-  const actions = row();
+  const actions = row(), main=box("wc-actions");
   if (n.event_id) {
     const e = await api("events/" + n.event_id);
     reading.append(el("h3", CampusLocale.word("online.74db69d46")), el("p", e.cancelled ? CampusLocale.t("online.1d176587f") : when(e)));
-    actions.append(nav(CampusLocale.word("online.3a77077ca"), "event/" + e.id), saveEvent(ctx, e));
-    if (e.gate_id) actions.append(nav(CampusLocale.word("online.822326ffe"), "map/" + e.gate_id));
+    const saving=saveEvent(ctx,e);
+    actions.append(nav(CampusLocale.word("online.3a77077ca"), "event/" + e.id));
+    if(art==="walk"&&!e.saved&&!e.cancelled){
+      saving.replaceChildren();
+      CampusLocale.bind(saving,"letters.add");
+    }
+    if(n.category==="CHANGE"&&e.gate_id&&!e.cancelled)main.append(link(CampusLocale.word("letters.gate"),"map/"+e.gate_id));
+    if(!e.cancelled)(main.childElementCount?actions:main).append(saving);
+    if (e.gate_id&&n.category!=="CHANGE") actions.append(nav(CampusLocale.word("online.822326ffe"), "map/" + e.gate_id));
     else if (e.place_id) actions.append(nav(CampusLocale.word("online.c329a318e"), "place/" + e.place_id));
   }
   const place = n.event_place || n.place_id;
   if (place) {
     const { atlas } = await import("./tools.js"),
       v = (await atlas())[place];
-    if (v?.image) reading.append(photo(v.image, v.caption || v.title, "site-photo"));
+    if (!art&&v?.image) reading.append(photo(v.image, v.caption || v.title, "site-photo"));
     if (!n.event_id) actions.append(nav(CampusLocale.word("online.91a0f26d2"), "place/" + place));
   }
   if (n.fields.url) actions.append(external(CampusLocale.t("online.000d25f98"), n.fields.url));
@@ -309,8 +382,8 @@ export async function notifications(view, ctx) {
       (!n.channel_id || (r.channel_id === n.channel_id && !r.public_read)),
   );
   if (available)
-    actions.append(
-      contextLink(CampusLocale.word("online.b127b483b"), {
+    main.append(
+      contextLink(CampusLocale.word("letters.reply"), {
         place,
         event: n.cancelled ? null : n.event_id,
         channel: n.channel_id,
@@ -324,7 +397,8 @@ export async function notifications(view, ctx) {
       say(CampusLocale.t("online.6de06c1be"));
     }),
   );
-  reading.append(actions);
+  if(!main.childElementCount)main.append(actions.firstChild);
+  reading.append(main,actions);
   if (me.id) {
     let observer,
       pending = false;
@@ -335,6 +409,11 @@ export async function notifications(view, ctx) {
       try {
         await api("notices/" + id + "/read", "PUT", { version: n.revision, seen });
         n.seen = seen;
+        const entry=Array.from(board.letters.children).find(c=>c.dataset.notice===id);
+        if(entry)entry.replaceWith(P.item(n,true,suffix,true));
+        const count=await api("notices/unread-count");
+        const counter=board.card.querySelector(".wc-counter");
+        if(counter)CampusLocale.watch(counter,()=>counter.textContent=CampusLocale.t("letters.unread",{count}));
         manual.textContent = seen ? CampusLocale.t("online.fe32886b3") : CampusLocale.t("online.71ef3f727");
         ctx.badge();
       } finally {
@@ -343,6 +422,10 @@ export async function notifications(view, ctx) {
     };
     const manual = button(n.seen ? CampusLocale.t("online.fe32886b3") : CampusLocale.t("online.71ef3f727"), () => mark(!n.seen));
     actions.append(manual);
+    if(n.category==="CHANGE"&&!n.needs_ack&&!n.seen){
+      const got=button(CampusLocale.word("letters.ok"),async()=>{await mark(true);got.remove();});
+      main.append(got);
+    }
     if (n.needs_ack && n.state === "PUBLISHED")
       actions.append(
         n.confirmed
@@ -362,7 +445,9 @@ export async function notifications(view, ctx) {
           mark(true).catch((e) => say(e.message));
       });
       observer.observe(content);
-      ctx.dispose(() => observer.disconnect());
+      const retry=()=>{if(!n.seen&&ctx.valid()&&content.isConnected){observer.disconnect();observer.observe(content);}};
+      window.addEventListener("online",retry);
+      ctx.dispose(() => {observer.disconnect();window.removeEventListener("online",retry);});
     }
   }
   const revisions = el("details");

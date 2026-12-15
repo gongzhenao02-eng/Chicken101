@@ -25,7 +25,7 @@
         <targetPath>static/journal/language</targetPath>
         <includes>
           <include>static-labels.js</include><include>language.css</include><include>language.js</include><include>words.js</include>
-          <include>watercourt.png</include><include>leaf.svg</include><include>book.svg</include>
+          <include>letters.*</include><include>postmark.svg</include><include>watercourt.png</include><include>leaf.svg</include><include>book.svg</include>
         </includes>
       </resource>
     </resources>
