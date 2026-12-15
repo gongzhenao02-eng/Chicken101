@@ -43,6 +43,11 @@ def perform(c):
       await capture('web-crowd');
       await fetch('/webstats',{method:'POST',body:JSON.stringify({people:camera.cast.people.size,ms:times,steps:camera.cast.stride.contacts})});
       j.sky=2;camera.draw(.22,false,false);await capture('web-night');
+      j.sky=0;s.closeup=true;
+      for(const [name,id] of [['photo','02-moning'],['page','03-zhenshu'],['wave','04-xingran'],['glasses','05-linyue'],['skate','06-wenche'],['tail','legacy']]){
+        s.demo=name;j.avatar=id;camera.cast.stride.yaw=0;
+        camera.draw(.21,false,false);camera.draw(1,false,false);await capture('web-'+name);
+      }
       document.title='Complete';
     })().catch(e=>{console.error(e);document.title='Broken'})''',.1)
     for i in range(700):

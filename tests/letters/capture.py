@@ -31,7 +31,7 @@ def go(url,t=1):
  w('webkit_web_view_load_uri',None,P,S)(view,url.encode());wait(t)
 def click(sel,t=.5):js(f'document.querySelector({sel!r}).click()',t)
 def title():return w('webkit_web_view_get_title',S,P)(view)
-out=Path('build/letters/shots');out.mkdir(exist_ok=True)
+out=Path('build/letters/shots');out.mkdir(exist_ok=True,parents=True)
 def shot(name,t=.2):
  wait(t)
  buf=g('gdk_pixbuf_get_from_window',P,P,I,I,I,I)(g('gtk_widget_get_window',P,P)(window),0,0,W,H)

@@ -6,7 +6,7 @@ from mesh import skeleton,human,feline
 from clips import tracks
 from roster import roster
 
-def glb(file,items,clips,cat):
+def glb(file,items,clips,cat,*,highest_only=False):
     bones=skeleton(cat)
     names=list(bones)
     nodes=[{'name':k} for k in names]
@@ -35,7 +35,8 @@ def glb(file,items,clips,cat):
     doc['skins']=[dict(name='Garden',joints=list(range(len(names))),inverseBindMatrices=add(inv,'MAT4'),skeleton=0)]
     for k,info in items.items():
         info['triangles']=[]
-        for tier in range(3 if info['kind']=='player' else 2):
+        levels=3 if info['kind']=='player' else 2
+        for tier in range(levels-1 if highest_only else 0,levels):
             name=info['code']+str(tier)
             v,f=(feline if cat else human)(info,tier)
             assert len(v)<65536 and np.isfinite(v).all()

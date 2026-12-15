@@ -15,12 +15,12 @@ function foot(keys,side){
   return [x+Math.sin(roll)*drop,y+.836-Math.cos(roll)*drop,z-.418*(Math.sin(hip)+Math.sin(hip+knee))];
 }
 const report=[];
-for(const fps of [30,60,120])for(const running of [false,true]){
+for(const field of [false,true])for(const fps of [30,60,120])for(const running of [false,true]){
   let drift=[],height=[],worst=[0],stops=0;
   const name=running?'run':'walk',clip=d.cast.clips[name];
   for(const [vx,vy] of dirs){
     let cycle=new Stride(d.cast),last={},root=0,active=0;
-    s.scene='campus';s.x=d.spawn.x;s.y=d.spawn.y;s.portal=false;s.lock='';s.running=running;
+    s.scene='campus';s.x=field?1589:d.spawn.x;s.y=field?464:d.spawn.y;s.portal=false;s.lock='';s.running=running;
     cycle.yaw=Math.atan2(vx,vy);
     for(let i=1;i<=10*fps;i++){
       const x=s.x,y=s.y;
@@ -43,9 +43,9 @@ for(const fps of [30,60,120])for(const running of [false,true]){
         if(err>worst[0])worst=[err,vx,vy,i,side,row.p];
       }
     }
-    assert(active>0);assert(cycle.contacts<40);
+    assert(active>0);assert(cycle.contacts<40);if(field)assert.equal(active,Math.min(60,fps)*10);
   }
-  const result={name,fps,samples:drift.length,median:q(drift,.5),p95:q(drift,.95),worst,minY:q(height,0),maxY:q(height,1),stops};
+  const result={field,name,fps,samples:drift.length,median:q(drift,.5),p95:q(drift,.95),worst,minY:q(height,0),maxY:q(height,1),stops};
   report.push(result);
   console.log(JSON.stringify(result,(k,v)=>typeof v==='number'?+v.toFixed(4):v));
 }
@@ -60,4 +60,4 @@ for(const run of [true,false]){
   const m=new Motion(d,grids);m.step(1,0,run);
   assert(Math.abs(m.x-d.spawn.x-(run?135:90)/60)<1e-6);
 }
-console.log("PASS 48 ten-second fixed-step routes, contacts across loops, blocked stance, old speed, shortest arc");
+console.log("PASS 96 ten-second fixed-step routes (48 unobstructed), contacts across loops, blocked stance, old speed, shortest arc");
