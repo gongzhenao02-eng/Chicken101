@@ -1,0 +1,30 @@
+import {Motion} from '../../dku-online/native/motion.mjs';
+import {blank,valid,restore,persist,mainKey} from '../../dku-online/native/save.mjs';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const root='dku-online/native/pack/';
+const d=JSON.parse(fs.readFileSync(root+'campus.json'));
+const s=new Motion(d,Object.fromEntries(Object.keys(d.scenes).map(k=>[k,fs.readFileSync(root+k+'.stand')])));
+const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+const j=blank(s);
+assert(valid(s,j));
+for(const invalid of [{version:3},{owner:'PLAYER'},{token:'secret'},{x:-10},{scene:'library'},{lang:'fr'},{seen:['constructor']},{saved:[{}]},{plans:['a'.repeat(514)]},{zoom:0},{avatar:'../'}]){
+  assert(!valid(s,{...j,...invalid}));
+}
+j.plans.push('test');j.saved.push('resource:it-help');
+persist(s,j,storage);
+const door=d.doors.find(d=>d.scene==='library');
+Object.assign(s,{x:door.inside.x,y:door.inside.y,scene:door.scene,last:door.id});
+persist(s,j,storage);
+assert.deepEqual(restore(s,storage).j,j);
+assert.throws(()=>persist(s,j,{getItem:storage.getItem,setItem:()=>{throw Error('full');}}));
+assert.deepEqual(restore(s,storage).j,j);
+store.set(mainKey,'{');
+assert.equal(restore(s,storage).j.scene,'campus');
+assert(restore(s,storage).blocked);
+assert.throws(()=>persist(s,j,storage));
+assert.equal(store.get(mainKey),'{');
+store.set(mainKey,'{"version":99}');
+assert(restore(s,storage).blocked);
+assert.equal(restore(s,storage).j.saved.length,0);
+console.log('Web guest persistence, write failure, recovery, future schema, malformed and owner refusal OK');

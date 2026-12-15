@@ -1,0 +1,103 @@
+extends Node3D
+var s
+var j
+var stage
+var furniture=Node3D.new()
+var camera=Camera3D.new()
+var sun=DirectionalLight3D.new()
+var env=Environment.new()
+var actor=Sprite3D.new()
+var avatars={}
+var active=""
+var light=-1
+var focus=Vector3.ZERO
+var elapsed=0.0
+var sitting=false
+var model_count=0
+
+func setup(sim,journal):
+    s=sim
+    j=journal
+    var doc=GLTFDocument.new()
+    var state=GLTFState.new()
+    if doc.append_from_buffer(FileAccess.get_file_as_bytes("res://campus.bin"),"",state)!=OK:
+        return false
+    stage=doc.generate_scene(state)
+    if not stage:
+        return false
+    add_child(stage)
+    model_count=stage.find_children("*","MeshInstance3D",true,false).size()
+    print("Campus ",model_count," mesh nodes, ",state.get_materials().size()," materials")
+    add_child(camera)
+    add_child(sun)
+    add_child(furniture)
+    sun.rotation_degrees=Vector3(-52,-32,0)
+    camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+    camera.far=1500
+    camera.current=true
+    var atmosphere=WorldEnvironment.new()
+    atmosphere.environment=env
+    env.background_mode=Environment.BG_COLOR
+    env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+    add_child(atmosphere)
+    for id in s.data.avatars:
+        var img=Image.new()
+        if img.load_png_from_buffer(FileAccess.get_file_as_bytes("res://pack/"+id+".png"))!=OK:
+            return false
+        avatars[id]=ImageTexture.create_from_image(img)
+    actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+    actor.pixel_size=6.2/192
+    actor.offset=Vector2(0,66)
+    actor.shaded=false
+    add_child(actor)
+    draw_world(0,false)
+    return true
+
+func furnish():
+    for node in furniture.get_children():
+        node.queue_free()
+    var boxes=s.data.scenes[s.scene].boxes
+    for hex in boxes:
+        var mat=StandardMaterial3D.new()
+        mat.albedo_color=Color(hex)
+        if hex=="ffcb7b":
+            mat.emission_enabled=true
+            mat.emission=Color("945a22")
+        var cube=BoxMesh.new()
+        cube.material=mat
+        var batch=MultiMesh.new()
+        batch.transform_format=MultiMesh.TRANSFORM_3D
+        batch.mesh=cube
+        batch.instance_count=boxes[hex].size()
+        for i in range(batch.instance_count):
+            var b=boxes[hex][i]
+            batch.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(b[3],b[4],b[5])),Vector3(b[0],b[1],b[2])))
+        var node=MultiMeshInstance3D.new()
+        node.multimesh=batch
+        furniture.add_child(node)
+
+func draw_world(dt,moving):
+    var pos=s.world(s.x,s.y)
+    if active!=s.scene:
+        active=s.scene
+        stage.visible=active=="campus"
+        furnish()
+        focus=pos
+    if light!=j.sky:
+        light=j.sky
+        var theme=s.data.skies[int(light)]
+        env.background_color=Color(theme[0])
+        env.ambient_light_color=Color(theme[0])
+        env.ambient_light_energy=theme[2]*.84
+        sun.light_color=Color(theme[1])
+        sun.light_energy=theme[2]*1.1
+    elapsed+=dt
+    actor.texture=avatars[j.avatar]
+    actor.scale.y=.67 if sitting else 1
+    actor.position=pos+Vector3.UP*(.08+(absf(sin(elapsed*11))*.24 if moving and not j.quiet else 0.0))
+    actor.flip_h=s.facing.x<0
+    focus=pos if j.quiet else focus.lerp(pos,1-exp(-dt*16))
+    var angle=[.94,1.53,.64,.39][int(j.view)]
+    camera.size=(84.0 if stage.visible else 52.0)/j.zoom
+    camera.position=focus+Vector3(0,sin(angle)*500,cos(angle)*500)
+    camera.look_at(focus)

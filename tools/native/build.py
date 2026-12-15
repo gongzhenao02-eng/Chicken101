@@ -106,6 +106,9 @@ for l in Path('data/campus-model/furniture.tsv').read_text().splitlines():
     kind,points=l.split('\t')
     pairs=[list(map(float,p.split(','))) for p in points.split()]
     rules['furniture'].append([kind,pairs])
+from scenery import make
+make(rules)
+rules['copy']=read('shared/campus/copy.json')
 rules['audio']=[]
 for p in sorted(Path('music').glob('*.wav')):
     shutil.copy(p,pack)
@@ -131,3 +134,16 @@ for path in Path('dku-online/src/native').glob('*.ts'):
         'import {stripTypeScriptTypes as strip} from "node:module";import fs from "node:fs";fs.writeFileSync(process.argv[2],strip(fs.readFileSync(process.argv[1],"utf8")));',
         path,web/(path.stem+'.mjs')],check=True)
 print(rules['contentRevision'],len(doors),'doors',len(targets),'targets',len(rules['scenes']),'scenes')
+# Only declared public inputs are part of the installation. Offline never
+# intercepts authentication, API responses, profile or community requests.
+inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','motion.mjs','save.mjs']]
+inputs += [web/'pack'/n for n in [*rules['assets'],'campus.json']]
+inputs += [web/'design'/p.name for p in Path('dku-online/design').iterdir() if p.suffix in ('.css','.svg','.js')]
+inputs += [model]+[Path('dku-online/vendor')/n for n in ['three.module.js','three.core.min.js','GLTFLoader.js','BufferGeometryUtils.js','meshopt_decoder.module.js']]
+files={Path(os.path.relpath(p,web)).as_posix():sha(p) for p in sorted(inputs)}
+worker=Path('tools/native/worker.js').read_text()
+revision=hashlib.sha256((json.dumps(files)+worker).encode()).hexdigest()
+(web/'sw.js').write_text(f'const revision="{revision}", files={json.dumps(files)};\n'+worker)
+write(root/'static.json',dict(files=files,bytes=sum(p.stat().st_size for p in inputs),revision=revision))
+for t in rules['tasks']:
+    require(all(i in targets for i in t['ids']),t)

@@ -1,0 +1,497 @@
+extends Node3D
+
+const Motion=preload("res://motion.gd")
+const World=preload("res://world.gd")
+const Store=preload("res://store.gd")
+const Fieldbook=preload("res://fieldbook.gd")
+var store=Store.new()
+var world=World.new()
+var hud=Fieldbook.new()
+var ui=CanvasLayer.new()
+var panel=PanelContainer.new()
+var list=VBoxContainer.new()
+var caption=Label.new()
+var audio=AudioStreamPlayer.new()
+var history=[]
+var data
+var s
+var j
+var near=""
+var moving=false
+var hide_hud=false
+var elapsed=0.0
+var active=true
+var songs={}
+var error=""
+var notice=""
+var keys={}
+var pending=null
+
+func _ready():
+    data=JSON.parse_string(FileAccess.get_file_as_string("res://pack/campus.json"))
+    if not data or data.schemaVersion!=2:
+        fail("Campus pack unavailable")
+        return
+    var grids={}
+    for id in data.scenes:
+        var path="res://pack/"+id+".stand"
+        if FileAccess.get_sha256(path)!=data.scenes[id].sha256:
+            fail("Campus grid: "+id)
+            return
+        grids[id]=FileAccess.get_file_as_bytes(path)
+    s=Motion.new(data,grids)
+    j=store.restore(s)
+    apply()
+    if store.blocked:
+        error="error"
+    add_child(world)
+    if not world.setup(s,j):
+        fail("Campus GLB unavailable")
+        return
+    add_child(audio)
+    audio.volume_db=-14
+    audio.finished.connect(func(): audio.play())
+    add_child(hud)
+    hud.selected.connect(func(i): action(data.actions[i-1].key))
+    add_child(ui)
+    ui.layer=5
+    ui.add_child(caption)
+    caption.theme=preload("res://journal.tres")
+    caption.set_anchors_preset(Control.PRESET_CENTER_TOP)
+    caption.grow_horizontal=Control.GROW_DIRECTION_BOTH
+    caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    caption.offset_top=28
+    caption.add_theme_stylebox_override("normal",hud.surface(Color("123e45"),16,Color("cfb071")))
+    ui.add_child(panel)
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    panel.offset_left=-302
+    panel.offset_right=302
+    panel.offset_top=-296
+    panel.offset_bottom=296
+    panel.theme=preload("res://journal.tres")
+    var surface=hud.surface(Color("123e45"),30,Color("ffd59b"))
+    surface.set_content_margin_all(24)
+    panel.add_theme_stylebox_override("panel",surface)
+    var scroll=ScrollContainer.new()
+    scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+    scroll.follow_focus=true
+    panel.add_child(scroll)
+    scroll.add_child(list)
+    list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    list.add_theme_constant_override("separation",9)
+    show_page("boot")
+    print("READY ",data.contentRevision," ",s.scene)
+
+func fail(message):
+    push_error(message)
+    caption.text=message
+    add_child(caption)
+    set_process(false)
+    set_physics_process(false)
+    set_process_unhandled_input(false)
+
+func apply():
+    s.x=j.x
+    s.y=j.y
+    s.scene=j.scene
+    s.last=j.last
+    s.lock=j.last
+    s.portal=false
+
+func save():
+    if s and j and not store.commit(s,j):
+        error="error"
+
+func text(k):
+    if data.copy.has(k):
+        return data.copy[k][1 if j.lang=="en" else 0]
+    for a in data.actions:
+        if a.key==k:
+            return a[j.lang]
+    return k
+
+func button(title,cb):
+    var b=Button.new()
+    b.text=title
+    b.custom_minimum_size=Vector2(0,46)
+    b.clip_text=true
+    b.tooltip_text=title
+    b.add_theme_stylebox_override("normal",hud.surface(Color("1c5254"),19,Color("699e91")))
+    b.add_theme_stylebox_override("hover",hud.surface(Color("276762"),19,Color("ffd59b")))
+    b.pressed.connect(cb)
+    list.add_child(b)
+    return b
+
+func line(value,size=17):
+    var label=Label.new()
+    label.text=value
+    label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    label.add_theme_font_size_override("font_size",size)
+    list.add_child(label)
+
+func menu(ids):
+    for k in ids.split(" "):
+        button(text(k),action.bind(k))
+
+func matches(k,t):
+    match k:
+        "map":return t.has("x")
+        "resources":return t.kind in ["RESOURCE","PLACE"]
+        "clubs":return t.kind=="CLUB"
+        "study":return t.id.begins_with("study:")
+        "saved":return j.saved.has(t.id)
+    return false
+
+func listing(k):
+    var input=LineEdit.new()
+    input.placeholder_text=text("search")
+    input.custom_minimum_size.y=46
+    list.add_child(input)
+    var rows={}
+    for t in data.targets.values():
+        if matches(k,t):
+            rows[button(t.title,show_page.bind(t.id))]=(t.id+" "+t.title+" "+t.get("keywords","")).to_lower()
+    if not rows:
+        line(text("empty"))
+    input.text_changed.connect(func(q):
+        for b in rows:
+            b.visible=rows[b].contains(q.strip_edges().to_lower()))
+
+func map():
+    var info=data.scenes[s.scene]
+    var w=int(info.w)
+    var h=int(info.h)
+    var img=Image.create_empty(w,h,false,Image.FORMAT_L8)
+    var bytes=PackedByteArray()
+    bytes.resize(w*h)
+    var mask=s.grids[s.scene]
+    for i in range(w*h):
+        bytes[i]=218 if mask[i>>3] & (1<<(i&7)) else 73
+    img.set_data(w,h,false,Image.FORMAT_L8,bytes)
+    var rect=TextureRect.new()
+    rect.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+    rect.stretch_mode=TextureRect.STRETCH_SCALE
+    rect.custom_minimum_size.y=minf(330,525.0*h/w)
+    rect.texture=ImageTexture.create_from_image(img)
+    rect.modulate=Color("bdeedb")
+    list.add_child(rect)
+    var target=destination()
+    rect.draw.connect(func():
+        var scale2=rect.size/Vector2(w,h)
+        for id in info.doors:
+            var d=s.doors[id]
+            var p=d.outside if s.scene=="campus" else d.inside
+            rect.draw_circle(Vector2(p.x,p.y)*scale2,2,Color("ffb43c"))
+        if target:
+            rect.draw_circle(Vector2(target.x,target.y)*scale2,6,Color("b1403d"))
+        rect.draw_circle(Vector2(s.x,s.y)*scale2,5,Color("04215f")))
+    if j.marker:
+        button(text("remove"),mark.bind(""))
+
+func mark(id):
+    j.marker=id
+    resume()
+
+func destination():
+    if not j.marker:
+        return null
+    var t=data.targets[j.marker]
+    if t.get("scene")==s.scene:
+        return t
+    if s.scene!="campus":
+        return s.doors[s.last].inside
+    for d in data.doors:
+        if d.scene==t.get("scene"):
+            return d.outside
+    return null
+
+func detail(t):
+    if not j.seen.has(t.id):
+        j.seen.append(t.id)
+    if t.kind=="NPC" and near==t.id and s.scene=="library" and not j.stamps.has("library-visitor"):
+        j.stamps.append("library-visitor")
+    if data.missing.has(t.id):
+        line("〔 "+t.profile.label.left(3).to_upper()+" 〕 "+text("poster"))
+    var rec=t.get("resource",{})
+    line(t.get("text",rec.get("summary",t.get("summary",t.get("keywords","")))))
+    var url=rec.get("url",t.get("source_url",""))
+    if url.begins_with("https://"):
+        button(text("visit"),func():OS.shell_open(url))
+    if rec.get("email"):
+        line(rec.email)
+    if t.has("x"):
+        button(text("set"),mark.bind(t.id))
+    button(text("unstar" if t.id in j.saved else "star"),func():
+        if t.id in j.saved:
+            j.saved.erase(t.id)
+        else:
+            j.saved.append(t.id)
+        save()
+        show_page(t.id,true))
+    if t.id=="point:south-gate-space":
+        menu("space forum")
+    if t.kind=="CLUB":
+        menu("clubs")
+    if t.id==near:
+        if t.kind=="SEAT":
+            button(text("sit"),func():
+                world.sitting=true
+                resume())
+        if t.kind=="CAT":
+            button(text("pet"),func():
+                notice=t.title+" ♡"
+                resume())
+        if t.id=="point:lake":
+            button(text("record"),func():
+                var key="night-walk" if j.sky==2 else "lake-observer"
+                if not j.stamps.has(key):
+                    j.stamps.append(key)
+                resume())
+    for id in t.get("doors",[]):
+        if id!=t.id:
+            button(data.targets[id].title,show_page.bind(id))
+    if t.kind=="NPC":
+        for a in data.targets.values():
+            for key in a.get("resource",{}).get("npcs","").split("|",false):
+                if data.aliases.get("npc:"+key,"npc:"+key)==t.id:
+                    button(a.title,show_page.bind(a.id))
+                    break
+        menu("resources")
+
+func show_page(k,replace=false):
+    keys.clear()
+    moving=false
+    panel.visible=true
+    hud.visible=false
+    if not replace:
+        history.append(k)
+    for c in list.get_children():
+        list.remove_child(c)
+        c.queue_free()
+    list.get_parent().scroll_vertical=0
+    var t=data.targets.get(k)
+    line(t.title if t else text(k),25)
+    var close=button(text("back" if history.size()>1 else "close"),back)
+    close.grab_focus()
+    if t:
+        detail(t)
+        return
+    match k:
+        "boot":
+            line(text("help"))
+            menu("start language choose map resources community")
+        "today":
+            line(text("help"))
+            menu("go news sky scene picture diary settings")
+        "map":
+            map()
+            listing(k)
+        "journal":menu("saved diary passport tasks choose")
+        "resources":
+            menu("study clubs")
+            listing(k)
+        "saved","study","clubs":listing(k)
+        "community":
+            line(text("online"))
+            menu("space forum channels profile clubs")
+        "news":
+            line(text("newsEmpty"))
+            menu("channels")
+        "me","settings":menu("choose language sky scene music quiet reset profile import")
+        "choose":
+            for id in data.avatars:
+                var b=button(data.avatars[id] if j.lang=="zh" else id.substr(3),select_avatar.bind(id))
+                b.icon=world.avatars[id]
+                b.add_theme_constant_override("icon_max_width",60)
+        "passport":
+            if not j.stamps:
+                line(text("empty"))
+            for id in j.stamps:
+                line(data.stamps.get(id,{}).get(j.lang,id))
+        "tasks":
+            for task in data.tasks:
+                line(task[j.lang])
+                for id in task.ids:
+                    button(data.targets[id].title,show_page.bind(id))
+        "diary":
+            var note=LineEdit.new()
+            note.placeholder_text=text("note")
+            note.max_length=240
+            note.custom_minimum_size.y=44
+            list.add_child(note)
+            button(text("plan"),func():
+                if note.text.strip_edges() and j.plans.size()<500:
+                    j.plans.append(note.text.strip_edges())
+                    save()
+                    show_page("diary",true))
+            for i in range(j.plans.size()):
+                button(j.plans[i],toggle_plan.bind(i))
+        "import":
+            var picker=FileDialog.new()
+            picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
+            picker.access=FileDialog.ACCESS_FILESYSTEM
+            picker.add_filter("*.json")
+            list.add_child(picker)
+            picker.file_selected.connect(preview)
+            button(text("import"),func():picker.popup_centered_ratio(.7))
+        _:
+            if k in data.links:
+                var address=LineEdit.new()
+                address.placeholder_text=text("base")
+                address.text=ProjectSettings.get_setting("campus/web_base","")
+                list.add_child(address)
+                button(text(k),func():
+                    var url=address.text.strip_edges()
+                    if url.begins_with("https://") and not ("@" in url or "?" in url or "#" in url):
+                        save()
+                        OS.shell_open(url.trim_suffix("/")+"/"+data.links[k])
+                    else:
+                        line(text("base")))
+            else:
+                line(text("locked"))
+
+func preview(path):
+    var v=store.read(path)
+    if store.blocked or not store.valid(s,v):
+        line(text("error"))
+        return
+    line("%s · %s · %s %d · %s %d"%[v.scene,v.avatar,text("saved"),v.saved.size(),text("diary"),v.plans.size()])
+    button(text("import"),func():
+        j.merge(v,true)
+        apply()
+        resume())
+
+func toggle_plan(i):
+    var value=j.plans[i]
+    j.plans[i]=value.substr(2) if value.begins_with("✓ ") else "✓ "+value
+    save()
+    show_page("diary",true)
+
+func select_avatar(id):
+    j.avatar=id
+    resume()
+
+func resume():
+    history.clear()
+    panel.hide()
+    keys.clear()
+    sound()
+    save()
+
+func back():
+    history.pop_back()
+    if history.is_empty():
+        resume()
+    else:
+        show_page(history.pop_back())
+
+func sound():
+    if not j.music:
+        audio.stop()
+        return
+    var path=data.audio[0 if s.scene=="campus" else 1]
+    if not songs.has(path):
+        songs[path]=AudioStreamWAV.load_from_buffer(FileAccess.get_file_as_bytes("res://pack/"+path))
+    if audio.stream!=songs[path] or not audio.playing:
+        audio.stream=songs[path]
+        audio.play()
+
+func action(k):
+    match k:
+        "language":
+            j.lang="en" if j.lang=="zh" else "zh"
+            show_page(history.back(),true)
+        "go","start":resume()
+        "interact":
+            if near:
+                show_page(near)
+        "music","quiet":
+            j[k]=not j[k]
+            resume()
+        "sky","scene":
+            var key="view" if k=="scene" else "sky"
+            j[key]=(int(j[key])+1)%4
+            resume()
+        "picture":
+            resume()
+            hud.hide()
+            caption.hide()
+            await RenderingServer.frame_post_draw
+            var img=get_viewport().get_texture().get_image()
+            if img and img.save_png("user://DKU-%d.png"%Time.get_unix_time_from_system())==OK:
+                notice=text("savedPhoto")
+        "reset":
+            s.x=data.spawn.x
+            s.y=data.spawn.y
+            s.last=""
+            s.lock=""
+            s.portal=false
+            s.scene="campus"
+            resume()
+        _:show_page(k)
+
+func _notification(what):
+    if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+        active=false
+        keys.clear()
+        save()
+    if what==NOTIFICATION_WM_WINDOW_FOCUS_IN:
+        active=true
+    if what==NOTIFICATION_WM_CLOSE_REQUEST:
+        save()
+
+func _input(e):
+    if e is InputEventKey and not e.pressed:
+        keys.erase(e.keycode)
+
+func _unhandled_input(e):
+    if e is InputEventKey and e.pressed and not e.echo:
+        var k=e.keycode
+        if k==KEY_ESCAPE:
+            if panel.visible:back()
+            else:show_page("today")
+            return
+        if panel.visible:return
+        var shortcuts={KEY_Q:"interact",KEY_TAB:"map",KEY_N:"sky",KEY_B:"music",KEY_R:"resources",KEY_F8:"scene",KEY_F2:"picture"}
+        if k in shortcuts:action(shortcuts[k])
+        elif k==KEY_H:hide_hud=not hide_hud
+        elif k==KEY_F6:hud.focus_controls()
+        elif k==KEY_F11:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
+        else:keys[k]=true
+    if not panel.visible and e is InputEventMouseButton and e.pressed:
+        if e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+            j.zoom=clampf(j.zoom*(1.12 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.12),.5,4)
+
+func _physics_process(_dt):
+    moving=false
+    if not active or panel.visible:return
+    var x=int(KEY_D in keys or KEY_RIGHT in keys)-int(KEY_A in keys or KEY_LEFT in keys)
+    var y=int(KEY_S in keys or KEY_DOWN in keys)-int(KEY_W in keys or KEY_UP in keys)
+    moving=x!=0 or y!=0
+    if moving:
+        world.sitting=false
+        notice=""
+        var event=s.step(x,y,KEY_SHIFT in keys)
+        if event:
+            save()
+            if event.begins_with("point:"):show_page("community")
+            else:sound()
+
+func _process(dt):
+    elapsed+=dt
+    if elapsed>=5:
+        elapsed=0
+        save()
+    world.draw_world(dt,moving)
+    near=s.nearest()
+    var flags=(0 if panel.visible or hide_hud else 1)|(2 if j.sky==2 else 0)|(4 if near else 0)|(8 if j.lang=="en" else 0)|(16 if moving else 0)|(32 if j.quiet else 0)
+    hud.sync(flags)
+    var lines=[]
+    if error:lines.append(text(error))
+    if notice:lines.append(notice)
+    if s.scene!="campus":lines.append(text("indoor"))
+    if near:lines.append("Q · "+data.targets[near].title)
+    var dest=destination()
+    if dest:lines.append(data.targets[j.marker].title+" · %d m"%roundi(Vector2(s.x-dest.x,s.y-dest.y).length()/data.meterScale))
+    caption.visible=not lines.is_empty() and not panel.visible and not hide_hud
+    caption.text="\n".join(lines)

@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at bottom,#3d8c86,#0d3440);font:16px/1.5 var(--wj-body);color:#fff9ed;overflow:hidden}
+#world{display:block;width:100vw;height:100dvh;touch-action:none;outline:none}
+button,input{font:inherit;min-height:44px;padding:.55rem 1rem;border:0;border-radius:24px;background:#175553;color:#fff9ed}
+button{cursor:pointer}button:hover{background:#246b52}button:focus-visible,input:focus-visible{outline:3px solid #e8a745}input{background:#e2f0ec;color:#11373e;min-width:0;flex:auto}
+#head,output{position:fixed;top:21px;left:50%;transform:translateX(-50%);pointer-events:none;padding:.65rem 1.4rem;background:#123e45e8;border-radius:24px;text-align:center;max-width:48vw;white-space:pre-line}
+output{top:auto;bottom:112px;z-index:5}output:empty{display:none}
+dialog{padding:0;width:min(620px,94vw);max-height:86dvh;border:1px solid #ffd59b;border-radius:36px 36px 15px 36px;background:#fff9ed;color:#102e42;box-shadow:0 32px 96px #091b2c66}
+dialog::backdrop{background:#0b263956;backdrop-filter:blur(4px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.4rem;color:#fff9ed;background:radial-gradient(ellipse at 90% 140%,#327968,transparent 55%),#123e45;position:sticky;top:0;z-index:1}
+h1{margin:0;font:600 1.45rem/1.3 Georgia,serif}
+article{display:flex;flex-wrap:wrap;gap:.65rem;padding:1.2rem 1.45rem 1.6rem}
+p{margin:.3rem 0;white-space:pre-line;overflow-wrap:anywhere;flex-basis:100%}
+article button{max-width:100%;overflow-wrap:anywhere}
+article .row{width:100%;text-align:left;color:#153c44;background:#e6f1eb;border-radius:12px 22px 22px 12px;border-left:4px solid #c89a50}
+article .row:hover{background:#d0ebdd}
+article img{width:66px;height:66px;object-fit:contain;display:block}
+article canvas{width:100%;border-radius:20px}
+#pad{display:none;touch-action:none}
+@media(pointer:coarse),(max-width:780px){
+ #pad{position:fixed;left:14px;bottom:92px;display:grid;grid-template-columns:repeat(3,48px);gap:3px}
+ #pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+ #pad button{touch-action:none;user-select:none;background:#113f45cf}
+ #head{top:74px;font-size:13px;max-width:90vw;width:max-content}
+ article{padding:1rem}
+}
