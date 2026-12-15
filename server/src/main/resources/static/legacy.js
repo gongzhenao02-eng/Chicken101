@@ -1,10 +1,10 @@
 import { me, el, link, cover, button, row, api, say, date } from "./ui.js";
 
-const kindName = { POST: "帖子", SCHEDULE: "日程", FAVORITE: "收藏" };
+const kindName = { POST: CampusLocale.t("online.88c0323c5"), SCHEDULE: CampusLocale.t("online.a14f23af7"), FAVORITE: CampusLocale.t("online.60a53514e") };
 const archiveUrl = (item) => [item.source, item.kind, item.legacy_id].join("/");
 
 export async function archive(view, path, refresh) {
-  view.append(link("返回我的资料", "profile/" + me.id));
+  view.append(link(CampusLocale.word("online.3ba296733"), "profile/" + me.id));
   if (path) {
     const item = await api("legacy/" + path);
     const [source] = path.split("/");
@@ -16,7 +16,7 @@ export async function archive(view, path, refresh) {
       .filter(Boolean)
       .join(" · ");
     view.append(
-      link("返回私人档案", "archive"),
+      link(CampusLocale.word("online.ec2469a3a"), "archive"),
       cover(item.title, meta, item.kind === "SCHEDULE" ? "ticket" : ""),
     );
     if (item.date)
@@ -28,25 +28,25 @@ export async function archive(view, path, refresh) {
             .join(" · "),
         ),
       );
-    if (item.circle) view.append(el("p", "原圈子 · " + item.circle));
+    if (item.circle) view.append(el("p", CampusLocale.t("online.639b030c5") + item.circle));
     if (item.image) {
       const img = el("img", "", "attachment");
       img.src = item.image;
-      img.alt = "旧帖附图";
+      img.alt = CampusLocale.t("online.d1b493eb8");
       view.append(img);
     }
     if (item.body) view.append(el("p", item.body, "body"));
-    if (item.favorite) view.append(el("p", "旧版收藏"));
+    if (item.favorite) view.append(el("p", CampusLocale.word("online.0e55879ab")));
     if (item.scheduleId)
       view.append(
         link(
-          "打开关联日程",
+          CampusLocale.word("online.b4e2a3dea"),
           "archive/" + source + "/SCHEDULE/" + item.scheduleId,
         ),
       );
     if (item.kind === "FAVORITE")
       view.append(
-        link("打开原帖副本", "archive/" + source + "/POST/" + item.id),
+        link(CampusLocale.word("online.5eab50baa"), "archive/" + source + "/POST/" + item.id),
       );
     for (const comment of item.comments || []) {
       const card = el("article");
@@ -58,13 +58,13 @@ export async function archive(view, path, refresh) {
     }
     return;
   }
-  view.append(cover("私人旧记录", "只有当前在线账号能查看导入的副本。"));
+  view.append(cover(CampusLocale.word("online.06331cdd2"), CampusLocale.t("online.cd1c75687")));
   const sheet = el("section", "", "card");
   const source = el("select");
-  source.setAttribute("aria-label", "旧记录来源");
+  source.setAttribute("aria-label", CampusLocale.t("online.dd3d58c25"));
   for (const [value, caption] of [
-    ["desktop", "桌面论坛或日程 .properties"],
-    ["orbital", "Orbital 帖子备份 .json"],
+    ["desktop", CampusLocale.t("online.3edfb4826")],
+    ["orbital", CampusLocale.t("online.d32ce662c")],
   ]) {
     const option = el("option", caption);
     option.value = value;
@@ -73,7 +73,7 @@ export async function archive(view, path, refresh) {
   const file = el("input");
   file.type = "file";
   file.accept = ".properties,.json";
-  file.setAttribute("aria-label", "选择旧记录备份");
+  file.setAttribute("aria-label", CampusLocale.t("online.9dd5d3977"));
   const result = el("div");
   function payload(selectedSource, selectedFile) {
     const data = new FormData();
@@ -84,10 +84,10 @@ export async function archive(view, path, refresh) {
   sheet.append(
     source,
     file,
-    button("预览旧记录", async () => {
+    button(CampusLocale.word("online.ef1d35ce5"), async () => {
       const selectedFile = file.files[0],
         selectedSource = source.value;
-      if (!selectedFile) throw Error("请先选一个备份文件");
+      if (!selectedFile) throw Error(CampusLocale.t("online.21e798deb"));
       const preview = await api(
         "legacy/preview",
         "POST",
@@ -98,32 +98,32 @@ export async function archive(view, path, refresh) {
         list.append(el("li", kindName[item.kind] + " · " + item.title));
       const label = el(
         "label",
-        "我确认有权导入这些记录，并保存到 " +
+        CampusLocale.t("online.1964dfb69") +
           me.profile.nickname +
-          " 的私人档案",
+          CampusLocale.t("online.c77f22539"),
       );
       const agree = el("input");
       agree.type = "checkbox";
       label.prepend(agree);
       result.replaceChildren(
-        el("h2", "将导入 " + preview.records.length + " 条"),
+        el("h2", CampusLocale.t("online.00cef15c4") + preview.records.length + CampusLocale.t("online.6fb2840d5")),
         list,
         label,
         button(
-          "确认导入",
+          CampusLocale.word("online.4a8d6841b"),
           async () => {
-            if (!agree.checked) throw Error("请先勾选导入确认");
+            if (!agree.checked) throw Error(CampusLocale.t("online.93217b671"));
             const data = payload(selectedSource, selectedFile);
             data.set("confirm", "true");
             data.set("sha256", preview.sha256);
             const saved = await api("legacy", "POST", data);
             await refresh();
             say(
-              "已导入 " +
+              CampusLocale.t("online.2a9010137") +
                 saved.added +
-                " 条，略过 " +
+                CampusLocale.t("online.a1918352e") +
                 saved.existing +
-                " 条重复记录",
+                CampusLocale.t("online.035e0d250"),
             );
           },
           "primary",
@@ -134,7 +134,7 @@ export async function archive(view, path, refresh) {
   );
   view.append(sheet);
   const items = await api("legacy");
-  if (!items.length) view.append(el("p", "没有已导入的记录。"));
+  if (!items.length) view.append(el("p", CampusLocale.word("online.92b429568")));
   for (const item of items)
     view.append(
       row(
@@ -149,7 +149,7 @@ export async function archiveCalendar(view) {
   const items = await api("legacy?kind=SCHEDULE");
   if (!items.length) return;
   const section = el("section", "", "card");
-  section.append(el("h2", "导入的私人日程"));
+  section.append(el("h2", CampusLocale.word("online.1687b84cb")));
   for (const item of items)
     section.append(row(link(item.title, "archive/" + archiveUrl(item))));
   view.append(section);

@@ -8,6 +8,8 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
     <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
+    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId><scope>runtime</scope></dependency>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
     <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>runtime</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
@@ -19,6 +21,19 @@
         <directory>${project.basedir}/../images</directory>
         <targetPath>static/journal/img</targetPath>
         <includes><include>*.png</include><include>player-selection/*.png</include><include>player-selection/south-gate.jpg</include></includes>
+      </resource>
+      <resource>
+        <directory>${project.basedir}/../dku-online/design</directory>
+        <targetPath>static/journal/language</targetPath>
+        <includes>
+          <include>static-labels.js</include><include>language.css</include><include>language.js</include><include>words.js</include><include>finder.js</include>
+          <include>letters.*</include><include>postmark.svg</include><include>watercourt.png</include><include>leaf.svg</include><include>book.svg</include>
+        </includes>
+      </resource>
+      <resource>
+        <directory>${project.basedir}/../shared/cast/portraits</directory>
+        <targetPath>static/journal/img/cast</targetPath>
+        <includes><include>*.png</include><include>index.json</include></includes>
       </resource>
     </resources>
     <plugins>

@@ -1,0 +1,213 @@
+import {architecture,court} from './iris.mjs';
+import {surfaces} from './surface.mjs';
+import {environment} from './climate.mjs';
+import {thresholds} from './doors.mjs';
+import {company} from './cast.mjs';
+import * as T from 'three';
+import {GLTFLoader} from '../vendor/GLTFLoader.js';
+import {MeshoptDecoder} from '../vendor/meshopt_decoder.module.js';
+import type {Motion} from './motion.mjs';
+import type {Journal} from './save.mjs';
+export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
+  const r=new T.WebGLRenderer({canvas,antialias:false,alpha:false});
+  r.outputColorSpace=T.SRGBColorSpace;
+  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.035;
+  const world=new T.Scene(), cam=new T.OrthographicCamera(-1,1,1,-1,.1,1500);
+  const trail=new T.InstancedMesh(new T.OctahedronGeometry(.155,0),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),2400);
+  trail.frustumCulled=false;trail.count=0;world.add(trail);
+  const routePalette=[0xffc65c,0x8fe0c4,0xffe7a3].map(c=>new T.Color(c));
+  let drawn=null;
+  function trace(){
+    if(drawn===s.path)return;
+    drawn=s.path;let n=0;
+    const m=new T.Matrix4();
+    for(let i=1;i<(drawn?.length||0)&&n<2400;i++){
+      const [a,b]=drawn[i-1],[x,y]=drawn[i],len=Math.hypot(x-a,y-b);
+      for(let j=0;j<len&&n<2400;j+=2.3){
+        const [u,v]=s.world(a+j*(x-a)/len,b+j*(y-b)/len);
+        trail.setMatrixAt(n,m.makeTranslation(u,(s.scene==='campus'?cast.ground(u,v):0)+.17,v));
+        trail.setColorAt(n,routePalette[n%routePalette.length]);n++;
+      }
+    }
+    trail.count=n;trail.instanceMatrix.needsUpdate=true;if(trail.instanceColor)trail.instanceColor.needsUpdate=true;
+  }
+  const key=new T.DirectionalLight(),fill=new T.DirectionalLight(0x9ad8c6,.22),ambient=new T.HemisphereLight(0xfff6dd,0x75969b);
+  key.position.set(90,180,65);
+  fill.position.set(-80,95,-65);world.add(ambient,key,fill);
+  await MeshoptDecoder.ready;
+  MeshoptDecoder.useWorkers(2);
+  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const bytes=await fetch('../assets/dku-campus.glb').then(res=>res.arrayBuffer());
+  if(crypto.subtle && Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')!==s.data.modelHash)throw Error('model hash');
+  const asset=await loader.parseAsync(bytes,''),model=asset.scene;
+  MeshoptDecoder.useWorkers(0);
+  const {factor,pivot,group}=s.data.library;
+  const origin=new T.Vector3(...pivot);
+  model.traverse(o=>{
+    if(o.userData['Campus group']===group){
+      o.position.sub(origin).multiplyScalar(factor).add(origin);
+      o.scale.multiplyScalar(factor);
+      o.updateMatrix();
+    }
+  });
+  world.add(model);
+  const climate=environment(T,model,s,j);let scale=0;
+  const cull=architecture(model);
+  const [cast,flowers,finishes]=await Promise.all([company(world,s,j),court(world,s.data),surfaces(world,asset,s.data,r)]);
+  const doors=thresholds(world,s,cast);
+  // Render the original skinned mesh against a single still illustration.
+  // Keep the illustrated paving at the bottom even on ultrawide screens.
+  for(const lamp of [key,ambient,fill])lamp.layers.enable(1);
+  const garden=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({toneMapped:false}));
+  garden.layers.set(1);garden.visible=false;world.add(garden);
+  let imageRatio=0,disposed=false;
+  const painting=new T.TextureLoader().load('pack/magnolia.png',texture=>{
+    if(disposed){texture.dispose();return;}
+    texture.colorSpace=T.SRGBColorSpace;
+    garden.material.map=texture;garden.material.needsUpdate=true;
+    imageRatio=texture.image.width/texture.image.height;
+  });
+  const ring=new T.Mesh(new T.RingGeometry(2.22,2.43,64),new T.MeshBasicMaterial({color:0xffce80,side:T.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;
+  const aura=new T.Group();
+  for(const [inner,outer,color,opacity] of [[.64,.69,0xffd377,.72],[1.07,1.095,0x8ee0c5,.42]]){
+    const mesh=new T.Mesh(new T.RingGeometry(inner,outer,64),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide,toneMapped:false}));
+    mesh.rotation.x=-Math.PI/2;aura.add(mesh);
+  }
+  const motes=new T.InstancedMesh(new T.OctahedronGeometry(.052,0),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.78,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending}),48);
+  motes.frustumCulled=false;motes.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const motePalette=[0xffe5a6,0xa9efd3,0xffb7ad];
+  for(let i=0;i<48;i++)motes.setColorAt(i,new T.Color(motePalette[i%3]));
+  if(motes.instanceColor)motes.instanceColor.needsUpdate=true;
+  const furniture=new T.Group();
+  world.add(ring,aura,motes,furniture);
+  const cube=new T.BoxGeometry(), m=new T.Matrix4();
+  function release(){
+    for(const part of furniture.children){part.material.dispose();part.dispose();}
+    furniture.clear();
+  }
+  const aim=new T.Vector3(),focus=new T.Vector3(),follow=new T.Vector3(),offset=new T.Vector3();
+  let scene='',time=0,light=-1,w=0,h=0,dpr=0;
+  let frozen=false,prior='';
+  function draw(dt:number,moving:boolean,sitting=false){
+    // A modal without an active conversation freezes its backdrop. Keep
+    // the network/UI loop alive and invalidate the surface on resize.
+    const pause=dt===0&&document.querySelector('dialog')?.open&&!s.focus&&!s.peers?.size;
+    if(frozen&&pause&&w===innerWidth&&h===innerHeight&&dpr===devicePixelRatio&&scene===s.scene)return;
+    frozen=pause;
+    const [x,z]=s.world(s.x,s.y);
+    const kitty=Object.hasOwn(s.data.cast.catClips,s.demo);
+    const wide=j.view===1;
+    const portrait=1-1/s.portraitZoom;
+    const height=s.closeup?(kitty?.45:(.92+.85*portrait)*s.data.cast.people[j.avatar].heightScale):wide?0:1.18;
+    follow.set(x,cast.ground(x,z)+height,z);
+    if(scene!==s.scene){
+      scene=s.scene;
+      model.visible=scene==='campus';
+      release();
+      for(const [color,boxes] of Object.entries(s.data.scenes[scene].boxes)){
+        const mat=finishes.furnishing(color,scene!=='campus');
+        const mesh=new T.InstancedMesh(cube,mat,boxes.length);
+        boxes.forEach(([a,b,c,u,v,t],i)=>mesh.setMatrixAt(i,m.makeScale(u,v,t).setPosition(a,b,c)));
+        furniture.add(mesh);
+      }
+      focus.copy(follow);offset.set(0,0,0);
+    }
+    const weather=climate();
+    if(scale!==weather.scale||w!==innerWidth||h!==innerHeight||dpr!==devicePixelRatio){
+      w=innerWidth;h=innerHeight;dpr=devicePixelRatio;
+      scale=weather.scale;
+      const px=Math.max(1,Math.min(2.5,dpr))*scale;
+      r.setPixelRatio(Math.min(px,Math.sqrt((scale>1.3?8294400:5760000)/(w*h))));
+      r.setSize(w,h,false);
+    }
+    const portraitSession=s.closeup&&s.portraitBackdrop&&imageRatio>0;
+    const mode=portraitSession?'neutral':weather.mode;
+    if(light!==mode){
+      light=mode;cast.fill.value=light==='night'?.36:.185;
+      const [sky,sun,n,x,z]=s.data.pond.modes[light];
+      key.position.set(x,180,z);
+      for(const m of weather.windows)m.emissive.setHex(light==='night'?0x623a14:0);
+      world.background=new T.Color(sky);
+      key.color.set(sun);key.intensity=n*2;
+      fill.color.set(light==='night'?0x8198e7:light==='gold'?0xffb886:0x9ad8c6);fill.intensity=light==='night'?.31:.22;
+      ambient.intensity=n*2.02+.36;
+    }
+    time+=dt;
+    if(s.closeup)offset.setScalar(0);
+    if(moving)offset.multiplyScalar(Math.exp(-dt*4));
+    focus.lerp(follow,j.quiet||s.closeup?1:1-Math.exp(-dt*16));
+    const lens=s.closeup?(kitty?.85:1.12/s.portraitZoom):Math.max(2.48,(model.visible?[s.stroll?5.9:21,42,19,5.8]:[s.stroll?5.8:16,26,13,5.5])[j.view]/j.zoom);
+    let half=j.quiet||s.closeup||!prior||prior!==scene||dt===0?lens:cam.top+(lens-cam.top)*(1-Math.exp(-dt*12));
+    if(Math.abs(lens-half)<.001)half=lens;
+    prior=scene;
+    cam.top=half;cam.bottom=-half;cam.left=-half*w/h;cam.right=-cam.left;
+    const angle=s.closeup?.14:[.532,1.53,.79,.307][j.view];
+    aim.copy(focus).add(offset);cam.position.copy(aim);
+    cam.position.y+=Math.sin(angle)*500;cam.position.z+=Math.cos(angle)*500;
+    cam.lookAt(aim);cam.updateProjectionMatrix();
+    cam.layers.set(portraitSession?1:0);
+    garden.visible=portraitSession;
+    if(portraitSession){
+      const span=Math.max(half,cam.right/imageRatio);
+      garden.scale.set(2*span*imageRatio,2*span,1);
+      garden.quaternion.copy(cam.quaternion);
+      garden.position.set(0,span-half,-3).applyQuaternion(cam.quaternion).add(aim);
+    }else{
+      if(model.visible)cull(aim.x,aim.y,aim.z,cam.right,half,Math.sin(angle),Math.cos(angle));
+      flowers(s,j,aim,cam.right,half,angle,dt,weather);
+    }
+    cast.update(x,z,dt,moving,sitting,h*1.92*Math.max(.4,Math.cos(angle))/(2*half));
+    const floor=cast.ground(x,z);
+    finishes.update(x,floor,z,cam,h,mode,portraitSession,s.closeup);
+    aura.visible=model.visible&&!s.closeup;aura.position.set(x,floor+.045,z);aura.rotation.y=time*.12;
+    aura.children[0].scale.setScalar(1+.035*Math.sin(time*2.1));aura.children[1].scale.setScalar(1+.06*Math.sin(time*1.35+.8));
+    motes.visible=model.visible&&!j.quiet&&!s.closeup&&half<24;
+    if(motes.visible){
+      for(let i=0;i<48;i++){
+        const u=time*.34+i*2.399,rad=2.2+(i%9)*.31,sz=.55+.5*(i%7)/6;
+        m.makeScale(sz,sz,sz).setPosition(x+Math.sin(u*.73)*rad,floor+.45+(i*1.73%3.8)+.25*Math.sin(u*1.7),z+Math.cos(u*.59)*rad);
+        motes.setMatrixAt(i,m);
+      }
+      motes.instanceMatrix.needsUpdate=true;
+    }
+    const portal=s.data.targets['point:south-gate-space'];
+    const [mx,mz]=s.world(portal.x,portal.y,'campus');
+    ring.visible=model.visible;ring.position.set(mx,.21,mz);
+    ring.scale.setScalar(j.quiet?1:1+.07*Math.sin(time*2));
+    doors(dt);trace();
+    r.render(world,cam);
+    for(const o of cast.people.values())if(o.tag){
+      const p=o.pivot.position.clone();p.y+=2.16;p.project(cam);
+      o.tag.hidden=portraitSession||Math.abs(p.x)>1||Math.abs(p.y)>1;
+      o.tag.style.left=(1+p.x)*50+'%';o.tag.style.top=(1-p.y)*50+'%';
+    }
+  }
+  function zoom(k:number,x:number,y:number){
+    if(s.closeup){
+      if(!Object.hasOwn(s.data.cast.catClips,s.demo))s.portraitZoom=T.MathUtils.clamp(s.portraitZoom*k,1,3.2);
+      return;
+    }
+    const previous=j.zoom;
+    j.zoom=T.MathUtils.clamp(j.zoom*k,.5,4);
+    const diff=cam.top*(1-previous/j.zoom);
+    if(!diff)return;
+    offset.x+=diff*(x*2-w)/h;
+    offset.z+=diff*(y*2/h-1)/Math.sin([.532,1.53,.79,.307][j.view]);
+    offset.clampLength(0,cam.top*.6);
+  }
+  function dispose(){
+    disposed=true;if(!garden.material.map)painting.dispose();
+    cast.dispose();finishes.dispose();release();
+    world.traverse(o=>{
+      o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();
+      for(const mat of [o.material].flat().filter(Boolean)){
+        for(const val of Object.values(mat))if(val?.isTexture)val.dispose();
+        mat.dispose();
+      }
+    });
+
+    r.dispose();
+  }
+  return {draw,zoom,dispose,cast};
+}

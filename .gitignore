@@ -12,3 +12,4 @@ __pycache__/
 /shared/pack/
 /tools/migration/node_modules/
 /tools/migration/node_modules
+/dku-online/native/

@@ -16,6 +16,9 @@ public final class FrameHost {
     private final BufferedImage image=new BufferedImage(W,H,BufferedImage.TYPE_INT_RGB);
     private final JFrame window=new JFrame(Main.TITLE);
     private GamePanel game;
+    private static boolean journal;
+    // No text fields, profile or account identifiers are sent as HUD state.
+    private int state() { return game==null ? 0 : game.journalState(); }
     private Component pressed;
     private JTextComponent text;
     private long lastInput=System.nanoTime();
@@ -33,6 +36,7 @@ public final class FrameHost {
     }
     private void play(PlayerSession session,boolean announce,GamePanel.IndoorVisit visit){
         game=new GamePanel(session,announce);
+        game.externalHud(journal);
         game.setSessionActions(()->{
             var where=game.indoorVisit();finish(()->play(session,false,where));
         },()->finish(this::login));
@@ -128,6 +132,7 @@ public final class FrameHost {
         var a=command.split(" ");if(a.length==0||a[0].isEmpty())return;
         int n=a.length>1?Integer.parseInt(a[1]):0;
         switch(a[0]){
+            case "journal"->{if(journal&&game!=null&&!editing())game.journalAction(n);}
             case "clear"->{if(game!=null)game.clearInput();pressed=null;}
             case "press","release","move","wheel"->mouse(a[0],n,Integer.parseInt(a[2]),a.length>3?Integer.parseInt(a[3]):0);
             case "down","up"->key(n,a[0].equals("down"));
@@ -149,15 +154,18 @@ public final class FrameHost {
         var output=new BufferedOutputStream(new FileOutputStream(FileDescriptor.out),65536);
         System.setOut(System.err);
         Desktop25.profile(args.length>0&&args[0].equals("godot")?"godot":"web");
+        journal=args.length>1&&args[1].equals("journal1");
         var ref=new FrameHost[1];
         SwingUtilities.invokeAndWait(()->{CampusTheme.install();ref[0]=new FrameHost();});
         var host=ref[0];
         var input=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.US_ASCII));
-        var data=new byte[1+4*W*H];
+        var data=new byte[(journal?3:1)+4*W*H];
         try{
             for(String line;(line=input.readLine())!=null&&!line.equals("quit");){
                 String commands=line;
-                SwingUtilities.invokeAndWait(()->{host.paint(commands);data[0]=(byte)(host.editing()?1:0);});
+                SwingUtilities.invokeAndWait(()->{host.paint(commands);data[0]=(byte)(host.editing()?1:0);
+                    if(journal){data[data.length-2]=1;data[data.length-1]=(byte)host.state();}
+                });
                 rgba(host.image,data);output.write(data);output.flush();
             }
         }finally{

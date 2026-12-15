@@ -33,6 +33,7 @@ async function run() {
     browser = await chromium.launch({ channel: process.env.DKU_TEST_BROWSER || undefined });
     const desktop = await browser.newContext();
     const mobile = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+    for (const c of [desktop,mobile]) await c.addInitScript(()=>localStorage.setItem('wj.lang','zh'));
     const first = await desktop.newPage(), second = await mobile.newPage();
     await Promise.all([first.goto(entry), second.goto(entry)]);
     for (const page of [first, second]) {

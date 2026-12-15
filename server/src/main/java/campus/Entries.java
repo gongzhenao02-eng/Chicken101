@@ -132,6 +132,8 @@ class Entries {
         var p = s.who(auth);
         var a = s.room(rid, p, true);
         s.login(p);
+        if(b.containsKey("expectedPublic")&&!java.util.Objects.equals(b.get("expectedPublic"),s.one("select public_read from room where id=?",rid).get("public_read")))
+            throw error(409,"公开范围已改变，请重新确认");
         UUID token = UUID.fromString(field(b, "clientId", 36, true));
         Long parent = b.get("parent") == null ? null : number(b, "parent");
         s.write(a, p, parent == null || !a.kind().equals("TOPIC"));
@@ -160,7 +162,11 @@ class Entries {
         String place = field(b, "place", 100, false);
         if(!place.isEmpty()) catalog.require(place,"PLACE","POINT","GATE","CLUB","NPC","RESOURCE");
         Long event = b.get("event") == null ? null : number(b, "event");
-        if (event != null) s.one("select id from campus_event where id=? and not cancelled", event);
+        if (event != null) {
+            var linked=s.one("select * from campus_event e where id=? and not cancelled and "+Registration.visible(p),event);
+            if ((boolean)linked.get("members_only") && (id(linked,"channel_id")!=a.channel() ||
+                (boolean)s.one("select public_read from room where id=?",rid).get("public_read")))throw error(403,"受限活动仅可关联本频道的成员分区");
+        }
         long id =
                 s.insert(
                         "insert into"
@@ -191,7 +197,9 @@ class Entries {
         String attachment = field(b, "image", 4 * 1024 * 1024, false);
         if (!attachment.isEmpty()) {
             if (!a.kind().equals("TOPIC")) throw error(400, "图片仅用于话题分区");
+            if(s.db.queryForObject("select count(*) from entry_image i join entry z on i.entry_id=z.id where z.author_id=? and z.created_at>dateadd(minute,-10,current_timestamp)",Integer.class,p.id())>=12)throw error(429,"上传次数过多");
             var img = Images.read(attachment);
+            s.db.update("update entry set alt_text=? where id=?",field(b,"alt",200,false),id);
             s.db.update(
                     "insert into entry_image(entry_id,media_type,content) values(?,?,?)",
                     id,
@@ -235,12 +243,13 @@ class Entries {
         String op = field(b, "action", 20, true);
         if (op.equals("report")) {
             readable(e, p);
-            s.insert(
-                    "insert into report(reporter_id,entry_id,escalated,reason) values(?,?,?,?)",
-                    p.id(),
-                    id,
-                    id(e, "author_id") == a.owner(),
-                    field(b, "reason", 500, true));
+            var category=field(b,"category",20,false);
+            if(category.isEmpty())category="OTHER";
+            if(!Set.of("OTHER","HARASSMENT","IMPERSONATION","DIRECTIONS","STALE","PRIVACY","SPAM").contains(category))throw error(400,"类别无效");
+            if(s.db.queryForObject("select count(*) from report where reporter_id=? and entry_id=? and status in ('OPEN','REVIEW','APPEAL')",Integer.class,p.id(),id)>0)return;
+            if(s.db.queryForObject("select count(*) from report where reporter_id=? and filed_at>dateadd(hour,-1,current_timestamp)",Integer.class,p.id())>=12)throw error(429,"请稍后再试");
+            s.insert("insert into report(reporter_id,entry_id,escalated,reason,category) values(?,?,?,?,?)",
+                p.id(),id,id(e,"author_id")==a.owner()||p.id()==a.owner(),field(b,"reason",500,true),category);
             return;
         }
         if (Set.of("hide", "restore", "lock", "pin").contains(op)) {
@@ -277,7 +286,7 @@ class Entries {
                                         && (boolean) raw(id(e, "root_id")).get("locked")))
                             throw error(409, "此帖已锁定");
                         s.db.update(
-                                "update entry set body=?,edited_at=current_timestamp where id=?",
+                                "update entry set body=?,edit_count=edit_count+1,edited_at=current_timestamp where id=?",
                                 field(b, "body", 8000, true),
                                 id);
                     }
@@ -293,6 +302,7 @@ class Entries {
                                     + " and not hidden",
                                 answer,
                                 id);
+                    if(Objects.equals(answer,e.get("accepted_id")))return;
                     s.db.update("delete from guide_answer where question=?",id);
                     s.db.update("update entry set accepted_id=? where id=?", answer, id);
                 }
@@ -358,26 +368,34 @@ class Entries {
         s.login(p);
         return s.db.queryForList(
                 """
-                select t.* from report t join entry e on e.id=t.entry_id join room r on r.id=e.room_id join shelf g on r.shelf_id=g.id join channel c on c.id=g.channel_id
-                where t.reporter_id=? or ? or (c.owner_id=? and e.author_id<>? and not t.escalated) order by t.id desc limit 100
+                select t.id,t.entry_id,t.status,t.category,t.reason,t.revision,t.escalated,t.reporter_id=? as mine from report t join entry e on e.id=t.entry_id join room r on r.id=e.room_id join shelf g on r.shelf_id=g.id join channel c on c.id=g.channel_id
+                where t.reporter_id=? or (e.author_id<>? and (? or (c.owner_id=? and not t.escalated))) order by t.id desc limit 100
                 """,
-                p.id(),
-                p.dev(),
-                p.id(),
-                p.id());
+                p.id(),p.id(),p.id(),p.dev(),p.id());
     }
 
     @PostMapping("/reports/{id}/resolve")
     @Transactional
     void resolve(Authentication auth, @PathVariable long id, @RequestBody Map<String, Object> b) {
         var p = s.who(auth);
-        var r = s.one("select * from report where id=?", id);
-        var e = raw(id(r, "entry_id"));
-        var a = s.room(id(e, "room_id"), p, true);
-        s.owner(a, p);
-        if ((boolean) r.get("escalated") || id(e, "author_id") == p.id()) s.developer(p);
-        s.db.update("update report set status='RESOLVED' where id=?", id);
-        s.log(p, a.channel(), "report", Long.toString(id), field(b, "reason", 500, true));
+        s.login(p);
+        var r=s.one("select * from report where id=? for update",id);
+        var e=raw(id(r,"entry_id"));
+        var a=s.room(id(e,"room_id"),p,true);
+        String state=field(b,"state",20,false);
+        if(state.isEmpty())state="RESOLVED";
+        var old=r.get("status").toString();
+        if(b.containsKey("revision")&&number(b,"revision")!=id(r,"revision"))throw error(409,"状态已变更");
+        if(state.equals("APPEAL")){
+            if(id(r,"reporter_id")!=p.id()||!Set.of("RESOLVED","REJECTED").contains(old))throw error(403,"不可申诉");
+        }else{
+            s.owner(a,p);
+            if(id(r,"reporter_id")==p.id()||id(e,"author_id")==p.id())throw error(403,"利益相关，请回避");
+            if((boolean)r.get("escalated"))s.developer(p);
+            if(!Set.of("OPEN","REVIEW","APPEAL").contains(old)||!Set.of("REVIEW","RESOLVED","REJECTED").contains(state))throw error(409,"状态无效");
+        }
+        s.db.update("update report set status=?,revision=revision+1,escalated=? where id=?",state,(boolean)r.get("escalated")||state.equals("APPEAL"),id);
+        s.log(p,null,"REPORT_"+state,Long.toString(id),field(b,"reason",300,true));
     }
 
     private final java.util.concurrent.ScheduledExecutorService pushes =

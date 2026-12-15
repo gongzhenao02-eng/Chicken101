@@ -1,0 +1,66 @@
+@import url("./tokens.css");
+/* Water Court • shell shared by all journal routes */
+:root{--paper:var(--wj-paper);--ink:var(--wj-ink);--muted:var(--wj-muted);--wash:var(--wj-fog);--line:var(--wj-spine);--green:var(--wj-green);--navy:var(--wj-blue);--clay:var(--wj-danger)}
+body{background:radial-gradient(ellipse at 97% 0,#cee6df88,transparent 44rem),radial-gradient(#5f665009 .75px,transparent 1px) 0 0 / 6px 6px,var(--paper)}
+body>header{background:var(--paper);box-shadow:0 3px 22px #102e4209}
+#page{scroll-margin-block:90px;overflow-wrap:anywhere}
+#page:focus:not(:focus-visible),#page[tabindex="-1"]:focus{outline:0}
+#page :where(h1,h2,h3){text-wrap:balance;letter-spacing:.012em}
+#page :where(.sheet,.reading,.entry,article){border-radius:30px 16px 30px 16px}
+#page :where(.sheet,article){box-shadow:0 7px 21px #102e4209}
+#page .postcard{position:relative;isolation:isolate;box-shadow:0 16px 34px #102e4221;outline:1px solid #ffdfaa96;outline-offset:-9px}
+.postcard:before,.postcard:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.postcard:before{right:7%;top:8%;width:112px;height:78px;background:radial-gradient(circle,#ffe3a4 1.5px,transparent 2.5px) 3px 1px/46px 42px,radial-gradient(circle,#fff9ed 1px,transparent 2px) 5px 4px/38px 58px;animation:lanterns 6s ease-in-out infinite alternate}
+.postcard:after{right:10%;bottom:9%;border:1px solid #f8e8bf80;width:20%;height:6%;border-radius:100%;box-shadow:0 0 0 6px #fff9ed12,0 0 0 7px #c5ecdf60;animation:waterline 5s ease-out infinite}
+#page .postcard-text{min-width:0;overflow-wrap:anywhere}
+#page .postcard .pill{padding:6px 14px 6px 12px;border-radius:16px 16px 16px 5px;font-weight:600;background:#113842}
+#page .postcard .pill:before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;margin-right:6px;background:url(pavilion.svg) center/contain no-repeat;filter:brightness(0) invert(1)}
+#page .postcard .action{border-radius:26px 26px 26px 8px;background:#fff9ed;color:#123e45;border-color:#ecd4a0;box-shadow:0 4px 14px #091b2c38}
+#page .home{margin-top:32px}
+#page .home .reading{border-left:3px double var(--line);padding-inline:clamp(16px,2.3vw,32px)}
+#page .home h2{display:flex;align-items:center;gap:8px}
+#page .home h2:before{content:"";display:inline-block;width:28px;height:28px;flex:none;background:url(ginkgo.svg) center/contain no-repeat}
+#page .home .reading h2:before{background-image:url(bridge.svg)}
+#page[data-leaf] h1:first-child:before{content:"";display:inline-block;width:1.1em;height:1.1em;vertical-align:middle;background:var(--specimen) center/contain no-repeat;margin-right:.35em}
+#page[data-leaf=events]{--specimen:url(bamboo.svg)}
+#page[data-leaf=notices]{--specimen:url(magnolia.svg)}
+#page[data-leaf=channels]{--specimen:url(chrysanthemum.svg)}
+#page[data-leaf=map]{--specimen:url(gate.svg)}
+#page[data-leaf=profile]{--specimen:url(lotus.svg)}
+#page[data-leaf=saved]{--specimen:url(osmanthus.svg)}
+#page[data-leaf=desk]{--specimen:url(plum.svg)}
+#page[data-leaf=desk] :where(article,.sheet){box-shadow:none;border-radius:16px}
+#page button,#page .action,dialog button{min-height:44px;transition:transform .1s,box-shadow .12s}
+#page :is(.action,button):active{transform:translateY(1px) scale(.975)}
+#page :is(p,dd,li,a){overflow-wrap:anywhere}
+#auth{border-radius:42px 18px 42px 18px}
+.wj-prefs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wj-prefs button{background:var(--paper);border:1px solid var(--muted);border-radius:22px;min-height:44px;color:var(--ink);font-size:.875rem}
+.wj-prefs [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.wj-prefs [aria-pressed=true]:before{content:"✓ "}
+html[data-wj-contrast] .postcard-text,html[data-wj-solid] .postcard-text{background:#102e42;border-radius:24px}
+html[data-wj-contrast] .postcard{outline-width:2px}
+html[data-wj-solid] body{background:var(--paper)}
+html[data-wj-scale="125"]{font-size:125%}html[data-wj-scale="150"]{font-size:150%}html[data-wj-scale="200"]{font-size:200%}
+html[data-wj-scale] #page :where(p,li,dd,label,input,textarea,button,.action){font-size:1rem;line-height:1.6;height:auto;white-space:normal}
+html[data-wj-scale] #page :where(.split,.home){grid-template-columns:minmax(0,1fr)}
+html[data-wj-scale] #page .postcard-text{max-width:100%}
+@keyframes lanterns{from{opacity:.38}to{transform:translate(-12px,-8px);opacity:.95}}
+@keyframes waterline{from{opacity:0;transform:scale(.65)}33%{opacity:1}to{opacity:0;transform:scale(1.25)}}
+@keyframes turnleaf{from{opacity:.2;translate:10px 0}to{opacity:1;translate:none}}
+@media(min-width:941px){#page .postcard{min-height:clamp(320px,30vw,450px)}}
+@media(max-width:940px){
+ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .mast nav{background:linear-gradient(160deg,#205b58,#102e42);color:white;border:1px solid #c89a50;bottom:calc(10px + env(safe-area-inset-bottom));margin:0 auto;width:calc(100% - 20px);max-width:500px;padding:5px;border-radius:26px 26px 18px 26px;box-shadow:0 7px 22px #102e4247,inset 0 2px #ffffff30}
+ .mast nav a,.mast nav a:visited{color:#fff9ed;min-height:52px;line-height:1.3;min-width:0;text-decoration:none}
+ .mast nav a[aria-current]{background:#fff9ed;color:#123e45;border-radius:22px 22px 22px 10px}
+ .mast nav a[aria-current]:after{background:#c89a50;inset:-6px 37% auto;height:4px;border-radius:3px}
+ .mast nav a:focus-visible{outline:3px solid #ffdb9e;outline-offset:-3px}
+ #page .postcard-text{padding:28px}
+ #page .postcard .action{min-height:48px}
+}
+@media(max-width:400px){.mast .brand{font-size:18px}#page h1{font-size:clamp(24px,6vw,30px)}}
+@media(prefers-reduced-motion:no-preference){html:not([data-wj-quiet]) #page>.postcard{animation:turnleaf .24s ease-out}}
+@media(prefers-reduced-motion:reduce),(update:slow){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html[data-wj-quiet] :is(*,*:before,*:after){animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-paused] .postcard:before,html[data-paused] .postcard:after{animation-play-state:paused}

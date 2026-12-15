@@ -1,0 +1,186 @@
+{
+  "language.label": [
+    "选择语言",
+    "Choose a language"
+  ],
+  "language.hint": [
+    "稍后可在设置中更改",
+    "Change this later in Settings"
+  ],
+  "language.conflict": [
+    "账号语言与当前不同。要使用账号语言吗？",
+    "Your account uses another language. Switch to it?"
+  ],
+  "language.keep": [
+    "保留当前语言",
+    "Keep current language"
+  ],
+  "language.use": [
+    "使用账号语言",
+    "Use account language"
+  ],
+  "language.sync": [
+    "将当前语言同步到账号",
+    "Sync this language to my account"
+  ],
+  "language.synced": [
+    "语言偏好已同步。",
+    "Language preference saved to your account."
+  ],
+  "language.original": [
+    "原文",
+    "Original"
+  ],
+  "language.guest": [
+    "仅本机",
+    "On this device"
+  ],
+  "ui.action.enterCampus": [
+    "进入校园",
+    "Enter campus"
+  ],
+  "ui.action.entrances": [
+    "查看入口",
+    "View entrances"
+  ],
+  "ui.action.showOnMap": [
+    "在地图上查看",
+    "Show on map"
+  ],
+  "ui.action.booking": [
+    "前往预约网站",
+    "Open booking site"
+  ],
+  "ui.state.saved": [
+    "已收藏",
+    "Saved"
+  ],
+  "ui.state.unverified": [
+    "入口待核实",
+    "Entrance unverified"
+  ],
+  "ui.state.packError": [
+    "校园数据包暂不可用，请重新加载。",
+    "The campus pack is unavailable. Please reload."
+  ],
+  "ui.state.loading": [
+    "正在打开校园…",
+    "Opening campus…"
+  ],
+  "ui.title": [
+    "水庭手记 · DKU Online",
+    "Water Court · DKU Online"
+  ],
+  "ui.location.distance": [
+    "{place}，距离 {meters} 米",
+    "{place} · {meters} m away"
+  ],
+  "ui.direction.up": [
+    "向北走",
+    "Walk north"
+  ],
+  "ui.direction.down": [
+    "向南走",
+    "Walk south"
+  ],
+  "ui.direction.left": [
+    "向西走",
+    "Walk west"
+  ],
+  "ui.direction.right": [
+    "向东走",
+    "Walk east"
+  ],
+  "ui.import.preview": [
+    "{scene} · {avatar}，收藏 {saved} 项，计划 {plans} 项",
+    "{scene} · {avatar} · Saved items: {saved} · Plans: {plans}"
+  ],
+  "notice.change.gate": [
+    "集合地点有变",
+    "Meeting point changed"
+  ],
+  "notice.unread.zero": [
+    "你有 0 条未读通知。",
+    "You have no unread notifications."
+  ],
+  "notice.unread.one": [
+    "你有 1 条未读通知。",
+    "You have one unread notification."
+  ],
+  "notice.unread.other": [
+    "你有 {count} 条未读通知。",
+    "You have {count} unread notifications."
+  ],
+  "clock.campus": [
+    "{time}（校园时间）",
+    "{time} (campus time)"
+  ],
+  "clock.now": [
+    "活动已开始。",
+    "The event has started."
+  ],
+  "clock.one": [
+    "还有 {count} 分钟开始。",
+    "Starts in {count} minute."
+  ],
+  "clock.other": [
+    "还有 {count} 分钟开始。",
+    "Starts in {count} minutes."
+  ],
+  "auth.denied": [
+    "当前身份没有操作权限。",
+    "Your account does not have permission to do that."
+  ],
+  "auth.changed": [
+    "内容已变更，请刷新。",
+    "This has changed. Refresh before trying again."
+  ],
+  "auth.missing": [
+    "找不到可访问的资料。",
+    "This item is unavailable."
+  ],
+  "auth.login": [
+    "请登录在线账号。",
+    "Sign in to continue."
+  ],
+  "auth.rate": [
+    "操作太频繁，请稍后重试。",
+    "Please wait before trying again."
+  ],
+  "auth.failed": [
+    "请求失败（{code}）。",
+    "Request failed ({code})."
+  ],
+  "auth.invalid": [
+    "请检查填写内容后重试。",
+    "Check the required fields and try again."
+  ],
+  "auth.network": [
+    "无法连接校园服务。",
+    "Unable to reach campus services."
+  ],
+  "ui.avatar.01-qinghe": [
+    "青禾",
+    "Qinghe"
+  ],
+  "ui.avatar.02-moning": [
+    "墨宁",
+    "Moning"
+  ],
+  "ui.avatar.03-zhenshu": [
+    "榛书",
+    "Zhenshu"
+  ],
+  "ui.avatar.04-xingran": [
+    "星苒",
+    "Xingran"
+  ],
+  "ui.avatar.05-linyue": [
+    "林越",
+    "Linyue"
+  ],
+  "ui.avatar.06-wenche": [
+    "闻澈",
+    "Wenche"
+  ]
+}

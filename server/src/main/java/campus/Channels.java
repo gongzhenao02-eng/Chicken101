@@ -131,6 +131,7 @@ class Channels {
         if (a.muted() || a.removed()) throw error(403, "请联系频道主处理成员状态");
         s.db.update("delete from member where channel_id=? and account_id=?", id, p.id());
         s.db.update("delete from subscription where account_id=? and target=?",p.id(),"channel:"+id);
+        Registration.release(s,id,p.id(),false);
     }
 
     @PostMapping("/channels/{id}/manage")
@@ -141,6 +142,8 @@ class Channels {
         s.owner(a, p);
         s.active(a);
         String action = field(b, "action", 24, true);
+        if(Set.of("archive","transfer").contains(action)&&s.db.queryForObject("select count(*) from club_desk where channel_id=?",Integer.class,id)>0)
+            throw error(409,"请通过组织交接流程操作");
         switch (action) {
             case "edit" ->
                     s.db.update(
@@ -182,6 +185,7 @@ class Channels {
             case "edit-room" -> {
                 long rid = number(b, "room");
                 var r = s.room(rid, p, false);
+                if(Boolean.TRUE.equals(b.get("public"))&&s.db.queryForObject("select count(*) from entry x join campus_event e on e.id=x.event_id where x.room_id=? and e.members_only",Integer.class,rid)>0)throw error(409,"该分区含成员活动");
                 if (r.channel() != id) throw error(403, "分区属于其他频道");
                 s.db.update(
                         "update room set name=?,public_read=?,owner_only=?,ordering=?,archived=?"
@@ -235,6 +239,7 @@ class Channels {
                                         + " account_id=?",
                                     id,
                                     target);
+                        if(action.equals("remove"))Registration.release(s,id,target,true);
                         s.log(p, id, action, Long.toString(target), reason);
                         return;
                     }

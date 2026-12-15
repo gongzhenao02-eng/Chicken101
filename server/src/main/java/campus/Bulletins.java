@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 class Bulletins {
 
+    @org.springframework.beans.factory.annotation.Value("${campus.letters-demo:false}")
+    private boolean demo;
     final Store s;
     final Official official;
     final Landmarks catalog;
@@ -64,6 +66,24 @@ class Bulletins {
         return query(s.who(auth), params, null, false);
     }
 
+    private static final String VISIBLE = """
+            and (b.object_id is not null or o.fields like '%"state":"PUBLISHED"%')
+            and (b.channel_id is null or :dev or exists(select 1 from member m
+                where m.account_id=:uid and m.channel_id=b.channel_id and not m.removed))
+            and (b.object_id is null or (b.starts_at<=:now and b.stage in ('ARCHIVED','PUBLISHED')))
+            """;
+    private static final String ACTIVE = " and (b.object_id is null or (b.stage='PUBLISHED' and (b.expires_at is null or b.expires_at>:now)))";
+
+    @GetMapping("/notices/unread-count")
+    long unreadCount(Authentication auth) {
+        var p = s.who(auth);
+        s.login(p);
+        // Same publication and audience rules as the unfiltered letters list.
+        return db.queryForObject("select count(*) from (" + QUERY + VISIBLE + ACTIVE
+            + " and n.version is null) counts",
+            Map.of("uid",p.id(),"dev",p.dev(),"now",now()), Long.class);
+    }
+
     List<Map<String, Object>> query(Person p, Map<String, String> options, String key, boolean editing) {
         var args = new HashMap<String, Object>();
         var now = now();
@@ -75,13 +95,8 @@ class Bulletins {
             s.login(p);
             sql += " and b.category in ('CHANNEL','PLATFORM') and (:dev or c.owner_id=:uid) ";
         } else {
-            sql += """
-            and (b.channel_id is null or :dev or exists(select 1 from member m
-                where m.account_id=:uid and m.channel_id=b.channel_id and not m.removed))
-            and (b.object_id is null or (b.starts_at<=:now and b.stage in ('ARCHIVED','PUBLISHED')))
-            """;
-            if (key == null && !"archive".equals(options.get("filter")) && !options.containsKey("q")) sql +=
-                " and (b.object_id is null or (b.stage='PUBLISHED' and (b.expires_at is null or b.expires_at>:now)))";
+            sql += VISIBLE;
+            if (key == null && !"archive".equals(options.get("filter")) && !options.containsKey("q")) sql += ACTIVE;
             if ("archive".equals(options.get("filter"))) sql +=
                 " and (b.stage='ARCHIVED' or b.expires_at<=:now)";
             if ("unread".equals(options.get("filter")) || options.containsKey("unread")) sql +=
@@ -126,7 +141,9 @@ class Bulletins {
         if (offset < 0) throw error(400, "请重新选择页码");
         args.put("offset", offset);
         sql +=
-            " order by case when b.pin_until>:now then 0 else 1 end,coalesce(b.changed_at,h.created_at) desc,o.id limit 40 offset :offset";
+            " order by case when x.version is not null and n.version is null then 0 "
+            + "when (b.needs_ack and k.version is null) or (b.important and n.version is null) then 1 else 2 end,"
+            + "case when b.pin_until>:now then 0 else 1 end,coalesce(b.changed_at,h.created_at) desc,o.id limit 40 offset :offset";
         var out = new ArrayList<Map<String, Object>>();
         for (var item : db.queryForList(sql, args)) {
             var fields = official.decode(item.get("fields"));
@@ -136,6 +153,7 @@ class Bulletins {
                 !editing
             ) continue;
             if ("WITHDRAWN".equals(item.get("state"))) fields = Map.of("title", "公告已撤回");
+            if (demo && fields.getOrDefault("title", "").startsWith("[Demo only]")) item.put("demo", true);
             item.put("fields", fields);
             out.add(item);
         }
@@ -209,6 +227,23 @@ class Bulletins {
             id,
             version
         );
+    }
+
+    static void addLanguages(Map<String, Object> body, Map<String, String> fields) {
+        String lang = field(body, "original_language", 2, false);
+        String title = field(body, "alternate_title", 120, false);
+        String summary = field(body, "alternate_summary", 300, false);
+        String text = field(body, "alternate_body", 8000, false);
+        if (!lang.isEmpty()) {
+            if (!Set.of("zh", "en").contains(lang)) throw error(400, "语言无效");
+            fields.put("original_language", lang);
+        }
+        if (title.isEmpty() && summary.isEmpty() && text.isEmpty()) return;
+        if (lang.isEmpty() || title.isEmpty() || text.isEmpty())
+            throw error(400, "请标明原文语言并补全译文标题与正文");
+        fields.put("alternate_title", title);
+        fields.put("alternate_summary", summary);
+        fields.put("alternate_body", text);
     }
 
     private void revise(Person p, String key, long version, String before, Map<String, String> fields) {
@@ -365,13 +400,14 @@ class Bulletins {
             String place = field(b, "place_id", 100, false);
             if (!place.isEmpty()) catalog.require(place, "PLACE", "POINT", "CLUB", "NPC");
             Long event = b.get("event_id") == null ? null : Long.valueOf(number(b, "event_id"));
-            if (event != null) s.one("select id from campus_event where id=?", event);
+            if (event != null) s.one("select id from campus_event where id=? and not members_only", event);
             var fields = new LinkedHashMap<String, String>();
             fields.put("title", field(b, "title", 120, true));
             fields.put("body", field(b, "body", 8000, !stage.equals("DRAFT")));
             fields.put("url", url(b, "url"));
             fields.put("state", stage);
             fields.put("summary", field(b, "summary", 300, false));
+            addLanguages(b, fields);
             boolean quiet =
                 !fresh &&
                 Boolean.TRUE.equals(b.get("cosmetic")) &&

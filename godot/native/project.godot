@@ -1,0 +1,25 @@
+config_version=5
+[application]
+config/name="DKU Online · Water Court"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="DKU Online Native 2"
+run/main_scene="res://campus.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+[display]
+window/size/viewport_width=1200
+window/size/viewport_height=760
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/dpi/allow_hidpi=true
+[rendering]
+renderer/rendering_method="gl_compatibility"
+
+[shader_globals]
+campus_eye26={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+campus_light26={
+"type": "vec4",
+"value": Vector4(1,1,1,0)
+}

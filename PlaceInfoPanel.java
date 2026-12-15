@@ -276,13 +276,18 @@ public class PlaceInfoPanel extends JPanel {
 
     @Override public void doLayout() {
         if (place == null) return;
-        cardWidth = Math.min(960, Math.max(1, getWidth() - (getWidth() < 600 ? 24 : 64)));
-        cardHeight = Math.min(720, Math.max(1, getHeight() - (getHeight() < 520 ? 24 : 64)));
+        cardWidth = Math.min(getWidth()>=940?456:680, Math.max(1, getWidth() - (getWidth() < 600 ? 24 : 64)));
+        cardHeight = Math.min(900, Math.max(1, getHeight() - (getHeight() < 520 ? 24 : 64)));
         titleLines = wrapTitle(cardWidth - (portrait == null ? 96 : 156));
         headerHeight = 50 + titleLines.size() * 30;
-        cardX = (getWidth() - cardWidth) / 2;
+        cardX = getWidth()>=940?getWidth()-cardWidth-24:(getWidth() - cardWidth) / 2;
         cardY = (getHeight() - cardHeight) / 2;
-        int footerHeight = cardWidth < 710 ? 90 : FOOTER_HEIGHT;
+        int count=0;
+        for(var c:footer.getComponents())if(c.isVisible())count++;
+        int columns=cardWidth>=520?3:2;
+        int rows=Math.max(1,(count+columns-1)/columns);
+        footer.setLayout(new java.awt.GridLayout(0,columns,6,6));
+        int footerHeight=rows*50+8;
         scroll.setBounds(cardX + 24, cardY + headerHeight, Math.max(1,cardWidth - 48),
                 Math.max(1, cardHeight - headerHeight - footerHeight));
         // Recalculate the reading height as the viewport width changes during resizing.
@@ -345,8 +350,8 @@ public class PlaceInfoPanel extends JPanel {
         g.setColor(CampusTheme.LINE);
         g.drawLine(cardX + 28, cardY + headerHeight - 14,
                 cardX + cardWidth - 28, cardY + headerHeight - 14);
-        g.drawLine(cardX + 28, cardY + cardHeight - FOOTER_HEIGHT + 2,
-                cardX + cardWidth - 28, cardY + cardHeight - FOOTER_HEIGHT + 2);
+        g.drawLine(cardX + 28, footer.getY() - 4,
+                cardX + cardWidth - 28, footer.getY() - 4);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
         g.setColor(CampusTheme.QUIET);
         g.dispose();

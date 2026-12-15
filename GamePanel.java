@@ -47,7 +47,7 @@ public class GamePanel extends JPanel {
     private static final int MAP_RASTER_WIDTH = 1000;
     private static final double CAT_INTERACTION_DISTANCE = 16;
     private static final double INTERACTION_DISTANCE = 20;
-    private static final int MINIMAP_WIDTH = 211;
+    private static final int MINIMAP_WIDTH = 176;
     private static final int MINIMAP_MARGIN = 24;
     private static final double MIN_ZOOM = 0.60;
     private static final double MAX_ZOOM = 1.80;
@@ -148,7 +148,7 @@ public class GamePanel extends JPanel {
     private boolean neutralLight = Boolean.getBoolean("dku.neutralLight");
     private boolean debug;
     private final MapCalibrationTool calibration = new MapCalibrationTool();
-    private boolean help = true;
+    private boolean help;
     private boolean photoMode;
     private boolean musicErrorShown;
     private boolean musicRequested;
@@ -428,9 +428,63 @@ public class GamePanel extends JPanel {
         installNavigationTheme();
     }
 
+    private JournalHud journalHud;
+    private boolean externalHud;
+    private String interaction = "";
+    private boolean movingNow;
+    boolean journalAvailable() {
+        return companionHud() && !editorOpen && !communityOpen && interior==null;
+    }
+    void externalHud(boolean on) { externalHud=on; refreshJournal(); }
+    int journalState() {
+        if (!journalAvailable() || journalHud.opened()) return 0;
+        return 1 | (night?2:0) | (interaction.isEmpty()?0:4) | (JournalHud.english?8:0)
+                | (movingNow?16:0) | (companion.journal.reduceMotion?32:0);
+    }
+    void journalAction(int id) {
+        if (id>=1 && id<=8 && journalAvailable() && !journalHud.opened()) journalHud.activate(id);
+    }
+    void refreshJournal() {
+        if(journalHud==null)return;
+        boolean active=journalAvailable();
+        var near=active && !journalHud.opened()?nearestInteraction():null;
+        interaction=near==null?"":near.hint();
+        int width=miniWidth();
+        boolean en=JournalHud.english;
+        String name=role==DeveloperAccess.Role.PLAYER?localNickname():
+                companionDeveloper()?(en?"Developer":"开发者"):(en?"Guest · local only":"访客 · 仅本机");
+        String place=player.y>CampusWorld.HEIGHT*.86?(en?"South Gate":"南门"):
+                (en?"Campus":"校园")+"  ·  "+world.discoveredCount()+" / "+world.places.size();
+        journalHud.sync(active,externalHud,night,movingNow,name,place,interaction,
+                new java.awt.Rectangle(getWidth()-width-MINIMAP_MARGIN,MINIMAP_MARGIN,width,miniMapHeight()));
+    }
+
     private void installNavigationTheme() {
         var controls = new JButton[]{announcementButton, resourcesButton, studySpacesButton, communityButton, musicButton, creditsButton,
                 newGameButton, developerButton, signOutButton, companion.tasksButton, companion.diaryButton, orbitButton};
+        // Keep one source of truth for permissions, listeners and existing automation IDs.
+        var commands=new javax.swing.JPanel();
+        commands.setVisible(false);
+        for(var button:controls)commands.add(button);
+        add(commands);
+        journalHud=new JournalHud(this,companionDeveloper(),id->{
+            switch(id) {
+                case 2 -> { setMapOpen(true);clearMapHover();mapTravelMessage=null; }
+                case 8 -> { var target=nearestInteraction(); if(target!=null)target.open().run(); }
+                case 20 -> companion.showDiary(3);
+                case 24 -> companion.showDiary(2);
+                default -> {
+                    int index=switch(id){
+                        case 7->0;case 9->1;case 10->2;case 11->3;case 12->4;case 13->5;
+                        case 14->6;case 15->7;case 16->8;case 17->9;case 18->10;case 19->11;
+                        default->-1;
+                    };
+                    if(index>=0&&controls[index].isVisible())controls[index].doClick(0);
+                }
+            }
+        });
+        add(journalHud,0);
+        refreshJournal();
         FieldBadge[] badges = {FieldBadge.NEWS, FieldBadge.GUIDE, FieldBadge.STUDY, FieldBadge.CALENDAR,
                 FieldBadge.MUSIC, FieldBadge.CREDITS, FieldBadge.RESTART, FieldBadge.TOOLS,
                 FieldBadge.EXIT, FieldBadge.TASKS, FieldBadge.JOURNAL, FieldBadge.ORBIT};
@@ -442,9 +496,7 @@ public class GamePanel extends JPanel {
             @Override public void actionPerformed(java.awt.event.ActionEvent event) {
                 if (!companionHud()) return;
                 if (!isFocusOwner()) requestFocusInWindow();
-                else for (JButton button : controls) {
-                    if (button.isShowing() && button.isEnabled()) { button.requestFocusInWindow(); break; }
-                }
+                else journalHud.focusFirst();
             }
         });
     }
@@ -607,6 +659,12 @@ public class GamePanel extends JPanel {
     }
 
     private void requestNewGame() {
+        if(externalHud) {
+            boolean en=JournalHud.english;
+            companion.message(JournalHud.label(14),en?"Reset saved progress and chat history?":"确定重置存档与聊天记录吗？",
+                    CompanionView.button(en?"Start over":"确认重置",()->{companion.closeView();startNewGame();}));
+            return;
+        }
         boolean wasRunning = timer.isRunning();
         timer.stop();
         chatSidebar.pauseMessages();
@@ -666,7 +724,7 @@ public class GamePanel extends JPanel {
         night = false;
         music.setNight(false);
         debug = false;
-        help = true;
+        help = false;
         zoom = 1.0;
         streetDirection = 0;
         targetZoom = 1.0;
@@ -689,21 +747,11 @@ public class GamePanel extends JPanel {
     public void doLayout() {
         super.doLayout();
 
-        int controlsX = getWidth() - MINIMAP_WIDTH - MINIMAP_MARGIN;
-        int controlsY = MINIMAP_MARGIN + miniMapHeight() + (interior == null ? 43 : 14);
-        if (companion != null) {
-            companion.layout(getWidth(), getHeight());
-            JButton[] pins = {announcementButton, resourcesButton, studySpacesButton, communityButton,
-                    orbitButton, companion.tasksButton, companion.diaryButton, musicButton, creditsButton, newGameButton,
-                    developerButton, signOutButton};
-            int index = 0;
-            for (JButton pin : pins) {
-                if (!pin.isVisible()) continue;
-                int col = index % 3, row = index / 3;
-                pin.setBounds(controlsX + col * (MINIMAP_WIDTH / 3), controlsY + row * 65,
-                        MINIMAP_WIDTH / 3, 63);
-                index++;
-            }
+        if(companion!=null)companion.layout(getWidth(),getHeight());
+        if(journalHud!=null){
+            journalHud.setBounds(0,0,getWidth(),getHeight());
+            refreshJournal();
+            journalHud.doLayout();
         }
         announcementPanel.setBounds(0, 0, getWidth(), getHeight());
         resourcesPanel.setBounds(0, 0, getWidth(), getHeight());
@@ -769,7 +817,7 @@ public class GamePanel extends JPanel {
         zoom += (targetZoom - zoom) * zoomResponse;
         if (Math.abs(targetZoom - zoom) < .0015) zoom = targetZoom;
 
-        boolean movementPaused = editorOpen || communityOpen || companion.hasView() || announcementPanel.isVisible()
+        boolean movementPaused = journalHud.opened() || editorOpen || communityOpen || companion.hasView() || announcementPanel.isVisible()
                 || resourcesPanel.isVisible() || creditsPanel.isVisible() || mapOpen || chatOpen
                 || dialog != null || catInteraction != null;
         boolean outdoorCharactersPaused = movementPaused || interior != null;
@@ -778,7 +826,9 @@ public class GamePanel extends JPanel {
         if (catInteraction != null) petCatButton.setEnabled(!catInteraction.isBeingPetted());
 
         if (!movementPaused && seated == null) {
+            double oldX=player.x,oldY=player.y;
             advancePlayer(dt);
+            movingNow=player.x!=oldX||player.y!=oldY;
             if (interior == null && orbitPortal.entered(player.x, player.y)) {
                 openOrbitSpace();
             }
@@ -792,7 +842,9 @@ public class GamePanel extends JPanel {
             exploredPercent = world.exploredPercent();
         }
 
+        if(movementPaused)movingNow=false;
         companion.tick();
+        refreshJournal();
 
         if (saveClock >= 12) {
             saveClock = 0;
@@ -805,6 +857,11 @@ public class GamePanel extends JPanel {
     }
 
     private void handleActions() {
+        if(journalHud.opened()){
+            if(input.take(KeyEvent.VK_ESCAPE))journalHud.close();
+            input.clear();
+            return;
+        }
         if (editorOpen || communityOpen) { input.clear(); return; }
         if (companion.hasView()) {
             if (input.take(KeyEvent.VK_ESCAPE)) companion.view.close();
@@ -1375,6 +1432,10 @@ public class GamePanel extends JPanel {
     private void openCommunity() {
         if (communityOpen || editorOpen || !companionHud()) return;
         clearInput();
+        if(externalHud) {
+            companion.openView(JournalHud.label(11),new CampusCommunityPanel(community,companion::closeView),companion::closeView);
+            return;
+        }
         communityOpen = true;
         var window = new javax.swing.JDialog(javax.swing.SwingUtilities.getWindowAncestor(this),
                 "DKU Online · 日历与论坛", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
@@ -1926,26 +1987,13 @@ public class GamePanel extends JPanel {
     // =========================================================
 
     private void drawHud(Graphics2D g) {
-        paperPanel(g, 21, 20, 311, 79);
-        BotanicalArt.draw(g, BotanicalArt.Plant.GARDEN, 245, 23, 81, 69);
-        g.setFont(CampusTheme.titleFont(23));
-        g.setColor(CampusTheme.NAVY);
-        g.drawString("DKU Online", 35, 48);
-        g.setFont(CampusTheme.font(Font.BOLD, 12));
-        g.setColor(CampusTheme.GREEN);
-        g.drawString("走进昆杜的一天", 36, 67);
-        g.setFont(CampusTheme.font(Font.PLAIN, 11));
-        g.setColor(CampusTheme.QUIET);
-        g.drawString(String.format(Locale.ROOT, "地点 %d / %d  ·  探索 %.1f%%",
-                world.discoveredCount(), world.places.size(), exploredPercent), 36, 85);
-
         long mapStart=frameTrace==null?0:System.nanoTime();
-        drawMiniMap(g);
+        if(journalAvailable()&&!journalHud.opened())drawMiniMap(g);
         if(frameTrace!=null) frameTrace.miniMap=System.nanoTime()-mapStart;
 
         if (!announcementPanel.isVisible() && !resourcesPanel.isVisible()
                 && !creditsPanel.isVisible() && !mapOpen && !chatOpen && dialog == null && catInteraction == null) {
-            drawInteractionHints(g);
+            if(!journalAvailable())drawInteractionHints(g);
             drawDoorSigns(g);
         }
 
@@ -2091,7 +2139,7 @@ public class GamePanel extends JPanel {
             primary="WASD 按地图方向移动  ·  镜头随行  ·  Z / X 原地转向  ·  Q 互动  ·  Tab 地图";
             secondary="Shift 跑步  ·  滚轮缩放  ·  N 昼夜  ·  F8 切换视角";
         }
-        int y = getHeight() - 67;
+        int y = getHeight() - 162;
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         int width = Math.max(g.getFontMetrics().stringWidth(primary),
                 g.getFontMetrics().stringWidth(secondary)) + 28;
@@ -2199,12 +2247,13 @@ public class GamePanel extends JPanel {
         return image;
     }
 
-    private static int miniMapHeight() {
-        return (int) Math.round(MINIMAP_WIDTH * CampusWorld.HEIGHT / (double) CampusWorld.WIDTH);
+    private int miniWidth() { return getWidth()<768?100:getWidth()<1280?144:MINIMAP_WIDTH; }
+    private int miniMapHeight() {
+        return (int) Math.round(miniWidth() * CampusWorld.HEIGHT / (double) CampusWorld.WIDTH);
     }
 
     private void drawMiniMap(Graphics2D g) {
-        int width = MINIMAP_WIDTH;
+        int width = miniWidth();
         int height = miniMapHeight();
         int x = getWidth() - width - MINIMAP_MARGIN;
         int y = MINIMAP_MARGIN;
@@ -2228,7 +2277,7 @@ public class GamePanel extends JPanel {
         ));
 
         g.drawString(
-                "Tab: full map    ▲ North",
+                JournalHud.english?"Tab  ·  ↑ N":"Tab  ·  ↑ 北",
                 x + 8,
                 y + height + 23
         );
@@ -2414,6 +2463,7 @@ public class GamePanel extends JPanel {
         developerButton.setVisible(editing);
         signOutButton.setVisible(editing);
         if (companion != null) companion.updateControls();
+        refreshJournal();
     }
 
     private boolean canUseMap() {

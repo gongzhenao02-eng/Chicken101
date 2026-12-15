@@ -47,12 +47,12 @@
     like.type='button';like.dataset.heart=p.id;updateHeart(like,p);line.append(owner,like);article.append(open,line);return article;
   }
   function updateHeart(button,p){
-    const on=Boolean(liked[p.id]);button.setAttribute('aria-label','Like '+p.title);button.setAttribute('aria-pressed',String(on));
+    const on=Boolean(liked[p.id]);CampusLocale.bind(button,'post.like','aria-label',{title:p.title});button.setAttribute('aria-pressed',String(on));
     button.replaceChildren(make('span','',on?'♥':'♡'),document.createTextNode(String((p.likes||0)+Number(on))));
   }
   function render(){
     const cols=Array.from(feed.children);cols.forEach(c=>c.replaceChildren());const heights=[0,0];
-    for(const p of [...mine,...samples]){
+    for(const p of window.campusLive?mine:[...mine,...samples]){
       const i=heights[0]<=heights[1]?0:1;cols[i].append(card(p));heights[i]+=p.ratio+.32;
     }
   }
@@ -61,7 +61,7 @@
     const article=$('#post-article');article.replaceChildren();const src=imageURL(p);
     if(src){const img=make('img','detail-photo');img.src=src;img.alt=p.title;article.append(img)}
     const h=make('h2','',p.title);h.id='detail-name';
-    article.append(h,make('p','detail-by',p.owner?p.author+' · Posted by '+p.owner:p.author),make('p','story',p.body));detail.showModal();
+    article.append(h,make('p','detail-by',p.owner?CampusLocale.t('post.by',{author:p.author,owner:p.owner}):p.author),make('p','story',p.body));detail.showModal();
   }
   feed.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -76,7 +76,7 @@
   });
   function openEditor(){
     const field=form.elements.audience,previous=field.value;
-    field.replaceChildren(new Option('Me · '+account(),'me'),...joinedGroups().map(g=>new Option(g.name,g.id)));
+    field.replaceChildren(new Option(CampusLocale.t('post.me',{name:account()}),'me'),...joinedGroups().map(g=>new Option(g.name,g.id)));
     if([...field.options].some(o=>o.value===previous))field.value=previous;
     $('#publish-status').textContent='';editor.showModal();form.elements.title.focus();
   }
@@ -91,15 +91,15 @@
   }
   form.elements.photo.addEventListener('change',updatePreview);
   async function preparePhoto(file){
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPG, PNG, or WebP photo.');
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error(CampusLocale.t('photo.type'));
     const url=URL.createObjectURL(file);
     try{
       const img=new Image();img.src=url;
-      try{await img.decode()}catch{throw Error('This photo could not be opened. Choose another image.')}
+      try{await img.decode()}catch{throw Error(CampusLocale.t('photo.open'))}
       const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
       const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
       const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      const photo=await new Promise((res,rej)=>canvas.toBlob(blob=>blob?res(blob):rej(Error('Unable to save photo.')),'image/jpeg',.85));
+      const photo=await new Promise((res,rej)=>canvas.toBlob(blob=>blob?res(blob):rej(Error(CampusLocale.t('photo.save'))),'image/jpeg',.85));
       return {photo,ratio:Math.min(1.6,Math.max(.65,canvas.height/canvas.width))};
     }finally{URL.revokeObjectURL(url)}
   }
@@ -108,13 +108,13 @@
     const title=form.elements.title.value.trim();if(!title){form.elements.title.value='';form.elements.title.reportValidity();return}
     const name=account(),group=joinedGroups().find(g=>g.id===form.elements.audience.value);
     const post={id:crypto.randomUUID(),created:Date.now(),title,body:form.elements.body.value.trim(),author:group?.name||name,owner:name,circle:group?.id||null,ratio:.8};
-    submit.disabled=true;$('#publish-status').textContent='Saving on this device…';
+    submit.disabled=true;$('#publish-status').textContent=CampusLocale.t('post.saving');
     try{
       const file=form.elements.photo.files[0];if(file)Object.assign(post,await preparePhoto(file));
       const tx=(await db()).transaction('posts','readwrite');
       await new Promise((res,rej)=>{tx.oncomplete=res;tx.onabort=()=>rej(tx.error);tx.objectStore('posts').add(post)});
-      mine=[post,...mine.filter(p=>p.id!==post.id)];render();form.reset();updatePreview();editor.close();$('#posts').scrollTop=0;$('#feedback').textContent='Your post was added.';
-    }catch(err){$('#publish-status').textContent=err?.name==='Error'?err.message:'Could not save the post on this device. Your draft is still here.'}
+      mine=[post,...mine.filter(p=>p.id!==post.id)];render();form.reset();updatePreview();editor.close();$('#posts').scrollTop=0;$('#feedback').textContent=CampusLocale.t('post.added');
+    }catch(err){$('#publish-status').textContent=err?.name==='Error'?err.message:CampusLocale.t('post.failed')}
     finally{submit.disabled=false}
   });
   $('#create-post').onclick=openEditor;
@@ -150,17 +150,18 @@
           circle:p.circle,created:p.created,favorite:Boolean(liked[p.id])};
         if(p.photo)item.image=await encodeImage(p.photo);
         const size = batch => new Blob([JSON.stringify(batch)]).size;
-        if(size([item])>4_100_000)throw Error('有一张旧图片过大，请先缩小后再备份。');
+        if(size([item])>4_100_000)throw Error(CampusLocale.t('backup.large'));
         if(posts.length===500 || (posts.length && size([...posts,item])>4_100_000)){ download(posts);posts=[]; }
         posts.push(item);
       }
       if(posts.length)download(posts);
-      $('#feedback').textContent=localPosts.length?'备份已下载。旧记录仍保存在本机。':'本机暂无自建帖子。';
-    } catch(error) { $('#feedback').textContent=error.message||'读取备份失败。'; }
+      $('#feedback').textContent=localPosts.length?CampusLocale.t('backup.done'):CampusLocale.t('backup.empty');
+    } catch(error) { $('#feedback').textContent=error.message||CampusLocale.t('backup.failed'); }
     finally { button.disabled = false; }
   });
   window.addEventListener('storage',e=>{if(e.key==='dku-social-hearts-v1')loadPosts()});
   window.addEventListener('focus',()=>{if(!activePost&&!editor.open)loadPosts()});
   detail.addEventListener('close',()=>{activePost=null});
-  window.DKUPosts={init(getJoined){joinedGroups=getJoined;loadPosts()}};
+  window.addEventListener("campus-live",render);
+  window.DKUPosts={snapshot:()=>mine.slice(),init(getJoined){joinedGroups=getJoined;loadPosts()}};
 })();

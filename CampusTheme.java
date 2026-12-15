@@ -16,16 +16,16 @@ public final class CampusTheme {
     static final Color LEAF = new Color(0xE8F1DF);
     static final Color SKY = new Color(0xEAF2FA);
     static final Color PINK = new Color(0xDFA5B2);
-    static final Color GOLD = new Color(0xD8AC4A);
-    static final Color INK = new Color(0x243443);
-    static final Color QUIET = new Color(0x4D605E);
-    static final Color LINE = new Color(0xCCCFC1);
+    static final Color GOLD = new Color(0xC89A50);
+    static final Color INK = new Color(0x102E42);
+    static final Color QUIET = new Color(0x455D63);
+    static final Color LINE = new Color(0xC9D8D1);
     static final Color SURFACE = new Color(0xFFFEF8);
-    static final Color RED = new Color(0x8E3442);
+    static final Color RED = new Color(0xA93637);
     static final Color ROSE_WASH = new Color(0xFAE9EC);
     static final Color GOLD_WASH = new Color(0xFBF0D3);
     static final Color OVERLAY = new Color(16, 29, 46, 158);
-    static final int RADIUS = 16;
+    static final int RADIUS = 26;
     static final int SPACE = 10;
     static final int CONTROL_HEIGHT = 32;
     private static final String PLANT = "campus.plant";
@@ -428,7 +428,7 @@ public final class CampusTheme {
             var g = CampusTheme.graphics(graphics);
             Action action = variant(b);
             Color base = action == null ? b.getBackground() : switch (action) {
-                case PRIMARY -> NAVY;
+                case PRIMARY -> GREEN;
                 case SECONDARY -> SURFACE;
                 case DANGER -> ROSE_WASH;
                 case SELECTED -> LEAF;
@@ -441,9 +441,11 @@ public final class CampusTheme {
             int w = b.getWidth(), h = b.getHeight();
             if (b.isContentAreaFilled() && w > 3 && h > 3) {
                 g.setColor(base);
-                g.fillRoundRect(1, 1, w - 2, h - 2, 11, 11);
+                if(action==Action.PRIMARY)
+                    g.setPaint(new GradientPaint(0,0,mix(base,SKY,.06),0,h,mix(base,INK,.26)));
+                g.fillRoundRect(1, 1, w - 2, h - 2, 24, 24);
                 g.setColor(action == Action.PRIMARY ? NAVY : action == Action.DANGER ? mix(PINK, RED, .2) : LINE);
-                g.drawRoundRect(1, 1, w - 3, h - 3, 11, 11);
+                g.drawRoundRect(1, 1, w - 3, h - 3, 24, 24);
             }
             super.paint(g, c);
             g.dispose();

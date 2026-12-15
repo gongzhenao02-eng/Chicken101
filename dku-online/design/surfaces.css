@@ -1,0 +1,91 @@
+@import url("./tokens.css");
+:root{--wj-depth:0 26px 64px #062e4538,0 6px 14px #062e4519}
+:where(button,a,input,select,textarea):focus-visible{outline:3px solid #13635d;outline-offset:3px;box-shadow:0 0 0 6px #fff9ed}
+:where(dialog,.feed-shell,.profile-screen){overflow-wrap:anywhere}
+#stage .view.arrival #shade{background:linear-gradient(180deg,#e4f6ff30,transparent 30%,transparent 72%,#16465550)}
+#stage .view.arrival #copy,#stage .view:not(.arrival) #copy{
+ box-sizing:border-box;left:auto;right:6vw;top:49%;width:clamp(360px,33vw,490px);max-width:none;
+ transform:translateY(-50%);text-align:left;overflow:auto;max-height:calc(100svh - 120px);
+ padding:clamp(28px,3vw,52px);border-radius:86px 22px 68px 22px;
+ background:radial-gradient(#817b5510 .7px,transparent .8px) 0 0/6px 6px,linear-gradient(125deg,#fffef5fa,#fff9edfa 60%,#edf4eafc);
+ border:1px solid #fffdf3;outline:1px solid #b18d5059;outline-offset:-9px;
+ box-shadow:var(--wj-depth);color:var(--wj-ink);animation:wj-page .43s ease-out both
+}
+#stage .view:not(.arrival) #copy:not(.right){left:6vw;right:auto}
+#stage .view:not(.arrival) #copy{width:clamp(360px,35vw,510px);padding:36px;max-height:calc(100svh - 170px)}
+#stage #copy :is(h1,h2){font:normal clamp(52px,5.3vw,82px)/.97 Georgia,serif;letter-spacing:-.065em;color:var(--wj-ink);text-shadow:none}
+#stage #copy :is(h1,h2) em{color:#17635c}
+#stage #copy .kicker{color:var(--wj-green);display:flex;align-items:center;gap:12px;margin:0 0 22px;font-size:11px;line-height:1.45;letter-spacing:.16em}
+#stage #copy .kicker:before{content:"";flex:none;width:35px;height:35px;background:url(gate.svg) center/contain no-repeat}
+#stage #copy .desc,#stage #copy .stop-meta{color:#36585d;text-shadow:none;text-align:left;font:500 15px/1.55 var(--wj-body);margin:14px 0}
+#stage #copy .go{display:flex;flex-wrap:wrap;gap:10px;justify-content:start}
+#stage #copy .go>*{border-radius:24px 24px 24px 9px;min-height:46px;min-width:48px;font:600 14px var(--wj-body);padding:10px 17px}
+#stage #copy .go .primary{border:1px solid #256854;color:#fff;background:linear-gradient(140deg,#247566,#164744);box-shadow:inset 0 2px #ffffff36,0 5px 11px #123e4520}
+#stage #copy .go .primary:hover{transform:translateY(-2px);background:#184d4a}
+#stage #copy .go .secondary{color:#124c45;background:#e0efe6}
+#stage .arrival #copy h1 em{display:block}
+#stage .arrival .go .secondary:not(:focus){display:none}
+#stage .arrival #copy .go .enter-campus:after{content:"→";margin-left:18px}
+#stage .arrival #copy .go .wj-lang{color:var(--wj-green);background:transparent;border:1px solid #738f80;border-radius:28px}
+#stage #copy .wj-lead{font:500 clamp(16px,1.3vw,20px)/1.6 var(--wj-title);margin-top:22px;color:#395855;letter-spacing:.028em}
+#stage #copy .wj-links{display:flex;align-items:center;gap:20px;border-top:1px solid #c8d8d0;margin-top:20px}
+#stage #copy .wj-links a{min-width:44px;min-height:44px;color:#28554f;display:flex;align-items:center;font:600 14px var(--wj-body);text-decoration:none}
+#stage #copy .wj-links a:hover{text-decoration:underline}
+#stage #copy .wj-links:after{content:"";width:36px;height:36px;background:url(ginkgo.svg) center/contain no-repeat;opacity:.44;margin-left:auto}
+.arrival-active .swipe-edge{min-height:48px}
+.wj-fx{position:absolute;pointer-events:none;inset:0;overflow:hidden;z-index:1}
+.wj-fx i{position:absolute;top:var(--y);left:var(--x);width:16px;height:16px;background:url(particles.svg) var(--sprite) 0;filter:drop-shadow(0 0 4px #fff4b0);animation:wj-wind var(--duration) ease-in-out var(--offset) infinite}
+.wj-fx:before,.wj-fx:after{content:"";position:absolute;left:20%;top:82%;width:20vw;height:3vw;box-shadow:0 0 2px white;border:2px solid #fffaefb5;border-radius:100%;animation:wj-ripple 5s ease-out infinite}
+.wj-fx:after{animation-delay:-2.5s}
+:not(.arrival)>.wj-fx:before,:not(.arrival)>.wj-fx:after{display:none}
+#stage .view[data-stop="lib"]:after{position:absolute;content:"";inset:0;pointer-events:none;background:linear-gradient(155deg,#ffbd802e,transparent 42%,#14264859)}
+#stage .view[data-stop="lib"] #runway{filter:sepia(.17) saturate(1.13)}
+#stage .view[data-stop="lib"] #copy .kicker:before{background-image:url(book.svg)}
+#stage .view[data-stop="water"] #copy .kicker:before{background-image:url(pavilion.svg)}
+.world-page .world-title,.profile-hero .hero-copy h1{font-family:var(--wj-title)}
+.world-page .world-pull,.world-page .back,.profile-screen button,.quad-workspace .campus-return{border-radius:24px 24px 24px 10px;min-height:44px}
+.profile-hero{background:linear-gradient(120deg,#0c303d,#145258 73%,#267870);border-radius:52px 18px 52px 22px;box-shadow:var(--wj-depth)}
+.profile-hero .hero-copy,.profile-hero .hero-copy :is(h1,p,span){color:#fff9ed}
+.profile-hero .profile-monogram{outline:1px solid #ffd59b;outline-offset:7px}
+.profile-hero .eyebrow:before{content:"";display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:10px;background:url(lotus.svg) center/contain;filter:brightness(0) invert(1)}
+body[data-section] #space{background:radial-gradient(ellipse at 30% 0,#20446b98,transparent 68%),#090f28}
+body[data-section] .space-title h1{color:#fcf8ea;letter-spacing:-.045em;font-family:Georgia,serif;font-weight:normal}
+body[data-section] .space-title h1 span{color:#94f3d8}
+body[data-section] #orbit-hint{color:#c5dbff}
+body[data-section] .space-title:before{display:block;content:"SOUTH GATE   /   南门星轨";color:#94f3d8;letter-spacing:.18em;font:600 11px/2 var(--wj-body)}
+body[data-section] :focus-visible{outline:3px solid #94f3d8;outline-offset:3px}
+body[data-section] #gate-menu{border-radius:36px 16px 36px 16px;box-shadow:var(--wj-depth)}
+body[data-section] #planets [aria-selected=true]{filter:drop-shadow(0 0 10px #94f3d8)}
+body[data-section] .post-column article{border-radius:30px 16px 30px 16px}
+.quad-workspace .workspace-top{box-shadow:0 5px 24px #0c303d20}
+.quad-workspace :is(textarea,input[type=search]){border-radius:18px;min-height:44px}
+body.wj-market :is(button,input,select){border-radius:20px;min-height:44px}
+body.wj-market :is(h1,h2){font-family:var(--wj-title)}
+body.wj-market article{border-radius:28px 12px 28px 12px;box-shadow:0 8px 24px #0c303d12}
+@keyframes wj-wind{0%,100%{opacity:0;transform:translate(-20px,-20px) rotate(-25deg)}30%,65%{opacity:.86}50%{transform:translate(10px,4px) rotate(25deg)}95%{transform:translate(30px,45px) rotate(75deg)}}
+@keyframes wj-ripple{from{opacity:0;transform:scale(.2)}20%{opacity:.85}to{opacity:0;transform:scale(1.7)}}
+@keyframes wj-page{from{opacity:0;translate:0 18px}to{opacity:1;translate:none}}
+@media(max-width:840px){
+ #stage .view.arrival #copy,#stage .view:not(.arrival) #copy,#stage .view:not(.arrival) #copy:not(.right){left:4%;right:4%;width:auto;max-width:520px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom));max-height:53svh;transform:none;border-radius:44px 16px 32px 16px;padding:24px 25px 13px}
+ #stage .view:not(.arrival) #copy,#stage .view:not(.arrival) #copy:not(.right){bottom:82px;max-height:calc(100svh - 150px)}
+ #stage .arrival #copy h1 em{display:inline}
+ #stage #copy :is(h1,h2){font-size:clamp(38px,11vw,62px)}
+ #stage #copy .kicker{font-size:10px;margin:0 0 10px}
+ #stage #copy .kicker:before{width:26px;height:26px}
+ #stage #copy .wj-lead{margin-top:8px;font-size:16px}
+ #stage #copy .go,#stage #copy .wj-links{margin-top:13px;gap:8px}
+ #stage #copy .wj-links{gap:16px}
+ #stage #copy .go>*{font-size:13px;padding:8px 12px}
+ #stage .arrival .swipe-edge{top:34%}
+ body[data-section] .space-title:before{font-size:9px}
+}
+@media(max-height:540px){
+ #stage .view.arrival #copy,#stage .view:not(.arrival) #copy{right:4%;left:auto;top:6%;bottom:auto;transform:none;width:min(405px,65vw);max-height:88svh;padding:24px}
+ #stage #copy .wj-lead{display:none}
+ #stage .arrival #copy h1 em{display:inline}
+ #stage #copy h1{font-size:44px}
+ #stage #copy .kicker{margin-bottom:8px}
+ #stage .arrival .swipe-edge{top:76%}
+}
+@media(prefers-reduced-motion:reduce),(update:slow){.wj-fx{display:none}#stage .view #copy{animation:none!important}}
+html[data-paused] .wj-fx * ,html[data-paused] .wj-fx:before,html[data-paused] .wj-fx:after{animation-play-state:paused}

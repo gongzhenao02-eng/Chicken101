@@ -1,0 +1,50 @@
+name: Campus 26 isolated data checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  databases:
+    # Playwright 1.56 requires a supported Chromium dependency manifest.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pond_test
+          POSTGRES_USER: pond_runner
+          POSTGRES_PASSWORD: test-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U pond_runner -d pond_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: mvn -B -f server/pom.xml package
+      - run: bash tests/spring15/race.sh
+      - run: bash tests/pond/probe.sh
+        env:
+          DKU_PG_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/pond_test
+          DKU_PG_USER: pond_runner
+          DKU_PG_PASSWORD: test-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: |
+          python3 -m pip install playwright==1.56.0 websockets==15.0.1
+          python3 -m playwright install --with-deps chromium
+          mkdir -p build/pond
+          cp server/target/dku-campus-1.0.0.jar build/pond/Campus-26.jar
+          python3 tests/pond/rooms.py
+          python3 tests/pond/accounts.py
+          python3 tests/pond/restore.py
+          sha256sum server/target/dku-campus-1.0.0.jar

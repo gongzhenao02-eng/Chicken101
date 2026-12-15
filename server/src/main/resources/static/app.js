@@ -17,6 +17,7 @@ import {
 import { workbench, channelTools } from "./work.js";
 import { archive, archiveCalendar } from "./legacy.js";
 import { drafts, preserve, hydrate, nav } from "./journal/tools.js";
+import {L,report} from "./journal/life.js";
 import { route, setupComposer, guide } from "./journal/routes.js";
 const cleanup = [];
 const broadcast = window.BroadcastChannel ? new BroadcastChannel("campus-account") : null;
@@ -33,29 +34,29 @@ function authMode(reg) {
   registering = reg;
   authForm.nickname.required = reg;
   authForm.username.pattern = reg ? "[a-zA-Z0-9_.\\-]{3,48}" : ".+";
-  authForm.username.title = "用户名为 3–48 个字母、数字、点、短横线或下划线";
+  authForm.username.title = CampusLocale.t("online.e3332f282");
   authForm.password.minLength = reg ? 10 : 1;
   authForm.password.autocomplete = reg ? "new-password" : "current-password";
   authForm.password.type = "password";
-  document.querySelector("#showPass").textContent = "显示密码";
+  document.querySelector("#showPass").textContent = CampusLocale.t("online.ffe21a671");
   document.querySelector("#nickLabel").hidden = !reg;
-  authForm.querySelector("h2").textContent = reg ? "创建在线账号" : "登录在线校园";
-  document.querySelector("#submitAuth").textContent = reg ? "注册并登录" : "登录";
-  document.querySelector("#toggleAuth").textContent = reg ? "已有账号" : "创建账号";
+  authForm.querySelector("h2").textContent = reg ? CampusLocale.t("online.85beda38b") : CampusLocale.t("online.34dbab1a8");
+  document.querySelector("#submitAuth").textContent = reg ? CampusLocale.t("online.e1ec379a4") : CampusLocale.t("online.1e2df9c30");
+  document.querySelector("#toggleAuth").textContent = reg ? CampusLocale.t("online.e157c8eef") : CampusLocale.t("online.f48d12cf5");
   document.querySelector("#authError").textContent = "";
 }
 document.querySelector("#showPass").onclick = (e) => {
   const visible = authForm.password.type === "password";
   authForm.password.type = visible ? "text" : "password";
-  e.currentTarget.textContent = visible ? "隐藏密码" : "显示密码";
+  e.currentTarget.textContent = visible ? CampusLocale.t("online.dd1d07bd9") : CampusLocale.t("online.ffe21a671");
 };
 function login(done) {
   pendingLogin = { route: location.hash, done };
   authMode(false);
   authForm.reset();
   document.querySelector("#authHint").textContent = done
-    ? "登录后返回这里，继续保存或检查草稿。"
-    : "登录后可收藏活动，订阅公告和查看回复。";
+    ? CampusLocale.t("online.dff3edd11")
+    : CampusLocale.t("online.7084408fd");
   dlg.showModal();
   authForm.username.focus();
 }
@@ -83,7 +84,7 @@ authForm.onsubmit = async (e) => {
         password: data.password,
       }),
     });
-    if (!r.ok) throw Error(r.status === 429 ? "请稍后再试" : "用户名或密码有误");
+    if (!r.ok) throw Error(r.status === 429 ? CampusLocale.t("online.4ef92793e") : CampusLocale.t("online.7b56521e7"));
     const pending = pendingLogin;
     await identity();
     positions.clear();
@@ -110,12 +111,15 @@ authForm.onsubmit = async (e) => {
 };
 document.querySelector("#identity").onclick = () =>
   me.id ? (location.hash = "profile/" + me.id) : login();
+window.addEventListener("pagehide",resetPrivate);
 async function logout() {
+  resetPrivate();
+  pendingLogin=null;
   await fetch("/logout", {
     method: "POST",
     headers: { "X-CSRF-TOKEN": me.csrf },
   }).then((r) => {
-    if (!r.ok) throw Error("退出失败");
+    if (!r.ok) throw Error(CampusLocale.t("online.817762ad1"));
   });
   resetPrivate();
   broadcast?.postMessage("logout");
@@ -154,6 +158,8 @@ async function badge() {
     g = generation;
   const bell = document.querySelector("#bell");
   if (!identity) {
+    delete bell.dataset.count;
+    bell.setAttribute("aria-label",CampusLocale.t("online.4da199fae"));
     bell.classList.remove("unread");
     return;
   }
@@ -164,31 +170,31 @@ async function badge() {
       api("reminders"),
     ]);
     if (g !== generation || identity !== me.id) return;
-    const any =
-      notes.some((n) => !n.seen) || replies.length > 0 || reminders.some((e) => !e.seen);
-    bell.classList.toggle("unread", any);
-    bell.setAttribute("aria-label", any ? "消息，有未读" : "消息");
+    const count = notes.filter(n=>!n.seen).length + replies.length + reminders.filter(e=>!e.seen).length;
+    bell.dataset.count = String(count);
+    bell.classList.toggle("unread", count > 0);
+    bell.setAttribute("aria-label", CampusLocale.unread(count));
   } catch {
     bell.classList.remove("unread");
   }
 }
 function readPhoto(file) {
   if (!file?.size) return Promise.resolve("");
-  if (file.size > 3 * 1024 * 1024) return Promise.reject(Error("图片大小上限 3 MB"));
+  if (file.size > 3 * 1024 * 1024) return Promise.reject(Error(CampusLocale.t("online.b92f37723")));
   return new Promise((done, fail) => {
     const r = new FileReader();
     r.onload = () => done(r.result.split(",")[1]);
-    r.onerror = () => fail(Error("无法读取图片"));
+    r.onerror = () => fail(Error(CampusLocale.t("online.6e0025786")));
     r.readAsDataURL(file);
   });
 }
-function photo(parent, id, type = "entries", alt = "帖子附图") {
+function photo(parent, id, type = "entries", alt = CampusLocale.t("online.7d7f79763")) {
   const image = el("img", "", "attachment");
   image.src = "/api/" + type + "/" + id + "/" + (type === "entries" ? "image" : "avatar");
   image.alt = alt;
   image.loading = "lazy";
   parent.append(image);
-  image.onerror = () => image.replaceWith(el("p", "图片暂不可用"));
+  image.onerror = () => image.replaceWith(el("p", CampusLocale.word("online.62cab5eba")));
 }
 function composer(r, parent = null, replyTarget = null, context = {}) {
   const chat = r.kind === "CHAT",
@@ -197,34 +203,36 @@ function composer(r, parent = null, replyTarget = null, context = {}) {
     el(
       "h3",
       chat
-        ? "文字交流"
+        ? CampusLocale.t("online.295e9ea41")
         : parent
-          ? "回复讨论"
+          ? CampusLocale.t("online.f88b7243c")
           : r.kind === "NOTICE"
-            ? "发布频道公告"
-            : "发起话题",
+            ? CampusLocale.t("online.86b25cd48")
+            : CampusLocale.t("online.8adc75aad"),
     ),
   );
-  if (!chat && !parent) input(f, "标题", "title");
-  const body = input(f, chat ? "消息" : "正文", "body", "", "textarea");
+  if (!chat && !parent) input(f, CampusLocale.word("online.c3405f8c7"), "title");
+  const body = input(f, chat ? CampusLocale.t("online.4da199fae") : CampusLocale.t("online.d661c3d96"), "body", "", "textarea");
   body.required = true;
   body.maxLength = chat ? 2000 : 8000;
   if (!chat && !parent && r.kind === "TOPIC") {
-    const q = input(f, "这是一个问题", "question", "", "checkbox");
+    const q = input(f, CampusLocale.word("online.db486a8c2"), "question", "", "checkbox");
     q.value = "yes";
     q.checked = !!context.place || !!context.event || !!context.n || !!context.subject;
     f.elements.title.value = context.subject || "";
   }
   if (r.kind === "TOPIC") {
-    const file = input(f, "图片（JPEG 或 PNG，可选）", "attachment", "", "file");
+    const file = input(f, CampusLocale.word("online.7835b4770"), "attachment", "", "file");
     file.accept = "image/png,image/jpeg";
+    input(f,L("alt"),"alt");
   }
   const { key, value, store } = preserve(f, path());
+  if(Number.isInteger(value.caret))requestAnimationFrame(()=>{body.focus();body.setSelectionRange(value.caret,value.caret);delete value.caret;});
   const ready = chat ? Promise.resolve() : setupComposer(f, r, value, context);
   ready.catch((err) => say(err.message));
   const b = el(
     "button",
-    me.id ? (chat ? "发送" : parent ? "回复" : "发布") : "登录后继续",
+    me.id ? (chat ? CampusLocale.t("online.edecf0ae6") : parent ? CampusLocale.t("online.cf945e21d") : CampusLocale.t("online.b61f333b9")) : CampusLocale.t("online.cdfd0860e"),
     "primary",
   );
   f.append(b);
@@ -258,7 +266,7 @@ function composer(r, parent = null, replyTarget = null, context = {}) {
     b.disabled = false;
     store();
     if (!me.id) {
-      const saved = { ...value };
+      const saved = { ...value, caret:body.selectionStart };
       login(() => {
         drafts.set(me.id + "|" + path(), saved);
         drafts.delete(key);
@@ -286,9 +294,9 @@ function composer(r, parent = null, replyTarget = null, context = {}) {
       drafts.delete(key);
       f.reset();
       value.clientId = crypto.randomUUID();
-      f.querySelector(".draft").textContent = "草稿保存在当前标签页";
+      f.querySelector(".draft").textContent = CampusLocale.t("online.c2a8b1139");
       for (const n of ["body", "title", "event", "place"]) delete value[n];
-      say("已发送");
+      say(CampusLocale.t("online.60823aaec"));
       if (chat) {
         body.focus();
       } else if (parent) {
@@ -297,7 +305,7 @@ function composer(r, parent = null, replyTarget = null, context = {}) {
         location.hash = "entry/" + posted.id;
       }
     } catch (err) {
-      say(err.message + "，文字已保留");
+      say(err.message + CampusLocale.t("online.0cdabc102"));
     } finally {
       b.disabled = false;
     }
@@ -310,7 +318,7 @@ function card(e) {
     link(e.title || e.body.slice(0, 65), "entry/" + e.id),
     el("p", e.nickname + " · " + date(e.edited_at), "meta"),
   );
-  if (e.kind === "QUESTION") n.append(el("small", e.accepted_id ? "已解决" : "待回答"));
+  if (e.kind === "QUESTION") n.append(el("small", e.accepted_id ? CampusLocale.t("online.b7aae49b5") : CampusLocale.t("online.916bc753a")));
   return n;
 }
 function controls(e, room, refresh, extra = []) {
@@ -326,12 +334,12 @@ function controls(e, room, refresh, extra = []) {
           : login(),
       ),
     );
-  op(e.my_like ? "取消赞" : "赞 " + e.likes, () => action(e.id, "like", { value: !e.my_like }));
-  op(e.my_save ? "取消收藏" : "收藏", () => action(e.id, "save", { value: !e.my_save }));
+  op(e.my_like ? CampusLocale.t("online.341f41d64") : CampusLocale.t("online.019775423") + e.likes, () => action(e.id, "like", { value: !e.my_like }));
+  op(e.my_save ? CampusLocale.t("online.dca60869e") : CampusLocale.t("online.60a53514e"), () => action(e.id, "save", { value: !e.my_save }));
   const emoji = el("select");
-  emoji.setAttribute("aria-label", "选择表态");
+  emoji.setAttribute("aria-label", CampusLocale.t("online.afde10458"));
   for (const v of ["", "🌱", "❤️", "👍", "🎉"]) {
-    const o = el("option", v || "表态");
+    const o = el("option", v || CampusLocale.t("online.10f8ae2c8"));
     o.value = v;
     emoji.append(o);
   }
@@ -343,36 +351,35 @@ function controls(e, room, refresh, extra = []) {
     }
     try {
       await action(e.id, "emoji", { value: emoji.value });
-      say("表态已更新");
+      say(CampusLocale.t("online.dc16ac3ea"));
     } catch (err) {
       say(err.message);
     }
   };
   ops.append(emoji);
   if (me.id === e.author_id) {
-    op("编辑", () => {
-      const body = prompt("编辑正文", e.body);
+    op(CampusLocale.t("online.051836569"), () => {
+      const body = prompt(CampusLocale.t("online.2746d275e"), e.body);
       return body === null ? null : action(e.id, "edit", { body });
     });
-    op("撤回", () => confirm("撤回这条内容？") && action(e.id, "withdraw"));
+    op(CampusLocale.t("online.6b5819895"), () => confirm(CampusLocale.t("online.4647d4bb2")) && action(e.id, "withdraw"));
   }
   if (room.govern) {
     for (const [label, name, value] of [
-      [e.locked ? "解锁" : "锁定", "lock", !e.locked],
-      [e.pinned ? "取消置顶" : "置顶", "pin", !e.pinned],
-      ["隐藏", "hide", true],
+      [e.locked ? CampusLocale.t("online.70fba17ff") : CampusLocale.t("online.ff9872a02"), "lock", !e.locked],
+      [e.pinned ? CampusLocale.t("online.c92179b74") : CampusLocale.t("online.173f88d28"), "pin", !e.pinned],
+      [CampusLocale.t("online.145219e72"), "hide", true],
     ])
       op(label, () => {
-        const reason = prompt("治理原因");
+        const reason = prompt(CampusLocale.t("online.2cd3e6acb"));
         return reason && action(e.id, name, { reason, value });
       });
   }
-  op("举报", () => {
-    const reason = prompt("举报原因");
-    return reason && action(e.id, "report", { reason });
+  op(CampusLocale.t("online.d2433b5ad"), () => {
+    return report(e.id);
   });
   if (me.id !== e.author_id)
-    op("屏蔽作者", () => api("blocks/" + e.author_id, "PUT", { blocked: true }));
+    op(CampusLocale.t("online.2cb429cc1"), () => api("blocks/" + e.author_id, "PUT", { blocked: true }));
   return ops;
 }
 function locationNotes(description) {
@@ -460,7 +467,7 @@ async function render() {
     } else if (type === "channels") {
       const all = await api("channels");
       await (await import("./journal/campus.js")).community(view, ctx, all);
-      const search = input(view, "查找频道", "search", "", "search"),
+      const search = input(view, CampusLocale.word("online.15b7df959"), "search", "", "search"),
         list = el("div", "", "list");
       function filter() {
         list.replaceChildren();
@@ -468,35 +475,35 @@ async function render() {
           const n = el("article");
           n.append(
             link(c.name, "channel/" + c.id),
-            el("p", c.intro || "暂无频道介绍"),
-            el("small", c.archived ? "已归档" : c.public_read ? "公开频道" : "成员频道"),
+            el("p", c.intro || CampusLocale.t("online.6dc38f52d")),
+            el("small", c.archived ? CampusLocale.t("online.82395d423") : c.public_read ? CampusLocale.t("online.0af2b6673") : CampusLocale.t("online.fb76becbe")),
           );
           list.append(n);
         }
         if (!list.children.length)
-          list.append(el("p", all.length ? "没有匹配的频道。" : "暂无可访问的频道。"));
+          list.append(el("p", all.length ? CampusLocale.t("online.7c80f3e75") : CampusLocale.t("online.a11353c4d")));
       }
       search.oninput = filter;
       filter();
       view.append(list);
-      if (me.role === "DEVELOPER") view.append(link("创建首个频道", "work"));
+      if (me.role === "DEVELOPER") view.append(link(CampusLocale.word("online.95cc2302a"), "work"));
     } else if (type === "channel") {
       const c = await api("channels/" + id);
-      view.append(link("返回频道目录", "channels"), cover(c.name, c.intro, "club"));
+      view.append(link(CampusLocale.word("online.704b2a527"), "channels"), cover(c.name, c.intro, "club"));
       view.append(
         row(
           el(
             "small",
             c.archived
-              ? "仅供查阅"
+              ? CampusLocale.t("online.aa939410f")
               : c.govern
-                ? "可管理此频道"
+                ? CampusLocale.t("online.8d1a569ec")
                 : c.joined
-                  ? "已加入"
-                  : "可浏览",
+                  ? CampusLocale.t("online.4ac953404")
+                  : CampusLocale.t("online.aa98b7bc2"),
           ),
           button(
-            c.joined ? "退出频道" : "加入频道",
+            c.joined ? CampusLocale.t("online.f017828ab") : CampusLocale.t("online.484f8a427"),
             guarded(async () => {
               await api("channels/" + id + "/" + (c.joined ? "leave" : "join"), "POST");
               await render();
@@ -514,7 +521,7 @@ async function render() {
         view.append(
           row(
             link(r.name, "room/" + r.id),
-            el("small", { NOTICE: "公告", CHAT: "实时文字", TOPIC: "话题 / 问答" }[r.kind]),
+            el("small", { NOTICE: CampusLocale.t("online.069c0ecbf"), CHAT: CampusLocale.t("online.e5a0235f1"), TOPIC: CampusLocale.t("online.9309faf89") }[r.kind]),
           ),
         );
       }
@@ -525,13 +532,13 @@ async function render() {
     } else if (type === "room") {
       const r = await api("rooms/" + id);
       view.append(
-        link("返回频道", "channel/" + r.channel_id),
-        cover(r.name, r.archived ? "已归档 · 可查看历史" : ""),
+        link(CampusLocale.word("online.fb6b14687"), "channel/" + r.channel_id),
+        cover(r.name, r.archived ? CampusLocale.t("online.916b26b34") : ""),
       );
       const list = el("section");
       if (r.kind === "CHAT") {
-        const state = el("small", "正在连接"),
-          more = button("更早的消息", async () => {
+        const state = el("small", CampusLocale.word("online.694186911")),
+          more = button(CampusLocale.word("online.37781f751"), async () => {
             const older = await api("rooms/" + id + "/entries?before=" + first);
             older.reverse().forEach((e) => paint(e, true));
             if (older.length < 50) more.hidden = true;
@@ -554,37 +561,33 @@ async function render() {
           n.append(
             link(e.nickname, "profile/" + e.author_id),
             el("small", " · " + date(e.created_at)),
-            el("p", (e.parent_id ? "↳ 引用消息　" : "") + e.body),
-            button("引用 " + e.nickname, () => {
+            el("p", (e.parent_id ? CampusLocale.t("online.6bc0f2ecf") : "") + e.body),
+            button(CampusLocale.t("online.0b3113242") + e.nickname, () => {
               quote = e.id;
-              state.textContent = "正在引用 " + e.nickname;
+              state.textContent = CampusLocale.t("online.aaff4af29") + e.nickname;
             }),
           );
           if (me.id) {
             const actions = el("details");
-            actions.append(el("summary", "消息操作"));
+            actions.append(el("summary", CampusLocale.word("online.e2c7b4cfd")));
             actions.append(
-              button(e.my_emoji === "🌱" ? "取消 🌱" : "表态 🌱", async () => {
+              button(e.my_emoji === "🌱" ? CampusLocale.t("online.7f05f6c18") : CampusLocale.t("online.1adc6269a"), async () => {
                 e.my_emoji = e.my_emoji === "🌱" ? "" : "🌱";
                 await action(e.id, "emoji", { value: e.my_emoji });
                 actions.querySelector("button").textContent = e.my_emoji
-                  ? "取消 🌱"
-                  : "表态 🌱";
+                  ? CampusLocale.t("online.7f05f6c18")
+                  : CampusLocale.t("online.1adc6269a");
               }),
             );
             actions.append(
-              button("举报", async () => {
-                const reason = prompt("举报原因");
-                if (reason) {
-                  await action(e.id, "report", { reason });
-                  say("已提交举报");
-                }
+              button(CampusLocale.word("online.d2433b5ad"), async () => {
+                await report(e.id);
               }),
             );
             if (e.author_id === me.id)
               actions.append(
-                button("撤回", async () => {
-                  if (confirm("撤回这条消息？")) {
+                button(CampusLocale.word("online.6b5819895"), async () => {
+                  if (confirm(CampusLocale.t("online.661248f8f"))) {
                     await action(e.id, "withdraw");
                     n.remove();
                   }
@@ -593,7 +596,7 @@ async function render() {
             n.append(actions);
           }
           if (!prepend && !marked && lastRead && e.id > lastRead) {
-            n.prepend(el("strong", "上次未读"));
+            n.prepend(el("strong", CampusLocale.word("online.5dd7858e5")));
             marked = true;
           }
           if (prepend) list.prepend(n);
@@ -626,9 +629,9 @@ async function render() {
         if (!valid()) return;
         if (!r.archived) view.append(composer(r, null, () => quote));
         stream = new EventSource("/api/rooms/" + id + "/stream");
-        stream.onopen = () => (state.textContent = "已连接");
+        stream.onopen = () => (state.textContent = CampusLocale.t("online.5be0323e8"));
         stream.onerror = async () => {
-          state.textContent = "重新连接中…";
+          state.textContent = CampusLocale.t("online.755998827");
           try {
             await api("rooms/" + id);
           } catch (err) {
@@ -642,13 +645,13 @@ async function render() {
             stream?.close();
           });
       } else {
-        const q = input(view, "搜索标题和正文", "search", "", "search");
+        const q = input(view, CampusLocale.word("online.e7d9341c0"), "search", "", "search");
         const state = el("select");
-        state.setAttribute("aria-label", "问答状态");
+        state.setAttribute("aria-label", CampusLocale.t("online.e7f92463c"));
         for (const [v, t] of [
-          ["", "全部话题"],
-          ["open", "待回答"],
-          ["solved", "已解决"],
+          ["", CampusLocale.t("online.f8f34225a")],
+          ["open", CampusLocale.t("online.916bc753a")],
+          ["solved", CampusLocale.t("online.b7aae49b5")],
         ]) {
           const o = el("option", t);
           o.value = v;
@@ -657,7 +660,7 @@ async function render() {
         view.append(state, list);
         let before = "",
           seq = 0;
-        const more = button("加载更多", () => load(false));
+        const more = button(CampusLocale.word("online.af90a08fe"), () => load(false));
         async function load(reset) {
           const ticket = ++seq;
           if (reset) {
@@ -677,7 +680,7 @@ async function render() {
           for (const e of rows) list.append(card(e));
           if (rows.length)
             before = "&before=" + rows.at(-1).id + "&beforePinned=" + rows.at(-1).pinned;
-          else if (reset) list.append(el("p", "暂时没有讨论。"));
+          else if (reset) list.append(el("p", CampusLocale.word("online.a7e653e29")));
           more.hidden = rows.length < 50;
         }
         q.oninput = () => load(true).catch((e) => say(e.message));
@@ -690,12 +693,13 @@ async function render() {
       const e = await api("entries/" + id),
         r = await api("rooms/" + e.room_id);
       view.append(
-        link("返回" + r.name, "room/" + r.id),
-        cover(e.title || "校园交流", e.nickname + " · " + date(e.edited_at)),
+        link(CampusLocale.t("online.572cf45ba") + r.name, "room/" + r.id),
+        cover(e.title || CampusLocale.t("online.5f900c914"), e.nickname + " · " + date(e.edited_at)),
         el("p", e.body, "body"),
       );
-      if (e.has_image) photo(view, e.id);
-      if (e.event) view.append(eventCard(e.event), link("前往活动日历", "events"));
+      if(e.edit_count)view.append(el("small",L('edits')+" "+e.edit_count+" · "+date(e.edited_at)));
+      if (e.has_image) photo(view,e.id,"entries",e.alt_text||undefined);
+      if (e.event) view.append(eventCard(e.event), link(CampusLocale.word("online.995864983"), "events"));
       await guide(view, e, r, ctx);
       if (me.id) await api("messages/" + (anchor || e.id), "PUT", { seen: true });
       if (anchor && !e.replies.some((v) => String(v.id) === anchor)) {
@@ -704,28 +708,28 @@ async function render() {
       }
       view.append(controls(e, r, render));
       let replyTo = null;
-      const tip = el("small", "回复本帖"),
+      const tip = el("small", CampusLocale.word("online.3b85d5351")),
         list = el("div", "", "thread");
-      view.append(el("h2", "讨论"), list);
+      view.append(el("h2", CampusLocale.word("online.3cef912ce")), list);
       function addReply(x) {
         const box = el("article", "", e.accepted_id === x.id ? "accepted" : "");
         box.id = "reply-" + x.id;
         box.append(
           link(x.nickname, "profile/" + x.author_id),
-          el("small", (e.accepted_id === x.id ? " · 已采纳" : "") + " · " + date(x.created_at)),
+          el("small", (e.accepted_id === x.id ? CampusLocale.t("online.ab1ddf137") : "") + " · " + date(x.created_at)),
           el("p", x.body),
         );
         const ex = [
-          button("回复 " + x.nickname, () => {
+          button(CampusLocale.t("online.3376176cc") + x.nickname, () => {
             replyTo = x.id;
-            tip.textContent = "回复 " + x.nickname;
+            tip.textContent = CampusLocale.t("online.3376176cc") + x.nickname;
             tip.scrollIntoView();
           }),
         ];
-        if (x.has_image) photo(box, x.id, "entries", "回复附图");
+        if (x.has_image) photo(box, x.id, "entries", x.alt_text||CampusLocale.t("online.b015041b3"));
         if (e.kind === "QUESTION" && me.id === e.author_id)
           ex.push(
-            button(e.accepted_id === x.id ? "重新开放" : "采纳回答", async () => {
+            button(e.accepted_id === x.id ? CampusLocale.t("online.f18368c59") : CampusLocale.t("online.8f6eb9ec5"), async () => {
               await action(id, "accept", {
                 answer: e.accepted_id === x.id ? null : x.id,
               });
@@ -738,7 +742,7 @@ async function render() {
       e.replies.forEach(addReply);
       let cursor = e.replies.at(-1)?.id || 0,
         fetching = false;
-      const more = button("更多回复", syncReplies);
+      const more = button(CampusLocale.word("online.6d1cc8074"), syncReplies);
       async function syncReplies() {
         if (fetching || !valid()) return;
         fetching = true;
@@ -788,17 +792,17 @@ async function render() {
       if (me.id) await archive(view, current.split("/").slice(1).join("/"), render);
       else
         view.append(
-          cover("私人旧记录", "请登录拥有该私人档案的账号。"),
-          button("登录", () => login()),
+          cover(CampusLocale.word("online.06331cdd2"), CampusLocale.t("online.79f265b9a")),
+          button(CampusLocale.word("online.1e2df9c30"), () => login()),
         );
     } else if (type === "work") {
       if (!me.id) {
         view.append(
-          cover("校园工作台", "请登录有编辑权限的在线账号。"),
-          button("在线登录", () => login()),
+          cover(CampusLocale.word("online.5b2580e61"), CampusLocale.t("online.9efd6ed2b")),
+          button(CampusLocale.word("online.33f81f55b"), () => login()),
         );
       } else if (!["ADMIN", "DEVELOPER"].includes(me.role))
-        throw Error("此账号没有校园资料维护权限");
+        throw Error(CampusLocale.t("online.e05e73db7"));
       else {
         await workbench(view, render, id);
         await hydrate(view);
@@ -806,16 +810,16 @@ async function render() {
     } else if (type === "confirm") {
       if (!me.id) {
         view.append(
-          cover("确认游戏公告草稿", "请使用在游戏中指定的开发者账号。"),
-          button("在线登录", () => login()),
+          cover(CampusLocale.word("online.ed1629be9"), CampusLocale.t("online.8652b2acf")),
+          button(CampusLocale.word("online.33f81f55b"), () => login()),
         );
       } else {
         const draft = await api("desktop/drafts/" + id);
-        view.append(cover("确认全校公告", "基于修订 " + draft.version + " · " + draft.state));
+        view.append(cover(CampusLocale.word("online.4d7ffa2e4"), CampusLocale.t("online.e0631b3fb") + draft.version + " · " + draft.state));
         const compare = el("div", "", "list");
         for (const [label, fields] of [
-          ["当前版本", draft.before],
-          ["游戏草稿", draft.after],
+          [CampusLocale.t("online.837bc9576"), draft.before],
+          [CampusLocale.t("online.0d5ace080"), draft.after],
         ]) {
           const a = el("article");
           a.append(el("small", label), el("h2", fields.title), el("p", fields.body, "body"));
@@ -825,14 +829,14 @@ async function render() {
         if (draft.state === "PENDING")
           view.append(
             row(
-              button("取消草稿", async () => {
+              button(CampusLocale.word("online.79f17f228"), async () => {
                 await api("desktop/drafts/" + id + "/decision", "POST", {
                   publish: false,
                 });
                 await render();
               }),
               button(
-                "确认发布全校公告",
+                CampusLocale.word("online.b13a88a4a"),
                 async () => {
                   await api("desktop/drafts/" + id + "/decision", "POST", {
                     publish: true,
@@ -869,18 +873,18 @@ async function render() {
       return;
     } else if (type === "settings") {
       const a = me.profile;
-      const heading = cover("资料和设置", a.nickname, "club");
-      view.append(link("← 我的手记", "profile/" + me.id));
-      if (a.has_avatar) photo(heading, a.id, "accounts", a.nickname + "的头像");
-      view.append(heading, el("p", a.bio || "尚未填写简介。"));
+      const heading = cover(CampusLocale.word("online.ca587d98e"), a.nickname, "club");
+      view.append(link(CampusLocale.word("online.bdd1977b2"), "profile/" + me.id));
+      if (a.has_avatar) photo(heading, a.id, "accounts", a.nickname + CampusLocale.t("online.a72c14d9a"));
+      view.append(heading, el("p", a.bio || CampusLocale.t("online.7c931afbe")));
       if (a.id === me.id) {
         const profile = form(
-          "编辑我的资料",
+          CampusLocale.word("online.d22631ac5"),
           [
-            ["昵称", "nickname", a.nickname],
-            ["简介", "bio", a.bio, "textarea"],
+            [CampusLocale.t("online.7a1e2b964"), "nickname", a.nickname],
+            [CampusLocale.t("online.8131eafd0"), "bio", a.bio, "textarea"],
           ],
-          "保存",
+          CampusLocale.t("online.a3030bf8f"),
           async (d) => {
             await api("me", "PUT", d);
             if (d.avatar?.size)
@@ -891,21 +895,21 @@ async function render() {
             await render();
           },
         );
-        input(profile, "头像（可选）", "avatar", "", "file").accept = "image/png,image/jpeg";
+        input(profile, CampusLocale.word("online.d4f8355b2"), "avatar", "", "file").accept = "image/png,image/jpeg";
         view.append(profile);
         await (await import("./journal/account.js")).settings(view, ctx);
         view.append(
-          button("退出在线账号", logout),
-          link("导入和查看我的旧记录", "archive"),
-          el("h2", "举报记录"),
+          button(CampusLocale.word("online.f058d2685"), logout),
+          link(CampusLocale.word("online.fda0b0c0a"), "archive"),
+          el("h2", CampusLocale.word("online.1c9d042b2")),
         );
         for (const t of await api("reports"))
           view.append(
             row(
               el("span", t.reason + " · " + t.status),
-              t.status === "OPEN" && t.reporter_id !== me.id
-                ? button("处理", async () => {
-                    const reason = prompt("处理意见");
+              t.status === "OPEN" && !t.mine
+                ? button(CampusLocale.word("online.e99a6717b"), async () => {
+                    const reason = prompt(CampusLocale.t("online.67b3ee9d6"));
                     if (reason) {
                       await api("reports/" + t.id + "/resolve", "POST", {
                         reason,
@@ -917,11 +921,11 @@ async function render() {
             ),
           );
       }
-    } else throw Error("找不到此页面");
+    } else throw Error(CampusLocale.t("online.6bfa0187b"));
     if (valid()) {
       page.removeAttribute("aria-busy");
       page.replaceChildren(view);
-      document.title = (view.querySelector("h1")?.textContent || "水庭手记") + " · DKU Online";
+      document.title = (view.querySelector("h1")?.textContent || CampusLocale.t("online.f726b3c38")) + " · DKU Online";
       badge();
       page.focus({ preventScroll: true });
       scrollTo(0, positions.get(current) || 0);
@@ -936,15 +940,15 @@ async function render() {
         await identity();
       }
       page.replaceChildren(
-        cover("暂时无法打开", e.message),
-        link("返回频道目录", "channels"),
-        button("重试", render),
+        cover(CampusLocale.word("online.a625a2582"), e.message),
+        link(CampusLocale.word("online.704b2a527"), "channels"),
+        button(CampusLocale.word("online.b8784c8dd"), render),
       );
-      if (!me.id) page.append(button("登录后重试", () => login()));
+      if (!me.id) page.append(button(CampusLocale.word("online.3e02cfc4a"), () => login()));
     }
   }
 }
-window.addEventListener("hashchange", render);
+CampusLocale.ready.then(() => window.addEventListener("hashchange", render));
 document.querySelector(".skip").onclick = (e) => {
   e.preventDefault();
   page.focus();
@@ -953,7 +957,7 @@ window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
 document.addEventListener("visibilitychange", async () => {
-  if (document.hidden || dlg.open) return;
+  if (document.hidden || dlg.open || document.documentElement.hasAttribute("data-language-pending")) return;
   const previous = me.id;
   try {
     await identity();
@@ -977,18 +981,37 @@ document.addEventListener("visibilitychange", async () => {
     if (err.status === 401) {
       resetPrivate();
       location.reload();
-    } else say("连接已断开，重新联网后可继续。");
+    } else say(CampusLocale.t("online.a0fb485e6"));
   }
 });
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !dlg.open && history.length > 1 && activePath !== "channels")
     history.back();
 });
-identity()
+CampusLocale.on(() => {
+  const a = document.querySelector("#identity");
+  if (!me.id) a.textContent = CampusLocale.t("online.1e2df9c30");
+  a.title = me.id ? me.profile.nickname + CampusLocale.t("online.89e058364") : CampusLocale.t("online.1e2df9c30");
+  a.setAttribute("aria-label",a.title);
+  if (dlg.open) {
+    const visible = authForm.password.type === "text";
+    const error = document.querySelector("#authError").textContent;
+    authMode(registering);
+    if (visible) {
+      authForm.password.type = "text";
+      document.querySelector("#showPass").textContent = CampusLocale.t("online.dd1d07bd9");
+    }
+    document.querySelector("#authError").textContent = error;
+  }
+  if (page.querySelector('h1')) document.title = page.querySelector('h1').textContent + ' · DKU Online';
+  const bell = document.querySelector("#bell");
+  if (bell.dataset.count) bell.setAttribute("aria-label",CampusLocale.unread(+bell.dataset.count));
+});
+CampusLocale.ready.then(identity)
   .then(render)
   .catch((e) =>
     page.replaceChildren(
-      cover("校园服务暂不可用", e.message),
-      button("重新连接", () => location.reload()),
+      cover(CampusLocale.word("online.276bd8eb7"), e.message),
+      button(CampusLocale.word("online.68891ab35"), () => location.reload()),
     ),
   );

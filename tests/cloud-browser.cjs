@@ -68,6 +68,8 @@ async function main() {
     const owner = await browser.newContext();
     const staff = await browser.newContext();
     const member = await browser.newContext();
+    for (const c of [guest,owner,staff,member])
+      await c.addInitScript(()=>localStorage.setItem('wj.lang','zh'));
     let origin = await start(root);
     const names = [
       ["dku-dev", "开发者", staff],

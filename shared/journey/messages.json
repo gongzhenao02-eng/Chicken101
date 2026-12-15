@@ -1,0 +1,1286 @@
+{
+  "talk.guard": [
+    "今天想先认路，还是直接找一场活动？",
+    "Find your bearings, or look for an event today?"
+  ],
+  "talk.west": [
+    "会议中心在西门一侧。可以先核对校方地图。",
+    "The Conference Center is by West Gate. Check the campus map first."
+  ],
+  "talk.north": [
+    "北侧有新旧两个标记，先看校园图。",
+    "There are two northern gate references. Check the campus map."
+  ],
+  "talk.booking": [
+    "想和三位同学一起学习？先按人数找，再到预约页核对空位。",
+    "Studying with three classmates? Filter by group size, then check availability."
+  ],
+  "talk.books": [
+    "找电子资料，还是借一本纸质书？",
+    "Looking for digital collections or a book to borrow?"
+  ],
+  "talk.help": [
+    "打印和设备问题可以从这里开始。",
+    "Start here for printing and device support."
+  ],
+  "talk.desk": [
+    "查借阅规则、空间或设备。",
+    "Check borrowing, spaces or equipment."
+  ],
+  "talk.clubs": [
+    "第一次来？先挑一个感兴趣的组织，再看活动或准备问题。",
+    "Choose a group, check events, or prepare a question."
+  ],
+  "talk.mail": [
+    "领取包裹前，核对邮件中心的说明。",
+    "Check the Mail Center guide before collecting a parcel."
+  ],
+  "talk.food": [
+    "西楼的生活服务从这里查。",
+    "Find daily services at Community Center West."
+  ],
+  "talk.academic": [
+    "需要同伴辅导，还是写作方面的帮助？",
+    "Looking for peer tutoring or writing support?"
+  ],
+  "talk.projects": [
+    "从原型制作或游戏项目开始，记下下一步。",
+    "Explore prototyping or game projects and note your next step."
+  ],
+  "talk.research": [
+    "从本科研究渠道了解项目方向。",
+    "Explore undergraduate research opportunities."
+  ],
+  "talk.sports": [
+    "先选场地，也可以查活动。",
+    "Choose a venue or check events."
+  ],
+  "talk.hours": [
+    "场馆开放安排请以体育部门公布的信息为准。",
+    "Check Athletics for current facility hours."
+  ],
+  "talk.visit": [
+    "从访客指南和到校交通开始。",
+    "Start with the visitor guide and transportation."
+  ],
+  "talk.hotel": [
+    "查会议住宿资料或西门方向。",
+    "Find conference accommodation or West Gate."
+  ],
+  "talk.advice": [
+    "在找学业指导或注册服务？",
+    "Looking for advising or registration?"
+  ],
+  "talk.stars": [
+    "观测活动要先核对主办方的安排。",
+    "Check the organizer’s plans for observing sessions."
+  ],
+  "talk.home": [
+    "需要查看住区指南还是报修入口？",
+    "Looking for the residence guide or a maintenance request?"
+  ],
+  "talk.support": [
+    "按服务名称查询负责部门。",
+    "Find a department by service."
+  ],
+  "talk.lake": [
+    "我画水面时先画倒影。你想从湖边看，还是从亭子看？",
+    "I sketch the reflections first. Want to look from the lake or the pavilion?"
+  ],
+  "talk.tower": [
+    "我习惯把塔当作地图的书签。试试从那里认路。",
+    "The tower is my bookmark on the map. Try getting your bearings there."
+  ],
+  "talk.common": [
+    "我在公共客厅写下第二天要做的第一件事。你也可以试试。",
+    "In the lounge I write down the first thing to do tomorrow. Try it."
+  ],
+  "talk.study": [
+    "我把长作业分成几段，换个地方再读一遍。",
+    "I split long assignments into sections and reread them somewhere else."
+  ],
+  "talk.again": [
+    "又见面了。",
+    "Welcome back."
+  ],
+  "talk.done": [
+    "这一步已记录。",
+    "This step is in your journal."
+  ],
+  "talk.offline": [
+    "本机资料 · 无实时余位或活动信息",
+    "Local guide · no live availability or events"
+  ],
+  "talk.denied": [
+    "需要项目账号权限",
+    "Project account permission required"
+  ],
+  "talk.expired": [
+    "这项活动已结束或撤回。",
+    "This event has ended or was withdrawn."
+  ],
+  "talk.group": [
+    "四人一起学习",
+    "Study as a group of four"
+  ],
+  "talk.confirm": [
+    "资料标注可容纳四人，预约和实际空位以馆方为准。",
+    "Listed for groups of four. Confirm availability with the library."
+  ],
+  "talk.query": [
+    "CCTE 可查询该社团，未标注其驻地。",
+    "Enquire at CCTE. This is not a club address."
+  ],
+  "talk.draft": [
+    "请问这场活动需要报名吗？",
+    "Do I need to register for this event?"
+  ],
+  "talk.keep": [
+    "存为本机问题草稿",
+    "Save question on this device"
+  ],
+  "talk.kept": [
+    "已存本机，没有发送。",
+    "Saved locally. Nothing was sent."
+  ],
+  "talk.today": [
+    "查看今日活动",
+    "Events today"
+  ],
+  "talk.space": [
+    "地图与南门星轨",
+    "Map & South Gate Orbit"
+  ],
+  "talk.leave": [
+    "告别，回到校园",
+    "Say goodbye and return"
+  ],
+  "talk.preview": [
+    "出场位置预览 · 仅在确认活动时段和展示授权后使用",
+    "Placement preview · requires an active event and display consent"
+  ],
+  "talk.refresh": [
+    "查看公开活动",
+    "Check public events"
+  ],
+  "talk.empty": [
+    "当前没有匹配的公开活动。",
+    "No matching public events."
+  ],
+  "talk.allow": [
+    "已核对展示授权 · 启用活动代表",
+    "Consent verified · Enable event host"
+  ],
+  "talk.withdraw": [
+    "撤回代表",
+    "Withdraw host"
+  ],
+  "talk.ongoing": [
+    "本次活动 · 参与方式",
+    "Event · How to join"
+  ],
+  "talk.online": [
+    "在线活动 · 校园时间",
+    "Live events · Campus time"
+  ],
+  "talk.notice": [
+    "仅显示已获授权且门前留有空间的当期代表。",
+    "Only approved hosts with space by the entrance appear."
+  ],
+  "mine.title": [
+    "我的校园",
+    "My campus"
+  ],
+  "mine.guest": [
+    "匿名访客",
+    "Guest"
+  ],
+  "mine.device": [
+    "这台设备",
+    "This device"
+  ],
+  "mine.online": [
+    "项目账号",
+    "Project account"
+  ],
+  "mine.nickname": [
+    "本机昵称",
+    "Local name"
+  ],
+  "mine.password": [
+    "本机口令，至少 10 位",
+    "Local passphrase, 10+ characters"
+  ],
+  "mine.create": [
+    "创建独立本机角色",
+    "Create a separate player"
+  ],
+  "mine.unlock": [
+    "解锁本机角色",
+    "Unlock local player"
+  ],
+  "mine.lock": [
+    "锁定并回到访客",
+    "Lock and return to guest"
+  ],
+  "mine.private": [
+    "访客记录留在本机。创建角色从新手记开始。",
+    "Guest data stays here. A new player starts with a blank journal."
+  ],
+  "mine.ready": [
+    "本机保存已启用",
+    "Device saving enabled"
+  ],
+  "mine.failed": [
+    "未能完成。请核对身份、口令或版本。",
+    "Check your identity, passphrase or version and try again."
+  ],
+  "mine.offline": [
+    "未连接项目服务，仍可离线漫游。",
+    "Project server offline. You can still explore."
+  ],
+  "mine.login": [
+    "登录项目账号",
+    "Sign in to the project"
+  ],
+  "mine.logout": [
+    "此设备退出",
+    "Sign out on this device"
+  ],
+  "mine.other": [
+    "退出其他设备",
+    "Sign out other devices"
+  ],
+  "mine.sessions": [
+    "活跃会话",
+    "Active sessions"
+  ],
+  "mine.open": [
+    "账号设置与隐私",
+    "Account & privacy"
+  ],
+  "mine.public": [
+    "查看公开资料",
+    "Preview public profile"
+  ],
+  "mine.export": [
+    "导出我的数据",
+    "Export my data"
+  ],
+  "mine.bind": [
+    "将此角色绑定至当前账号",
+    "Link this player to the signed-in account"
+  ],
+  "mine.unlink": [
+    "撤销绑定",
+    "Unlink player"
+  ],
+  "mine.marks": [
+    "导入本机收藏",
+    "Import local bookmarks"
+  ],
+  "mine.plans": [
+    "选择计划",
+    "Choose plans"
+  ],
+  "mine.progress": [
+    "探索记录",
+    "Exploration"
+  ],
+  "mine.preview": [
+    "预览所选项目",
+    "Preview selection"
+  ],
+  "mine.confirm": [
+    "确认导入",
+    "Confirm import"
+  ],
+  "mine.cancel": [
+    "取消",
+    "Cancel"
+  ],
+  "mine.undo": [
+    "撤销这次导入",
+    "Undo this import"
+  ],
+  "mine.deleted": [
+    "线上已删除，跳过",
+    "Deleted online · skipped"
+  ],
+  "mine.new": [
+    "新增",
+    "New"
+  ],
+  "mine.same": [
+    "重复，跳过",
+    "Duplicate · skipped"
+  ],
+  "mine.conflict": [
+    "内容不同",
+    "Different content"
+  ],
+  "mine.keep": [
+    "保留线上",
+    "Keep online"
+  ],
+  "mine.both": [
+    "保留两份",
+    "Keep both"
+  ],
+  "mine.replace": [
+    "使用本机版本",
+    "Use device version"
+  ],
+  "mine.note": [
+    "仅上传勾选项。位置、照片、聊天、问题草稿与奖励不上传。",
+    "Only checked items are sent. No location, photos, chats, question drafts or awards."
+  ],
+  "mine.resume": [
+    "继续本次导入",
+    "Resume this import"
+  ],
+  "mine.user": [
+    "项目用户名",
+    "Project username"
+  ],
+  "mine.pass": [
+    "项目密码",
+    "Project password"
+  ],
+  "mine.done": [
+    "已完成",
+    "Done"
+  ],
+  "mine.remove": [
+    "删除在线副本",
+    "Remove online copy"
+  ],
+  "mine.edit": [
+    "更新计划",
+    "Update plan"
+  ],
+  "mine.pending": [
+    "已保留在此角色下，联网后可手动继续。",
+    "Kept for this player. Resume manually when online."
+  ],
+  "mine.connect": [
+    "打开项目服务",
+    "Open project services"
+  ],
+  "find.search": [
+    "校园寻路",
+    "Find your way"
+  ],
+  "find.route": [
+    "游戏路线",
+    "Game route"
+  ],
+  "find.unknown": [
+    "无障碍情况待核",
+    "Accessibility unknown"
+  ],
+  "find.none": [
+    "没有找到可走的游戏路线。请在地图中查看同楼其他门。",
+    "No walkable game route. Check the other doors on the map."
+  ],
+  "find.room": [
+    "未收录此房间的室内位置，先显示对应楼宇。",
+    "This room is unmapped. Showing its building."
+  ],
+  "find.short": [
+    "精确简称",
+    "Exact code"
+  ],
+  "find.name": [
+    "名称",
+    "Name"
+  ],
+  "find.alias": [
+    "常用叫法",
+    "Alias"
+  ],
+  "find.use": [
+    "服务与用途",
+    "Service"
+  ],
+  "find.fuzzy": [
+    "你是否想找",
+    "Did you mean"
+  ],
+  "find.catalog": [
+    "校园名录",
+    "Campus index"
+  ],
+  "find.recent": [
+    "本机最近搜索",
+    "Recent on device"
+  ],
+  "find.clear": [
+    "清空记录",
+    "Clear history"
+  ],
+  "find.all": [
+    "展开其余结果",
+    "More matches"
+  ],
+  "find.turn": [
+    "下一段",
+    "Next"
+  ],
+  "find.north": [
+    "向北",
+    "North"
+  ],
+  "find.east": [
+    "向东",
+    "East"
+  ],
+  "find.south": [
+    "向南",
+    "South"
+  ],
+  "find.west": [
+    "向西",
+    "West"
+  ],
+  "find.arrive": [
+    "已到达",
+    "Arrived"
+  ],
+  "find.inside": [
+    "已进楼，可查看室内服务",
+    "Inside · Check nearby services"
+  ],
+  "find.via": [
+    "经由",
+    "Via"
+  ],
+  "find.walk": [
+    "开始寻路",
+    "Start route"
+  ],
+  "find.switch": [
+    "改用新入口",
+    "Use new entrance"
+  ],
+  "find.event": [
+    "活动与主办方",
+    "Event & organizer"
+  ],
+  "find.back": [
+    "返回活动",
+    "Return to event"
+  ],
+  "find.expired": [
+    "活动已撤回或结束，已取消该活动路线。",
+    "Event withdrawn or ended. Route cancelled."
+  ],
+  "find.door": [
+    "楼宇入口",
+    "Entrance"
+  ],
+  "find.save": [
+    "本机收藏",
+    "Save on device"
+  ],
+  "find.guide": [
+    "找地点、查服务，也可以直接搜索缩写。",
+    "Search for a place, a service or a short code."
+  ],
+  "find.offline": [
+    "离线 · 仅查询公开名录",
+    "Offline · Public index only"
+  ],
+  "find.photo": [
+    "当前名录尚未收录摄影社。可查看社团总表。",
+    "No photography club is listed. Browse the club directory."
+  ],
+  "life.source": [
+    "资料核对",
+    "Source review"
+  ],
+  "life.visit": [
+    "办事指南与学习计划",
+    "Services & study plans"
+  ],
+  "life.local": [
+    "仅限本机联调服务",
+    "Local service only"
+  ],
+  "life.link": [
+    "组织与问答",
+    "Organizations & Q&A"
+  ],
+  "life.clock": [
+    "我的日程",
+    "My agenda"
+  ],
+  "life.public": [
+    "公开页面",
+    "Public page"
+  ],
+  "life.redirect": [
+    "跳转待确认",
+    "Redirect to verify"
+  ],
+  "life.unverified": [
+    "访问待确认",
+    "Access unverified"
+  ],
+  "life.unknown": [
+    "适用资格、材料与登录要求请向原系统确认。",
+    "Confirm eligibility, requirements and sign-in at the source."
+  ],
+  "life.private": [
+    "保存到这台设备",
+    "Save on this device"
+  ],
+  "life.route": [
+    "前往游戏入口",
+    "Game entrance"
+  ],
+  "life.online": [
+    "打开在线服务",
+    "Online services"
+  ],
+  "life.sourceDate": [
+    "查询日",
+    "Checked"
+  ],
+  "campus.guide": [
+    "校园办事",
+    "Services"
+  ],
+  "campus.study": [
+    "找一处学习空间",
+    "Find a study space"
+  ],
+  "campus.agenda": [
+    "我的日程",
+    "My agenda"
+  ],
+  "campus.desk": [
+    "组织工作台",
+    "Club desk"
+  ],
+  "campus.orbit": [
+    "南门星轨",
+    "South Gate"
+  ],
+  "campus.directory": [
+    "社团名录",
+    "Clubs"
+  ],
+  "campus.moderate": [
+    "举报与申诉",
+    "Reports"
+  ],
+  "campus.mine": [
+    "我的订阅",
+    "Subscriptions"
+  ],
+  "campus.start": [
+    "开始",
+    "Start"
+  ],
+  "campus.end": [
+    "结束",
+    "End"
+  ],
+  "campus.compare": [
+    "对比",
+    "Compare"
+  ],
+  "campus.go": [
+    "游戏路线",
+    "In-game route"
+  ],
+  "campus.ask": [
+    "提问",
+    "Ask"
+  ],
+  "campus.save": [
+    "保存",
+    "Save"
+  ],
+  "campus.remove": [
+    "移除",
+    "Remove"
+  ],
+  "campus.next": [
+    "下一天",
+    "Next day"
+  ],
+  "campus.edit": [
+    "修改",
+    "Edit"
+  ],
+  "campus.plan": [
+    "私人计划",
+    "Private plan"
+  ],
+  "campus.clock": [
+    "校园时间 · 上海",
+    "Campus time · Shanghai"
+  ],
+  "campus.later": [
+    "稍后 10 分钟",
+    "In 10 min"
+  ],
+  "campus.seen": [
+    "已读",
+    "Mark read"
+  ],
+  "campus.ack": [
+    "确认",
+    "Acknowledge"
+  ],
+  "campus.change": [
+    "安排变更",
+    "Change"
+  ],
+  "campus.alert": [
+    "提前提醒（分钟）",
+    "Remind me (minutes before)"
+  ],
+  "campus.set": [
+    "设置提醒",
+    "Set reminder"
+  ],
+  "campus.none": [
+    "暂无记录",
+    "Nothing here yet"
+  ],
+  "campus.IN": [
+    "已报名",
+    "Registered"
+  ],
+  "campus.WAIT": [
+    "候补中",
+    "Waiting"
+  ],
+  "campus.LEFT": [
+    "已退出",
+    "Left"
+  ],
+  "campus.CANCELLED": [
+    "已取消",
+    "Cancelled"
+  ],
+  "campus.full": [
+    "名额已满",
+    "Full"
+  ],
+  "campus.few": [
+    "余位不多",
+    "Few left"
+  ],
+  "campus.open": [
+    "可报名",
+    "Available"
+  ],
+  "campus.join": [
+    "报名",
+    "Register"
+  ],
+  "campus.leave": [
+    "退出报名",
+    "Withdraw"
+  ],
+  "campus.confirm": [
+    "确认新安排",
+    "Confirm changes"
+  ],
+  "campus.notify": [
+    "收藏用于日历，报名保留名额，订阅接收变更，提醒仅在站内查看。",
+    "Saving adds to your calendar. Registration holds a seat. Follow changes or set an in-app reminder."
+  ],
+  "campus.reason": [
+    "操作原因",
+    "Reason"
+  ],
+  "campus.submit": [
+    "提交",
+    "Submit"
+  ],
+  "campus.member": [
+    "仅频道成员",
+    "Members only"
+  ],
+  "campus.public": [
+    "公开",
+    "Public"
+  ],
+  "campus.channel": [
+    "所属频道",
+    "Channel"
+  ],
+  "campus.managed": [
+    "项目核实的组织维护",
+    "Project-reviewed group"
+  ],
+  "campus.project": [
+    "项目资料",
+    "Project directory"
+  ],
+  "campus.alt": [
+    "图片描述",
+    "Image description"
+  ],
+  "campus.license": [
+    "公开使用授权说明",
+    "Permission for public use"
+  ],
+  "campus.empty": [
+    "无匹配结果",
+    "No matches"
+  ],
+  "campus.unknown": [
+    "待核实",
+    "Unverified"
+  ],
+  "campus.PEER": [
+    "同学经验",
+    "Peer experience"
+  ],
+  "campus.ORGANIZER": [
+    "本次活动说明",
+    "Organizer · this event"
+  ],
+  "campus.SCHOOL": [
+    "学校来源",
+    "University source"
+  ],
+  "campus.HARASSMENT": [
+    "骚扰",
+    "Harassment"
+  ],
+  "campus.IMPERSONATION": [
+    "冒充",
+    "Impersonation"
+  ],
+  "campus.DIRECTIONS": [
+    "错误指路",
+    "Wrong directions"
+  ],
+  "campus.STALE": [
+    "失效信息",
+    "Outdated"
+  ],
+  "campus.PRIVACY": [
+    "隐私",
+    "Privacy"
+  ],
+  "campus.SPAM": [
+    "垃圾内容",
+    "Spam"
+  ],
+  "campus.OTHER": [
+    "其他",
+    "Other"
+  ],
+  "campus.OPEN": [
+    "待处理",
+    "Pending"
+  ],
+  "campus.REVIEW": [
+    "核查中",
+    "Reviewing"
+  ],
+  "campus.RESOLVED": [
+    "已处理",
+    "Resolved"
+  ],
+  "campus.REJECTED": [
+    "驳回",
+    "Declined"
+  ],
+  "campus.APPEAL": [
+    "申诉",
+    "Appeal"
+  ],
+  "campus.week": [
+    "一二三四五六日",
+    "MTWTFSS"
+  ],
+  "campus.intent": [
+    "按事情查找，再决定在线办理还是走过去。",
+    "Find a task, then open its source or walk there."
+  ],
+  "campus.lookup": [
+    "搜索 56 项服务",
+    "Search 56 services"
+  ],
+  "campus.info": [
+    "项目维护 · 链接检查 ",
+    "Project maintained · Link check "
+  ],
+  "campus.stale": [
+    "办理前请复核来源，链接可能变更。",
+    "Check the source before proceeding. Links can change."
+  ],
+  "campus.src": [
+    "原始来源",
+    "Original source"
+  ],
+  "campus.copy": [
+    "复制链接",
+    "Copy link"
+  ],
+  "campus.copied": [
+    "已复制",
+    "Copied"
+  ],
+  "campus.fix": [
+    "提交纠错",
+    "Report an issue"
+  ],
+  "campus.sent": [
+    "已送交维护人",
+    "Sent for review"
+  ],
+  "campus.scope": [
+    "图书馆 · 只比较空间条件，空位与预约结果请到 EMS 查询。",
+    "Library · Compare features here. Check availability and bookings in EMS."
+  ],
+  "campus.quiet": [
+    "独自安静学习",
+    "Quiet study"
+  ],
+  "campus.group": [
+    "几位同学讨论",
+    "Group discussion"
+  ],
+  "campus.all": [
+    "不限",
+    "Any"
+  ],
+  "campus.need": [
+    "需求",
+    "Use"
+  ],
+  "campus.floor": [
+    "楼层",
+    "Floor"
+  ],
+  "campus.more": [
+    "更多筛选",
+    "More filters"
+  ],
+  "campus.count": [
+    "人数",
+    "Party size"
+  ],
+  "campus.keep": [
+    "保留容量未知项",
+    "Include unknown capacity"
+  ],
+  "campus.openSeat": [
+    "开放座位 · 看现场标识",
+    "Open seats · Check signage"
+  ],
+  "campus.cap": [
+    "容量",
+    "Capacity"
+  ],
+  "campus.method": [
+    "使用方式",
+    "Access"
+  ],
+  "campus.clear": [
+    "清空对比",
+    "Clear comparison"
+  ],
+  "campus.savedAlarm": [
+    "提醒已保存",
+    "Reminder saved"
+  ],
+  "campus.guest": [
+    "访客计划仅存在这台设备，同一浏览器的使用者可见。",
+    "Guest plans are stored on this browser and visible to anyone using it."
+  ],
+  "campus.today": [
+    "今天",
+    "Today"
+  ],
+  "campus.title": [
+    "标题",
+    "Title"
+  ],
+  "campus.day": [
+    "全天 · 结束日不计入",
+    "All day · end date excluded"
+  ],
+  "campus.note": [
+    "私人备注",
+    "Private note"
+  ],
+  "campus.invalid": [
+    "请检查标题与时段",
+    "Check title and time"
+  ],
+  "campus.dayLabel": [
+    "全天",
+    "All day"
+  ],
+  "campus.details": [
+    "活动详情",
+    "Event details"
+  ],
+  "campus.clash": [
+    "时间重叠",
+    "Overlap"
+  ],
+  "campus.star": [
+    "收藏",
+    "Saved"
+  ],
+  "campus.export": [
+    "选入导出",
+    "Include in export"
+  ],
+  "campus.select": [
+    "请先选择日程",
+    "Select a schedule item"
+  ],
+  "campus.ical": [
+    "一次导出，不会自动同步。默认省略私人备注。",
+    "One-time export without private notes. No automatic sync."
+  ],
+  "campus.quietHours": [
+    "静音时间",
+    "Quiet hours"
+  ],
+  "campus.inapp": [
+    "两值相同关闭静音。站内提醒仅在打开页面时可见。",
+    "Equal hours disable quiet mode. In-app only while open."
+  ],
+  "campus.platform": [
+    "平台",
+    "Platform"
+  ],
+  "campus.mode": [
+    "参加方式",
+    "Attendance"
+  ],
+  "campus.walkin": [
+    "直接参加",
+    "Drop in"
+  ],
+  "campus.outside": [
+    "站外报名",
+    "External signup"
+  ],
+  "campus.limit": [
+    "站内限额",
+    "Limited seats"
+  ],
+  "campus.seats": [
+    "人数上限",
+    "Capacity"
+  ],
+  "campus.queue": [
+    "允许候补",
+    "Enable waitlist"
+  ],
+  "campus.introZh": [
+    "中文简介",
+    "Chinese description"
+  ],
+  "campus.introEn": [
+    "英文简介",
+    "English description"
+  ],
+  "campus.contact": [
+    "联系渠道",
+    "Contact"
+  ],
+  "campus.access": [
+    "无障碍说明",
+    "Accessibility"
+  ],
+  "campus.url": [
+    "线上活动链接",
+    "Online meeting URL"
+  ],
+  "campus.cover": [
+    "活动封面",
+    "Cover image"
+  ],
+  "campus.preview": [
+    "预览视角",
+    "Preview as"
+  ],
+  "campus.visitor": [
+    "访客",
+    "Guest"
+  ],
+  "campus.viewer": [
+    "成员",
+    "Member"
+  ],
+  "campus.gate": [
+    "入口待定",
+    "Entrance pending"
+  ],
+  "campus.file": [
+    "仅限 PNG / JPEG，最大 3 MB",
+    "PNG / JPEG up to 3 MB"
+  ],
+  "campus.ended": [
+    "已结束",
+    "Ended"
+  ],
+  "campus.queueUp": [
+    "加入候补",
+    "Join waitlist"
+  ],
+  "campus.external": [
+    "请在站外完成报名",
+    "Finish signup on the external site"
+  ],
+  "campus.closed": [
+    "已归档",
+    "Archived"
+  ],
+  "campus.upcoming": [
+    "下一场",
+    "Up next"
+  ],
+  "campus.discussion": [
+    "进入讨论",
+    "Discussion"
+  ],
+  "campus.history": [
+    "活动时间线",
+    "Timeline"
+  ],
+  "campus.unclaimed": [
+    "尚未核实负责人。可在 CCTE 查询参与方式。",
+    "Manager unverified. Ask at CCTE about participation."
+  ],
+  "campus.first": [
+    "申请认领所属频道，审核通过后维护公开介绍。交接需要接任人确认。",
+    "Request review of a channel you manage. After approval, maintain the public profile. Handover requires acceptance."
+  ],
+  "campus.login": [
+    "登录项目账号",
+    "Sign in"
+  ],
+  "campus.publish": [
+    "待发布",
+    "To publish"
+  ],
+  "campus.questions": [
+    "待回答",
+    "Questions"
+  ],
+  "campus.expires": [
+    "将过期",
+    "Review soon"
+  ],
+  "campus.notice": [
+    "新公告",
+    "New notice"
+  ],
+  "campus.event": [
+    "新活动",
+    "New event"
+  ],
+  "campus.drafts": [
+    "全部草稿",
+    "All drafts"
+  ],
+  "campus.claim": [
+    "申请认领",
+    "Claim a group"
+  ],
+  "campus.proof": [
+    "申请说明 · 请勿填写证件号码",
+    "Review note · omit personal documents"
+  ],
+  "campus.approve": [
+    "通过",
+    "Approve"
+  ],
+  "campus.accept": [
+    "确认接任",
+    "Accept handover"
+  ],
+  "campus.album": [
+    "公开相册",
+    "Public album"
+  ],
+  "campus.photos": [
+    "选择 1–4 张图片",
+    "Choose 1–4 images"
+  ],
+  "campus.expiry": [
+    "公开至（上海）",
+    "Public until (Shanghai)"
+  ],
+  "campus.successor": [
+    "接任成员",
+    "Successor"
+  ],
+  "campus.offer": [
+    "发起交接",
+    "Offer handover"
+  ],
+  "campus.revoke": [
+    "撤回交接",
+    "Revoke offer"
+  ],
+  "campus.archive": [
+    "归档组织",
+    "Archive group"
+  ],
+  "campus.sure": [
+    "将同时归档频道，继续吗？",
+    "Also archive its channel?"
+  ],
+  "campus.recover": [
+    "平台接管交接",
+    "Platform recovery"
+  ],
+  "campus.receipt": [
+    "已收件",
+    "Received"
+  ],
+  "campus.review": [
+    "在此查看回执、处理状态和屏蔽名单。",
+    "Check receipts, review status and your block list."
+  ],
+  "campus.original": [
+    "原帖",
+    "Post"
+  ],
+  "campus.unblock": [
+    "解除屏蔽",
+    "Unblock"
+  ],
+  "campus.channels": [
+    "频道目录",
+    "Directory"
+  ],
+  "campus.edits": [
+    "修订次数",
+    "Edits"
+  ],
+  "campus.view": [
+    "预览",
+    "Preview"
+  ],
+  "sky.starChannels": [
+    "✧ 在线频道",
+    "✧ Channels"
+  ],
+  "sky.LocalstoriesNoautomaticpublishing": [
+    "这台设备上的旧帖 · 不会自动发布",
+    "Local stories · No automatic publishing"
+  ],
+  "sky.Checkconnectionpermissionsfileor": [
+    "无法读取。请检查连接、权限、文件或图片。",
+    "Check connection, permissions, file or image."
+  ],
+  "sky.Close": [
+    "关闭",
+    "Close"
+  ],
+  "sky.Channels": [
+    "频道",
+    "Channels"
+  ],
+  "sky.Following": [
+    "我的订阅",
+    "Following"
+  ],
+  "sky.Localposts": [
+    "本机旧帖",
+    "Local posts"
+  ],
+  "sky.Findachannelorhost": [
+    "搜索频道与组织",
+    "Find a channel or host"
+  ],
+  "sky.Discuss": [
+    "讨论",
+    "Discuss"
+  ],
+  "sky.Askahost": [
+    "问组织者",
+    "Ask a host"
+  ],
+  "sky.Allchannels": [
+    "全部频道",
+    "All channels"
+  ],
+  "sky.starOnlinediscussion": [
+    "✧ 在线讨论",
+    "✧ Online discussion"
+  ],
+  "sky.Storiesonthisdevice": [
+    "这台设备上的旧帖",
+    "Stories on this device"
+  ],
+  "sky.Localdatabelongstothis": [
+    "原站和端口才能读取原帖。换站时请先在原站导出 JSON。登录名不证明归属，评论与赞不会迁移。",
+    "Local data belongs to this origin and port. Export JSON before moving. Names do not prove ownership. No replies or likes transfer."
+  ],
+  "sky.Exportlocalbackup": [
+    "导出本机备份",
+    "Export local backup"
+  ],
+  "sky.Readbackup": [
+    "读取备份",
+    "Read backup"
+  ],
+  "sky.Copyasdraft": [
+    "作为新草稿",
+    "Copy as draft"
+  ],
+  "sky.Nosavedstories": [
+    "未找到旧帖",
+    "No saved stories"
+  ],
+  "sky.Discard": [
+    "撤销",
+    "Discard"
+  ],
+  "sky.Signinandjoina": [
+    "先登录并加入频道",
+    "Sign in and join a channel"
+  ],
+  "sky.Ihavepermissiontopublish": [
+    "我有权发布这条内容",
+    "I have permission to publish this story"
+  ],
+  "sky.Public": [
+    "公开",
+    "Public"
+  ],
+  "sky.Membersonly": [
+    "仅成员",
+    "Members only"
+  ],
+  "sky.Imagedescription": [
+    "图片说明",
+    "Image description"
+  ],
+  "sky.Publishnewpost": [
+    "确认发布新帖",
+    "Publish new post"
+  ],
+  "sky.Sending": [
+    "发送中",
+    "Sending"
+  ],
+  "sky.DeliveredView": [
+    "已送达 · 查看",
+    "Delivered · View"
+  ],
+  "campus.offline": [
+    "当前离线。网络恢复后请复核链接和更新时间。",
+    "Offline. Check the source and review date when back online."
+  ]
+}

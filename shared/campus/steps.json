@@ -1,0 +1,24 @@
+[
+ ["first-day","first-footsteps",[
+ ["talk:npc:south-guard","在南门向保安问路","Ask the South Gate guard for directions"],
+ ["mark:place:library","在地图标记图书馆","Mark Library on the map"],
+ ["enter:library","穿过图书馆的门","Walk into the library"],
+ ["talk:npc:library-it","找到 IT 服务台工作人员","Meet the IT desk staff"],
+ ["read:resource:it-help","阅读 IT 指南","Read the IT guide"],
+ ["favorite:study","收藏图书馆或学业资源","Bookmark a library or study resource"],
+ ["observe:point:tower","在地标塔记录风景","Record the view at the tower"]]],
+ ["study-corner","study-explorer",[
+ ["talk:npc:library-librarian","找馆员聊聊学习空间","Meet the librarian"],
+ ["sit:library","在图书馆坐下","Sit in the library"],
+ ["talk:facility:library-booking","来到小组学习区","Visit the group study area"],
+ ["read:resource:room-booking","查看预约指南","Read the booking guide"],
+ ["talk:npc:innovation-project","找创新楼项目学生","Meet the project student"],
+ ["plan:study","在学习角落创建计划","Make a plan at a study spot"]]],
+ ["beyond-classroom","beyond-classroom",[
+ ["talk:npc:ccte-reception","拜访 CCTE 接待处","Visit CCTE reception"],
+ ["clubs:3","查阅三个不同的社团资料","Read three different club profiles"],
+ ["favorite:club","收藏遇见的社团之一","Bookmark a club you met"],
+ ["talk:npc:cctw-services","在 CCTW 了解生活服务","Ask about CCTW services"],
+ ["read:mail","阅读餐饮或邮件指南","Read the dining or mail guide"],
+ ["observe:point:lake","在湖边记录风景","Record the lakeside view"]]]
+]

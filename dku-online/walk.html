@@ -9,9 +9,9 @@ button,a{display:inline-grid;place-items:center;color:#003a70;text-decoration:no
 button:active{background:#b6dfc1}#ime{position:fixed;opacity:0;top:0;left:0;width:1px;height:1px;font-size:16px}
 @media(pointer:coarse),(max-width:780px){nav{display:flex}canvas{width:min(100vw,calc((100dvh - 118px)*1.57894737))}}
 @media(pointer:coarse) and (orientation:landscape){canvas{width:min(100vw,calc((100dvh - 60px)*1.57894737))}}
-</style></head>
+</style><link rel="stylesheet" href="design/hud.css"></head>
 <body><canvas tabindex="0" width="1200" height="760" aria-label="DKU Online 2.5D · WASD 移动，Q 互动，Tab 校园地图，Esc 逐层返回"></canvas>
 <input id="ime" aria-label="游戏文字输入" autocomplete="off" autocapitalize="off" spellcheck="false">
 <nav><a href="./world.html" aria-label="总图">↩</a></nav>
 <div id="state">正在打开南门…</div>
-<script src="walk.js"></script></body></html>
+<script src="design/actions.js"></script><script src="design/hud.js"></script><script src="walk.js"></script></body></html>

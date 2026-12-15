@@ -31,34 +31,8 @@ public class AnnouncementTest {
                 check("Hello DKU".equals(page.getAccessibleContext().getAccessibleDescription()),
                         "The announcement content must be Hello DKU");
 
-                for (int[] size : new int[][]{{1000, 700}, {1500, 950}, {1920, 1080}}) {
-                    game.setSize(size[0], size[1]);
-                    layout(game);
-                    var buttons = new ArrayList<JButton>();
-                    for (Component child : game.getComponents()) {
-                        if (child instanceof JButton button && child.isVisible()) buttons.add(button);
-                    }
-                    check(buttons.size() == 8 && buttons.stream().anyMatch(button -> "campus-orbit-space".equals(button.getName()))
-                                    && buttons.stream().anyMatch(button -> "campus-community".equals(button.getName()))
-                                    && buttons.stream().anyMatch(button -> "campus-study-spaces".equals(button.getName())),
-                            "The persistent controls should include calendar/forum and study spaces");
-                    Rectangle window = new Rectangle(0, 0, size[0], size[1]);
-                    for (JButton button : buttons) {
-                        check(window.contains(button.getBounds()), "Control must remain inside the window");
-                        check(button.getHeight() >= 54 && button.getWidth() >= 54, "Pins must have room for artwork and a caption");
-                        int mapHeight = (int) Math.round(211 * CampusWorld.HEIGHT
-                                / (double) CampusWorld.WIDTH);
-                        check(button.getX() > size[0] / 2 && button.getY() >= 24 + mapHeight + 35,
-                                "Controls must be below the right-hand minimap");
-                        int offset = button.getX() - notice.getX();
-                        check(offset >= 0 && offset <= 2 * button.getWidth() && offset % button.getWidth() == 0,
-                                "Controls must align with the three badge columns");
-                        for (JButton other : buttons) {
-                            check(button == other || !button.getBounds().intersects(other.getBounds()),
-                                    "Controls must not overlap");
-                        }
-                    }
-                }
+                JournalHud hud=(JournalHud)field(game,"journalHud");
+                check(!hud.isVisible(),"Modal must suppress the controls");
                 game.setSize(1500, 950);
                 layout(game);
                 if (args.length > 0) snapshot(game, Path.of(args[0], "announcement.png"));
@@ -75,6 +49,48 @@ public class AnnouncementTest {
                 check(!((Input) field(game, "input")).down(KeyEvent.VK_D), "Dismissal must clear held keys");
                 layout(game);
                 if (args.length > 0) snapshot(game, Path.of(args[0], "campus-controls.png"));
+                for (int[] size:new int[][]{{1000,700},{1500,950},{1920,1080},{1280,720},{1024,768},{844,390},{390,844},{360,740},{320,680}}) {
+                    game.setSize(size[0],size[1]); layout(game);
+                    check(hud.isVisible(),"World needs visible navigation");
+                    var buttons=new ArrayList<JButton>();
+                    for(Component c:hud.getComponents())if(c instanceof JButton b&&b.isVisible())buttons.add(b);
+                    check(buttons.size()>=8,"Five tabs, account, notice and minimap are required");
+                    int last=-1;
+                    for(String name:List.of("today","map","journal","resources","community")){
+                        var b=childButton(hud,"journal-"+name);
+                        check(b.isVisible()&&b.getX()>last&&b.getY()>size[1]/2,"Stable bottom slots");
+                        last=b.getX();
+                    }
+                    for(JButton b:buttons) {
+                        check(new Rectangle(size[0],size[1]).contains(b.getBounds()),"Outside: "+b.getName());
+                        check(b.getWidth()>=44&&b.getHeight()>=44,"Touch size");
+                        for(JButton other:buttons)check(b==other||!b.getBounds().intersects(other.getBounds()),"Overlap "+b.getName()+" "+other.getName());
+                    }
+                    check(!hud.contains(size[0]/2,size[1]/2),"The center must pass through to the world");
+                }
+                game.setSize(1500,950);layout(game);
+                for(int i=0;i<50;i++){
+                    childButton(hud,"journal-community").doClick(0); layout(game);
+                    check(hud.opened()&&attached(hud,"journal-space")&&attached(hud,"journal-forum"),"Orbit and calendar/forum must remain reachable");
+                    press(game,KeyEvent.VK_ESCAPE);tick(game);
+                    check(!hud.opened(),"One Esc returns to campus");
+                }
+                childButton(hud,"journal-resources").doClick(0);layout(game);
+                check(attached(hud,"journal-study")&&attached(hud,"journal-guide"),"Study spaces and directory");
+                if(args.length>0)snapshot(game,Path.of(args[0],"tools.png"));
+                hud.activate(10);layout(game);
+                check(((CampusCompanion)field(game,"companion")).hasView(),"Study must open");
+                press(game,KeyEvent.VK_ESCAPE);tick(game);
+                childButton(hud,"journal-map").doClick(0);tick(game);
+                check((Boolean)field(game,"mapOpen"),"Map click opens map");
+                press(game,KeyEvent.VK_ESCAPE);tick(game);
+                game.externalHud(true);
+                check(!hud.isVisible()&&(game.journalState()&1)!=0,"Only the external controls are active");
+                game.journalAction(7); tick(game);
+                check(page.isVisible()&&game.journalState()==0,"External action opens the same notice");
+                game.journalAction(2);
+                check(!(Boolean)field(game,"mapOpen"),"Remote actions respect modals");
+                enter.doClick(0);game.externalHud(false);
 
                 notice.doClick(0);
                 check(page.isVisible(), "The announcement button must reopen the page");
@@ -100,7 +116,7 @@ public class AnnouncementTest {
             } catch (Exception exception) { throw new RuntimeException(exception); }
         });
         System.out.println("PASS: startup announcement, reopen, close/Enter/Escape, input isolation, "
-                + "chat restoration, responsive right-hand controls and bundled DKU emblem");
+                + "chat restoration, responsive five-slot HUD and bundled DKU emblem");
     }
 
     private static Object field(GamePanel game, String name) throws Exception {
@@ -117,6 +133,11 @@ public class AnnouncementTest {
 
     private static void press(GamePanel game, int key) {
         game.getActionMap().get(key + "_pressed").actionPerformed(null);
+    }
+
+    private static boolean attached(Container parent,String name){
+        for(Component c:parent.getComponents())if(c.isVisible()&&(name.equals(c.getName())||c instanceof Container nested&&attached(nested,name)))return true;
+        return false;
     }
 
     private static JButton childButton(Container parent, String name) {

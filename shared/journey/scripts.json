@@ -1,0 +1,111 @@
+{
+  "guard": [
+    "door:library-east-1ujcrvu",
+    "map",
+    "today"
+  ],
+  "west": [
+    "place:conference-center",
+    "resource:official-campus-map"
+  ],
+  "north": [
+    "resource:official-campus-map"
+  ],
+  "booking": [
+    "group",
+    "resource:room-booking",
+    "resource:floor-plan"
+  ],
+  "books": [
+    "resource:library",
+    "resource:library-borrow",
+    "resource:library-request"
+  ],
+  "help": [
+    "resource:it-help",
+    "resource:eprint",
+    "resource:it-start"
+  ],
+  "desk": [
+    "resource:library-borrow",
+    "resource:library-study",
+    "resource:library-equipment"
+  ],
+  "clubs": [
+    "clubs",
+    "events",
+    "resource:clubs"
+  ],
+  "mail": [
+    "resource:mail-center"
+  ],
+  "food": [
+    "resource:dining",
+    "resource:mail-center"
+  ],
+  "academic": [
+    "resource:tutoring",
+    "resource:wls-writing",
+    "resource:advising"
+  ],
+  "projects": [
+    "resource:innovation-hub",
+    "resource:game-studio",
+    "diary"
+  ],
+  "research": [
+    "resource:student-research",
+    "resource:signature-work"
+  ],
+  "sports": [
+    "place:soccer-field",
+    "place:sports-complex",
+    "events"
+  ],
+  "hours": [
+    "resource:sports-hours",
+    "resource:sport-clubs"
+  ],
+  "visit": [
+    "resource:visit-campus",
+    "resource:transport",
+    "resource:visitor-access"
+  ],
+  "hotel": [
+    "resource:conference-center",
+    "place:west-gate"
+  ],
+  "advice": [
+    "resource:advising",
+    "resource:registrar"
+  ],
+  "stars": [
+    "resource:observatory",
+    "events"
+  ],
+  "home": [
+    "resource:residence-guide",
+    "resource:housing-help"
+  ],
+  "support": [
+    "resource:directory",
+    "resource:support-contacts"
+  ],
+  "lake": [
+    "point:lake",
+    "place:water-pavilion"
+  ],
+  "tower": [
+    "point:tower",
+    "map",
+    "space"
+  ],
+  "common": [
+    "diary",
+    "resource:residence-guide"
+  ],
+  "study": [
+    "resource:study-spaces",
+    "diary"
+  ]
+}

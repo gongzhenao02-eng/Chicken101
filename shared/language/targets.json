@@ -1,0 +1,3203 @@
+{
+  "club:a-cappella": {
+    "title": [
+      "DKU A Cappella Club",
+      "DKU A Cappella Club"
+    ],
+    "aliases": [
+      "A Cappella"
+    ],
+    "body": [
+      "每周排练无伴奏合唱，一起编排和声，也在校园及社区演出。没有无伴奏合唱经验的同学也可以参加。",
+      "Arrange harmonies, rehearse a cappella and perform on campus and in the community."
+    ]
+  },
+  "club:acg": {
+    "title": [
+      "DKU ACG Club",
+      "DKU ACG Club"
+    ],
+    "aliases": [
+      "ACG"
+    ],
+    "body": [
+      "围绕动画、漫画、游戏和相关文化组织放映、讨论与主题活动。",
+      "Explore animation, comics and games through screenings and discussions."
+    ]
+  },
+  "club:acoustic-guitar": {
+    "title": [
+      "DKU Acoustic Guitar Club",
+      "DKU Acoustic Guitar Club"
+    ],
+    "aliases": [
+      "Acoustic Guitar"
+    ],
+    "body": [
+      "原表提供了原声吉他社的宣传图，训练、演出与招募详情可查看原表。",
+      "See the original acoustic guitar club listing for performance and recruitment information."
+    ]
+  },
+  "club:ai": {
+    "title": [
+      "DKU AI Club",
+      "DKU AI Club"
+    ],
+    "aliases": [
+      "AI"
+    ],
+    "body": [
+      "面向对人工智能感兴趣的学生。原表未填写活动介绍，详情请查看社团记录。",
+      "Meet students interested in AI. The listing does not specify activities."
+    ]
+  },
+  "club:animal-protection": {
+    "title": [
+      "DKU Animal Protection Academy",
+      "DKU Animal Protection Academy"
+    ],
+    "aliases": [
+      "Animal Protection"
+    ],
+    "body": [
+      "面向关注动物保护的同学。原表提供社团的宣传与联络入口。",
+      "See the organization’s listing for its animal protection work."
+    ]
+  },
+  "club:astronomy": {
+    "title": [
+      "DKU Astronomy Club",
+      "DKU Astronomy Club"
+    ],
+    "aliases": [
+      "Astronomy"
+    ],
+    "body": [
+      "组织观星活动，分享望远镜使用方法与天文知识，欢迎初学者参与。",
+      "Go stargazing and learn about astronomy and telescopes."
+    ]
+  },
+  "club:badminton": {
+    "title": [
+      "DKU Badminton Club",
+      "DKU Badminton Club"
+    ],
+    "aliases": [
+      "Badminton"
+    ],
+    "body": [
+      "面向羽毛球爱好者。原表未填写活动介绍，详情请查看社团记录。",
+      "A group for badminton enthusiasts. The listing does not specify activities."
+    ]
+  },
+  "club:bakery": {
+    "title": [
+      "DKU Bakery Club",
+      "DKU Bakery Club"
+    ],
+    "aliases": [
+      "Bakery"
+    ],
+    "body": [
+      "以集体烘焙工作坊分享食谱，制作纸杯蛋糕、姜饼等甜点。",
+      "Bake together in workshops and share recipes for treats such as cupcakes and gingerbread."
+    ]
+  },
+  "club:ballet": {
+    "title": [
+      "DKU Ballet Club",
+      "DKU Ballet Club"
+    ],
+    "aliases": [
+      "Ballet"
+    ],
+    "body": [
+      "欢迎有或没有舞蹈基础的同学，探索古典与当代编舞，也练习比赛选段。",
+      "Explore classical and contemporary choreography, with or without prior dance experience."
+    ]
+  },
+  "club:board-game": {
+    "title": [
+      "桌游社",
+      "DKU Board Game Club"
+    ],
+    "aliases": [
+      "Board Games"
+    ],
+    "body": [
+      "原表用招新资料和活动照片介绍桌游社。图集中可以看到社团活动现场以及《璀璨宝石》（Splendor）等桌游。",
+      "See the original directory for board game activities and recruitment materials."
+    ]
+  },
+  "club:computer-science": {
+    "title": [
+      "DKU Computer Science Club",
+      "DKU Computer Science Club"
+    ],
+    "aliases": [
+      "Computer Science"
+    ],
+    "body": [
+      "为不同专业和经验水平的学生提供计算机交流与项目实践，活动包括 HackDKU、工作坊和分享会。",
+      "Meet computing enthusiasts across majors and work on projects together."
+    ]
+  },
+  "club:consulting": {
+    "title": [
+      "DKU Consulting Club",
+      "DKU Consulting Club"
+    ],
+    "aliases": [
+      "Consulting"
+    ],
+    "body": [
+      "面向对咨询、商业和战略感兴趣的学生，组织案例练习、行业分享与职业发展活动。",
+      "Explore consulting, business strategy and case practice with peers."
+    ]
+  },
+  "club:cooking": {
+    "title": [
+      "DKU Cooking Club",
+      "DKU Cooking Club"
+    ],
+    "aliases": [
+      "Cooking"
+    ],
+    "body": [
+      "与同伴制作世界各地的菜品、甜点和饮品，了解食物背后的文化。",
+      "Make dishes, desserts and drinks from around the world and share their stories."
+    ]
+  },
+  "club:curtain-call": {
+    "title": [
+      "DKU Curtain Call Drama Club",
+      "DKU Curtain Call Drama Club"
+    ],
+    "aliases": [
+      "Curtain Call"
+    ],
+    "body": [
+      "学生戏剧团体，曾演出《阮玲玉》和原创剧目 Will you be 51 Forever?，也与 Re:Form 合作做过沉浸式剧本读演。活动包括表演与形体剧场工作坊。",
+      "A student theatre group staging plays and original productions."
+    ]
+  },
+  "club:digital-illustration": {
+    "title": [
+      "DKU Digital Illustration Club",
+      "DKU Digital Illustration Club"
+    ],
+    "aliases": [
+      "Digital Illustration"
+    ],
+    "body": [
+      "为数字绘画爱好者提供一起画画、学习和创作的社区。",
+      "Draw, study and create alongside other digital artists."
+    ]
+  },
+  "club:fantasy-athletics": {
+    "title": [
+      "DKU Fantasy Athletic Community",
+      "DKU Fantasy Athletic Community"
+    ],
+    "aliases": [
+      "Fantasy Athletics"
+    ],
+    "body": [
+      "原表未提供文字简介。具体活动与加入方式请查看社团记录。",
+      "The directory provides no written introduction. See the original listing for details."
+    ]
+  },
+  "club:fencing": {
+    "title": [
+      "DKU fencing club",
+      "DKU fencing club"
+    ],
+    "aliases": [
+      "Fencing"
+    ],
+    "body": [
+      "面向初学者和有经验的参与者，组织击剑基础练习、训练与比赛。",
+      "A campus community for new and experienced fencers."
+    ]
+  },
+  "club:finance": {
+    "title": [
+      "DKU Finance Club",
+      "DKU Finance Club"
+    ],
+    "aliases": [
+      "Finance"
+    ],
+    "body": [
+      "组织金融主题的工作坊、分享与行业交流，帮助成员探索相关领域。",
+      "Explore finance careers through workshops and industry conversations."
+    ]
+  },
+  "club:folk-music": {
+    "title": [
+      "DKU Chinese Folk Music Club",
+      "DKU Chinese Folk Music Club"
+    ],
+    "aliases": [
+      "Chinese Folk Music"
+    ],
+    "body": [
+      "面向对中国民乐感兴趣的同学。具体活动与加入方式请查看原表。",
+      "A community for students interested in traditional Chinese music."
+    ]
+  },
+  "club:football": {
+    "title": [
+      "DKU Football Club",
+      "DKU Football Club"
+    ],
+    "aliases": [
+      "Football"
+    ],
+    "body": [
+      "原表列出每周约球、校内联赛和不定期友谊赛。球迷也可以参加观赛聚会或给校队助威，想参与宣传设计的同学也有机会加入。",
+      "Meet fellow football fans and players for games and campus leagues."
+    ]
+  },
+  "club:glorys": {
+    "title": [
+      "Duke China-US Global Health Research Association （GLORYS）",
+      "Duke China-US Global Health Research Association （GLORYS）"
+    ],
+    "aliases": [
+      "GLORYS"
+    ],
+    "body": [
+      "面向关注全球健康、公共卫生与健康创新的本科生。社团组织流行病学与健康数据分析交流，并帮助同学从入门学习过渡到实际研究项目。",
+      "A network for undergraduates interested in global health, public health and innovation."
+    ]
+  },
+  "club:hand-x-hand": {
+    "title": [
+      "DKU Hand x Hand crafting club",
+      "DKU Hand x Hand crafting club"
+    ],
+    "aliases": [
+      "Hand × Hand"
+    ],
+    "body": [
+      "组织手工制作活动，并与其他社团合作开展创作。",
+      "Make crafts and collaborate on creative projects with other clubs."
+    ]
+  },
+  "club:heart": {
+    "title": [
+      "HEART- DKU clinical psychology club",
+      "HEART- DKU clinical psychology club"
+    ],
+    "aliases": [
+      "HEART"
+    ],
+    "body": [
+      "开展临床心理理论学习和艺术疗愈活动。原表也介绍了与当地社区合作，为孤独症儿童提供陪伴的活动。该社团在原表发布时为学生自发组织。",
+      "Learn about clinical psychology, creative expression and community service."
+    ]
+  },
+  "club:ios": {
+    "title": [
+      "DKU iOS Club",
+      "DKU iOS Club"
+    ],
+    "aliases": [
+      "iOS"
+    ],
+    "body": [
+      "通过 Cyber Zone 等分享活动交流软件、硬件、游戏与人工智能话题。",
+      "Discuss software, hardware, games and AI at technology events."
+    ]
+  },
+  "club:jazz": {
+    "title": [
+      "DKU Jazz Club",
+      "DKU Jazz Club"
+    ],
+    "aliases": [
+      "Jazz"
+    ],
+    "body": [
+      "社团通过每周 Music Night 和学期内的主题活动组织现场爵士演出。同学可以到场听音乐、加入已有乐队，或准备自己的作品上台。",
+      "Enjoy live jazz through Music Night and themed events."
+    ]
+  },
+  "club:kendo": {
+    "title": [
+      "剑道社",
+      "Kendo Club"
+    ],
+    "aliases": [
+      "Kendo"
+    ],
+    "body": [
+      "面向对剑道感兴趣的学生。具体训练安排和加入方式请查看原表。",
+      "A campus community for students interested in kendo."
+    ]
+  },
+  "club:kunqu": {
+    "title": [
+      "DKU Kunqu Club",
+      "DKU Kunqu Club"
+    ],
+    "aliases": [
+      "Kunqu"
+    ],
+    "body": [
+      "为喜欢昆曲唱腔、表演与欣赏的同学提供交流机会，也会组织观演。",
+      "Meet fellow Kunqu enthusiasts to explore its singing and performance traditions."
+    ]
+  },
+  "club:medic-mindset": {
+    "title": [
+      "DKU Medic Mindset",
+      "DKU Medic Mindset"
+    ],
+    "aliases": [
+      "Medic Mindset"
+    ],
+    "body": [
+      "面向有志于医学和健康职业的学生。原表介绍了医学英语、志愿服务和临床观摩项目，也提到与当地医院和医疗人员建立联系。",
+      "A community for students exploring careers in medicine and health."
+    ]
+  },
+  "club:muddy-water": {
+    "title": [
+      "Muddy Water",
+      "Muddy Water"
+    ],
+    "aliases": [
+      "Muddy Water"
+    ],
+    "body": [
+      "围绕咖啡与可持续农业开展探索。原表的详细信息请见社团记录。",
+      "Explore coffee and sustainable agriculture. See the original listing for details."
+    ]
+  },
+  "club:original-music": {
+    "title": [
+      "DKU Original Music Club",
+      "DKU Original Music Club"
+    ],
+    "aliases": [
+      "Original Music"
+    ],
+    "body": [
+      "分享音乐创作方法，并为同学的原创作品提供交流和表演机会。",
+      "Exchange songwriting ideas and share original music."
+    ]
+  },
+  "club:peer-for-you": {
+    "title": [
+      "DKU-Peer For You Club",
+      "DKU-Peer For You Club"
+    ],
+    "aliases": [
+      "Peer For You"
+    ],
+    "body": [
+      "由学生运营的同伴支持团体。受过 CAWS 培训的同伴可以倾听学业压力、想家和校园生活方面的烦恼，必要时帮助同学了解其他支持资源。",
+      "A student-run peer support group with peers trained by CAWS."
+    ]
+  },
+  "club:physics-journal": {
+    "title": [
+      "Physics Journal Club",
+      "Physics Journal Club"
+    ],
+    "aliases": [
+      "Physics Journal"
+    ],
+    "body": [
+      "由学生组织物理论文交流与学术讨论，连接对不同物理方向感兴趣的同学。",
+      "Discuss physics papers and connect with students across research interests."
+    ]
+  },
+  "club:piano": {
+    "title": [
+      "DKU Piano Society",
+      "DKU Piano Society"
+    ],
+    "aliases": [
+      "Piano"
+    ],
+    "body": [
+      "为钢琴爱好者提供演出、学习交流和钢琴沙龙，欢迎不同演奏水平。",
+      "A space for pianists to perform, share ideas and learn together."
+    ]
+  },
+  "club:pop-music": {
+    "title": [
+      "DKU Pop Music Club",
+      "DKU Pop Music Club"
+    ],
+    "aliases": [
+      "Pop Music"
+    ],
+    "body": [
+      "面向对流行音乐感兴趣的同学。活动和加入方式请查看原表。",
+      "A community for pop music fans. Check the original listing for activities."
+    ]
+  },
+  "club:reach": {
+    "title": [
+      "DKU REACH Club",
+      "DKU REACH Club"
+    ],
+    "aliases": [
+      "REACH"
+    ],
+    "body": [
+      "一部分活动关注无障碍，包括手语工作坊和盲文体验。另一部分关注可持续生活，包括校园捐赠、旧物循环和面向当地学校的社区课堂。",
+      "Explore accessibility through activities such as sign language workshops and Braille experiences."
+    ]
+  },
+  "club:running": {
+    "title": [
+      "DKU Running Club",
+      "DKU Running Club"
+    ],
+    "aliases": [
+      "Running"
+    ],
+    "body": [
+      "欢迎不同配速与经验的跑者，组织跑步、短跑活动和徒步等集体运动。",
+      "Run, sprint or hike with students of different paces and backgrounds."
+    ]
+  },
+  "club:skating": {
+    "title": [
+      "DKU Skating Club",
+      "DKU Skating Club"
+    ],
+    "aliases": [
+      "Skating"
+    ],
+    "body": [
+      "面向对滑行运动感兴趣的同学。活动安排和适用场地请查看原表。",
+      "Check the skating club’s listing for activities and venues."
+    ]
+  },
+  "club:stock": {
+    "title": [
+      "DKU Stock Group",
+      "DKU Stock Group"
+    ],
+    "aliases": [
+      "Stock Group"
+    ],
+    "body": [
+      "学生发起的金融市场交流团体，讨论行业、公司与投资主题。",
+      "A student discussion group focused on financial markets, industries and companies."
+    ]
+  },
+  "club:street-dance": {
+    "title": [
+      "DKU Street Dance Club",
+      "DKU Street Dance Club"
+    ],
+    "aliases": [
+      "Street Dance"
+    ],
+    "body": [
+      "开展街舞训练、工作坊与演出，涵盖 Hip-hop、Jazz、K-pop 等风格。",
+      "Explore hip-hop, jazz and K-pop through workshops and performances."
+    ]
+  },
+  "club:swimming": {
+    "title": [
+      "DKU Swimming Club",
+      "DKU Swimming Club"
+    ],
+    "aliases": [
+      "Swimming"
+    ],
+    "body": [
+      "欢迎不同水平的游泳爱好者，组织游泳训练和集体活动。",
+      "Swim and train with peers of different experience levels."
+    ]
+  },
+  "club:table-tennis": {
+    "title": [
+      "DKU table tennis club",
+      "DKU table tennis club"
+    ],
+    "aliases": [
+      "Table Tennis"
+    ],
+    "body": [
+      "社团组织每周练习、主题球赛与每月积分赛事，欢迎不同水平的同学参加。原表也提到部分成员有机会参加校队训练。",
+      "Play table tennis in practices, themed games and tournaments."
+    ]
+  },
+  "club:taichi": {
+    "title": [
+      "DKU Taichi Club",
+      "DKU Taichi Club"
+    ],
+    "aliases": [
+      "Taichi"
+    ],
+    "body": [
+      "此条以原表的社团名称和活动照片展示。具体活动安排以社团说明为准。",
+      "Check the original Tai Chi listing for current activities."
+    ]
+  },
+  "club:tennis": {
+    "title": [
+      "DKU Tennis Club",
+      "DKU Tennis Club"
+    ],
+    "aliases": [
+      "Tennis"
+    ],
+    "body": [
+      "欢迎不同水平的网球爱好者，组织练习，也会一起观看和讨论比赛。",
+      "Tennis practice and match discussions for players at different levels."
+    ]
+  },
+  "club:volleyball": {
+    "title": [
+      "DKU Volleyball Club",
+      "DKU Volleyball Club"
+    ],
+    "aliases": [
+      "Volleyball"
+    ],
+    "body": [
+      "欢迎各技术水平的排球爱好者一起学习、练习与打球。",
+      "Learn and play volleyball with students at different skill levels."
+    ]
+  },
+  "club:wildlife": {
+    "title": [
+      "Wildlife Observers Society",
+      "Wildlife Observers Society"
+    ],
+    "aliases": [
+      "Wildlife"
+    ],
+    "body": [
+      "通过观鸟、夜间自然观察和公民科学活动记录昆山的野生动物与生物多样性。",
+      "Record local wildlife through birdwatching, night walks and citizen science."
+    ]
+  },
+  "club:youngsters": {
+    "title": [
+      "DKU Youngsters",
+      "DKU Youngsters"
+    ],
+    "aliases": [
+      "Youngsters"
+    ],
+    "body": [
+      "以校园公益为出发点，参与教育公益项目，并尝试联系其他学校与社会组织。",
+      "A student service group working on education and community projects."
+    ]
+  },
+  "door:academic-building-east-fnyrvj": {
+    "title": [
+      "学术楼东门",
+      "Academic Building east entrance"
+    ],
+    "aliases": [
+      "AB",
+      "学术楼"
+    ]
+  },
+  "door:academic-building-north-fnzmdg": {
+    "title": [
+      "学术楼北门",
+      "Academic Building north entrance"
+    ],
+    "aliases": [
+      "AB",
+      "学术楼"
+    ]
+  },
+  "door:academic-building-south-fnznwk": {
+    "title": [
+      "学术楼南门",
+      "Academic Building south entrance"
+    ],
+    "aliases": [
+      "AB",
+      "学术楼"
+    ]
+  },
+  "door:academic-building-west-fo8vj0": {
+    "title": [
+      "学术楼西门",
+      "Academic Building west entrance"
+    ],
+    "aliases": [
+      "AB",
+      "学术楼"
+    ]
+  },
+  "door:administration-building-south-1cwu2l6": {
+    "title": [
+      "行政楼南门",
+      "Administration Building south entrance"
+    ],
+    "aliases": [
+      "Administration",
+      "Building"
+    ]
+  },
+  "door:administration-building-west-1cx3a7m": {
+    "title": [
+      "行政楼西门",
+      "Administration Building west entrance"
+    ],
+    "aliases": [
+      "Administration",
+      "Building"
+    ]
+  },
+  "door:community-center-e-east-2mgcv2": {
+    "title": [
+      "社区中心东楼东门",
+      "Community Center East east entrance"
+    ],
+    "aliases": [
+      "CCTE",
+      "社区中心东楼"
+    ]
+  },
+  "door:community-center-e-north-2mh7cz": {
+    "title": [
+      "社区中心东楼北门",
+      "Community Center East north entrance"
+    ],
+    "aliases": [
+      "CCTE",
+      "社区中心东楼"
+    ]
+  },
+  "door:community-center-e-south-2mh8w3": {
+    "title": [
+      "社区中心东楼南门",
+      "Community Center East south entrance"
+    ],
+    "aliases": [
+      "CCTE",
+      "社区中心东楼"
+    ]
+  },
+  "door:community-center-w-north-a44oxs": {
+    "title": [
+      "社区中心西楼北门",
+      "Community Center West north entrance"
+    ],
+    "aliases": [
+      "CCTW",
+      "社区中心西楼"
+    ]
+  },
+  "door:community-center-w-south-a44qgw": {
+    "title": [
+      "社区中心西楼南门",
+      "Community Center West south entrance"
+    ],
+    "aliases": [
+      "CCTW",
+      "社区中心西楼"
+    ]
+  },
+  "door:community-center-w-west-a4dy3c": {
+    "title": [
+      "社区中心西楼西门",
+      "Community Center West west entrance"
+    ],
+    "aliases": [
+      "CCTW",
+      "社区中心西楼"
+    ]
+  },
+  "door:conference-center-east-1luzzyu": {
+    "title": [
+      "会议中心东门",
+      "Conference Center east entrance"
+    ],
+    "aliases": [
+      "Conference",
+      "Center"
+    ]
+  },
+  "door:conference-center-north-1lv0ugr": {
+    "title": [
+      "会议中心北门",
+      "Conference Center north entrance"
+    ],
+    "aliases": [
+      "Conference",
+      "Center"
+    ]
+  },
+  "door:conference-center-south-1lv0vzv": {
+    "title": [
+      "会议中心南门",
+      "Conference Center south entrance"
+    ],
+    "aliases": [
+      "Conference",
+      "Center"
+    ]
+  },
+  "door:conference-center-west-1lva3mb": {
+    "title": [
+      "会议中心西门",
+      "Conference Center west entrance"
+    ],
+    "aliases": [
+      "Conference",
+      "Center"
+    ]
+  },
+  "door:duke-kunshan-observatory-north-1x68z49": {
+    "title": [
+      "昆山杜克天文台北门",
+      "Duke Kunshan Observatory north entrance"
+    ],
+    "aliases": [
+      "Duke",
+      "Kunshan",
+      "Observatory"
+    ]
+  },
+  "door:duke-kunshan-observatory-south-1x690nd": {
+    "title": [
+      "昆山杜克天文台南门",
+      "Duke Kunshan Observatory south entrance"
+    ],
+    "aliases": [
+      "Duke",
+      "Kunshan",
+      "Observatory"
+    ]
+  },
+  "door:employee-center-courtyard-i-east-qifinl": {
+    "title": [
+      "员工中心一院东门",
+      "Employee Center Courtyard I east entrance"
+    ],
+    "aliases": [
+      "Employee",
+      "Center",
+      "Courtyard",
+      "I"
+    ]
+  },
+  "door:employee-center-courtyard-i-north-1cv4pfa": {
+    "title": [
+      "员工中心一院东翼北门",
+      "Employee Center Courtyard I east wing, north entrance"
+    ],
+    "aliases": [
+      "Employee",
+      "Center",
+      "Courtyard",
+      "I"
+    ]
+  },
+  "door:employee-center-courtyard-i-north-1kcs703": {
+    "title": [
+      "员工中心一院西翼北门",
+      "Employee Center Courtyard I west wing, north entrance"
+    ],
+    "aliases": [
+      "Employee",
+      "Center",
+      "Courtyard",
+      "I"
+    ]
+  },
+  "door:employee-center-courtyard-i-west-qipmb2": {
+    "title": [
+      "员工中心一院西门",
+      "Employee Center Courtyard I west entrance"
+    ],
+    "aliases": [
+      "Employee",
+      "Center",
+      "Courtyard",
+      "I"
+    ]
+  },
+  "door:employee-center-courtyard-ii-north-qkxrbe": {
+    "title": [
+      "员工中心二院北门",
+      "Employee Center Courtyard II north entrance"
+    ],
+    "aliases": [
+      "Employee",
+      "Center",
+      "Courtyard",
+      "II"
+    ]
+  },
+  "door:employee-center-courtyard-ii-south-qkxsui": {
+    "title": [
+      "员工中心二院南门",
+      "Employee Center Courtyard II south entrance"
+    ],
+    "aliases": [
+      "Employee",
+      "Center",
+      "Courtyard",
+      "II"
+    ]
+  },
+  "door:faculty-residence-quad-north-east-kxg0cn": {
+    "title": [
+      "教师公寓北翼东门",
+      "Faculty Residence Quad north wing, east entrance"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ]
+  },
+  "door:faculty-residence-quad-north-north-kxguuk": {
+    "title": [
+      "教师公寓北翼北门",
+      "Faculty Residence Quad north wing, north entrance"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ]
+  },
+  "door:faculty-residence-quad-west-east-katw2q": {
+    "title": [
+      "教师公寓东翼东门",
+      "Faculty Residence Quad east wing, east entrance"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ]
+  },
+  "door:faculty-residence-quad-west-east-kykvif": {
+    "title": [
+      "教师公寓南翼东门",
+      "Faculty Residence Quad south wing, east entrance"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ]
+  },
+  "door:faculty-residence-quad-west-north-kauqkn": {
+    "title": [
+      "教师公寓东翼北门",
+      "Faculty Residence Quad east wing, north entrance"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ]
+  },
+  "door:faculty-residence-quad-west-north-rsi85g": {
+    "title": [
+      "教师公寓西翼北门",
+      "Faculty Residence Quad west wing, north entrance"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ]
+  },
+  "door:faculty-residence-quad-west-south-kylrjg": {
+    "title": [
+      "教师公寓南翼南门",
+      "Faculty Residence Quad south wing, south entrance"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ]
+  },
+  "door:faculty-residence-quad-west-south-rsi9ok": {
+    "title": [
+      "教师公寓西翼南门",
+      "Faculty Residence Quad west wing, south entrance"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ]
+  },
+  "door:graduate-student-center-south-17s2pes": {
+    "title": [
+      "研究生中心南门",
+      "Graduate Student Center south entrance"
+    ],
+    "aliases": [
+      "Graduate",
+      "Student",
+      "Center"
+    ]
+  },
+  "door:graduate-student-center-west-17sbx18": {
+    "title": [
+      "研究生中心西门",
+      "Graduate Student Center west entrance"
+    ],
+    "aliases": [
+      "Graduate",
+      "Student",
+      "Center"
+    ]
+  },
+  "door:innovation-building-north-1e68krc": {
+    "title": [
+      "创新楼北门",
+      "Innovation Building north entrance"
+    ],
+    "aliases": [
+      "IB",
+      "创新楼"
+    ]
+  },
+  "door:innovation-building-south-1e68mag": {
+    "title": [
+      "创新楼南门",
+      "Innovation Building south entrance"
+    ],
+    "aliases": [
+      "IB",
+      "创新楼"
+    ]
+  },
+  "door:innovation-building-west-1e6htww": {
+    "title": [
+      "创新楼西门",
+      "Innovation Building west entrance"
+    ],
+    "aliases": [
+      "IB",
+      "创新楼"
+    ]
+  },
+  "door:library-east-1ujcrvu": {
+    "title": [
+      "图书馆东门",
+      "Library east entrance"
+    ],
+    "aliases": [
+      "LIB",
+      "图书馆"
+    ]
+  },
+  "door:library-south-1ujdnwv": {
+    "title": [
+      "图书馆南门",
+      "Library south entrance"
+    ],
+    "aliases": [
+      "LIB",
+      "图书馆"
+    ]
+  },
+  "door:residence-hall-north-13xg05t": {
+    "title": [
+      "学生公寓北门",
+      "Residence Hall north entrance"
+    ],
+    "aliases": [
+      "Residence",
+      "Hall"
+    ]
+  },
+  "door:residence-hall-south-13xg1ox": {
+    "title": [
+      "学生公寓南门",
+      "Residence Hall south entrance"
+    ],
+    "aliases": [
+      "Residence",
+      "Hall"
+    ]
+  },
+  "door:residence-hall-west-13xp9bd": {
+    "title": [
+      "学生公寓西门",
+      "Residence Hall west entrance"
+    ],
+    "aliases": [
+      "Residence",
+      "Hall"
+    ]
+  },
+  "door:service-building-i-north-1uzl58a": {
+    "title": [
+      "一期服务楼北门",
+      "Service Building I north entrance"
+    ],
+    "aliases": [
+      "Service",
+      "Building",
+      "I"
+    ]
+  },
+  "door:service-building-i-south-1uzl6re": {
+    "title": [
+      "一期服务楼南门",
+      "Service Building I south entrance"
+    ],
+    "aliases": [
+      "Service",
+      "Building",
+      "I"
+    ]
+  },
+  "door:service-building-ii-south-1pyvcp2": {
+    "title": [
+      "二期服务楼南门",
+      "Service Building II south entrance"
+    ],
+    "aliases": [
+      "Service",
+      "Building",
+      "II"
+    ]
+  },
+  "door:service-building-ii-west-1pz4kbi": {
+    "title": [
+      "二期服务楼西门",
+      "Service Building II west entrance"
+    ],
+    "aliases": [
+      "Service",
+      "Building",
+      "II"
+    ]
+  },
+  "door:sports-complex-east-rib0o7": {
+    "title": [
+      "综合体育馆东门",
+      "Sports Complex east entrance"
+    ],
+    "aliases": [
+      "Sports",
+      "Complex"
+    ]
+  },
+  "door:sports-complex-south-ribwp8": {
+    "title": [
+      "综合体育馆南门",
+      "Sports Complex south entrance"
+    ],
+    "aliases": [
+      "Sports",
+      "Complex"
+    ]
+  },
+  "door:sports-complex-west-ril4bo": {
+    "title": [
+      "综合体育馆西门",
+      "Sports Complex west entrance"
+    ],
+    "aliases": [
+      "Sports",
+      "Complex"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-i-east-1biof3v": {
+    "title": [
+      "本科生宿舍一院北翼东门",
+      "Undergraduate Student Residence Courtyard I north wing, east entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "I"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-i-north-1h6ylej": {
+    "title": [
+      "本科生宿舍一院北门",
+      "Undergraduate Student Residence Courtyard I north entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "I"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-i-south-1h6ymxn": {
+    "title": [
+      "本科生宿舍一院南门",
+      "Undergraduate Student Residence Courtyard I south entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "I"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-i-west-1bk3dx4": {
+    "title": [
+      "本科生宿舍一院南翼西门",
+      "Undergraduate Student Residence Courtyard I south wing, west entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "I"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-ii-east-16t0bhr": {
+    "title": [
+      "本科生宿舍二院南翼东门",
+      "Undergraduate Student Residence Courtyard II south wing, east entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "II"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-ii-north-1h9fzkf": {
+    "title": [
+      "本科生宿舍二院北门",
+      "Undergraduate Student Residence Courtyard II north entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "II"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-ii-south-1h9g13j": {
+    "title": [
+      "本科生宿舍二院南门",
+      "Undergraduate Student Residence Courtyard II south entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "II"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-ii-west-16s5jzg": {
+    "title": [
+      "本科生宿舍二院北翼西门",
+      "Undergraduate Student Residence Courtyard II north wing, west entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "II"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-iii-east-1ft7vte": {
+    "title": [
+      "本科生宿舍三院南翼东门",
+      "Undergraduate Student Residence Courtyard III south wing, east entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "III"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-iii-north-1h74caa": {
+    "title": [
+      "本科生宿舍三院北门",
+      "Undergraduate Student Residence Courtyard III north entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "III"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-iii-south-1h74dte": {
+    "title": [
+      "本科生宿舍三院南门",
+      "Undergraduate Student Residence Courtyard III south entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "III"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-iii-west-1fsd4b3": {
+    "title": [
+      "本科生宿舍三院北翼西门",
+      "Undergraduate Student Residence Courtyard III north wing, west entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "III"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-iv-east-1jg9ohs": {
+    "title": [
+      "本科生宿舍四院南翼东门",
+      "Undergraduate Student Residence Courtyard IV south wing, east entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "IV"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-iv-north-1ib64o0": {
+    "title": [
+      "本科生宿舍四院北门",
+      "Undergraduate Student Residence Courtyard IV north entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "IV"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-iv-south-1ib6674": {
+    "title": [
+      "本科生宿舍四院南门",
+      "Undergraduate Student Residence Courtyard IV south entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "IV"
+    ]
+  },
+  "door:undergraduate-student-residence-courtyard-iv-west-1jfewzh": {
+    "title": [
+      "本科生宿舍四院北翼西门",
+      "Undergraduate Student Residence Courtyard IV north wing, west entrance"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard",
+      "IV"
+    ]
+  },
+  "door:visitor-center-north-1ak4fxm": {
+    "title": [
+      "访客中心北门",
+      "Visitor Center north entrance"
+    ],
+    "aliases": [
+      "Visitor",
+      "Center"
+    ]
+  },
+  "door:visitor-center-south-1ak4hgq": {
+    "title": [
+      "访客中心南门",
+      "Visitor Center south entrance"
+    ],
+    "aliases": [
+      "Visitor",
+      "Center"
+    ]
+  },
+  "door:water-pavilion-north-hmvky9": {
+    "title": [
+      "湖心亭北门",
+      "Water Pavilion north entrance"
+    ],
+    "aliases": [
+      "Water",
+      "Pavilion"
+    ]
+  },
+  "door:water-pavilion-west-hn4u3t": {
+    "title": [
+      "湖心亭西门",
+      "Water Pavilion west entrance"
+    ],
+    "aliases": [
+      "Water",
+      "Pavilion"
+    ]
+  },
+  "door:whu-duke-research-institute-east-x0slcb": {
+    "title": [
+      "武大–杜克研究院东门",
+      "WHU-DUKE Research Institute east entrance"
+    ],
+    "aliases": [
+      "WHU-DUKE",
+      "Research",
+      "Institute"
+    ]
+  },
+  "door:whu-duke-research-institute-south-x0thdc": {
+    "title": [
+      "武大–杜克研究院南门",
+      "WHU-DUKE Research Institute south entrance"
+    ],
+    "aliases": [
+      "WHU-DUKE",
+      "Research",
+      "Institute"
+    ]
+  },
+  "door:whu-duke-research-institute-west-x12ozs": {
+    "title": [
+      "武大–杜克研究院西门",
+      "WHU-DUKE Research Institute west entrance"
+    ],
+    "aliases": [
+      "WHU-DUKE",
+      "Research",
+      "Institute"
+    ]
+  },
+  "npc:academic_1": {
+    "title": [
+      "Ryan",
+      "Ryan"
+    ],
+    "aliases": [],
+    "body": [
+      "刚下课，我想让脑子休息一下。",
+      "Hey! I just got out of class.\n\nI think my brain needs a break after that one."
+    ]
+  },
+  "npc:ccte-reception": {
+    "title": [
+      "活动志愿者",
+      "Event volunteer"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在活动大厅。有什么想了解的？",
+      "Welcome to the CCTE activity hall. Looking for a student organization?"
+    ]
+  },
+  "npc:ccte_1": {
+    "title": [
+      "Zack",
+      "Zack"
+    ],
+    "aliases": [],
+    "body": [
+      "欢迎来到社区中心东楼，这里也叫 CCTE。想了解学生服务还是校园活动？",
+      "Hi! Welcome to Community Center East, or CCTE.\n\nA lot of student services are located here, but there are also some fun things happening inside!"
+    ]
+  },
+  "npc:cctw-services": {
+    "title": [
+      "邮件领取处工作人员",
+      "Mail center staff"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在一楼用餐大厅。有什么想了解的？",
+      "Welcome to CCTW. Are you looking for the dining or mail guide?"
+    ]
+  },
+  "npc:community_west_1": {
+    "title": [
+      "Wang",
+      "Wang"
+    ],
+    "aliases": [],
+    "body": [
+      "想吃点什么？这边食堂有三层，可以慢慢选。",
+      "Hey! Looking for something to eat? You've come to the right place.\n\nThe cafeteria has three floors, so choosing what to eat might actually be the hardest part!"
+    ]
+  },
+  "npc:conference_1": {
+    "title": [
+      "Alex",
+      "Alex"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，第一次来会议中心吗？",
+      "Hi! First time at the Conference Center?"
+    ]
+  },
+  "npc:delivery_1": {
+    "title": [
+      "Jiang",
+      "Jiang"
+    ],
+    "aliases": [],
+    "body": [
+      "你好呀！",
+      "Oh hi!"
+    ]
+  },
+  "npc:employee_1": {
+    "title": [
+      "Ms. Yang",
+      "Ms. Yang"
+    ],
+    "aliases": [],
+    "body": [
+      "我正带孩子在院子里散步。",
+      "Hi! I'm just taking my kid out for a little walk around the courtyard."
+    ]
+  },
+  "npc:field_1": {
+    "title": [
+      "Jason",
+      "Jason"
+    ],
+    "aliases": [],
+    "body": [
+      "我正在跑几圈。",
+      "Hey! Just getting a few laps in."
+    ]
+  },
+  "npc:indoor_Academic_Building_565_0": {
+    "title": [
+      "教学楼助教",
+      "Teaching assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在教学楼门厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Academic_Building_565_1": {
+    "title": [
+      "课后留堂的学生",
+      "Student after class"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在教学楼门厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Administration_Building_1336_0": {
+    "title": [
+      "行政接待员",
+      "Receptionist"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在行政接待大厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Community_Center_E_1170_1": {
+    "title": [
+      "社团活动协助员",
+      "Club activity assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在活动大厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Community_Center_W_1008_0": {
+    "title": [
+      "食堂工作人员",
+      "Dining staff"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在一楼用餐大厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Conference_Center_251_0": {
+    "title": [
+      "会议接待员",
+      "Conference receptionist"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在会议中心门厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Conference_Center_251_1": {
+    "title": [
+      "会议志愿者",
+      "Conference volunteer"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在会议中心门厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Duke_Kunshan_Observatory_292_0": {
+    "title": [
+      "观测活动志愿者",
+      "Observatory volunteer"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在观测准备区。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Employee_Center_Courtyard_II_1462_0": {
+    "title": [
+      "住户",
+      "Resident"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在住户公共门厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Employee_Center_Courtyard_I_1461_0": {
+    "title": [
+      "住户",
+      "Resident"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在住户公共门厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Faculty_Residence_Quad_155_0": {
+    "title": [
+      "住户",
+      "Resident"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在住户公共门厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Faculty_Residence_Quad_193_0": {
+    "title": [
+      "住户",
+      "Resident"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在住户公共门厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Graduate_Student_Center_860_0": {
+    "title": [
+      "研究生住户",
+      "Graduate resident"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在研究生公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Innovation_Building_424_1": {
+    "title": [
+      "项目导师",
+      "Project mentor"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在创新楼走廊。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Residence_Hall_315_0": {
+    "title": [
+      "宿舍助理",
+      "Resident assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Residence_Hall_315_1": {
+    "title": [
+      "在公共客厅的住户",
+      "Resident in the lounge"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Service_Building_II_858_0": {
+    "title": [
+      "后勤值班员",
+      "Facilities staff"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在后勤公共区。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Service_Building_I_621_0": {
+    "title": [
+      "后勤值班员",
+      "Facilities staff"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在后勤公共区。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Sports_Complex_1364_0": {
+    "title": [
+      "场馆工作人员",
+      "Venue staff"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在体育馆公共大厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Sports_Complex_1364_1": {
+    "title": [
+      "运动活动协助员",
+      "Sports assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在体育馆公共大厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_0": {
+    "title": [
+      "宿舍助理",
+      "Resident assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_III_990_1": {
+    "title": [
+      "在公共客厅的住户",
+      "Resident in the lounge"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_0": {
+    "title": [
+      "宿舍助理",
+      "Resident assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_II_1240_1": {
+    "title": [
+      "在公共客厅的住户",
+      "Resident in the lounge"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_0": {
+    "title": [
+      "宿舍助理",
+      "Resident assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_IV_1013_1": {
+    "title": [
+      "在公共客厅的住户",
+      "Resident in the lounge"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_0": {
+    "title": [
+      "宿舍助理",
+      "Resident assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Undergraduate_Student_Residence_Courtyard_I_1246_1": {
+    "title": [
+      "在公共客厅的住户",
+      "Resident in the lounge"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在宿舍公共客厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Visitor_Center_1335_0": {
+    "title": [
+      "校园导览员",
+      "Campus guide"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在访客接待大厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_WHU-DUKE_Research_Institute_859_0": {
+    "title": [
+      "研究助理",
+      "Research assistant"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在研究院大厅。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:indoor_Water_Pavilion_446_0": {
+    "title": [
+      "湖边写生的学生",
+      "Student sketching by the lake"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在湖心亭。有什么想了解的？",
+      "Hello! What would you like to know about this place?"
+    ]
+  },
+  "npc:innovation-project": {
+    "title": [
+      "项目学生",
+      "Student project team member"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在创新楼走廊。有什么想了解的？",
+      "I’m working on a project in the Innovation Building. What would you like to know?"
+    ]
+  },
+  "npc:innovation_1": {
+    "title": [
+      "Prof. Tian",
+      "Prof. Tian"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我是田老师，教授 COMPSCI 201 程序设计与数据结构。想了解这门课吗？",
+      "Hello! I'm Professor Tian.\n\nI teach COMPSCI 201: Introduction to Programming and Data Structure.\n\nAre you interested in learning more about the course?"
+    ]
+  },
+  "npc:innovation_2": {
+    "title": [
+      "Gong",
+      "Gong"
+    ],
+    "aliases": [],
+    "body": [
+      "欢迎参加校园漫游！这是我们 COMPSCI 201 的期末项目，去探索一下吧。",
+      "Hello! Welcome to the DKU Campus Tour!\n\nThis mini game was created as our COMPSCI 201 Final Project.\n\nFeel free to explore the campus, discover different locations, and learn more about DKU along the way."
+    ]
+  },
+  "npc:lake_1": {
+    "title": [
+      "Leo",
+      "Leo"
+    ],
+    "aliases": [],
+    "body": [
+      "小心！我还在学怎么把它停下来！",
+      "Hey! Watch your step—I'm still figuring out how to stop this thing!"
+    ]
+  },
+  "npc:landmark_1": {
+    "title": [
+      "Ethan",
+      "Ethan"
+    ],
+    "aliases": [],
+    "body": [
+      "我在等朋友，准备一起吃晚饭。",
+      "Hey! I'm just waiting for a friend.\n\nWe're heading out for dinner together."
+    ]
+  },
+  "npc:library-it": {
+    "title": [
+      "IT 服务台工作人员",
+      "IT Service Desk staff"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在阅览大厅。有什么想了解的？",
+      "Welcome to the library. Open the IT guide for help with accounts and campus technology."
+    ]
+  },
+  "npc:library-librarian": {
+    "title": [
+      "图书馆馆员",
+      "Librarian"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，我在阅览大厅。有什么想了解的？",
+      "Looking for a quiet seat or a room for group work? See the study spaces guide."
+    ]
+  },
+  "npc:library_1": {
+    "title": [
+      "Tina",
+      "Tina"
+    ],
+    "aliases": [],
+    "body": [
+      "我是 Tina，Innovation Hub 的志愿者。想动手做点什么吗？",
+      "Hi! I'm Tina, a volunteer at the Innovation Hub.\n\nAre you interested in making something?"
+    ]
+  },
+  "npc:library_2": {
+    "title": [
+      "Lynn",
+      "Lynn"
+    ],
+    "aliases": [],
+    "body": [
+      "天气真好，我把书带出来读一会儿。",
+      "Hi! It's such a nice day, so I thought I'd bring my book outside and read for a while."
+    ]
+  },
+  "npc:residence_1": {
+    "title": [
+      "Maya",
+      "Maya"
+    ],
+    "aliases": [],
+    "body": [
+      "我是宿舍助理 Maya。欢迎来到学生公寓！",
+      "Hi! I'm Maya, one of the Resident Assistants here.\n\nWelcome to the residence halls! For many students, this is where campus life really starts to feel like home."
+    ]
+  },
+  "npc:security_1": {
+    "title": [
+      "Officer Chen",
+      "Officer Chen"
+    ],
+    "aliases": [],
+    "body": [
+      "我是校园安保的陈警官。祝你参观愉快，需要帮助时可以找我们。",
+      "Hello! I'm Officer Chen with Campus Security.\n\nEnjoy your tour, and remember that we're here if you ever need help on campus."
+    ]
+  },
+  "npc:security_west": {
+    "title": [
+      "西门保安",
+      "West Gate guard"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，这里是校园西门。需要帮你指路吗？",
+      "You’re at the West Gate. Where are you heading?"
+    ]
+  },
+  "npc:south-guard": {
+    "title": [
+      "南门保安",
+      "South Gate guard"
+    ],
+    "aliases": [],
+    "body": [
+      "你好，这里是校园南门。需要帮你指路吗？",
+      "Welcome to the South Gate. Need directions?"
+    ]
+  },
+  "npc:sports_1": {
+    "title": [
+      "Alicia",
+      "Alicia"
+    ],
+    "aliases": [],
+    "body": [
+      "刚练完力量，累坏了，不过感觉真好！",
+      "Hey! I just finished my strength workout.\n\nI'm exhausted, but it feels good!"
+    ]
+  },
+  "npc:wdr_1": {
+    "title": [
+      "Ashley",
+      "Ashley"
+    ],
+    "aliases": [],
+    "body": [
+      "我要去研究院参加老师的答疑时间，有几个课程问题想请教。",
+      "Hi! I'm heading into WDR for a professor's office hours.\n\nI have a few questions about one of my classes."
+    ]
+  },
+  "place:academic-building": {
+    "title": [
+      "学术楼",
+      "Academic Building"
+    ],
+    "aliases": [
+      "AB",
+      "学术楼"
+    ],
+    "body": [
+      "上课前从课表查看 AB 开头的楼室编号。学术楼西入口临近会务指南标出的门厅，参加活动可用它作参照。",
+      "Check your timetable for rooms beginning with AB. The west entrance is a useful landmark for events."
+    ]
+  },
+  "place:administration-building": {
+    "title": [
+      "行政楼",
+      "Administration Building"
+    ],
+    "aliases": [
+      "Administration",
+      "Building"
+    ],
+    "body": [
+      "教务处在行政楼 1107，提供成绩单、学籍证明和教务信息。学业咨询办公室在一楼北入口附近。",
+      "For administrative services, check the office name and room before heading over."
+    ]
+  },
+  "place:community-center-e": {
+    "title": [
+      "社区中心东楼",
+      "Community Center East"
+    ],
+    "aliases": [
+      "CCTE",
+      "社区中心东楼",
+      "CCTE",
+      "Community Center E"
+    ],
+    "body": [
+      "找国际学生支持、职业服务、校医或身心支持时，可先核对校方学生服务目录里的楼层、房号和联系方式。",
+      "CCTE is Community Center East. Check the event listing for the precise meeting point."
+    ]
+  },
+  "place:community-center-w": {
+    "title": [
+      "社区中心西楼",
+      "Community Center West"
+    ],
+    "aliases": [
+      "CCTW",
+      "社区中心西楼",
+      "CCTW",
+      "Community Center W"
+    ],
+    "body": [
+      "西楼以校园餐饮和邮件领取为主。校方把学生邮件和大多数包裹指向一楼 1031。实时就餐和包裹去向可在校园资源里分别查询。",
+      "CCTW is Community Center West. Check the dining and mail guides for individual services."
+    ]
+  },
+  "place:conference-center": {
+    "title": [
+      "会议中心",
+      "Conference Center"
+    ],
+    "aliases": [
+      "Conference",
+      "Center"
+    ],
+    "body": [
+      "会议中心可用于会议、住宿与接待。参加活动前，先对照主办方通知上的会议室、签到时间和入校安排。",
+      "Find conference, accommodation and reception information. Confirm the venue on your invitation."
+    ]
+  },
+  "place:duke-kunshan-observatory": {
+    "title": [
+      "昆山杜克天文台",
+      "Duke Kunshan Observatory"
+    ],
+    "aliases": [
+      "Duke",
+      "Kunshan",
+      "Observatory"
+    ],
+    "body": [
+      "天文台支持观测、科研与科普活动。是否开放参观及观测时间请看活动通知。",
+      "Check the observatory page for programs and visitor information."
+    ]
+  },
+  "place:duke-kunshan-square": {
+    "title": [
+      "昆杜广场",
+      "Duke Kunshan Square"
+    ],
+    "aliases": [
+      "昆杜广场",
+      "地标塔"
+    ],
+    "body": [
+      "昆杜广场和地标塔靠近新南入口。站在广场可用塔作为方向参照，向北是二期校园的教学与公共活动空间。",
+      "Look for the landmark tower when meeting near the square."
+    ]
+  },
+  "place:employee-center-courtyard": {
+    "title": [
+      "员工中心庭院",
+      "Employee Center Courtyard"
+    ],
+    "aliases": [
+      "Employee",
+      "Center",
+      "Courtyard"
+    ],
+    "body": [
+      "员工中心庭院位于总图东南区域，包含不同组团。校内寻路可先确认具体组团与目的地，住宅楼内的到访按住区规定安排。",
+      "Check the courtyard and wing in your destination before choosing an entrance."
+    ]
+  },
+  "place:faculty-residence-quad": {
+    "title": [
+      "教师公寓",
+      "Faculty Residence Quad"
+    ],
+    "aliases": [
+      "Faculty",
+      "Residence",
+      "Quad"
+    ],
+    "body": [
+      "这个标记指向总图上的教师公寓组团。游戏可帮助辨认相邻步道，实地到访遵守住区的管理规定。",
+      "Check the wing name and follow the entrance signs at the residence."
+    ]
+  },
+  "place:food-pickup-locker": {
+    "title": [
+      "外卖取餐柜",
+      "Food Pickup Locker"
+    ],
+    "aliases": [
+      "Food",
+      "Pickup",
+      "Locker"
+    ],
+    "body": [
+      "游戏标记指向住区附近的取餐点。要取餐请核对订单通知；学生邮件和包裹请另行按校方邮件中心说明及取件通知办理。",
+      "Use the pickup details in your order to identify the correct locker."
+    ]
+  },
+  "place:graduate-student-center": {
+    "title": [
+      "研究生中心",
+      "Graduate Student Center"
+    ],
+    "aliases": [
+      "Graduate",
+      "Student",
+      "Center"
+    ],
+    "body": [
+      "总图将研究生中心和其他学生宿舍分别标出。住宿申请及房间安排从 Residence Life 的官方指引进入。",
+      "Check the room or meeting details before heading into the Graduate Student Center."
+    ]
+  },
+  "place:innovation-building": {
+    "title": [
+      "创新楼",
+      "Innovation Building"
+    ],
+    "aliases": [
+      "IB",
+      "创新楼"
+    ],
+    "body": [
+      "教室编号以 IB 开头。Innovation Hub 的计算与设计空间设在二楼 IB 2049。设备、原型制作与培训入口按项目页面核对。",
+      "IB room numbers refer to the Innovation Building. See Innovation Hub for making and prototyping."
+    ]
+  },
+  "place:library": {
+    "title": [
+      "图书馆",
+      "Library"
+    ],
+    "aliases": [
+      "LIB",
+      "图书馆"
+    ],
+    "body": [
+      "阅览、借还和学习空间分布在不同楼层。图书馆官网提供分层平面图，右侧校园资源可分别跳到预约、设备借用和开放时间。",
+      "Find a study space, check opening hours or ask the librarian about borrowing and group rooms."
+    ]
+  },
+  "place:north-gate": {
+    "title": [
+      "北门",
+      "North Gate"
+    ],
+    "aliases": [
+      "北门",
+      "传是路"
+    ],
+    "body": [
+      "北门在传是路一侧，靠近本科生住区。实地接送前可核对校方总图和预约通知。",
+      "Check the official campus map for the North Gate and nearby roads."
+    ]
+  },
+  "place:outdoor-basketball-court": {
+    "title": [
+      "室外篮球场",
+      "Outdoor Basketball Court"
+    ],
+    "aliases": [
+      "Outdoor",
+      "Basketball",
+      "Court"
+    ],
+    "body": [
+      "校方总图标出了创新楼附近的室外篮球场。这个页面的示意图用于游戏内找路；实地可用总图与体育活动说明核对。",
+      "Use the campus map to locate the outdoor courts and check Athletics for scheduling."
+    ]
+  },
+  "place:residence-hall": {
+    "title": [
+      "学生公寓",
+      "Residence Hall"
+    ],
+    "aliases": [
+      "Residence",
+      "Hall"
+    ],
+    "body": [
+      "学生公寓位于一期水岸附近。到访或查询个人住处时，请核对 Residence Life 提供的楼号、房间分配和访客安排。",
+      "Check your building name and entrance before heading to the residence hall."
+    ]
+  },
+  "place:service-building": {
+    "title": [
+      "服务楼",
+      "Service Building"
+    ],
+    "aliases": [
+      "Service",
+      "Building"
+    ],
+    "body": [
+      "一期、二期服务楼可在校园总图上分辨。遇到宿舍或校园设施问题，校方住宿指引列出 DKU Housing 与 DKU Services 的联络方式。",
+      "The campus plan distinguishes the two service buildings. Check the building number for your destination."
+    ]
+  },
+  "place:soccer-field": {
+    "title": [
+      "足球场",
+      "Soccer Field"
+    ],
+    "aliases": [
+      "Soccer",
+      "Field"
+    ],
+    "body": [
+      "足球场和室外跑道是相邻的户外空间。参加课程、球队训练或开放运动时，先核对体育部门与活动主办方的通知。",
+      "Use the campus map to locate the field. See Athletics for current arrangements."
+    ]
+  },
+  "place:south-gate": {
+    "title": [
+      "南门",
+      "South Gate"
+    ],
+    "aliases": [
+      "南门",
+      "杜克大道"
+    ],
+    "body": [
+      "南门连接杜克大道，从这里进入可用地标塔作为方向参照。预约活动的签到点请以通知为准。",
+      "Start your walk here. Ask the guard for directions or head to South Gate Orbit."
+    ]
+  },
+  "place:sports-complex": {
+    "title": [
+      "综合体育馆",
+      "Sports Complex"
+    ],
+    "aliases": [
+      "Sports",
+      "Complex"
+    ],
+    "body": [
+      "体育馆有室内运动与健身设施。场馆与泳池可能采用不同的开放时间，节假日及赛事期间请核对官方安排。",
+      "Check current hours on the Athletics site before your visit."
+    ]
+  },
+  "place:tennis-courts": {
+    "title": [
+      "网球场",
+      "Tennis Courts"
+    ],
+    "aliases": [
+      "Tennis",
+      "Courts"
+    ],
+    "body": [
+      "校方总图分别标出了北侧和南侧网球场。前往打球时，先核对场地开放、活动占用及相关安排。",
+      "Find the tennis courts on the campus map. Check current arrangements with Athletics."
+    ]
+  },
+  "place:undergraduate-student-residence-courtyard": {
+    "title": [
+      "本科生宿舍",
+      "Undergraduate Student Residence Courtyard"
+    ],
+    "aliases": [
+      "Undergraduate",
+      "Student",
+      "Residence",
+      "Courtyard"
+    ],
+    "body": [
+      "本科生住区一楼设公共空间，通常可在校方指南查询共享厨房、洗衣、打印和住宿求助。到访时请留意不同楼栋的具体安排。",
+      "Check the courtyard number and wing before choosing a residence entrance."
+    ]
+  },
+  "place:visitor-center": {
+    "title": [
+      "访客中心",
+      "Visitor Center"
+    ],
+    "aliases": [
+      "Visitor",
+      "Center"
+    ],
+    "body": [
+      "校园参观可从国际招生页面查预约入口。到访前对照预约通知确认签到点、所需身份证明和入校安排。",
+      "See Campus Visits for visitor information and arrangements."
+    ]
+  },
+  "place:water-pavilion": {
+    "title": [
+      "湖心亭",
+      "Water Pavilion"
+    ],
+    "aliases": [
+      "Water",
+      "Pavilion",
+      "水庭",
+      "水亭"
+    ],
+    "body": [
+      "湖心亭是一期水岸景观的地标，可结合校方图库辨认湖边视角。游戏中的岸线和通道经过简化。",
+      "Find the pavilion by the water. The west entrance connects to the shore in this game."
+    ]
+  },
+  "place:west-gate": {
+    "title": [
+      "西门",
+      "West Gate"
+    ],
+    "aliases": [
+      "西门",
+      "武汉大学路"
+    ],
+    "body": [
+      "西门在武汉大学路一侧，接近一期与会议中心。乘车或接送时可先确认会合位置。",
+      "Use the official campus map for directions to the West Gate."
+    ]
+  },
+  "place:whu-duke-research-institute": {
+    "title": [
+      "武大–杜克研究院",
+      "WHU-DUKE Research Institute"
+    ],
+    "aliases": [
+      "WHU-DUKE",
+      "Research",
+      "Institute"
+    ],
+    "body": [
+      "研究院体现两校的科研与教学合作。查研究方向、活动和参与机会时，可从学校的研究院介绍出发。",
+      "Check your appointment for the correct room, building and entrance."
+    ]
+  },
+  "point:clubs": {
+    "title": [
+      "社团代表步道",
+      "Club meeting point"
+    ],
+    "aliases": [
+      "社团集合点",
+      "club meeting point"
+    ]
+  },
+  "point:lake": {
+    "title": [
+      "湖边观察点",
+      "Lakeside viewpoint"
+    ],
+    "aliases": []
+  },
+  "point:south-gate-space": {
+    "title": [
+      "南门星轨",
+      "South Gate Orbit"
+    ],
+    "aliases": []
+  },
+  "point:tower": {
+    "title": [
+      "地标塔观察点",
+      "Landmark tower viewpoint"
+    ],
+    "aliases": []
+  },
+  "resource:academic-policies": {
+    "title": [
+      "学业政策",
+      "Academic Policies"
+    ],
+    "aliases": [],
+    "body": [
+      "从本科项目官网查成绩、课程重修及学业流程。具体截止时间可与校历和教务处公布的信息对照。",
+      "Look up current academic requirements and policies in the university guide."
+    ]
+  },
+  "resource:advising": {
+    "title": [
+      "学业咨询",
+      "Academic Advising"
+    ],
+    "aliases": [],
+    "body": [
+      "获取专业探索、四年学习计划和课程规划资源。咨询安排与联系方式以学业咨询办公室页面为准。",
+      "Find academic advising support and prepare questions for your adviser."
+    ]
+  },
+  "resource:bulletin": {
+    "title": [
+      "本科手册",
+      "Undergraduate Bulletin"
+    ],
+    "aliases": [],
+    "body": [
+      "在教务处按适用学年查课程描述、培养方案和毕业要求。结合自己的入学批次和学业咨询核对。",
+      "Consult the undergraduate bulletin for degree requirements, courses and program rules."
+    ]
+  },
+  "resource:calendar": {
+    "title": [
+      "学年校历",
+      "Academic Calendar"
+    ],
+    "aliases": [],
+    "body": [
+      "查看官方学年日程、学期与 Session 安排。具体日期请打开教务处当前校历。",
+      "Check the dates for terms, breaks and academic deadlines."
+    ]
+  },
+  "resource:campus-card": {
+    "title": [
+      "DKUID · 校园卡遗失与补办",
+      "Lost or replacement DKUID"
+    ],
+    "aliases": [],
+    "body": [
+      "查看校园卡遗失后的报告与补办指引，通过 Residence Life 的官方说明找到相应处理流程。",
+      "Find instructions for reporting a lost campus card and requesting a replacement."
+    ]
+  },
+  "resource:canvas": {
+    "title": [
+      "Canvas · 课程与作业",
+      "Canvas"
+    ],
+    "aliases": [],
+    "body": [
+      "访问课程材料、作业和课程通知。DKU 教学支持页面提供学生使用指南及技术支持入口。",
+      "Open your course sites, assignments and course announcements in Canvas."
+    ]
+  },
+  "resource:career": {
+    "title": [
+      "生涯与实习",
+      "Career Services"
+    ],
+    "aliases": [],
+    "body": [
+      "了解职业咨询、实习与求职支持、企业活动和工作坊，查看生涯服务办公室的最新安排。",
+      "Explore career advising, internships and career development resources."
+    ]
+  },
+  "resource:career-coaching": {
+    "title": [
+      "一对一生涯服务",
+      "Career Coaching"
+    ],
+    "aliases": [],
+    "body": [
+      "从生涯服务办公室查看咨询主题及预约入口，例如职业探索和求职准备。",
+      "Find individual career coaching and appointment information."
+    ]
+  },
+  "resource:caws": {
+    "title": [
+      "CAWS · 心理与身心支持",
+      "CAWS"
+    ],
+    "aliases": [],
+    "body": [
+      "了解学生心理咨询及身心健康支持，通过官方页面查询预约方式和服务安排。",
+      "Find counseling and wellness services and ways to contact the team."
+    ]
+  },
+  "resource:clinic": {
+    "title": [
+      "校园健康服务",
+      "Campus Clinic"
+    ],
+    "aliases": [],
+    "body": [
+      "查找校园健康服务、预约入口和就诊准备信息，具体服务与安排请查看健康中心官网。",
+      "Check the campus clinic page for service and contact information."
+    ]
+  },
+  "resource:clubs": {
+    "title": [
+      "学生社团与组织",
+      "Clubs"
+    ],
+    "aliases": [],
+    "body": [
+      "查找学生社团与组织信息、参与方式和相关手册，从 Campus Engagement 了解当前联系渠道。",
+      "Explore student organizations and their areas of interest."
+    ]
+  },
+  "resource:conference-center": {
+    "title": [
+      "会议与住宿",
+      "Conference Center"
+    ],
+    "aliases": [],
+    "body": [
+      "查询学校会议中心的设施与预订渠道。活动在哪个会议室以及签到安排请以当次活动通知为准。",
+      "Find conference facilities, accommodation and reception information."
+    ]
+  },
+  "resource:dining": {
+    "title": [
+      "校园餐饮",
+      "Campus Dining"
+    ],
+    "aliases": [],
+    "body": [
+      "社区中心西楼是校内主要用餐地点之一。校园餐饮指南介绍就餐与支付方式。档口和运营安排可能调整。",
+      "Check the dining service page for venues, menus and service updates."
+    ]
+  },
+  "resource:directory": {
+    "title": [
+      "学生服务导航",
+      "Campus Directory"
+    ],
+    "aliases": [],
+    "body": [
+      "浏览学生服务目录，查找教务、住宿、IT、健康及其他校园支持部门的入口和联系方式。",
+      "Find the office or student service that handles your question."
+    ]
+  },
+  "resource:dkuhub": {
+    "title": [
+      "DKUHub · 选课与学籍",
+      "DKUHub"
+    ],
+    "aliases": [],
+    "body": [
+      "进入学校学生系统，办理选课并查看个人学业记录。账户登录在学校页面完成。",
+      "Open DKUHub for course registration and your academic record. Sign in on the university site."
+    ]
+  },
+  "resource:engagement": {
+    "title": [
+      "校园参与",
+      "Campus Engagement"
+    ],
+    "aliases": [],
+    "body": [
+      "浏览校园活动、新生支持与参与机会，通过学校页面了解当前项目和活动入口。",
+      "Explore ways to get involved in campus life."
+    ]
+  },
+  "resource:eprint": {
+    "title": [
+      "ePrint · 校园打印",
+      "ePrint"
+    ],
+    "aliases": [],
+    "body": [
+      "查看学生打印服务的配置和使用说明，通过官方指引连接校园打印资源。",
+      "Open the campus printing guide for setup and print services."
+    ]
+  },
+  "resource:first-year": {
+    "title": [
+      "新生学业指南",
+      "First-year Students"
+    ],
+    "aliases": [],
+    "body": [
+      "新生可从学业咨询页面了解选课前的准备和支持渠道。",
+      "Find the academic guide for incoming first-year students."
+    ]
+  },
+  "resource:floor-plan": {
+    "title": [
+      "图书馆楼层图",
+      "Library Floor Plan"
+    ],
+    "aliases": [],
+    "body": [
+      "查看公开楼层图寻找馆藏、服务区域和学习空间。图中楼层与游戏的简化室内布局可分别参考。",
+      "Check floors, room locations and services on the library floor plan."
+    ]
+  },
+  "resource:game-studio": {
+    "title": [
+      "游戏与交互创作",
+      "Game Studio"
+    ],
+    "aliases": [],
+    "body": [
+      "了解图书馆 Game Studio 的游戏开发、VR、AI 和交互体验资源，并从官网查看当前预约入口。",
+      "Explore game design and interactive media at the Game Studio."
+    ]
+  },
+  "resource:housing-help": {
+    "title": [
+      "宿舍设施与报修",
+      "Housing"
+    ],
+    "aliases": [],
+    "body": [
+      "普通住宿设施问题可用 DKU Services 微信公众号或写信给 DKU Housing。紧急报修的联系渠道见校方住宿指引。",
+      "Find housing support for residence facilities and maintenance requests."
+    ]
+  },
+  "resource:innovation-hub": {
+    "title": [
+      "创客与原型制作",
+      "Innovation Hub"
+    ],
+    "aliases": [],
+    "body": [
+      "查找创作空间、设备、3D 打印与项目支持信息。具体培训、预约和空间使用要求见官网。",
+      "Explore making, prototyping and available equipment at the Innovation Hub."
+    ]
+  },
+  "resource:international-help": {
+    "title": [
+      "国际学生支持",
+      "International Student Services"
+    ],
+    "aliases": [],
+    "body": [
+      "国际学生服务办公室提供来华准备和到校后的支持。办公地点和联系方式见学校页面。",
+      "Find support and contact information for international students."
+    ]
+  },
+  "resource:it-help": {
+    "title": [
+      "技术支持",
+      "IT Service Desk"
+    ],
+    "aliases": [],
+    "body": [
+      "需要现场技术支持可去图书馆一楼东入口附近的 IT 服务台。账号、网络和设备支持以 IT 官网及服务台公告为准。",
+      "Contact the IT Service Desk for help with accounts, devices or campus systems."
+    ]
+  },
+  "resource:it-start": {
+    "title": [
+      "IT · 新生设置指南",
+      "IT setup for new students"
+    ],
+    "aliases": [],
+    "body": [
+      "按官方新生指南了解账号、网络、邮箱与常用校园技术服务的设置方式。",
+      "Use the new student guide to set up your university technology."
+    ]
+  },
+  "resource:library": {
+    "title": [
+      "图书与电子资源",
+      "Library"
+    ],
+    "aliases": [],
+    "body": [
+      "从图书馆官网查找馆藏、电子资源、借阅续借、学习空间与图书馆支持。",
+      "Search the library catalogue, databases and electronic collections."
+    ]
+  },
+  "resource:library-borrow": {
+    "title": [
+      "借阅规则",
+      "Borrowing"
+    ],
+    "aliases": [],
+    "body": [
+      "查借期、遗失馆藏处理与借阅责任。不同读者与不同馆藏类型适用的借期可能不同。",
+      "Check borrowing, renewal and return information."
+    ]
+  },
+  "resource:library-equipment": {
+    "title": [
+      "设备借用",
+      "Equipment Lending"
+    ],
+    "aliases": [],
+    "body": [
+      "查图书馆可以借用的设备和相应借期。从一楼服务台了解当日设备情况。",
+      "Check the library equipment lending service for availability and instructions."
+    ]
+  },
+  "resource:library-hours": {
+    "title": [
+      "图书馆开放时间",
+      "Library Hours"
+    ],
+    "aliases": [],
+    "body": [
+      "校方列出图书馆正常开放时间以及节假日或休息周的调整说明，出门前可核对。",
+      "Check current opening hours before going to the library."
+    ]
+  },
+  "resource:library-request": {
+    "title": [
+      "文献传递",
+      "Document Delivery"
+    ],
+    "aliases": [],
+    "body": [
+      "遇到本馆未收藏的文献，可查看资源获取服务的适用对象、提交方式和服务范围。",
+      "Find out how to request materials through document delivery."
+    ]
+  },
+  "resource:library-study": {
+    "title": [
+      "学习空间与预约",
+      "Library Spaces"
+    ],
+    "aliases": [],
+    "body": [
+      "查询自习室、小组空间和设施。找安静座位或计划小组讨论时，可以先核对适用的预约方式。",
+      "Compare library study spaces and check booking options."
+    ]
+  },
+  "resource:mail-center": {
+    "title": [
+      "邮件与包裹",
+      "Campus Mail Center"
+    ],
+    "aliases": [],
+    "body": [
+      "校方指引将学生邮件和多数包裹指向社区中心西楼一层 1031。取餐柜和邮件柜按各自的取件通知查找。",
+      "Find instructions for receiving mail and collecting packages."
+    ]
+  },
+  "resource:majors": {
+    "title": [
+      "本科专业与方向",
+      "Majors"
+    ],
+    "aliases": [],
+    "body": [
+      "查各专业方向及适用的毕业要求。官网区分不同届次，请从自己入学批次的本科手册核对选课。",
+      "Compare undergraduate majors and academic pathways."
+    ]
+  },
+  "resource:mercury": {
+    "title": [
+      "Mercury · 住宿申请与管理",
+      "Mercury"
+    ],
+    "aliases": [],
+    "body": [
+      "通过学校住宿系统处理宿舍申请、分配及相关表单。登录与具体申请安排在官方页面完成。",
+      "Open Mercury for housing applications and residence management."
+    ]
+  },
+  "resource:network-vpn": {
+    "title": [
+      "校园网络远程连接",
+      "DKU VPN"
+    ],
+    "aliases": [],
+    "body": [
+      "从学校 IT 页面查看 DKU VPN 的安装与连接说明，并查阅 NetID 登录和技术支持入口。",
+      "Check university instructions for remote access to campus network resources."
+    ]
+  },
+  "resource:observatory": {
+    "title": [
+      "昆杜天文台",
+      "Observatory"
+    ],
+    "aliases": [],
+    "body": [
+      "从学校报道了解天文台设备、科研与科普用途。参访与观测活动请查看主办方通知。",
+      "Explore the observatory and check its program information."
+    ]
+  },
+  "resource:official-campus-map": {
+    "title": [
+      "校园地图与公交",
+      "Campus Map"
+    ],
+    "aliases": [],
+    "body": [
+      "从校方地图页查看校园总图、校外道路、公交图与到校方向。到访前可用总图确认校门位置。",
+      "Use the official map for campus locations and transport connections."
+    ]
+  },
+  "resource:photo-gallery": {
+    "title": [
+      "学校实景图库",
+      "Photo Gallery"
+    ],
+    "aliases": [],
+    "body": [
+      "打开校方图集查看不同建筑和公共区域的实景照片，包含馆舍、体育馆、社区中心及教学空间。",
+      "Browse photographs of university buildings and outdoor spaces."
+    ]
+  },
+  "resource:registrar": {
+    "title": [
+      "学籍与申请表格",
+      "Registrar"
+    ],
+    "aliases": [],
+    "body": [
+      "查找教务申请表格、成绩单与学籍证明信息，以及 CR/NC、课程变更等官方办理说明。",
+      "Find registration information, forms and academic records services."
+    ]
+  },
+  "resource:residence-guide": {
+    "title": [
+      "住区服务",
+      "Residence Life"
+    ],
+    "aliases": [],
+    "body": [
+      "了解住区支持与学生住宿的基本安排。住宅区域到访请遵守住宿与访客规定。",
+      "Find residence life resources and housing contacts."
+    ]
+  },
+  "resource:room-booking": {
+    "title": [
+      "校园空间预约",
+      "Campus Room Booking"
+    ],
+    "aliases": [],
+    "body": [
+      "查看哪些空间支持用 Outlook 或 EMS 自助预约，以及教学空间和活动空间的预约渠道。",
+      "Check room availability and booking instructions on the official site."
+    ]
+  },
+  "resource:saso": {
+    "title": [
+      "SASO · 无障碍与学习支持",
+      "SASO"
+    ],
+    "aliases": [],
+    "body": [
+      "查看学生无障碍服务及合理便利的申请信息，联系 SASO 了解个人所需支持的办理方式。",
+      "Find accessibility services and academic accommodations support."
+    ]
+  },
+  "resource:signature-work": {
+    "title": [
+      "标志性成果项目",
+      "Signature Work"
+    ],
+    "aliases": [],
+    "body": [
+      "了解学生如何围绕自己的问题开展项目，并查阅项目流程与支持。",
+      "Read the Signature Work guide for project planning and requirements."
+    ]
+  },
+  "resource:sport-clubs": {
+    "title": [
+      "体育社团",
+      "Sport Clubs"
+    ],
+    "aliases": [],
+    "body": [
+      "从 Athletics 查体育社团的参与信息。球场和训练安排请查看活动通知及场馆说明。",
+      "Explore student sport clubs and ways to participate."
+    ]
+  },
+  "resource:sports": {
+    "title": [
+      "体育设施与运动",
+      "Athletics"
+    ],
+    "aliases": [],
+    "body": [
+      "查看体育设施和运动资源介绍，了解场馆、运动项目与参与机会。",
+      "Find athletics facilities, programs and recreation information."
+    ]
+  },
+  "resource:sports-hours": {
+    "title": [
+      "场馆开放安排",
+      "Sports Hours"
+    ],
+    "aliases": [],
+    "body": [
+      "前往 Athletics 官方页面查看体育场馆的最新开放安排，避免依赖离线版本中的固定时间。",
+      "Check current venue hours and availability."
+    ]
+  },
+  "resource:student-research": {
+    "title": [
+      "本科生研究",
+      "Undergraduate Research"
+    ],
+    "aliases": [],
+    "body": [
+      "集中查看暑期研究计划和 Signature Work 资助，申请安排按官网当年度通知为准。",
+      "Explore opportunities to take part in undergraduate research."
+    ]
+  },
+  "resource:study-away": {
+    "title": [
+      "交流与 Study Away",
+      "Global Education"
+    ],
+    "aliases": [],
+    "body": [
+      "了解 Study Away 项目及准备事项，通过全球教育办公室获取资格、申请和学分相关官方信息。",
+      "Read about global education and study away opportunities."
+    ]
+  },
+  "resource:study-spaces": {
+    "title": [
+      "自习空间",
+      "Library Study Spaces"
+    ],
+    "aliases": [],
+    "body": [
+      "查找安静自习座位和小组研讨室，查看校方 EMS 预约流程，并把已完成的预约记入个人计划。",
+      "Compare quiet reading areas and group study rooms."
+    ]
+  },
+  "resource:support-contacts": {
+    "title": [
+      "校园安全与求助",
+      "Campus Support"
+    ],
+    "aliases": [],
+    "body": [
+      "校方校园资源页提供安全、健康、住宿与学业支持的联系入口。校园紧急热线见学校目录。",
+      "Find university support contacts and campus assistance resources."
+    ]
+  },
+  "resource:transport": {
+    "title": [
+      "到校交通",
+      "Maps & Directions"
+    ],
+    "aliases": [],
+    "body": [
+      "从校方指引了解到校路线与公共交通。游戏内可导航到各校门；在南门侧面的星轨光环可进入本地 Space 讨论区。",
+      "Plan your route to campus with the university directions guide."
+    ]
+  },
+  "resource:tutoring": {
+    "title": [
+      "ARC · 同伴辅导与学习支持",
+      "ARC peer tutoring"
+    ],
+    "aliases": [],
+    "body": [
+      "查看同伴辅导与一对一学习支持的说明，通过官网了解当前学期可用科目和预约方式。",
+      "Find peer tutoring and academic support through ARC."
+    ]
+  },
+  "resource:visit-campus": {
+    "title": [
+      "参观预约",
+      "Campus Visits"
+    ],
+    "aliases": [],
+    "body": [
+      "计划参加校方校园参观，可从招生官网打开个人或团体预约入口，并核对开放日期。",
+      "Check visit options and booking information."
+    ]
+  },
+  "resource:visitor-access": {
+    "title": [
+      "访客入校指引",
+      "Visitor Access"
+    ],
+    "aliases": [],
+    "body": [
+      "校方提供访客登记系统图解。计划到访时先与校内接待方核对预约及入校要求。",
+      "Read the campus visitor access guide before your visit."
+    ]
+  },
+  "resource:wls-language": {
+    "title": [
+      "WLS · 语言与交流支持",
+      "WLS language support"
+    ],
+    "aliases": [],
+    "body": [
+      "查看 Writing and Language Studio 的语言学习、交流支持与活动入口，寻找适合自己的辅导资源。",
+      "Find WLS support for language practice and communication."
+    ]
+  },
+  "resource:wls-writing": {
+    "title": [
+      "WLS · 写作辅导",
+      "WLS writing support"
+    ],
+    "aliases": [],
+    "body": [
+      "了解写作辅导服务、教练支持与预约安排，为论文、学术表达和写作过程寻找帮助。",
+      "Find WLS writing support and appointment information."
+    ]
+  },
+  "study:lib-1124": {
+    "title": [
+      "图书馆 1124 研讨室",
+      "Library study room 1124"
+    ],
+    "aliases": [],
+    "body": [
+      "适合 2–4 人进行小组讨论。 需预约",
+      "Group study for 2–4 people. Booking required."
+    ]
+  },
+  "study:lib-2008": {
+    "title": [
+      "图书馆 2008 研讨室",
+      "Library study room 2008"
+    ],
+    "aliases": [],
+    "body": [
+      "适合 4–6 人进行小组讨论。 需预约",
+      "Group study for 4–6 people. Booking required."
+    ]
+  },
+  "study:lib-open-tables": {
+    "title": [
+      "图书馆开放长桌",
+      "Open study tables"
+    ],
+    "aliases": [],
+    "body": [
+      "适合安静阅读和独立学习。未标记需预约且未配公共工作站的普通座位先到先用，请以现场标识为准。 开放座位",
+      "Quiet individual study. Check the signs for reserved seats and workstations."
+    ]
+  },
+  "cat-0": {
+    "title": [
+      "Mochi",
+      "Mochi"
+    ],
+    "aliases": []
+  },
+  "cat-1": {
+    "title": [
+      "Pepper",
+      "Pepper"
+    ],
+    "aliases": []
+  },
+  "cat-2": {
+    "title": [
+      "Snow",
+      "Snow"
+    ],
+    "aliases": []
+  },
+  "cat-3": {
+    "title": [
+      "Socks",
+      "Socks"
+    ],
+    "aliases": []
+  },
+  "facility:cctw": {
+    "title": [
+      "生活服务点",
+      "CCTW services"
+    ],
+    "aliases": []
+  },
+  "facility:innovation": {
+    "title": [
+      "项目信息板",
+      "Project information board"
+    ],
+    "aliases": []
+  },
+  "facility:library-booking": {
+    "title": [
+      "小组学习区 · 游戏中的学习空间",
+      "Group study area (game guide)"
+    ],
+    "aliases": []
+  },
+  "facility:library-it": {
+    "title": [
+      "图书馆服务台",
+      "Library service desk"
+    ],
+    "aliases": []
+  },
+  "seat:cctw-1": {
+    "title": [
+      "座位 1",
+      "Seat 1"
+    ],
+    "aliases": []
+  },
+  "seat:cctw-2": {
+    "title": [
+      "座位 2",
+      "Seat 2"
+    ],
+    "aliases": []
+  },
+  "seat:cctw-3": {
+    "title": [
+      "座位 3",
+      "Seat 3"
+    ],
+    "aliases": []
+  },
+  "seat:cctw-4": {
+    "title": [
+      "座位 4",
+      "Seat 4"
+    ],
+    "aliases": []
+  },
+  "seat:cctw-5": {
+    "title": [
+      "座位 5",
+      "Seat 5"
+    ],
+    "aliases": []
+  },
+  "seat:cctw-6": {
+    "title": [
+      "座位 6",
+      "Seat 6"
+    ],
+    "aliases": []
+  },
+  "seat:innovation-1": {
+    "title": [
+      "座位 1",
+      "Seat 1"
+    ],
+    "aliases": []
+  },
+  "seat:innovation-2": {
+    "title": [
+      "座位 2",
+      "Seat 2"
+    ],
+    "aliases": []
+  },
+  "seat:library-1": {
+    "title": [
+      "座位 1",
+      "Seat 1"
+    ],
+    "aliases": []
+  },
+  "seat:library-2": {
+    "title": [
+      "座位 2",
+      "Seat 2"
+    ],
+    "aliases": []
+  },
+  "seat:library-3": {
+    "title": [
+      "座位 3",
+      "Seat 3"
+    ],
+    "aliases": []
+  },
+  "seat:library-4": {
+    "title": [
+      "座位 4",
+      "Seat 4"
+    ],
+    "aliases": []
+  }
+}
