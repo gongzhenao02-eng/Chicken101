@@ -72,6 +72,11 @@ for i in range(4):
         return np.array([pos['min'],pos['max']])
     assert np.max(np.abs(bounds(near)-bounds(far)))<.55
     assert g['accessors'][far['indices']]['count']<g['accessors'][near['indices']]['count']*.20
+    skyline=meshes['horizon'+str(i)]
+    assert g['accessors'][skyline['indices']]['count']<g['accessors'][far['indices']]['count']*.5
+for name in ('shoreIris','waterRose0','waterRose1','waterRose2'):
+    detail,proxy=(g['accessors'][meshes[k]['indices']]['count'] for k in (name,'far'+name))
+    assert proxy<detail*.4, (name,detail,proxy)
 print('PASS clear main path, aligned steps, near/far silhouettes and baked lamp range across',len(trees),'trees')
 
 # Sample the full swim path, not just the nominal placement point.

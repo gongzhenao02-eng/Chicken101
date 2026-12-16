@@ -150,8 +150,8 @@ export async function court(world,data,botanicalGrain,outdoor){
   }
   for(const o of lib.children){
     const key=o.name;
-    group(key,o.geometry,counts[key.replace('distant','canopy').replace(/^far/,'')]||1,
-      pets[key]||(/^(canopy|distant|grass|rushes|shoreIris|(?:far)?(?:blossom|bed))/.test(key)?leaves:/lantern$|^cord$|^teaHall$/.test(key)?lights:dyes));
+    group(key,o.geometry,counts[key.replace(/^(distant|horizon)/,'canopy').replace(/^(far|sky)/,'')]||1,
+      pets[key]||(/^(canopy|distant|horizon|grass|rushes|(?:far|sky)?(?:blossom|bed|shoreIris))/.test(key)?leaves:/lantern$|^cord$|^teaHall$/.test(key)?lights:dyes));
     o.geometry.computeBoundingSphere();
     volumes[key]=o.geometry.boundingSphere;
     o.material.dispose();
@@ -206,7 +206,8 @@ export async function court(world,data,botanicalGrain,outdoor){
     }
     breeze.value.set(air.clock,ry<35?weather.wind:0);
     // A generous guard band lets a camera drift within a cell at no upload cost.
-    const key=[s.scene,Math.round(x*2),Math.round(z*2),Math.round(y*2),rx,ry,angle,yaw,Math.round(player.x*2),Math.round(player.z*2),reach,eco,weather.mode,currentLeaves,rainfall>.24].join('/');
+    const full=s.prefs?.quality==='high';
+    const key=[full,s.scene,Math.round(x*2),Math.round(z*2),Math.round(y*2),rx,ry,angle,yaw,Math.round(player.x*2),Math.round(player.z*2),reach,eco,weather.mode,currentLeaves,rainfall>.24].join('/');
     if(last===key)return;
     last=key;
     glow.set(-angle,yaw,0,'YXZ');
@@ -235,12 +236,16 @@ export async function court(world,data,botanicalGrain,outdoor){
           forward*sa<(bound.center.y+bound.radius)*k*ca+.5)continue;
         if(kind==='cord'&&forward>0&&(4.08*k-2.93)*ca<forward*sa)continue;
         const distance2=(a-x)**2+(b-z)**2;
-        const far=tree?(ry>(eco?17:29)||distance2>(eco?242:824)):
+        const far=tree?(ry>(eco?17:29)||distance2>(eco?200:full?824:441)):
                     (ry>(eco?15:21)||distance2>(eco?184:286));
         if((['grass','butterfly','petals','ginkgo'].includes(kind))&&(far||eco))continue;
-        if((kind.startsWith('waterRose')||kind==='shoreIris')&&(currentLeaves===3||ry>44||distance2>4096))continue;
-        let batch=far&&alternate?alternate:batches[kind];
-        if(currentLeaves===0&&kind==='canopy2')batch=batches[far?'farblossom':'blossom'];
+        const shore=kind.startsWith('waterRose')||kind==='shoreIris';
+        if(shore&&(currentLeaves===3||ry>44||distance2>4096))continue;
+        const skyline=tree&&!full&&(ry>(eco?33:52)||(reach?ahead:Math.sqrt(distance2))>(eco?39:66));
+        const shallow=shore&&!full&&(ry>14||(reach?ahead:Math.sqrt(distance2))>(eco?9:16));
+        let batch=skyline?batches[kind.replace('canopy','horizon')]:
+          (shore?shallow:far)&&alternate?alternate:batches[kind];
+        if(currentLeaves===0&&kind==='canopy2')batch=batches[skyline?'skyblossom':far?'farblossom':'blossom'];
         if(currentLeaves===3&&tree&&kind!=='canopy0')batch=batches[far?'farbare':'bare'];
         m.makeRotationY(rot).scale(scale.setScalar(k)).setPosition(a,h,b);
         batch.setMatrixAt(batch.count++,m);

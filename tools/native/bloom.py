@@ -118,7 +118,7 @@ GROVES=[
     ('243e3c','345746','49765b','67965d','95b46d','bdd68b'),
     ('3d503c','516b40','738944','94a74c','b6bd5f','dbd175')]
 
-def crown(seed,low,flowers=False):
+def crown(seed,low,flowers=False,skyline=False):
     s=Sculpture()
     form=random.Random(81+seed)
     rnd=random.Random(73+seed)
@@ -160,13 +160,16 @@ def crown(seed,low,flowers=False):
         y=2.68+1.97*h+.33*form.random()+(.59*h if seed==3 else .0)
         r=form.uniform(.97,1.243)*broad
         depth=r*(.747 if seed!=1 else .683)
-        if i<7 or not low:
+        if i<(4 if skyline else 7) or not low:
             s.skin('a',wood,[(1.47+h*1.29,.106,.115,lean*.76,.02),
                     (y-.42,.067,.063,x*.53-.08*sin(u),z*.56+.08*cos(u)),
                     (y,.031,.028,x,z)],3 if low else 5)
             if not low and i<7:
                 s.reed('826047',(x*.49,y-.55,z*.49),(x+.42*cos(u+.79),y+.04,z+.42*sin(u+.79)),.032,4)
         j=1+int(h*2.16)
+        if skyline:
+            waterside.outline(s,x,y,z,r,depth,u,colors,j,seed,i)
+            continue
         waterside.fronds(s,x,y,z,r,depth,u,colors,j,low,seed,i)
         s.bough((x,y,z),r*.43,depth*.461,colors[0],colors[j],colors[j+2],u,low)
         if low:
@@ -571,6 +574,14 @@ def make(path,source,data):
             if any((a-px)**2+(b-pz)**2<(size*1.95+.48)**2 for px,pz in clear):
                 row[3]=min(size,.55)
     nature.arrange(add,layout,x,z)
+    # Lower-cost variants are only selected for adaptive and low quality.
+    # All use the same model-space origins as the master meshes.
+    for i in range(4):
+        objects['horizon'+str(i)]=crown(i,True,skyline=True)
+    objects['skyblossom']=crown(2,True,True,True)
+    objects['farshoreIris']=waterside.iris_bank(Sculpture,True)
+    for i in range(3):
+        objects['farwaterRose'+str(i)]=waterside.lotus(Sculpture,i,True)
     # GLB palettes. No image uploads, no per-frame tessellation.
     doc=dict(asset={'version':'2.0'},scene=0,scenes=[dict(nodes=[])],meshes=[],nodes=[],accessors=[],bufferViews=[])
     blob=bytearray()

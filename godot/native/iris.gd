@@ -64,12 +64,12 @@ func init(data,bytes,grain,branches):
     for node in source.find_children("*","MeshInstance3D",true,false):
         var key=String(node.name)
         var mesh=node.mesh
-        var foliage=key.begins_with("canopy") or key.begins_with("distant") or key.trim_prefix("far").begins_with("bed") or key in ["grass","rushes","shoreIris","blossom","farblossom"]
+        var foliage=key.begins_with("canopy") or key.begins_with("distant") or key.begins_with("horizon") or key in ["skyblossom","farshoreIris"] or key.trim_prefix("far").begins_with("bed") or key in ["grass","rushes","shoreIris","blossom","farblossom"]
         var lit=key.ends_with("lantern") or key=="cord"
         mesh.surface_set_material(0,pets.get(key,blades if foliage else (lights if lit or key=="teaHall" else dye)))
         var box=mesh.get_aabb()
         bounds[key]=Vector2(box.get_center().y,box.size.length()*.5)
-        batch(key,mesh,capacity.get(key.replace("distant","canopy").trim_prefix("far"),1))
+        batch(key,mesh,capacity.get(key.replace("horizon","canopy").replace("distant","canopy").trim_prefix("far").trim_prefix("sky"),1))
     source.free()
     var curtain=QuadMesh.new()
     curtain.material=ShaderMaterial.new()
@@ -154,7 +154,8 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
             var basis=Basis.from_euler(Vector3(u*.93,sin(u),u*.83))*Basis.from_scale(weight*size)
             drops.multimesh.set_instance_transform(i,Transform3D(basis,pos))
     blades.set_shader_parameter("breeze",Vector2(phase,breeze if ry<35 else 0.))
-    var key=[s.scene,(aim*2).round(),rx,ry,angle,yaw,(player*2).round(),reach,eco,mode,current_leaves,rainfall>.24]
+    var full=s.prefs.get("quality","dynamic")=="high"
+    var key=[full,s.scene,(aim*2).round(),rx,ry,angle,yaw,(player*2).round(),reach,eco,mode,current_leaves,rainfall>.24]
     if key==mark:return
     mark=key
     for k in count:count[k]=0
@@ -171,6 +172,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
         if kind=="bird" and (mode=="night" or rainfall>.24):continue
         var bound=bounds[kind]
         var tree=kind.begins_with("canopy")
+        var shore=kind.begins_with("waterRose") or kind=="shoreIris"
         var alt=kind.replace("canopy","distant") if tree else "far"+kind
         var alternate=groups.has(alt)
         for p in room[kind]:
@@ -191,12 +193,17 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
             if z>-.38 and WIDTHS.has(kind) and absf(x)<WIDTHS[kind]*k+.85 and z*a<(bound.x+bound.y)*k*b+.5:continue
             if kind=="cord" and z>0 and (4.08*k-2.93)*b<z*a:continue
             var far=ry>(15 if eco else 21) or x*x+z*z>(184 if eco else 286)
-            if tree:far=ry>(17 if eco else 29) or x*x+z*z>(242 if eco else 824)
+            if tree:far=ry>(17 if eco else 29) or x*x+z*z>(200 if eco else (824 if full else 441))
             if kind in ["grass","butterfly","petals","ginkgo"] and (far or eco):continue
             var pos=Vector3(p[0],p[1],p[2])
-            if (kind.begins_with("waterRose") or kind=="shoreIris") and (ry>44 or x*x+z*z>4096.):continue
+            if shore and (ry>44 or x*x+z*z>4096.):continue
+            var depth_lod=0.
+            if (tree or shore) and not full:depth_lod=ahead if reach else sqrt(dx*dx+dz*dz)
+            var skyline=tree and not full and (ry>(33 if eco else 52) or depth_lod>(39 if eco else 66))
+            if shore:far=not full and (ry>14 or depth_lod>(9 if eco else 16))
             var kind_id=alt if far and alternate else kind
-            if current_leaves==0 and kind=="canopy2":kind_id="farblossom" if far else "blossom"
+            if skyline:kind_id=kind.replace("canopy","horizon")
+            if current_leaves==0 and kind=="canopy2":kind_id="skyblossom" if skyline else ("farblossom" if far else "blossom")
             if current_leaves==3 and tree and kind!="canopy0":kind_id="farbare" if far else "bare"
             put(kind_id,Transform3D(Basis(Vector3.UP,p[4]).scaled(Vector3.ONE*k),pos))
             if kind=="lantern" and mode in ["gold","night"]:

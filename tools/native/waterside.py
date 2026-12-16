@@ -43,11 +43,26 @@ def leaf_field(path):
         twig(510,740,-2.15+i*1.19,342+76*sin(1.1*i),8,1)
     art.resize((512,512),Image.Resampling.LANCZOS).save(path)
 
-def fronds(mesh,x,y,z,r,h,angle,colors,band,low,seed,idx):
+def outline(mesh,x,y,z,r,h,angle,colors,band,seed,idx):
+    # Use the same cluster centres as the full-detail crown. At long range
+    # only the outline, upper light and dark underside span enough pixels.
+    outer=[(x,y-.7*h,z),(x,y+h*.76,z)]
+    shades=[pigment(colors[0]),pigment(colors[band+2])]
+    faces=[]
+    for k in range(4):
+        a=angle+k*TAU/4
+        outer.append((x+.8*r*cos(a),y+.15*h*sin(3*a),z+.76*r*sin(a)))
+        shades.append(pigment(colors[band+1])*(.91+.14*sin(a)-.19*cos(a)))
+        j,n=k+2,(k+1)%4+2
+        faces.extend([(0,j,n),(1,n,j)])
+    mesh.facet(outer,shades,faces)
+    fronds(mesh,x,y,z,r,h,angle,colors,band,True,seed,idx,True)
+
+def fronds(mesh,x,y,z,r,h,angle,colors,band,low,seed,idx,skyline=False):
     """Cutout branch fans on a solid inner canopy. Identical outer rim at both LODs."""
     if not hasattr(mesh,'fans'):mesh.fans=[]
     rnd=random.Random(711*seed+idx)
-    for i in range(8 if low else 18):
+    for i in ((0,3,6) if skyline else range(8 if low else 18)):
         a=angle+TAU*i/5+.56*sin(i*4.01)
         dx,dz=cos(a),sin(a)
         rise=(.53+.39*rnd.random()) if i%2==0 else (-.76+.52*rnd.random())
@@ -63,7 +78,7 @@ def fronds(mesh,x,y,z,r,h,angle,colors,band,low,seed,idx):
             dx,dz=cos(a),sin(a)
             vx,vz=.674*r*dx,.674*r*dz
             rise=-1.07-.093*sin(3.2*i+idx)
-        w=(.735 if low else .692)*r
+        w=(.89 if skyline else .735 if low else .692)*r
         p=(x+dx*r*.13,y+h*(.1 if rise>=0 else -.08),z+dz*r*.13)
         # Opposed roll angles present leaf-bearing surfaces at street and aerial scales.
         roll=.808*sin(i*2.16+angle)
@@ -140,7 +155,7 @@ def pavilion(S):
                 s.leaf(['4f7955','699151','395940','85a042'][k%4],(x,1.17,z),a,.47+.16*sin(k),.46+.93*(k%5)/4,.116,.15)
     return s
 
-def lotus(S,seed):
+def lotus(S,seed,low=False):
     s=S()
     rng=random.Random(19+seed)
     # Heart-shaped waxed pads with a low radial ridge and a cupped edge.
@@ -152,21 +167,22 @@ def lotus(S,seed):
         center=(x,h,z)
         c=pigment(rng.choice(['3b7961','3d7660','458662','5a945d','709956','61895b']))
         tips=[center];cols=[c*.55];faces=[]
-        for j in range(17):
-            b=a+j*.364
+        edge_count=6 if low else 16
+        for j in range(edge_count+1):
+            b=a+j*(5.824/edge_count)
             r=size*(.94+.061*sin(5*b))
             tips.append((x+r*cos(b),h+.031+.053*sin(b+a)+.018*cos(4*b),z+r*sin(b)))
             cols.append(c*(.99+.178*sin(4*b)+.113*cos(7*b)))
             if j:faces.extend([(0,j,j+1),(0,j+1,j)])
         s.facet(tips,cols,faces)
-        if i%4==0:
+        if not low and i%4==0:
             for j in range(1,16,3):s.reed('8cab67',center,tips[j],.0027,3)
     for j in range(2 if seed else 1):
         x,z=(-.52,.25) if j else (.14,-.24)
         y=.31+.174*seed+.156*j
         s.reed('597a44',(x,-.045,z),(x+.065,y,z),.009,4)
         x+=.065
-        for k in range(21):
+        for k in range(7 if low else 21):
             t=k*2.4
             dx,dz=cos(t),sin(t)
             layer=k//7
@@ -177,7 +193,7 @@ def lotus(S,seed):
             pts=[pt(0,0),pt(-.051,.53),pt(.0,.48),pt(.051,.53),pt(0,1)]
             s.facet(pts,[pigment(c) for c in ['eea158','ffe3dc','fff6ed','ffd5d7','ed7896' if seed else 'fff9ee']],
                     [(0,1,2),(2,3,0),(1,4,2),(2,4,3),(2,1,0),(0,3,2),(2,4,1),(3,4,2)])
-        s.blob('ffbd48',(x,y+.066,z),(.042,.034,.042),7,3)
+        if not low:s.blob('ffbd48',(x,y+.066,z),(.042,.034,.042),7,3)
     return s
 
 def garden(pack,rules):
@@ -254,7 +270,7 @@ def destinations(pack,rules):
         rules['footways'].append([key,'LANDMARK','',names,[],''])
 
 
-def iris_bank(S):
+def iris_bank(S,low=False):
     # Bent swords have an actual keel and a tapered tip. White and purple iris
     # standards rise above them. A single drawing call serves the entire bank.
     s=S()
@@ -268,6 +284,13 @@ def iris_bank(S):
             dx,dz=cos(b),sin(b)
             h=rnd.uniform(.31,.78)
             stretch=rnd.uniform(.24,.54)
+            if low:
+                if j%2==0:
+                    start=(x-dz*.052,.01,z+dx*.052)
+                    end=(x+dz*.052,.01,z-dx*.052)
+                    tip=(x+dx*stretch,h*.77,z+dz*stretch)
+                    s.facet([start,end,tip],[pigment(c) for c in ('385427','52863e','aac76d')],[(0,1,2),(2,1,0)])
+                continue
             pts=[];cols=[];tri=[]
             for t in (0,.3,.65,.86,1.):
                 x1=x+dx*t**1.76*stretch
@@ -282,6 +305,12 @@ def iris_bank(S):
                     for v in (k,k+1):tri.extend([(v,v+3,v+1),(v+1,v+3,v+4),(v+1,v+3,v),(v+4,v+3,v+1)])
             s.facet(pts,cols,tri)
         y=rnd.uniform(.51,.77)
+        if low:
+            s.reed('6e9244',(x,.01,z),(x,y,z),.012,3)
+            for j in range(2):
+                s.leaf('ebedff' if shoot%2==0 else 'b49aed',(x,y,z),j*pi+a,.119,.056,.055,.035)
+            if shoot%2==0:s.reed('9c5f37',(x+.19,.01,z),(x+.14,.96,z+.08),.021,3)
+            continue
         s.reed('6e9244',(x,.01,z),(x,y,z),.008,5)
         for j in range(3):
             b=j*TAU/3+a
