@@ -324,3 +324,13 @@ dialog[data-page=choose] article button[data-avatar=legacy] img{grid-row:1/3;wid
   .left #travel-deck #dash{left:calc(max(15px,env(safe-area-inset-left)) + 62px)}
   #fieldbook>button[data-action=interact]{bottom:147px}
 }
+
+/* Allocate touch targets around the translated label instead of splitting
+   long English words at a fixed fifth of the viewport. */
+@media(max-width:520px) and (min-height:481px){
+  #fieldbook:lang(en) div button{flex:1 0 auto;min-width:44px;padding-inline:2px}
+  #fieldbook:lang(en) div span{white-space:nowrap;overflow-wrap:normal;font-size:clamp(10px,3.08vw,13px)}
+  #sceneMeta #contextMission{gap:2px;padding:4px 10px 6px;line-height:1.22}
+  #sceneMeta #contextMission #missionLabel{flex:none;padding-right:13px;font-size:.72rem;line-height:1.35}
+  #sceneMeta #contextMission #missionValue{flex:none;margin:0;font-size:.96rem}
+}
