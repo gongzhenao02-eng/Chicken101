@@ -2166,7 +2166,8 @@
   "ab",
   [
    "学术楼",
-   "academicbuilding"
+   "academicbuilding",
+   "学术楼东廊"
   ],
   [
    "学术楼",
@@ -2182,7 +2183,10 @@
   "ad",
   [
    "行政楼",
-   "administrationbuilding"
+   "administrationbuilding",
+   "adb",
+   "行政楼西侧",
+   "westportico"
   ],
   [
    "行政楼",
@@ -2199,7 +2203,10 @@
   [
    "社区中心东楼",
    "communitycentereast",
-   "communitycentere"
+   "communitycentere",
+   "cct",
+   "社区中心",
+   "communitycenter"
   ],
   [
    "社区中心东楼",
@@ -2217,7 +2224,8 @@
   [
    "社区中心西楼",
    "communitycenterwest",
-   "communitycenterw"
+   "communitycenterw",
+   "cct"
   ],
   [
    "社区中心西楼",
@@ -2234,7 +2242,11 @@
   "cc",
   [
    "会议中心",
-   "conferencecenter"
+   "conferencecenter",
+   "西岸窗格",
+   "westshore",
+   "西庭雨后",
+   "westcourtafterrain"
   ],
   [
    "会议中心",
@@ -2251,7 +2263,11 @@
   "",
   [
    "昆山杜克天文台",
-   "dukekunshanobservatory"
+   "dukekunshanobservatory",
+   "天文台",
+   "observatory",
+   "天文台的开阔天空",
+   "openskyattheobservatory"
   ],
   [
    "duke",
@@ -2267,7 +2283,11 @@
   "",
   [
    "昆杜广场",
-   "dukekunshansquare"
+   "dukekunshansquare",
+   "草坪与林荫",
+   "thelonglawn",
+   "会呼吸的校园轴线",
+   "thebreathingcampusaxis"
   ],
   [
    "昆杜广场",
@@ -2346,7 +2366,9 @@
   "ib",
   [
    "创新楼",
-   "innovationbuilding"
+   "innovationbuilding",
+   "创新楼外的未完成",
+   "theunfinishedoutsideinnovation"
   ],
   [
    "创新楼",
@@ -2361,7 +2383,9 @@
   "lib",
   [
    "图书馆",
-   "library"
+   "library",
+   "树叶之间的图书馆",
+   "librarythroughtheleaves"
   ],
   [
    "图书馆",
@@ -2376,7 +2400,11 @@
   "",
   [
    "北门",
-   "northgate"
+   "northgate",
+   "北门远眺",
+   "lookingback",
+   "北门未完的路",
+   "theunfinishedroadatnorthgate"
   ],
   [
    "北门",
@@ -2437,7 +2465,11 @@
   "",
   [
    "足球场",
-   "soccerfield"
+   "soccerfield",
+   "跑道终弯",
+   "thelastbend",
+   "球场最后一声哨",
+   "thefieldslastwhistle"
   ],
   [
    "soccer",
@@ -2452,7 +2484,10 @@
   "",
   [
    "南门",
-   "southgate"
+   "southgate",
+   "南门初见",
+   "南门第一束光",
+   "firstlightatsouthgate"
   ],
   [
    "南门",
@@ -2467,7 +2502,10 @@
   "sc",
   [
    "综合体育馆",
-   "sportscomplex"
+   "sportscomplex",
+   "spc",
+   "体育馆水庭",
+   "thefountaincourt"
   ],
   [
    "体育馆",
@@ -2499,7 +2537,12 @@
   "",
   [
    "本科生宿舍",
-   "undergraduatestudentresidencecourtyard"
+   "undergraduatestudentresidencecourtyard",
+   "二期本科生公寓",
+   "宿舍归灯",
+   "windowsatdusk",
+   "宿舍窗灯",
+   "residencewindowlights"
   ],
   [
    "undergraduate",
@@ -2516,7 +2559,8 @@
   "vc",
   [
    "访客中心",
-   "visitorcenter"
+   "visitorcenter",
+   "vct"
   ],
   [
    "访客中心",
@@ -2532,7 +2576,9 @@
   "",
   [
    "湖心亭",
-   "waterpavilion"
+   "waterpavilion",
+   "水亭借景",
+   "borrowedviewatthepavilion"
   ],
   [
    "湖心亭",
@@ -2600,7 +2646,11 @@
   "",
   [
    "湖边观察点",
-   "lakesideviewpoint"
+   "lakesideviewpoint",
+   "临水花阶",
+   "terraceinbloom",
+   "湖岸风线",
+   "windlinebythelake"
   ],
   [
    "lake"
@@ -2631,7 +2681,11 @@
   "",
   [
    "地标塔观察点",
-   "landmarktowerviewpoint"
+   "landmarktowerviewpoint",
+   "课间塔影",
+   "betweenclasses",
+   "课间的塔影",
+   "towerbetweenclasses"
   ],
   [
    "tower"

@@ -58,12 +58,15 @@ export async function court(world,data,botanicalGrain,outdoor){
   if(!response.ok)throw Error('iris.bin');
   const lib=(await new GLTFLoader().parseAsync(await response.arrayBuffer(),'')).scene;
   const season={value:new T.Color(0xffffff)},breeze={value:new T.Vector2()};
+  const branchField=typeof document==="undefined"?new T.Texture():await new T.TextureLoader().loadAsync('pack/branches.png');
+  branchField.flipY=false;
   function lacquer(leaves,lantern=false,species=0){
     return new T.ShaderMaterial({
       vertexColors:true,toneMapped:false,
-      uniforms:{...outdoor,species:{value:species},season,botanicalGrain,botanical:{value:leaves?1:0},bulb:{value:lantern?1:0},breeze:leaves?breeze:{value:new T.Vector2()}},
+      uniforms:{...outdoor,branchField:{value:branchField},species:{value:species},season,botanicalGrain,botanical:{value:leaves?1:0},bulb:{value:lantern?1:0},breeze:leaves?breeze:{value:new T.Vector2()}},
       vertexShader:`uniform vec3 season;
-        uniform vec4 era28,cloud28,cap28,rim28;
+        uniform vec4 era28,cloud28,cap28,rim28,sun28;
+        varying vec2 branchUV;
         uniform float species;
         uniform vec2 breeze;
         uniform float bulb;
@@ -72,6 +75,7 @@ export async function court(world,data,botanicalGrain,outdoor){
         varying vec3 albedo;
         // DKU_SHARED_GROVE
         void main(){
+          branchUV=uv;
           vec3 origin28=instanceMatrix[3].xyz;
           vec3 local=species>.5?fauna28(position,origin28,species):position;
           fibres=vec3(vec2(local.x+.437*local.z,local.y-.347*local.z),botanical);
@@ -93,9 +97,15 @@ export async function court(world,data,botanicalGrain,outdoor){
         }`,
       fragmentShader:`varying vec3 albedo;
         varying vec3 fibres;
-        uniform sampler2D botanicalGrain;
+        uniform sampler2D botanicalGrain,branchField;
+        varying vec2 branchUV;
         void main(){
           vec3 dye=albedo;
+          if(branchUV.x>.004){
+            vec3 blade=texture2D(branchField,branchUV).rgb;
+            if(blade.r<.38)discard;
+            dye*=.53+1.02*blade.g+.25*blade.b;
+          }
           if(fibres.z>.5){
             vec3 fleck=texture2D(botanicalGrain,fibres.xy).rgb-.5;
             dye*=1.+dot(fleck,vec3(.094,.32,.41));
@@ -140,8 +150,8 @@ export async function court(world,data,botanicalGrain,outdoor){
   }
   for(const o of lib.children){
     const key=o.name;
-    group(key,o.geometry,counts[key.replace('distant','canopy').replace(/^far/,'')]||1,
-      pets[key]||(/^(canopy|distant|grass|rushes|(?:far)?(?:blossom|bed))/.test(key)?leaves:/lantern$|^cord$/.test(key)?lights:dyes));
+    group(key,o.geometry,counts[key.replace(/^(distant|horizon)/,'canopy').replace(/^(far|sky)/,'')]||1,
+      pets[key]||(/^(canopy|distant|horizon|grass|rushes|(?:far|sky)?(?:blossom|bed|shoreIris))/.test(key)?leaves:/lantern$|^cord$|^teaHall$/.test(key)?lights:dyes));
     o.geometry.computeBoundingSphere();
     volumes[key]=o.geometry.boundingSphere;
     o.material.dispose();
@@ -159,7 +169,7 @@ export async function court(world,data,botanicalGrain,outdoor){
   group('glow',plane,counts.lantern,halo);
   const petal=new T.InstancedMesh(new T.SphereGeometry(1,5,3),new T.MeshBasicMaterial({toneMapped:false}),64);
   petal.frustumCulled=false;world.add(petal);
-  const palettes=[['ffd5c9','f9ada6','efbec0','fff6e6'],['9db852','e1e99b','b3cf7d','f5edaa'],['f4c339','bf5e28','e49333','f7ca65']];
+  const palettes=[['ffd5c9','f9ada6','efbec0','fff6e6'],['9db852','e1e99b','b3cf7d','f5edaa'],['f4c339','bf5e28','e49333','f7ca65'],['ffffff','d6ecff','fffafa','f2faff']];
   let currentLeaves=-1;
   let last='',time=0;
   function draw(s,j,aim,rx,ry,angle,dt,weather,yaw,player,reach=0){
@@ -175,12 +185,12 @@ export async function court(world,data,botanicalGrain,outdoor){
     }
     if(currentLeaves!==air.season){
       currentLeaves=air.season;
-      if(currentLeaves!==3){
+      {
         for(let i=0;i<64;i++)petal.setColorAt(i,new T.Color('#'+palettes[currentLeaves][i%4]));
         petal.instanceColor.needsUpdate=true;
       }
     }
-    petal.visible=!!weather.wind&&s.scene==='campus'&&ry<35&&!s.closeup&&currentLeaves!==3&&rainfall<.2;
+    petal.visible=!!weather.wind&&s.scene==='campus'&&ry<35&&!s.closeup&&!eco&&rainfall<.2;
     if(petal.visible){
       time+=Math.min(dt,.08);
       for(let i=0;i<64;i++){
@@ -188,7 +198,7 @@ export async function court(world,data,botanicalGrain,outdoor){
         const px=x+(i*3.79%19-9.5)+Math.sin(u*.62)*1.5,py=7-(.68*time+5.41*i)%7,pz=z+(i*6.633%20-10)+Math.cos(.6*u);
         const near=reach>0?T.MathUtils.smoothstep(Math.hypot(x+sin*ca*reach-px,y+sa*reach-py,z+cos*ca*reach-pz),1.25,3.82):1;
         const sz=(.017+.0215*(i%6)/5)*near;
-        m.makeRotationFromEuler(euler.set(u*.93,Math.sin(u),u*.83)).scale(scale.set(sz*1.56,sz*.469,sz*.84));
+        m.makeRotationFromEuler(euler.set(u*.93,Math.sin(u),u*.83)).scale(currentLeaves===3?scale.setScalar(sz*.75):scale.set(sz*1.56,sz*.469,sz*.84));
         m.setPosition(px,py,pz);
         petal.setMatrixAt(i,m);
       }
@@ -196,7 +206,8 @@ export async function court(world,data,botanicalGrain,outdoor){
     }
     breeze.value.set(air.clock,ry<35?weather.wind:0);
     // A generous guard band lets a camera drift within a cell at no upload cost.
-    const key=[s.scene,Math.round(x*2),Math.round(z*2),Math.round(y*2),rx,ry,angle,yaw,Math.round(player.x*2),Math.round(player.z*2),reach,eco,weather.mode,currentLeaves,rainfall>.24].join('/');
+    const full=s.prefs?.quality==='high';
+    const key=[full,s.scene,Math.round(x*2),Math.round(z*2),Math.round(y*2),rx,ry,angle,yaw,Math.round(player.x*2),Math.round(player.z*2),reach,eco,weather.mode,currentLeaves,rainfall>.24].join('/');
     if(last===key)return;
     last=key;
     glow.set(-angle,yaw,0,'YXZ');
@@ -225,11 +236,16 @@ export async function court(world,data,botanicalGrain,outdoor){
           forward*sa<(bound.center.y+bound.radius)*k*ca+.5)continue;
         if(kind==='cord'&&forward>0&&(4.08*k-2.93)*ca<forward*sa)continue;
         const distance2=(a-x)**2+(b-z)**2;
-        const far=tree?(ry>(eco?17:29)||distance2>(eco?242:470)):
+        const far=tree?(ry>(eco?17:29)||distance2>(eco?200:full?824:441)):
                     (ry>(eco?15:21)||distance2>(eco?184:286));
         if((['grass','butterfly','petals','ginkgo'].includes(kind))&&(far||eco))continue;
-        let batch=far&&alternate?alternate:batches[kind];
-        if(currentLeaves===0&&kind==='canopy2')batch=batches[far?'farblossom':'blossom'];
+        const shore=kind.startsWith('waterRose')||kind==='shoreIris';
+        if(shore&&(currentLeaves===3||ry>44||distance2>4096))continue;
+        const skyline=tree&&!full&&(ry>(eco?33:52)||(reach?ahead:Math.sqrt(distance2))>(eco?39:66));
+        const shallow=shore&&!full&&(ry>14||(reach?ahead:Math.sqrt(distance2))>(eco?9:16));
+        let batch=skyline?batches[kind.replace('canopy','horizon')]:
+          (shore?shallow:far)&&alternate?alternate:batches[kind];
+        if(currentLeaves===0&&kind==='canopy2')batch=batches[skyline?'skyblossom':far?'farblossom':'blossom'];
         if(currentLeaves===3&&tree&&kind!=='canopy0')batch=batches[far?'farbare':'bare'];
         m.makeRotationY(rot).scale(scale.setScalar(k)).setPosition(a,h,b);
         batch.setMatrixAt(batch.count++,m);
@@ -237,7 +253,7 @@ export async function court(world,data,botanicalGrain,outdoor){
           sm.makeRotationFromEuler(glow).scale(scale.setScalar(1.16*k)).setPosition(a+.275*k*sin,h+3.02*k,b+.275*k*cos);
           batches.glow.setMatrixAt(batches.glow.count++,sm);
         }
-        if(!['seal','cord','grass','bird','butterfly','duck','rushes','petals','ginkgo'].includes(kind)){
+        if(!['teaHall','atriumTrim','shoreIris'].includes(kind)&&!kind.startsWith('waterRose')&&!['seal','cord','grass','bird','butterfly','duck','rushes','petals','ginkgo'].includes(kind)){
           const width=(tree?2.61:kind.startsWith('bed')?1.62:1.06)*k;
           sm.makeRotationX(-Math.PI/2).scale(scale.set(width,width*.84,1)).setPosition(a+.19*width,h+.031,b+.11*width);
           batches.shade.setMatrixAt(batches.shade.count++,sm);

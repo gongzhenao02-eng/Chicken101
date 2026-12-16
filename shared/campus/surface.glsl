@@ -211,6 +211,14 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
             vec2 slab=coord*(kind==4.0?vec2(.786,1.57):vec2(.41,.851));
             result*=bond26(slab,.003,kind==4.0?.5:0.0);
             result*=1.0+thread.r*.183+thread.g*.103+detail;
+            if(exterior && kind==4.0 && side.y<.67){
+                float facet33=hash26(floor(slab));
+                float bone=1.-smoothstep(.085,.36,length(dye.rg-dye.gb));
+                float ash33=texture(weave26,coord*vec2(.038,.161)).r-.5;
+                result=mix(result,vec3(.79,.78,.733),.19*bone);
+                result*=1.+(.063*(facet33-.5)+.169*ash33)*fade;
+                result+=vec3(.035,.033,.022)*seam26(slab-vec2(.005,.008),.004)*fade;
+            }
         }else if(kind==5.0){
             float light=.88+.135*smoothstep(-.9,.62,face.x-face.z*.39);
             result=result*(light+.24*thread.g+detail)+vec3(.045,.062,.065);
@@ -352,8 +360,22 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
     }
     if(side.y<.6 && kind!=12.0)result*=.774+.226*smoothstep(.0,1.62,point.y);
     // Haze uses perspective depth. Map and detail lenses are orthographic.
-    float air=.47*smoothstep(28.,178.,depthJade);
-    result=mix(result,vec3(.819,.892,.904),air)*tint;
+    float air=.224*smoothstep(33.,167.,depthJade);
+    if(exterior){
+        float facing=abs(dot(face,sun));
+        if(side.y<.67 && kind!=10.){
+            result*=mix(vec3(.79,.876,.99),vec3(1.105,1.049,.961),facing);
+            result+=vec3(.105,.048,.007)*facing*rim28.w;
+        }
+        if(era28.y==3. && side.y>.7 && kind!=14. && kind!=12.){
+            float sift=texture(vapour28,coord*.077).g;
+            float drift=smoothstep(.25,.76,sift+(kind==2.?.179:.0));
+            float dust=(kind==2.? .87:(point.y>2.?.74:.52))*drift;
+            result=mix(result,vec3(.882,.936,.992),dust);
+        }
+        if(era28.y==2.&&kind==2.)result*=vec3(1.152,1.,.85);
+    }
+    result=mix(result,vec3(.713,.827,.905),air)*tint;
     float sunset=1.-smoothstep(.0,.12,abs(tint.g-.822));
     result+=vec3(.399,.251,.103)*litStone*(night+.36*sunset);
     if(exterior){

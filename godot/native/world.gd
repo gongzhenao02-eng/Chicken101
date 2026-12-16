@@ -35,6 +35,7 @@ var rainfall=0.0
 var locator:MeshInstance3D
 var aura=MeshInstance3D.new()
 var sight=null
+var touch33=Vector4(0.,0.,100.,0.)
 var shore_nodes=[]
 var retired=0
 
@@ -63,6 +64,18 @@ func add_shore():
     for node in root.find_children("*","MeshInstance3D",true,false):
         var box=node.get_aabb()
         var name32=str(node.name)
+        if name32=="Canopy":
+            var eave=ShaderMaterial.new()
+            eave.shader=preload("res://eave.gdshader")
+            node.material_override=eave
+        if name32=="PavilionGlass" or name32=="Spray":
+            var mat=ShaderMaterial.new()
+            mat.shader=preload("res://glass.gdshader") if name32=="PavilionGlass" else preload("res://jet.gdshader")
+            node.material_override=mat
+            node.extra_cull_margin=3.
+        if name32=="Pool":node.material_override=finishes.material(21,null,null,[21,0.,0.,0.,.2,.3,.4])
+        if name32.begins_with("Lotus_"):
+            node.visible=false
         var limit=135.
         if name32 in ["Canopy","PavilionGlass","Zinc"]:limit=1000.
         elif name32.begins_with("Lotus") or name32.begins_with("Marigold") or name32=="Seams":limit=58.
@@ -72,6 +85,7 @@ func add_shore():
 func shore_cull(eye):
     var quality=.64 if s.prefs.get("quality")=="low" else 1.
     for row in shore_nodes:
+        if str(row[0].name).begins_with("Lotus_"):continue
         var delta=eye-row[1]
         row[0].visible=delta.length_squared()<pow(row[2]+row[3]*quality,2)
 
@@ -175,7 +189,7 @@ func setup(sim,journal):
     if not actor.load_cast(s.data.cast,asset):return false
     add_child(actor)
     add_child(flowers)
-    if not flowers.init(s.data,asset("iris.bin"),finishes.grain):return false
+    if not flowers.init(s.data,asset("iris.bin"),finishes.grain,finishes.texture_field(asset("branches.png"))):return false
     # The adaptive resolution controller supersamples the whole 3D surface
     # on fast hardware. Avoid also multisampling its depth and colour buffers.
     get_viewport().msaa_3d=Viewport.MSAA_DISABLED
@@ -248,12 +262,16 @@ func draw_world(dt,moving):
         fill.light_energy=.31 if mode=="night" else .22
     if not j.quiet:phase+=minf(dt,.08)
     var air=Elements.resolve_air(d,s.prefs,mode,phase,Time.get_unix_time_from_system(),active!="campus" or closeup,get_viewport().scaling_3d_scale<.8,j.quiet)
+    if sight and sight.get("season",-1)>=0:air.season=sight.season
     sun.rotation=Vector3(-atan2(air.sun.y,Vector2(air.sun.x,air.sun.z).length()),atan2(air.sun.x,air.sun.z),0.)
     sun.light_energy=d.modes[mode][2]*1.1*(1.-.61*air.sky.x)
+    touch33.z=minf(touch33.z+dt,100.)
+    RenderingServer.global_shader_parameter_set("touch33",touch33)
     elapsed+=dt
     var cat_show=actor.spec.catClips.has(actor.demo)
     var portrait_height=(.92+.85*(1.-1./portrait_zoom))*actor.spec.people[j.avatar].get("heightScale",1.0)
-    var third=not closeup and (j.view==4 or sight!=null)
+    var board33=sight!=null and sight.get("overview",false)
+    var third=not closeup and not board33 and (j.view==4 or sight!=null)
     var swapped=third!=(camera.projection==Camera3D.PROJECTION_PERSPECTIVE)
     var travel=s.travel
     var speed=Vector2(travel.vx,travel.vz).length()
@@ -278,8 +296,12 @@ func draw_world(dt,moving):
         yaw=sight.yaw
         angle=sight.angle
         reach=sight.reach
-        camera.set_perspective(sight.fov,.1,360.)
-        span=2.*reach*tan(deg_to_rad(camera.fov)*.5)
+        if board33:
+            span=sight.span
+            camera.set_orthogonal(span,.05,2400)
+        else:
+            camera.set_perspective(sight.fov,.1,360.)
+            span=2.*reach*tan(deg_to_rad(camera.fov)*.5)
     elif third:
         var wanted=clampf((5.35+pull*1.26)/pow(j.zoom,.72),3.55,10.)
         var limit=orbit.boom(s,wanted,angle)
@@ -289,7 +311,7 @@ func draw_world(dt,moving):
         camera.set_perspective(48.+pull*3.4,.09,360.)
         span=2.*distance*tan(deg_to_rad(camera.fov)*.5)
     else:
-        if swapped:camera.set_orthogonal(11.8,.05,1500)
+        if swapped or camera.size>100.:camera.set_orthogonal(11.8,.05,1500)
         var lens=(1.7 if cat_show else 2.24/portrait_zoom) if closeup else maxf(4.96,heights[int(j.view)]*(1. if j.view==1 else 1.+.09*pull)/j.zoom)
         camera.size=lens if snap or absf(camera.size-lens)<.002 else lerpf(camera.size,lens,1-exp(-dt*12))
         span=camera.size

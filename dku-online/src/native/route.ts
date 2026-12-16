@@ -21,7 +21,7 @@ export function router(data){
     return {at,point,best};
   }
   function plan(s,id){
-    let t=id==='track'?data.startLine:data.targets[id]??data.moments?.[id];
+    let t=typeof id==='object'?id:id==='track'?data.startLine:data.targets[id]??data.moments?.[id];
     if(!t)return null;
     if(t.anchor)t=data.targets[t.anchor];
     if(t.retired)t=data.targets[doors[t.id].replacement];

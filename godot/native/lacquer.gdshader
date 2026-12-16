@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_back;
 uniform vec3 season : source_color = vec3(1.0);
 global uniform vec4 era28;
+global uniform vec4 sun28;
+uniform sampler2D branch_field : filter_linear_mipmap,repeat_disable;
 global uniform vec4 cloud28;
 global uniform vec4 cap28;
 global uniform vec4 rim28;
@@ -39,6 +41,11 @@ void vertex(){
 void fragment(){
     ALBEDO=mix(COLOR.rgb*season,OUTPUT_IS_SRGB?vec3(1.,.854,.603):vec3(1.,.709,.331),radiance);
     if(botanical){
+        if(UV.x>.004){
+            vec3 blade=texture(branch_field,UV).rgb;
+            if(blade.r<.38)discard;
+            ALBEDO*=.728+.462*blade.g+.125*blade.b;
+        }
         vec3 fleck=texture(botanical_grain,fibres).rgb-.5;
         ALBEDO*=1.+dot(fleck,vec3(.046,.153,.197));
     }

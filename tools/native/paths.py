@@ -97,5 +97,19 @@ def compile_routes(d):
         names=aliases.split('|')+t.get('names',[])+[t.get('profile',{}).get('label',''),key.partition(':')[2]]
         row=[key,t['kind'],norm(short),list(dict.fromkeys(norm(n) for n in labels if n)),list(dict.fromkeys(norm(n) for n in names if n)),norm(uses+'|'+t.get('keywords',''))]
         index.append(row)
+    # Keep tour labels, doors and services attached to the same bilingual entry.
+    owners={'moment:'+s[0]:s[1] for a in json.loads(Path('shared/campus/walks.json').read_text()) for s in a['stops']}
+    owners['moment:south-gate-first-light']='place:south-gate'
+    extra={'place:sports-complex':['SPC'],'place:visitor-center':['VCT'],
+           'place:administration-building':['ADB'],'place:community-center-e':['CCT'],
+           'place:community-center-w':['CCT'],'place:undergraduate-student-residence-courtyard':['二期本科生公寓']}
+    for shot in d['lookouts']:
+        to=shot['to']
+        owner=owners.get(to) or next(k for k,t in d['targets'].items() if k.startswith('place:') and to in t.get('doors',[]))
+        shot['place']=owner
+        extra.setdefault(owner,[]).extend(shot['title']+d['moments'].get(to,{}).get('title',[]))
+    for row in index:
+        if row[0] in extra:
+            row[3]=list(dict.fromkeys(row[3]+[norm(q) for q in extra[row[0]]]))
     d['finder']=index
     Path('server/src/main/resources/static/journal/finder-index.json').write_text(json.dumps(index,ensure_ascii=False,indent=1)+'\n')

@@ -1,3 +1,4 @@
+import {address} from './passage.mjs';
 import {elements} from './elements.mjs';
 import {architecture,court} from './iris.mjs';
 import {surfaces} from './surface.mjs';
@@ -72,12 +73,13 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
   });
   world.add(model);
   const climate=environment(T,model,s,j);let scale=0;
-  const upgrade=shoreline(T,loader,world,model,s.data).catch(e=>{
+  const upgrade=shoreline(T,loader,world,model,s.data,outdoor.fields).catch(e=>{
     console.warn('Retaining original exterior',e);return ()=>{};
   });
   const botanicalGrain={value:null};
   const [cast,flowers,finishes]=await Promise.all([company(world,s,j),court(world,s.data,botanicalGrain,outdoor.fields),surfaces(world,asset,s.data,r,outdoor.fields)]);
   const shore=await upgrade,cull=architecture(model);
+  if(shore.pool)shore.pool.material=finishes.basin();
   botanicalGrain.value=finishes.weave;air.vapour28.value=finishes.vapour;
   const doors=thresholds(world,s,cast);
   // Render the original skinned mesh against a single still illustration.
@@ -124,7 +126,7 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
     frozen=pause;
     const [x,z]=s.world(s.x,s.y);
     const kitty=Object.hasOwn(s.data.cast.catClips,s.demo);
-    const sight=s.sight,wide=j.view===1,third=!s.closeup&&(j.view===4||!!sight);
+    const sight=s.sight,wide=j.view===1,third=!s.closeup&&!sight?.overview&&(j.view===4||!!sight);
     const swapped=third!==(cam===chase);
     cam=third?chase:ortho;
     const t=s.travel;
@@ -175,6 +177,7 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
     key.position.fromArray(daylight.sun).normalize().multiplyScalar(200);
     key.intensity=s.data.pond.modes[light][2]*2*(1-.61*daylight.sky[0]);
     time+=dt;
+    outdoor.fields.touch33.value.z=Math.min(100,outdoor.fields.touch33.value.z+dt);
     if(s.closeup)offset.setScalar(0);
     if(moving||orbit.yaw!==orbit.goal||orbit.pitch!==orbit.tilt)offset.multiplyScalar(Math.exp(-dt*4));
     focus.lerp(follow,!dynamic||s.closeup?1:1-Math.exp(-dt*(speed>10?52:16)));
@@ -194,8 +197,13 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
     if(sight){
       aim.fromArray(sight.aim);
       reach=sight.reach;
+      if(sight.overview){
+        half=sight.span*.5;
+        ortho.top=half;ortho.bottom=-half;ortho.left=-half*w/h;ortho.right=-ortho.left;
+        ortho.far=2400;
+      }
       chase.aspect=w/h;chase.fov=sight.fov;
-      half=reach*Math.tan(chase.fov*Math.PI/360);
+      if(!sight.overview)half=reach*Math.tan(chase.fov*Math.PI/360);
     }else if(third){
       const wanted=T.MathUtils.clamp((5.35+pull*1.26)/Math.pow(j.zoom,.72),3.55,10);
       // Sweep the boom across the same stand grid as the player. Contract
@@ -304,5 +312,25 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
 
     r.dispose();
   }
-  return {draw,zoom,dispose,cast,center:()=>offset.setScalar(0)};
+  function pick(x,y){
+    const bounds=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(2*(x-bounds.left)/bounds.width-1,1-2*(y-bounds.top)/bounds.height),cam);
+    return address(s.data,ray.ray.origin,ray.ray.direction);
+  }
+  // Re-render from the same 3D camera. No resampling of the gameplay bitmap.
+  function print(){
+    const old=r.getPixelRatio(),cap=Math.min(4096,r.capabilities.maxTextureSize);
+    const dpi=Math.min(cap/Math.max(w,h),Math.sqrt(8294400/(w*h)));
+    const photo=document.createElement('canvas');
+    try{
+      r.setDrawingBufferSize(w,h,dpi);
+      r.render(world,cam);
+      photo.width=canvas.width;photo.height=canvas.height;
+      const ctx=photo.getContext('2d',{alpha:false});
+      if(!ctx||!photo.width||r.getContext().isContextLost())return canvas;
+      ctx.drawImage(canvas,0,0);return photo;
+    }catch{return canvas;}
+    finally{r.setDrawingBufferSize(w,h,old);r.render(world,cam);}
+  }
+  return {draw,zoom,dispose,cast,pick,print,water:(x,z,jet)=>outdoor.fields.touch33.value.set(x,z,0,jet?1:0),center:()=>offset.setScalar(0)};
 }

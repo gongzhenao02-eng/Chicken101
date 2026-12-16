@@ -1,10 +1,16 @@
-DKU Online  ·  水岸十六景 32  /  Sixteen Views
+DKU Online  ·  水岸十六景 33  /  Sixteen Views
 独立网页体验  /  Local Web edition
 
 O  打开水岸十六景。M 看取景点和步行路线，T 切换鸟瞰，空格自动导览，P 保存纯景。
    点「步行去这里」回到玩家位置，跟随指引前往目标。Esc 返回，自由漫游保持原位置。
    Explore the views. M opens the atlas, T changes height, Space starts the tour and P saves a PNG.
    Choose Walk here to follow the route on foot. Esc returns to your original position.
+   观景时，按 A 看全校，R 环绕，C 换季，H 净屏。点「高清」单独渲染大图。
+   In a view, A shows campus, R orbits, C changes season, H hides controls. HD renders a larger still.
+   点建筑可查详情。要自动沿路前进，选「辅助步行」。按方向键可接管。室外双击可行走地面也能出发。
+   Tap a building for details. Use Auto walk or double-click a walkable surface. Move to take control.
+   只看图集可直接打开 http://127.0.0.1:4173/native/?album=1 试试左右拖动对比四季。
+   Add ?album=1 to the local address for a lightweight gallery with a seasonal comparison.
 I  打开三条漫游路线。跟随路线，到达后按 Q 收录校园来信。
    Choose a walk. Follow the trail and press Q at a view to collect a letter.
 Z  前往田径场西侧起跑线，选「开始单圈计时」，向任意方向跑一圈。

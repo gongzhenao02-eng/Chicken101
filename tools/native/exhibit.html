@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>水庭手记 · 一庭四时 | DKU Online 33</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f5e9;--dim:#adc4c4;--gilt:#f3d397;--line:#b8dfdb29;--jade:#132d34;--serif:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+body{margin:0;background:radial-gradient(ellipse at 8% 0%,#183d41 0%,transparent 55%),linear-gradient(156deg,#0c232a,#08191f 70%);min-height:100svh;color:var(--paper);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
+button,select,a{background:none;color:inherit;appearance:none;-webkit-appearance:none;border:1px solid transparent;margin:0;cursor:pointer;font:inherit;text-decoration:none;padding:8px 14px;border-radius:999px;white-space:nowrap}
+button:hover,select:hover,a:hover{background:#ffffff15}
+a,select,#lang,#full,#prev,#next{border-color:var(--line)}
+select{background-color:var(--jade);border-color:#547476;padding-right:25px;background-image:linear-gradient(45deg,transparent 50%,#cfdfd2 50%),linear-gradient(135deg,#cfdfd2 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+select option{background:#143239;color:#fff}
+:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+[hidden]{display:none!important}
+main{width:min(96%,1580px);margin:0 auto;padding:clamp(14px,2.5vh,34px) clamp(4px,1.6vw,26px)}
+header,nav,.switch,.tools,.brand,.count,.pager,footer,.pair,.caption{display:flex;align-items:center;gap:10px}
+header,footer,.count,.caption{justify-content:space-between}
+header{margin-bottom:clamp(15px,2.5vh,28px);flex-wrap:wrap}
+.brand{line-height:1.3;gap:16px}
+.brand svg{flex:none;width:68px;stroke:var(--gilt);stroke-width:1.6;fill:none}
+.brand b{font:500 23px/1.2 var(--serif);letter-spacing:.14em}
+small,.label{display:block;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.19em;line-height:1.6}
+.brand small{margin-top:4px;color:var(--gilt)}
+nav{border:1px solid var(--line);padding:4px;border-radius:25px;gap:0;background:#05161d7a}
+nav button[aria-pressed=true]{background:#e7efe3;color:#112a2c;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,20.6vw,328px);gap:clamp(16px,2vw,36px);align-items:stretch}
+figure,aside{min-width:0;position:relative;margin:0}
+#scene{--x:50%;position:relative;aspect-ratio:8/5;width:100%;max-width:calc(124svh - 76px);margin-inline:auto;border-radius:20px;overflow:hidden;background:#0c232a;isolation:isolate;box-shadow:0 16px 45px #010c102b}
+#scene img,#slide{position:absolute;width:100%;height:100%;inset:0;display:block;user-select:none;-webkit-user-select:none;object-fit:contain}
+#scene #first{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#slide{opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y;direction:ltr}
+#divider{background:white;position:absolute;top:0;bottom:0;width:2px;left:var(--x);transform:translateX(-50%);box-shadow:0 0 8px #001d2b55;pointer-events:none}
+#divider span{display:grid;place-items:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:20px/1 system-ui;color:white;width:42px;height:42px;border-radius:50%;background:#0d343bd9;border:2px solid white;box-shadow:0 3px 22px #0a192c35}
+#slide:focus-visible+#divider span{outline:4px solid var(--gilt)}
+#tagL,#tagR{position:absolute;top:14px;background:#0b1e28cf;color:white;border:1px solid #ffffff3b;padding:6px 14px;border-radius:70px;font-size:13px;pointer-events:none}
+#tagL{left:14px}#tagR{right:14px}
+#scene:fullscreen{max-width:none;height:100%;border-radius:0;display:grid;place-items:center;background:#041115}
+#scene:fullscreen #box{position:relative;aspect-ratio:8/5;width:min(100vw,160vh)}
+#close{display:none}#scene:fullscreen #close{position:fixed;bottom:18px;right:18px;background:#082533dd;color:white;display:block;z-index:2}
+.caption{margin-top:16px;gap:18px}
+#title{font:normal clamp(27px,2.2vw,43px)/1.18 var(--serif);margin:6px 0;letter-spacing:.035em}
+#detail{color:#ccdcdb;margin:5px 0 0;line-height:1.7;font-size:14px}
+#kicker{font-size:11px;color:var(--gilt);letter-spacing:.16em}
+#prev,#next{padding:0;width:42px;height:42px;display:grid;place-items:center;font-size:21px}
+#pair{gap:8px;flex-wrap:wrap;justify-content:end}
+#count{font-family:var(--serif);font-size:23px;letter-spacing:.04em;color:var(--gilt)}
+.rail{position:absolute;inset:0;display:flex;flex-direction:column}
+.count{padding:0 6px 10px 3px;border-bottom:1px solid var(--line);margin-bottom:9px}
+#rail{overflow:auto;scrollbar-width:thin;scrollbar-color:#91b4af45 transparent;display:flex;flex-direction:column;gap:4px;padding:3px 6px 3px 3px}
+#rail button{border-radius:13px;white-space:normal;width:100%;text-align:left;display:grid;grid-template-columns:clamp(64px,6vw,96px) minmax(0,1fr);padding:7px;gap:14px;flex:none;align-items:center;line-height:1.35}
+#rail img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:8px}
+#rail small{color:#99b6b6;letter-spacing:.13em;margin-bottom:3px;font-size:10px}
+#rail button[aria-current=true]{background:#cedfca16;border-color:#f5d09b66;color:#ffdfae}
+#rail button[aria-current=true] small{color:var(--gilt)}
+footer{margin-top:clamp(16px,3vh,36px);padding:13px 0;border-top:1px solid var(--line);color:#96b0b1;font-size:12px;flex-wrap:wrap}
+footer span:last-child{font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:.17em}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}main{max-width:960px}.rail{position:static}.count{margin-bottom:5px;padding:0;border:none}#rail{flex-direction:row;padding:3px 3px 9px;gap:9px}#rail button{width:136px;grid-template-columns:1fr;gap:6px;font-size:13px}#rail small{display:inline;margin-right:6px}nav{order:3}header{gap:12px}.tools{margin-left:auto}}
+@media(max-width:920px){nav{width:100%}nav button{flex:1;padding:7px 6px;font-size:13px}#scene{max-width:none}}
+@media(max-width:640px){main{width:94%;padding:16px 0}header{margin-bottom:14px;gap:12px}.brand{gap:7px}.brand svg{width:39px}.brand b{font-size:18px}.brand small{font-size:8px}.tools{gap:5px}.tools>*{font-size:12px;padding:7px 10px}#scene{border-radius:13px}.caption{align-items:flex-start;gap:14px;flex-wrap:wrap}.caption section{flex:1 1 62%}.caption:has(#pair:not([hidden])) section{flex-basis:100%}#pair{justify-content:start}#detail{font-size:13px}#kicker{font-size:10px;letter-spacing:.08em}#prev,#next{width:35px;height:35px}.pager{gap:6px}#rail button{width:121px}#tagL,#tagR{font-size:11px;padding:4px 9px;top:8px}#tagL{left:9px}#tagR{right:9px}#divider span{width:34px;height:34px}nav button{font-size:12px;padding:7px 3px}footer{font-size:11px}}
+@media(max-width:440px){.brand svg{display:none}.brand b{letter-spacing:.04em}.tools>*{padding:7px 9px}nav button{font-size:11px}.brand small{letter-spacing:.12em}.caption section{flex:1 1 60%}.pager{margin-top:8px}#title{font-size:23px}}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background .16s ease,border-color .16s ease}#rail{scroll-behavior:smooth}}
+</style></head><body><main>
+<header><div class="brand"><svg viewBox="0 0 80 42" aria-hidden="true"><path d="M1 13Q11 21 21 9Q31 21 40 9Q49 21 59 9Q69 21 79 9M2 14Q9 19 9 29M21 10Q17 17 17 29M21 10Q25 17 25 29M40 10Q37 17 37 29M40 10Q44 17 44 29M59 10Q55 17 55 29M59 10Q63 17 63 29M79 10Q73 15 73 29M4 29H76M12 34H65M23 39H54"/></svg><div><b id="brand">水庭手记</b><small>DKU Online · 33</small></div></div>
+<nav id="modes"><button id="m0"></button><button id="m1"></button><button id="m2"></button><button id="m3"></button></nav>
+<div class="tools"><a id="save" download></a><button id="full"></button><button id="lang">English</button></div></header>
+<div class="layout"><figure><div id="scene"><div id="box"><img draggable="false" id="back" alt=""><div id="overlay" hidden><img draggable="false" id="first" alt=""><span id="tagL"></span><span id="tagR"></span><input type="range" id="slide" min="0" max="100" value="50"><div id="divider"><span>‹ ›</span></div></div></div><button id="close">×</button></div>
+<figcaption class="caption"><section aria-live="polite"><small id="kicker"></small><h1 id="title"></h1><p id="detail"></p></section>
+<div class="pager" id="pager"><button id="prev">←</button><button id="next">→</button></div><div class="pair" id="pair" hidden><select id="left"></select><span>↔</span><select id="right"></select></div></figcaption></figure>
+<aside><div class="rail"><div class="count"><small id="toc"></small><span id="count"></span></div><div id="rail"></div></div></aside></div>
+<footer><span id="source"></span><span>GODOT 4.8　/　1440 × 900</span></footer></main>
+<script type="application/json" id="content">__BOOK__</script>
+<script>
+(()=>{
+'use strict';
+const {files,shots,weather,lighting}=JSON.parse(document.querySelector('#content').textContent);
+const by=id=>document.getElementById(id),num=n=>String(n).padStart(2,'0');
+let i=0,mode=0,l=0;
+const pairs=[[],[0,2],[1,3]],modes=[['十六景','16 views'],['水庭四季','Seasons'],['亭边日夜','Day & night'],['改造前后','V32 / 33']],seasons=[['春樱','Spring'],['盛夏','Summer'],['金秋','Autumn'],['初雪','Winter']],sky=[[],['日光','Daylight'],['夕照','Dusk'],['月夜','Moonlight']];
+const txt=(id,v)=>by(id).textContent=v,loc=a=>a[l],tr=(a,b)=>l?b:a;
+const tags=n=>loc(seasons[n])+(mode===2?' · '+loc(sky[n===3?3:1]):'');
+function load(id,k,name){const el=by(id);if(el.dataset.key!==k){el.src=files[k];el.dataset.key=k}el.alt=name}
+function split(){by('scene').style.setProperty('--x',by('slide').value+'%');by('slide').setAttribute('aria-valuetext',by('tagL').textContent+' '+by('slide').value+'%')}
+by('slide').oninput=split;
+const rail=by('rail'),buttons=shots.map((s,j)=>{
+ let btn=document.createElement('button'),img=document.createElement('img'),line=document.createElement('span'),n=document.createElement('small'),title=document.createElement('span');
+ img.src=files[num(j+1)];img.alt='';img.draggable=false;n.textContent=num(j+1);line.append(n,title);btn.append(img,line);btn.onclick=()=>go(j);rail.append(btn);return {btn,title};
+});
+function go(n){i=(n+shots.length)%shots.length;mode=0;draw()}
+function draw(){
+ document.documentElement.lang=l?'en':'zh-CN';
+ txt('lang',tr('English','中文'));txt('brand',tr('水庭手记','Water Court'));
+ txt('full',tr('全屏','Full screen'));by('full').hidden=!document.fullscreenEnabled;
+ txt('save',tr('存图','Save'));by('save').hidden=!!mode;
+ txt('toc',tr('取景目录','View index'));
+ txt('source',tr('全部画面采自游戏。陈设和植栽为美术设计，实际校园以现场为准。','In-game captures. Furnishings and planting are artistic interpretations.'));
+ by('modes').setAttribute('aria-label',tr('图册模式','Album mode'));
+ modes.forEach((m,j)=>{txt('m'+j,loc(m));by('m'+j).setAttribute('aria-pressed',String(j===mode))});
+ const active=mode===1?12:mode?0:i;
+ txt('count',num(active+1)+' / 16');
+ buttons.forEach(({btn,title},j)=>{title.textContent=loc(shots[j].title);btn.setAttribute('aria-current',String(active===j))});
+ const current=buttons[active].btn,r=rail.getBoundingClientRect(),b=current.getBoundingClientRect();
+ if(b.top<r.top||b.bottom>r.bottom)rail.scrollTop+=b.top-r.top-(r.height-b.height)/2;
+ if(b.left<r.left||b.right>r.right)rail.scrollLeft+=b.left-r.left-(r.width-b.width)/2;
+ by('overlay').hidden=!mode;by('pair').hidden=mode!==1&&mode!==2;by('pager').hidden=!!mode;
+ by('slide').setAttribute('aria-label',tr('拖动分隔线对比','Slide to compare'));
+ by('prev').setAttribute('aria-label',tr('上一景','Previous view'));by('next').setAttribute('aria-label',tr('下一景','Next view'));
+ by('close').setAttribute('aria-label',tr('离开全屏','Exit full screen'));
+ if(!mode){
+  let s=shots[i],name=num(i+1);
+  load('back',name,loc(s.title));txt('title',loc(s.title));txt('detail',loc(s.note));
+  txt('kicker',[s.title[1-l],loc(seasons[weather[i]]),loc(sky[lighting[i]])].join('   ·   '));
+  by('save').href=files[name];by('save').download='DKU-33-'+name+'.webp';return;
+ }
+ const old=mode===3,slot=mode===1?'court':'lake',pair=pairs[mode]||[1,1];
+ const names=old?[tr('上一版 · V32','Before · V32'),tr('新版 · V33','After · V33')]:pair.map(tags);
+ txt('tagL',names[0]);txt('tagR',names[1]);load('first',old?'before':slot+pair[0],names[0]);load('back',slot+pair[1],names[1]);
+ txt('title',loc(shots[active].title));txt('kicker',loc(modes[mode])+'   ·   '+tr('拖动分隔线','Drag the divider'));
+ txt('detail',mode===1?tr('机位和日光保持一致。分别换季，看树冠和池岸的颜色。','Daylight is fixed. Change either season to compare the canopy and the bank.'):mode===2?tr('春夏秋取日光，冬季取月夜。沿着檐下的灯看向湖面。','Spring through autumn in daylight, winter by moonlight. Follow the lights from eaves to lake.'):tr('同机位，盛夏日光。先看檐下的木条和桌椅，再看水中的倒影。','Same viewpoint in summer daylight. Look under the eaves, then down at the reflections.'));
+ split();
+ if(old)return;
+ ['left','right'].forEach((id,a)=>{
+  const q=by(id);q.setAttribute('aria-label',a?tr('右侧季节','Right season'):tr('左侧季节','Left season'));q.replaceChildren();
+  seasons.forEach((s,k)=>q.add(new Option(tags(k),String(k))));q.value=String(pair[a]);q.onchange=()=>{if(Number(q.value)===pair[1-a])pair[1-a]=pair[a];pair[a]=Number(q.value);draw()};
+ });
+}
+modes.forEach((_,j)=>by('m'+j).onclick=()=>{mode=j;by('slide').value='50';draw()});
+by('lang').onclick=()=>{l=1-l;draw()};by('prev').onclick=()=>go(i-1);by('next').onclick=()=>go(i+1);
+by('full').onclick=()=>by('scene').requestFullscreen?.().catch(()=>{});by('close').onclick=()=>document.exitFullscreen();
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,select')||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();let n=e.key==='ArrowLeft'?-1:1;
+ if(mode){by('slide').value=String(Number(by('slide').value)+n*5);split()}else go(i+n);
+});
+draw();
+})();
+</script></body></html>

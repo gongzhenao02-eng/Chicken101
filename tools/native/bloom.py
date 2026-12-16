@@ -6,6 +6,7 @@ import json, struct, random
 from math import pi,sin,cos
 import numpy as np
 from mesh import Mesh,pigment
+import waterside
 
 TAU=pi*2
 cream='fff4ce'
@@ -117,7 +118,7 @@ GROVES=[
     ('243e3c','345746','49765b','67965d','95b46d','bdd68b'),
     ('3d503c','516b40','738944','94a74c','b6bd5f','dbd175')]
 
-def crown(seed,low,flowers=False):
+def crown(seed,low,flowers=False,skyline=False):
     s=Sculpture()
     form=random.Random(81+seed)
     rnd=random.Random(73+seed)
@@ -159,21 +160,25 @@ def crown(seed,low,flowers=False):
         y=2.68+1.97*h+.33*form.random()+(.59*h if seed==3 else .0)
         r=form.uniform(.97,1.243)*broad
         depth=r*(.747 if seed!=1 else .683)
-        if i<7 or not low:
+        if i<(4 if skyline else 7) or not low:
             s.skin('a',wood,[(1.47+h*1.29,.106,.115,lean*.76,.02),
                     (y-.42,.067,.063,x*.53-.08*sin(u),z*.56+.08*cos(u)),
                     (y,.031,.028,x,z)],3 if low else 5)
             if not low and i<7:
                 s.reed('826047',(x*.49,y-.55,z*.49),(x+.42*cos(u+.79),y+.04,z+.42*sin(u+.79)),.032,4)
         j=1+int(h*2.16)
-        s.bough((x,y,z),r,depth,colors[0],colors[j],colors[j+2],u,low)
+        if skyline:
+            waterside.outline(s,x,y,z,r,depth,u,colors,j,seed,i)
+            continue
+        waterside.fronds(s,x,y,z,r,depth,u,colors,j,low,seed,i)
+        s.bough((x,y,z),r*.43,depth*.461,colors[0],colors[j],colors[j+2],u,low)
         if low:
             if i%2==0:
                 s.leaf(colors[j+2],(x+.75*r*cos(u),y,z+.68*r*sin(u)),u,.337,-.152,.18,.06)
             continue
         for side in (-1,1):
             a=u+side*.81
-            s.bough((x+.57*r*cos(a),y+depth*.27,z+.59*r*sin(a)),r*.61,depth*.74,
+            s.bough((x+.407*r*cos(a),y+depth*.21,z+.412*r*sin(a)),r*.298,depth*.269,
                     colors[j-1],colors[j+1],colors[j+2],a,True)
         for k in range(14):
             a=u+2.4*k
@@ -419,6 +424,10 @@ def make(path,source,data):
     objects={'desk':reading_table(),'shelf':case(),'bench':bench(),'orbit':portal(),'lantern':lamp(),'seal':medal(),'pennant':flag(),'cord':bunting(),'planter':pot(),'memory':memory_marker()}
     import nature
     objects.update(nature.props(Sculpture))
+    objects['teaHall']=waterside.pavilion(Sculpture)
+    objects['shoreIris']=waterside.iris_bank(Sculpture)
+    objects['atriumTrim']=waterside.reveals(Sculpture)
+    for i in range(3):objects['waterRose'+str(i)]=waterside.lotus(Sculpture,i)
     objects['blossom']=crown(2,False,True)
     objects['farblossom']=crown(2,True,True)
     for i in range(4):
@@ -565,6 +574,14 @@ def make(path,source,data):
             if any((a-px)**2+(b-pz)**2<(size*1.95+.48)**2 for px,pz in clear):
                 row[3]=min(size,.55)
     nature.arrange(add,layout,x,z)
+    # Lower-cost variants are only selected for adaptive and low quality.
+    # All use the same model-space origins as the master meshes.
+    for i in range(4):
+        objects['horizon'+str(i)]=crown(i,True,skyline=True)
+    objects['skyblossom']=crown(2,True,True,True)
+    objects['farshoreIris']=waterside.iris_bank(Sculpture,True)
+    for i in range(3):
+        objects['farwaterRose'+str(i)]=waterside.lotus(Sculpture,i,True)
     # GLB palettes. No image uploads, no per-frame tessellation.
     doc=dict(asset={'version':'2.0'},scene=0,scenes=[dict(nodes=[])],meshes=[],nodes=[],accessors=[],bufferViews=[])
     blob=bytearray()
@@ -580,8 +597,11 @@ def make(path,source,data):
         return len(doc['accessors'])-1
     for i,(name,mesh) in enumerate(objects.items()):
         xyz,col,faces=mesh.shade()
+        if hasattr(mesh,'fans'):
+            xyz,col,faces,uv=waterside.inject_fans(mesh,xyz,col,faces)
         assert len(xyz)<65536
         attrs=dict(POSITION=vec(xyz,'VEC3',5126,'<f4',True),COLOR_0=vec(np.round(255*np.c_[col,np.ones(len(col))]),'VEC4',5121,'u1'))
+        if hasattr(mesh,'fans'):attrs['TEXCOORD_0']=vec(uv,'VEC2',5126,'<f4')
         doc['meshes'].append(dict(name=name,primitives=[dict(attributes=attrs,indices=vec(faces.reshape(-1),'SCALAR',5123,'<u2'))]))
         doc['nodes'].append(dict(name=name,mesh=i))
         doc['scenes'][0]['nodes'].append(i)

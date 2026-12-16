@@ -72,7 +72,7 @@ func nearest() -> String:
             best=m.id
     return best
 
-func step(ax: float, ay: float, run := false, rate:=0., network:=false) -> String:
+func step(ax: float, ay: float, run := false, rate:=0., network:=false, assist:=false) -> String:
     var c = data.motion
     var length := sqrt(ax*ax+ay*ay)
     if length==0:
@@ -112,6 +112,7 @@ func step(ax: float, ay: float, run := false, rate:=0., network:=false) -> Strin
             var to=door.scene if outside else "campus"
             if not clear(dest.x,dest.y,to):
                 continue
+            if assist:return ""
             x=dest.x
             y=dest.y
             scene=to

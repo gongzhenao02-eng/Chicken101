@@ -1,12 +1,13 @@
 import {resolveAir} from './elements.mjs';
 const key='dku.pond21.prefs';
 const tr=k=>window.CampusLocale.t('pond.'+k);
-export function climate(s,j,music,dialog,{body,button,show,toast}){
+export function climate(s,j,music,dialog,{body,button,show,toast,sound}){
  const d=s.data.pond,p=s.prefs={...d.prefs},layers=new Map();
  try{
    const saved=JSON.parse(localStorage.getItem(key)||'{}');
    for(const k in p)if(typeof saved[k]===typeof p[k])p[k]=saved[k];
  }catch{}
+ if(!['auto','carefree','dream'].includes(p.track))p.track='auto';
  if(p.rain&&p.weather==='clear')p.weather='drizzle';
  p.rain=false;
  if(!['cycle',...Object.keys(d.weather)].includes(p.weather))p.weather='clear';
@@ -76,13 +77,19 @@ export function climate(s,j,music,dialog,{body,button,show,toast}){
    for(const k of ['mute','captions','left','contrast','large'])choice(k,p[k],()=>p[k]=!p[k]);
    choice('quiet',j.quiet,()=>j.quiet=!j.quiet);
    for(const k of ['dynamic','high','low'])choice(k,p.quality===k,()=>p.quality=k);
+   const choice33=['auto','carefree','dream'];
+   const id=choice33.indexOf(p.track);
+   button(tr('music')+' · '+[tr('auto'),'Carefree','Dream Culture'][id]+'  ›',()=>{
+     p.track=choice33[(id+1)%3];j.music=true;apply();sound();show('climate',true);
+     body.querySelector('[data-pref=track]')?.focus();
+   }).dataset.pref='track';
    for(const k of ['music','ambience','steps','ui']){
      const label=document.createElement('label'),input=document.createElement('input');
      label.textContent=tr(k);input.type='range';input.value=String(Math.round(p[k]*100));
      input.oninput=()=>{p[k]=Number(input.value)/100;apply();};label.append(input);body.append(label);
    }
    button(tr('bind')+' · '+p.bind,()=>{p.bind='QEGJKL'[('QEGJKL'.indexOf(p.bind)+1)%6];apply();show('climate',true);body.querySelector('[data-pref=bind]').focus();}).dataset.pref='bind';
-   button(tr('restore'),()=>{Object.assign(p,d.prefs);apply();show('climate',true);});
+   button(tr('restore'),()=>{Object.assign(p,d.prefs);apply();sound();show('climate',true);});
  }
  return {menu,tick,apply};
 }
@@ -113,6 +120,7 @@ export function environment(T,model,s,j){
    const still=j.quiet||reduce.matches;
    if(!still)clock+=Math.min(.08,Math.max(0,seconds));
    const air=resolveAir(d,p,mode,clock,Date.now()/1000,s.scene!=='campus'||s.closeup,eco,still);
+   if(s.sight?.season>=0)air.season=s.sight.season;
    s.rainfall=air.sky[1];
    return {mode,scale,windows,wind:air.wind,air,still};
  };

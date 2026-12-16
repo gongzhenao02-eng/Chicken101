@@ -10,6 +10,8 @@ vec3 mist28(vec3 c,float d){
     float air32=mix(.54,1.,smoothstep(.39,.85,humidity));
     float veil=1.-exp(-max(0.,d-3.)*(.0003+.0037*humidity+.020*highFog)*air32);
     vec3 haze=mix(rim28.xyz,vec3(.83,.882,.896),.51*humidity*(1.-cap28.w));
+    veil=max(veil,.18*smoothstep(38.,170.,d));
+    haze=mix(haze,vec3(.571,.724,.853),.57*(1.-cap28.w)*(1.-rim28.w));
     return mix(c,haze,veil);
 }
 float segment28(vec2 p,vec2 a,vec2 b,float w){
@@ -140,16 +142,23 @@ vec3 arcade32(vec3 ref,vec3 p,vec3 ray){
     if(any(greaterThan(abs(hit),side+vec2(.01))))return ref;
     float up=p.y+ray.y*t;
     float u=hit.x/5.34;
-    float cell=abs(fract(u)-.5)*2.;
+    bool end33=entry.x>entry.y;
+    float cell=abs(fract(end33?(hit.y+6.14)/3.07:u)-.5)*2.;
     float y=entry.x>entry.y?5.76:4.8+1.02*cell*cell;
     if(up>y)return ref;
-    float post=smoothstep(.84,.99,cell+.16*pow(clamp(up*.192,0.,1.),2.));
+    float post=smoothstep(.895,.989,cell+.245*pow(clamp(up*.203,0.,1.),3.));
     vec3 panes=mix(vec3(.055,.262,.325),vec3(.19,.47,.59),smoothstep(.64,4.7,up));
     float night=cap28.w;
-    panes=mix(panes,vec3(.61,.37,.14),night*.68);
+    float stave=abs(fract((hit.x+hit.y)*1.12)-.5);
+    panes=mix(panes,vec3(.62,.424,.217),.35+.37*night);
+    panes+=vec3(.92,.516,.148)*(.31+night*.67)*smoothstep(.34,.48,stave)*(1.-smoothstep(.08,.61,abs(up-3.19)));
+    panes*=.72+.28*smoothstep(.0,.103,stave);
     vec3 trim=mix(vec3(.91,.91,.75),vec3(.52,.59,.62),night);
     float rim=max(smoothstep(y-.53,y-.35,up),1.-smoothstep(.4,.58,up));
-    float frame=max(post,rim);
+    float frame=max(end33?.245*post:post,rim);
+    float ribs33=step(.917,fract((end33?hit.y:hit.x)*1.12+.08));
+    panes=mix(panes,trim*.81,.52*ribs33);
+    panes+=vec3(.325,.17,.045)*rim28.w*(.21+.51*stave);
     return mix(ref,mix(panes,trim,frame),.94-.007*t);
 }
 vec3 water28(vec3 p,float depth,float px){
@@ -165,12 +174,17 @@ vec3 water28(vec3 p,float depth,float px){
     float rain=0.;
     if(cloud28.y>.04 && era28.z==0. && fade>.025)rain=cloud28.y*fade*ripple28(q*1.85);
     vec2 grad=vec2(a.g+.51*b.b,b.g+.6*a.b+.17*swell+rain);
-    grad*=.106+.069*cloud28.y;
+    grad*=.068+.058*cloud28.y;
+    vec2 delta=q-touch33.xy;
+    float ring=length(delta)-touch33.z*2.61;
+    float touch=(1.-smoothstep(1.84,3.5,touch33.z))*exp(-abs(ring+.223)*3.3)*sin(ring*21.);
+    grad+=delta/max(.006,length(delta))*touch*.245;
+    grad.y+=.014*sin(q.y*13.+q.x*2.53+sin(q.x*1.72+t*1.33)+t*2.5)*fade;
     vec3 ray=reflect(eyeRay,normalize(vec3(grad.x,1.,grad.y)));
     ray.y=abs(ray.y);
     float shelf=1.-smoothstep(.53,.947,depth);
-    float fresnel=.221+.529*pow(1.-abs(eyeRay.y),2.14);
-    vec3 base=mix(vec3(.056,.363,.394),vec3(.121,.585,.491),shelf)*(1.-.61*cap28.w);
+    float fresnel=.262+.544*pow(1.-abs(eyeRay.y),2.14);
+    vec3 base=mix(vec3(.031,.241,.269),vec3(.128,.482,.452),shelf)*(1.-.61*cap28.w);
     base+=vec3(.114,.156,.144)*(a.r+b.r);
     if(era28.z==0. && depthJade<25. && px<.084 && depth>.59 && depth<.99){
         float shoal=smoothstep(.59,.68,depth)*(1.-smoothstep(.85,.99,depth));
@@ -188,6 +202,27 @@ vec3 water28(vec3 p,float depth,float px){
         base*=1.-.47*shade;
     }
     vec3 c=mix(base,ref,fresnel);
+    // Cold depth, softer reflected sky and blue-green shallows around the bank.
+    c=mix(c,c*vec3(.737,.923,1.027)+vec3(.0,.013,.027),.68*(1.-rim28.w)*(1.-cap28.w));
+    if(q.x< -74. && q.x> -191. && q.y>92. && q.y<110.){
+        float side33=min(abs(q.y-93.),abs(q.y-109.5));
+        c*=.63+.37*smoothstep(.0,1.77,side33);
+    }
+    float night=cap28.w;
+    vec3 flash=mix(vec3(.868,.97,1.),vec3(1.,.733,.329),rim28.w);
+    // Broken points of light sit on the wave normals rather than in screen space.
+    float sparks33=smoothstep(.81,.964,sin(q.y*19.+a.b*15.+1.69*t)*cos(q.x*6.+b.g*17.-t));
+    float beam=pow(max(0.,dot(normalize(ray.xz+vec2(.0001)),normalize(sun.xz))),37.);
+    c+=flash*sparks33*(.29+beam*.73)*fade*(1.-.51*cloud28.x);
+    c+=flash*.32*abs(touch);
+    c+=flash*pow(beam,1.5)*(.08+.51*rim28.w)*(.36+max(.0,swell)*.64);
+    if(era28.y==3.)c=mix(c,vec3(.61,.761,.907),.17*(1.-night));
+    if(q.x>364. && abs(q.y)<4.){
+        c=mix(c,vec3(.074,.295,.35),.29);
+        float r=length(q-vec2(371.93,-.33));
+        float foamy=.5+.5*sin(24.*r-5.21*t+a.g*4.);
+        c+=flash*.141*foamy*exp(-abs(r-1.61)*.81);
+    }
     c+=vec3(.278,.399,.431)*rain;
     c+=vec3(.153,.267,.234)*shelf*smoothstep(.57,.87,.5+a.g+.132*swell);
     c+=vec3(.372,.403,.37)*smoothstep(.866,1.,a.b+b.b+.37+.15*swell)*fade;
@@ -218,7 +253,7 @@ vec3 window28(vec3 glass,vec3 point,vec3 side,vec2 bay,float seed,float closeUp,
     float wood=trim28(uv.y-.271,.027)+trim28(uv.x-.48,.314)*trim28(uv.y-.181,.086);
     float chair=trim28(uv.x-.235-.49*seed,.087)*trim28(uv.y-.342,.083);
     float lampX=.207+fract(seed*4.356)*.536;
-    float lampOn=smoothstep(.28,.52,seed);
+    float lampOn=smoothstep(.47,.64,seed);
     float shade=trim28(uv.x-lampX,.067+(.536-uv.y)*.25)*trim28(uv.y-.507,.049)*lampOn;
     float cord=trim28(uv.x-lampX,.009)*trim28(uv.y-.379,.09)*lampOn;
     float lamp=.047*lampOn/(.063+distance(uv,vec2(lampX,.47))*2.4);
@@ -237,5 +272,37 @@ vec3 window28(vec3 glass,vec3 point,vec3 side,vec2 bay,float seed,float closeUp,
     // Some rooms stay lit while a few dim gradually at different times.
     float shift=.094*sin(era28.x*(.024+.018*seed)+41.*seed);
     float lit=smoothstep(.433,.631,seed+shift)*max(night,.49*rim28.w);
-    return mix(glass,mix(vec3(1.,.831,.584),wall,.92*closeUp),opening*max(.178*closeUp,lit*.938));
+    vec3 refl=reflect(look,vec3(side.x,0.,side.z));
+    float pane33=mix(point.x,point.z,step(side.z,side.x));
+    float strip=.5+.5*sin(pane33*.122+3.74*refl.x+3.31*refl.z+point.y*.341);
+    float skyline=smoothstep(.105,.17,refl.y+point.y*.025+.093*strip);
+    float gloss=pow(1.-abs(dot(look,side)),2.);
+    vec3 daylightGlass=mix(vec3(.084,.24,.268),vec3(.421,.689,.814),skyline);
+    vec3 sunsetGlass=mix(vec3(.158,.225,.33),vec3(.969,.517,.212),skyline);
+    vec3 film=mix(daylightGlass,sunsetGlass,rim28.w);
+    float veil=.35+.31*gloss+.104*seed;
+    glass=mix(glass,film*(.59+.41*strip),veil*(1.-.7*night));
+    // Library book spines are parallax-shifted. Vary cases, shades and empty bays.
+    if(point.x>39. && point.x<125. && point.z>25. && point.z<80. && seed>.26){
+        vec2 book=uv*vec2(16.,6.);
+        float cell=fract(sin(dot(floor(book),vec2(31.1,76.4)))*3827.33);
+        float paper=step(.148,fract(book.x))*step(fract(book.y),.55+.37*cell);
+        vec3 spines=mix(vec3(.12,.20,.2),vec3(.854,.503,.235),cell);
+        vec3 stack=mix(vec3(.104,.104,.121),spines,paper*.92);
+        stack+=vec3(.276,.151,.051)*step(.898,fract(book.y));
+        wall=mix(wall,stack,trim28(uv.y-.448,.335)*trim28(uv.x-.471,.404)*.95);
+    }
+    float shine=smoothstep(.61,.99,strip)*(.046+.235*rim28.w);
+    glass+=vec3(1.,.777,.427)*shine*(1.-night);
+    vec3 interior=mix(vec3(1.,.806,.541),wall,.42+.534*closeUp);
+    float warm=max(.32*closeUp,lit*.96);
+    float slate33=smoothstep(.23,.82,skyline)*trim28(uv.x-.552,.416);
+    glass+=vec3(.071,.089,.112)*slate33*strip*(1.-night);
+    // A thin band of sun travels along the window heads at golden hour.
+    glass+=vec3(.28,.168,.048)*rim28.w*pow(max(0.,strip),7.)*skyline;
+    if(point.x>39. && point.x<125. && point.z>25. && point.z<80.){
+        float brass33=trim28(uv.y-.883,.017);
+        glass+=vec3(.255,.183,.071)*brass33*(.24+night*.68+rim28.w*.51);
+    }
+    return mix(glass,interior,opening*warm)+lampOn*lit*vec3(.203,.118,.037)*lamp;
 }

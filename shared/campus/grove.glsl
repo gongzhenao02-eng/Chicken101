@@ -10,9 +10,19 @@ vec3 foliage28(vec3 pigment,vec3 p,vec3 origin,float leaf,float dist){
             vec3 copper=vec3(1.77,.488,.064);
             vec3 amber=vec3(1.812,1.149,.111);
             vec3 maple=mix(copper,amber,smoothstep(.156,.78,gold+.13*sin(p.z*3.)));
-            c=mix(c,clamp(maple*(v+.036),vec3(0.),vec3(1.)),(.515+.45*smoothstep(.31,2.6,p.y))*preserve);
+            vec3 ember=mix(vec3(1.41,.152,.056),vec3(2.03,.66,.068),gold);
+            maple=mix(maple,ember,1.-smoothstep(.11,.48,gold));
+            c=mix(c,clamp(maple*(v+.051)*1.29,vec3(0.),vec3(1.)),(.432+.557*smoothstep(.31,2.41,p.y))*preserve);
         }else if(era28.y==1.)c*=vec3(.873,1.096,.957);
-        else if(era28.y==3.)c=mix(c*vec3(.818,.859,.956),vec3(.36,.45,.47),.219);
+        else if(era28.y==3.)c=mix(c*vec3(.618,.749,.916),vec3(.82,.874,.965),.131+.67*smoothstep(.12,.43,v));
+        else if(era28.y==0.){
+            float spray=smoothstep(.56,.693,fract(origin.x*.161+origin.z*.235));
+            vec3 petal=mix(vec3(.644,.234,.314),vec3(1.14,.817,.762),smoothstep(.05,.32,v));
+            c=mix(c*vec3(.96,1.12,.97),petal,spray*smoothstep(1.88,3.27,p.y));
+        }
+        float backlight=smoothstep(-.96,1.64,dot(p.xz,normalize(sun28.xz)));
+        c*=.79+.31*backlight;
+        c+=vec3(.176,.132,.035)*backlight*rim28.w*smoothstep(1.86,4.58,p.y);
     }
     float humidity=cloud28.w;
     float d=max(0.,dist-3.);

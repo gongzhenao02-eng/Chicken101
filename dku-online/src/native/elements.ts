@@ -25,6 +25,7 @@ export function resolveAir(d,p,mode,seconds,stamp,indoor,eco,still=false){
 export function elements(T){
   const fields={},V=T.Vector4;
   for(const k of ['sun28','cloud28','era28','walk28','eye28','cap28','rim28'])fields[k]={value:new V()};
+  fields.touch33={value:new V(0,0,100,0)};
   const color=new T.Color();
   function setTone(slot,name,factor){
     color.set(name).convertLinearToSRGB();

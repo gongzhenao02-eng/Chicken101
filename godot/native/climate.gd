@@ -18,6 +18,7 @@ func init(g):
         for k in p:
             var v=cfg.get_value("local",k,p[k])
             if typeof(v)==typeof(p[k]):p[k]=v
+    if p.get("track","auto") not in ["auto","carefree","dream"]:p.track="auto"
     if p.rain and p.weather=="clear":p.weather="drizzle"
     p.rain=false
     if p.weather!="cycle" and not g.data.pond.weather.has(p.weather):p.weather="clear"
@@ -115,6 +116,8 @@ func choose(k,v,index):
     elif k=="quiet":game.j.quiet=not game.j.quiet
     else:p[k]=v
     persist()
+    if k=="track":game.j.music=true
+    if k in ["track","restore"]:game.sound()
     game.show_page("climate",true)
     game.list.get_child(index).grab_focus()
 func choice(name,k,value,on=false,extra=""):
@@ -128,6 +131,10 @@ func menu():
     cycle("season",["calendar"]+game.data.pond.seasons)
     for k in ["auto","neutral","mist","noon","gold","night"]:
         choice(k,"mode",k,k==p.mode or (p.mode=="legacy" and game.data.pond.legacy[int(game.j.sky)]==k))
+    var tracks=["auto","carefree","dream"]
+    var n=tracks.find(p.get("track","auto"))
+    var song=[game.pond.t("auto"),"Carefree","Dream Culture"][n]
+    game.button(game.pond.t("music")+" · "+song+"   ›",choose.bind("track",tracks[(n+1)%3],game.list.get_child_count()))
     for k in ["dynamic","low","high"]:choice(k,"quality",k,k==p.quality)
     for k in ["mute","captions","left","large","contrast"]:choice(k,k,not p[k],p[k])
     choice("quiet","quiet",false,game.j.quiet)

@@ -22,8 +22,8 @@ node tests/language/check.mjs | tee "$root/language.log"
 node tests/language/gate.mjs | tee "$root/gate.log"
 python3 tests/native/visitor_test.py
 for script in dku-online/native/*.mjs dku-online/native/sw.js; do node --check "$script"; done
-for script in model replay save offline orbit travel elements atelier moments lookouts; do node "tests/native/$script.mjs" | tee "$root/$script.log"; done
-cp tests/native/{replay,smoke,orbit_test,travel_test,elements_test,atelier_test,moments_test,lookouts_test,solo,framing}.gd "$root/app/"
+for script in model replay save offline orbit travel elements atelier moments lookouts passage; do node "tests/native/$script.mjs" | tee "$root/$script.log"; done
+cp tests/native/{replay,smoke,orbit_test,travel_test,elements_test,atelier_test,moments_test,lookouts_test,passage_test,solo,framing}.gd "$root/app/"
 cp tests/cast/stride.gd "$root/app/"
 engine=$(command -v godot)
 mkdir "$tmp/empty"
@@ -46,6 +46,8 @@ engine_test replay-godot --path "$root/app" -s replay.gd
 engine_test moments-godot --path "$root/app" -s moments_test.gd
 (tmp="$tmp/gallery"; mkdir -p "$tmp"; engine_test gallery --path "$root/app" -s lookouts_test.gd)
 grep -q "PASS Godot gallery" "$root/gallery.log"
+(tmp="$tmp/passage"; mkdir -p "$tmp"; engine_test passage-godot --path "$root/app" -s passage_test.gd)
+grep -q "PASS Godot 22 assisted" "$root/passage-godot.log"
 (tmp="$tmp/solo"; mkdir -p "$tmp"; engine_test solo --path "$root/app" -s solo.gd)
 grep -q "PASS 12 Godot route cards" "$root/solo.log"
 grep -q "PASS Godot lap directions" "$root/solo.log"

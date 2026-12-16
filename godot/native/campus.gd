@@ -12,6 +12,7 @@ var pond=preload("res://pond.gd").new(self)
 var identity=preload("res://identity.gd").new(self)
 var world=World.new()
 var hud=Fieldbook.new()
+var passage=preload("res://passage.gd").new()
 var lookout=preload("res://lookouts.gd").new()
 var atelier=preload("res://atelier.gd").new()
 var deck=preload("res://travel_pad.gd").new()
@@ -71,7 +72,7 @@ func _exit_tree():
         songs.clear()
     if not initialized:
         # The language gate can close before setup() parents these child nodes.
-        for n in [lookout.pane,lookout,atelier.pane,atelier.bubble,atelier,world.furniture,world.camera,world.sun,world.fill,world.aura,world.actor,world.flowers,hud.dock,hud.pace,world,hud,ui,panel,list,caption,audio,ribbon]:
+        for n in [passage,lookout.pane,lookout,atelier.pane,atelier.bubble,atelier,world.furniture,world.camera,world.sun,world.fill,world.aura,world.actor,world.flowers,hud.dock,hud.pace,world,hud,ui,panel,list,caption,audio,ribbon]:
             if is_instance_valid(n) and not n.get_parent():n.free()
 
 func select_language(choice,remember=true):
@@ -144,6 +145,7 @@ func select_language(choice,remember=true):
     atelier.setup(self)
     add_child(lookout)
     lookout.setup(self)
+    passage.install(self)
     initialized=true
     set_process(true)
     set_physics_process(true)
@@ -330,12 +332,14 @@ func render_search(query,edit,k,expanded=false):
         if room:
             line(code.get_string(1)+code.get_string(2)+"   ·   "+title(room),21)
             line(text("roomNote"))
+            var study="study:lib-"+code.get_string(2)
+            if room=="place:library" and data.targets.has(study):button(title(study),show_page.bind(study)).set_meta("action",study)
             button(text("walkHere"),mark.bind(room)).set_meta("action","room")
             var guide="resource:floor-plan" if room=="place:library" else "resource:official-campus-map"
             button(title(guide),show_page.bind(guide)).set_meta("action",guide)
             button(title(room),show_page.bind(room)).set_meta("action",room)
             return
-    var rows=Finder.find(data.finder,q)
+    var rows=Finder.find(data.finder+data.footways,q)
     if not feed:line(f("offline"))
     if global_search and feed:
         for e in feed.events:
@@ -543,6 +547,20 @@ func follow_dialogue(a):
     else:action(a)
 
 func detail(t):
+    for i in data.lookouts.size():
+        var view=data.lookouts[i]
+        if t.id!=view.place and t.id!=view.to:continue
+        line(local(view.note))
+        button(local(["原景环绕","Orbit view"]),lookout.open.bind(i,true))
+        button(local(["去取景点","Viewpoint route"]),mark.bind(view.to))
+        if t.id=="place:library":button(text("study"),show_page.bind("study"))
+        break
+    if s.scene=="campus" and t.get("scene","")=="campus" and t.has("x") and not t.get("retired") and t.kind in ["LANDMARK","PLACE","POINT","GATE"] and pond.room=="" and not lap.active:
+        if not graph:graph=preload("res://route.gd").new(data)
+        var plan=graph.plan(s,t.id)
+        if plan and plan.points:
+            var dest=title(plan.goal if plan.goal else t.id)
+            button(local(["辅助步行 · ","Auto walk · "])+dest+"   "+str(ceili(plan.cost/data.meterScale))+" m",passage.walk.bind(t.id)).set_meta("action","pilot")
     var again=t.id in j.seen
     if data.cast.people.has(t.id) and t.kind!="CLUB":
         var picture=TextureRect.new()
@@ -939,6 +957,7 @@ func letter_action(id):
         show_page(id)
 
 func show_page(k,replace=false):
+    passage.cancel()
     if present=="mine":identity.leave()
     retain()
     present=k
@@ -1223,6 +1242,7 @@ func select_avatar(id):
     resume()
 
 func resume():
+    passage.cancel()
     if present=="mine":identity.leave()
     retain()
     present=""
@@ -1245,7 +1265,8 @@ func sound():
     if not j.music:
         audio.stop()
         return
-    var path=data.audio[0 if s.scene=="campus" else 1]
+    var track=s.prefs.get("track","auto")
+    var path=data.audio[int(s.scene!="campus") if track=="auto" else int(track=="dream")]
     if not songs.has(path):
         songs[path]=AudioStreamWAV.load_from_buffer(world.asset(path))
     if audio.stream!=songs[path] or not audio.playing:
@@ -1362,6 +1383,7 @@ func _input(e):
             get_viewport().set_input_as_handled()
             return
         world.orbit.capture(e,get_viewport().get_visible_rect().size,world,j)
+        passage.release(e)
     if e is InputEventKey and not e.pressed:
         keys.erase(e.keycode)
 
@@ -1369,6 +1391,9 @@ func _unhandled_input(e):
     if atelier.showing or lookout.showing:return
     if e is InputEventKey and e.pressed and not e.echo:
         var k=e.keycode
+        if passage.route:
+            passage.cancel()
+            if k==KEY_ESCAPE:return
         if k==KEY_ESCAPE:
             if panel.visible:back()
             else:show_page("today")
@@ -1389,7 +1414,9 @@ func _unhandled_input(e):
         elif k==KEY_F6:hud.focus_controls()
         elif k==KEY_F11:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
         else:keys[k]=true
-    if active and not panel.visible:world.orbit.press(e,world,j)
+    if active and not panel.visible:
+        passage.begin(e)
+        world.orbit.press(e,world,j)
 
 func _physics_process(_dt):
     moving=false
@@ -1413,7 +1440,12 @@ func _physics_process(_dt):
         world.actor.demo=""
         world.sitting=false
         notice=""
+    if passage.route and (not can_move or direction!=Vector2.ZERO or s.travel.queued or lap.active or pond.room!="" or world.closeup):passage.cancel()
     if pond.tick(_dt,direction.x,direction.y,running,not can_move):return
+    if passage.route:
+        passage.tick()
+        moving=s.travel.moving
+        return
     if can_move:
         var event=s.travel.tick(s,direction.x,direction.y,running,s.travel.take(),s.stroll)
         moving=direction!=Vector2.ZERO or s.travel.moving
@@ -1470,6 +1502,7 @@ func _process(dt):
     hud.sync(flags)
     world.orbit.sync(world,j,climate.p.left)
     deck.sync(world,j,s.travel,climate.p.left)
+    passage.sync()
     var lines=[]
     if lap.active:lines.append(lap.status(s,text("trackReady"),Time.get_ticks_msec()))
     if error:lines.append(text(error))
