@@ -27,6 +27,7 @@ export function contact(density:number){
 // bounds once instead of submitting long thin off-screen wings and foliage.
 export function architecture(model){
   const blocks=[];
+  model.updateMatrixWorld(true);
   model.traverse(o=>{
     if(!o.isMesh)return;
     if(/^canopy/i.test(o.material.name)){o.visible=false;return;}
@@ -34,12 +35,21 @@ export function architecture(model){
     const geom=o.geometry;
     if(!geom.boundingBox)geom.computeBoundingBox();
     const box=geom.boundingBox.clone().applyMatrix4(o.matrixWorld);
-    blocks.push([o,box.min.x,box.max.x,box.min.z,box.max.z,box.min.y,box.max.y]);
+    const center=box.getCenter(new T.Vector3()),half=box.getSize(new T.Vector3()).multiplyScalar(.5);
+    blocks.push([o,center.x,center.y,center.z,half.x,half.y,half.z,box]);
   });
-  return (x,y,z,rx,ry,s,c)=>{
-    const bottom=y*c-z*s-ry-.3,top=bottom+2*ry+.6;
-    for(const [o,l,r,b,f,h,k] of blocks)
-      o.visible=r>=x-rx&&l<=x+rx&&c*k-s*b>=bottom&&c*h-s*f<=top;
+  return (x,y,z,rx,ry,s,c,sin,cos,frustum=null)=>{
+    if(frustum){
+      for(const block of blocks)block[0].visible=frustum.intersectsBox(block[7]);
+      return;
+    }
+    // Project each world box onto the camera's right and up axes.
+    const u=Math.abs(sin),v=Math.abs(cos);
+    for(const [o,a,h,b,w,t,d] of blocks){
+      const dx=a-x,dz=b-z;
+      o.visible=Math.abs(dx*cos-dz*sin)<=rx+w*v+d*u+.3&&
+        Math.abs((h-y)*c-(dx*sin+dz*cos)*s)<=ry+t*c+(w*u+d*v)*s+.3;
+    }
   };
 }
 
@@ -84,7 +94,8 @@ export async function court(world,data){
   const palette=['#fff3b4','#ffe6d3','#ffabc0','#fffce9'];
   for(let i=0;i<64;i++)petal.setColorAt(i,new T.Color(palette[i%4]));
   let last='',time=0;
-  function draw(s,j,aim,rx,ry,angle,dt,weather){
+  function draw(s,j,aim,rx,ry,angle,dt,weather,yaw,player,reach=0){
+    const sin=Math.sin(yaw),cos=Math.cos(yaw);
     const {x,y,z}=aim,sa=Math.sin(angle),ca=Math.cos(angle),eco=weather.scale<.8;
     const tint={neutral:0xffffff,mist:0xddeefa,gold:0xffd29b,night:0x8096d0,noon:0xfffaed};
     dyes.color.setHex(tint[weather.mode]);
@@ -100,22 +111,29 @@ export async function court(world,data){
       petal.instanceMatrix.needsUpdate=true;
     }
     // A generous guard band lets a camera drift within a cell at no upload cost.
-    const key=[s.scene,Math.round(x*2),Math.round(z*2),Math.round(y*2),rx,ry,angle,eco,weather.mode].join('/');
+    const key=[s.scene,Math.round(x*2),Math.round(z*2),Math.round(y*2),rx,ry,angle,yaw,Math.round(player.x*2),Math.round(player.z*2),reach,eco,weather.mode].join('/');
     if(last===key)return;
     last=key;
+    glow.set(-angle,yaw,0,'YXZ');
     for(const b of Object.values(batches))b.count=0;
     for(const [kind,points] of Object.entries(data.iris[s.scene]||{})){
       const bound=volumes[kind],tree=kind.startsWith('canopy');
       const alternate=batches[tree?kind.replace('canopy','distant'):'far'+kind];
       for(const [a,h,b,k,rot] of points){
         const r=bound.radius*k+1;
-        if(Math.abs(a-x)>rx+r||Math.abs((h+bound.center.y*k-y)*ca-(b-z)*sa)>ry+r)continue;
+        const dx=a-x,dz=b-z;
+        const depth=dx*sin+dz*cos,dy=h+bound.center.y*k-y;
+        const ahead=reach-dy*sa-depth*ca;
+        if(reach&&(ahead< -r||ahead>210+r))continue;
+        const spread=reach?Math.max(0,(ahead+r)/reach):1;
+        if(Math.abs(dx*cos-dz*sin)>rx*spread+r||Math.abs(dy*ca-depth*sa)>ry*spread+r)continue;
         // Keep foliage between the lens and the player out of the sight line.
-        if(tree&&Math.abs(a-x)<2.12*k+.48&&b>z&&sa*(b-z)<ca*(5.75*k-y)+1.9*k)continue;
-        const forward=b-z;
+        const side=Math.abs((a-player.x)*cos-(b-player.z)*sin);
+        const forward=(a-player.x)*sin+(b-player.z)*cos;
+        if(tree&&side<2.12*k+.48&&forward>0&&sa*forward<ca*(5.75*k-player.y)+1.9*k)continue;
         // Reserve the player's projected head and shoulders even in the
         // portrait lens. A catenary can cross the face several metres away.
-        if(forward>-.38&&Math.abs(a-x)<(widths[kind]||0)*k+.85&&widths[kind]&&
+        if(forward>-.38&&side<(widths[kind]||0)*k+.85&&widths[kind]&&
           forward*sa<(bound.center.y+bound.radius)*k*ca+.5)continue;
         if(kind==='cord'&&forward>0&&(4.08*k-2.93)*ca<forward*sa)continue;
         const distance2=(a-x)**2+(b-z)**2;
@@ -125,7 +143,7 @@ export async function court(world,data){
         m.makeRotationY(rot).scale(scale.setScalar(k)).setPosition(a,h,b);
         batch.setMatrixAt(batch.count++,m);
         if(kind==='lantern'&&(weather.mode==='gold'||weather.mode==='night')){
-          sm.makeRotationX(-angle).scale(scale.setScalar(1.47*k)).setPosition(a,h+3.02*k,b+.32*k);
+          sm.makeRotationFromEuler(glow).scale(scale.setScalar(1.47*k)).setPosition(a,h+3.02*k,b+.32*k);
           batches.glow.setMatrixAt(batches.glow.count++,sm);
         }
         if(!['seal','cord'].includes(kind)){
@@ -141,6 +159,6 @@ export async function court(world,data){
       b.instanceMatrix.clearUpdateRanges();b.instanceMatrix.addUpdateRange(0,16*b.count);b.instanceMatrix.needsUpdate=true;
     }
   }
-  const euler=new T.Euler(),scale=new T.Vector3();
+  const euler=new T.Euler(),glow=new T.Euler(),scale=new T.Vector3();
   return draw;
 }

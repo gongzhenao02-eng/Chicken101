@@ -6,7 +6,7 @@ uniform float fill = .17;
 uniform float local_lift = 0.;
 void vertex(){
     vec4 p=MODELVIEW_MATRIX*vec4(VERTEX,1.);
-    p.z+=local_lift;
+    if(PROJECTION_MATRIX[3][3]>.5)p.z+=local_lift;
     POSITION=PROJECTION_MATRIX*p;
 }
 void fragment(){

@@ -146,6 +146,8 @@ from ground import runs
 rules['cast']['ground']=runs(app/'campus.bin',rules)
 import finish
 finish.build(app,pack,rules)
+from travel import compile_travel
+compile_travel(rules)
 shutil.copy('shared/cast/magnolia.png',pack)
 for p in Path('shared/cast/portraits').glob('*.png'):
     shutil.copy(p,pack)
@@ -177,7 +179,7 @@ finish.shaders(app,web)
 print(rules['contentRevision'],len(doors),'doors',len(targets),'targets',len(rules['scenes']),'scenes')
 # Only declared public inputs are part of the installation. Offline never
 # intercepts authentication, API responses, profile or community requests.
-inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','stride.mjs','motion.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','iris.mjs','surface.mjs']]
+inputs=[web/n for n in ['index.html','style.css','main.mjs','orbit.mjs','travel.mjs','deck.mjs','view.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','stride.mjs','motion.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','iris.mjs','surface.mjs']]
 inputs += [web/'pack'/n for n in [*rules['assets'],'campus.json']]
 inputs += [web/'design'/p.name for p in Path('dku-online/design').iterdir() if p.suffix in ('.css','.svg','.js')]
 inputs += [model]+[Path('dku-online/vendor')/n for n in ['three.module.js','three.core.min.js','GLTFLoader.js','BufferGeometryUtils.js','meshopt_decoder.module.js']]

@@ -34,6 +34,27 @@ async def check(d):
         raise AssertionError('state not received')
     seen=await until(b[0],lambda x:any(p['wave'] for p in x['upsert']))
     assert abs(seen['upsert'][0]['x']-a[1]['self']['x'])<=4.501
+    async def drive(act,x=0,y=0):
+        # Both players stay present for the full flight and landing.
+        await send(b)
+        ws,m=a
+        m['seq']+=1
+        await ws.send(json.dumps(dict(epoch=m['epoch'],seq=m['seq'],x=x,y=y,run=True,stroll=True,act=act,wave=False,point='')))
+        return (await until(ws,lambda v:v['seq']==m['seq']))['self']
+    jump=await drive(1,0,-1)
+    assert 0<jump['travel'][2]<.35 and jump['travel'][3]>0
+    airborne=await until(b[0],lambda v:any(r['travel'][2]>0 for r in v['upsert']))
+    assert airborne['upsert'][0]['id']==jump['id']
+    burst=await drive(2,0,-1)
+    assert burst['travel'][4]==10 and burst['travel'][5]==70
+    retry=await drive(2,1,0)
+    assert retry['travel'][4]==7 and retry['travel'][5]==67
+    assert abs(burst['x']-retry['x'])<.0001 and retry['y']<burst['y']
+    halted=await drive(4)
+    assert halted['travel'][4]==0 and halted['travel'][0:2]==[0,0]
+    for i in range(11):landed=await drive(0)
+    assert landed['travel'][2]==0 and landed['travel'][3]==0
+    print("PASS server jump, peer lift, directional burst, cooldown, halt and landing",flush=True)
     d.reader.put('blocks/'+str(d.state['ids']['owner']),dict(blocked=True))
     await until(a[0],lambda x:x['gone'])
     await until(b[0],lambda x:x['gone'])

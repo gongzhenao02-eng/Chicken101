@@ -28,7 +28,7 @@ const vertexShader=`
     vec3 wn=mat3(modelMatrix)*n;
     face26=dot(wn,wn)>1e-15?normalize(wn):vec3(0.,1.,0.);
     vec3 rel=coord26-campus_eye26.xyz;
-    sight26=vec3((viewMatrix*vec4(rel,0.)).xy,rel.z+.35);
+    sight26=vec3((viewMatrix*vec4(rel,0.)).xy,dot(rel.xz,vec2(-viewMatrix[2][0],viewMatrix[0][0]))+.35);
     gl_Position=projectionMatrix*viewMatrix*vec4(coord26,1.);
   }
 `;
@@ -112,8 +112,8 @@ export async function surfaces(world,asset,data,renderer){
   locator.renderOrder=998;
   world.add(locator);
   const anchor=new T.Vector3();
-  function update(x,y,z,cam,h,mode,studio,closeup){
-    const lens=2*cam.top,units=lens/h;
+  function update(x,y,z,cam,h,mode,studio,closeup,half){
+    const lens=2*half,units=lens/h;
     eye.value.set(x,y+.94,z,studio?0:Math.min(7.5,Math.max(1.42,1.22+lens*.113)));
     light.value.fromArray(palette[mode]||palette.neutral);
     locator.visible=!closeup&&units>1/32;

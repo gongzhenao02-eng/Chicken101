@@ -4,7 +4,7 @@ r=Path('build/native/release')
 o=Path('build/pond')
 with zipfile.ZipFile(o/'Campus-26.jar') as jar:
  revision=json.loads(jar.read('BOOT-INF/classes/static/native/pack/campus.json'))['contentRevision']
-readme=f"""DKU Online   |   26 晴廊 · 本机联调版   |   2026-12-15
+readme=f"""DKU Online   |   晴廊 · 逐风 · 本机联调版   |   2026-12-16
 
 解压到新的可写目录。Mac 可在终端输入 cd 和一个空格，拖入该文件夹并按回车。已安装 Temurin 21 的 Mac 可运行
 
@@ -21,6 +21,7 @@ readme=f"""DKU Online   |   26 晴廊 · 本机联调版   |   2026-12-15
   http://127.0.0.1:8080/native/index.html  Three.js 校园
 
 本版试用
+拖动场景转向，滚轮或双指缩放。T 切换第三人称与俯视，Home 或点罗盘朝北。空格键跳跃，C 键沿移动方向冲刺。触屏可同时用摇杆和动作键。南门出生点左前方设有台阶和矮栏。
 在教学楼、创新楼背面行走时，前景墙面和楼顶会局部让出视野。远景的金色箭头标记本人。可从画质菜单切换高清、动态和省电模式。
 按 Esc 打开今日，从设置进入角色选择。按 F7 选待机或挥手等动作，可以切换水庭画幕和校园实景。左右拖动看造型，滚轮拉近，H 隐藏界面，移动恢复行走。
 在“我的校园”中使用两个已加入同一频道的测试账号。网页和 Godot 工程默认都指向本机 8080 端口。分别打开“叶舟 · 与同学同行”，一个账号创建房间，另一个输入邀请码。进入后从南门出发。V 在网页挥手，两端也可点同行面板中的挥手。关闭联机可在启动命令末尾加入 --campus.pond.enabled=false。

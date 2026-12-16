@@ -5,12 +5,12 @@ export function pond(s,j,ctx){
  s.peers=peers;
  const panel=()=>ctx.show('pond',true);
  function leave(notify=false){
-   round++;session='';room='';pending=[];elapsed=0;sequence=0;wave=false;point='';peers.clear();
+   round++;session='';room='';pending=[];elapsed=0;sequence=0;wave=false;point='';peers.clear();s.travel.reset();
    const old=socket;socket=null;old?.close();
    if(notify)ctx.toast(L('lost'));
  }
  function play(frame){
-   for(let i=0;i<3;i++)if(s.step(frame.x,frame.y,frame.run))break;
+   for(let i=0;i<3;i++)if(s.travel.step(s,frame.x,frame.y,frame.run,i===0?frame.act:0,frame.stroll,true))break;
  }
  function snapshot(m){
    if(!session){
@@ -21,12 +21,15 @@ export function pond(s,j,ctx){
    pending=pending.filter(f=>f.seq>m.seq);
    const a=m.self,was=s.scene;
    Object.assign(s,{x:a.x,y:a.y,scene:a.sceneId,lock:a.lock,last:a.sceneId==='campus'?'':a.lastDoor||s.last});
+   s.travel.restore(a.travel);
    for(const f of pending)play(f);
    if(was!==s.scene)ctx.arrive();
    for(const id of m.gone)peers.delete(id);
    for(const p of m.upsert){
      const prev=peers.get(p.id);
-     peers.set(p.id,{...p,a:prev?.a??p.x,b:prev?.b??p.y});
+     const same=prev?.sceneId===p.sceneId;
+     peers.set(p.id,{...p,a:same?prev.a:p.x,b:same?prev.b:p.y,yaw:prev?.yaw??0,
+       lift:same?prev.lift:p.travel[2]});
    }
    last=performance.now();
  }
@@ -72,20 +75,22 @@ export function pond(s,j,ctx){
    }
    button(L('block'),()=>window.open('/#reports','_blank','noopener,noreferrer'));
  }
- function update(dt,x,y,run){
+ function update(dt,x,y,run,halt=false){
    if(!session)return false;
    if(performance.now()-last>2800||pending.length>35||socket.readyState!==1){leave(true);return false;}
    for(const p of peers.values()){
      const dx=p.x-p.a,dy=p.y-p.b;
+     p.lift+=(p.travel[2]-p.lift)*(1-Math.exp(-dt/.06));
      p.walk=Math.hypot(dx,dy)>.15;p.a+=dx*(1-Math.exp(-dt/.12));p.b+=dy*(1-Math.exp(-dt/.12));
      if(p.walk)p.yaw=Math.atan2(dx,dy);
    }
    elapsed+=dt;
    while(elapsed>=.05){
       elapsed-=.05;
-      const f={epoch:session,seq:++sequence,x,y,run,stroll:s.stroll,wave,point};
+      const act=halt?4:s.travel.take();
+      const f={act,epoch:session,seq:++sequence,x,y,run,stroll:s.stroll,wave,point};
       socket.send(JSON.stringify(f));pending.push(f);wave=false;point='';
-      const was=s.scene;play(f);if(was!==s.scene)ctx.arrive();
+      const was=s.scene;play(f);if(was!==s.scene){ctx.arrive();elapsed=0;break;}
    }
    return true;
  }

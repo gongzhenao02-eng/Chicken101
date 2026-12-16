@@ -2,7 +2,7 @@ import type {Motion} from './motion.mjs';
 export const mainKey='dku.native.v2.guest';
 export function blank(s:Motion){
   return {version:2,owner:'guest',scene:'campus',x:s.data.spawn.x,y:s.data.spawn.y,last:'',avatar:'01-qinghe',lang:'zh',
-    sky:0,zoom:1,view:0,quiet:false,music:false,marker:'',progress:[] as string[],saved:[] as string[],seen:[] as string[],
+    sky:0,zoom:1,view:4,quiet:false,music:false,marker:'',progress:[] as string[],saved:[] as string[],seen:[] as string[],
     plans:[] as string[],stamps:[] as string[]};
 }
 export type Journal=ReturnType<typeof blank>;
@@ -11,7 +11,7 @@ export function valid(s:Motion,v:Journal){
   return !!v && Object.keys(v).length===Object.keys(schema).length &&
     Object.entries(schema).every(([k,val])=>typeof v[k]===typeof val) &&
     v.version===2 && v.owner==='guest' && ['zh','en'].includes(v.lang) && Object.hasOwn(s.data.avatars,v.avatar) &&
-    [v.view,v.sky].every(a=>Number.isInteger(a)&&a>=0&&a<=3) && v.zoom>=.5 && v.zoom<=4 &&
+    Number.isInteger(v.view)&&v.view>=0&&v.view<=4&&Number.isInteger(v.sky)&&v.sky>=0&&v.sky<=3 && v.zoom>=.5 && v.zoom<=4 &&
     Object.hasOwn(s.data.scenes,v.scene) && s.clear(v.x,v.y,v.scene) &&
     (!v.last?v.scene==='campus':Object.hasOwn(s.doors,v.last)&&(v.scene==='campus'||v.scene===s.doors[v.last].scene)) &&
     (!v.marker||Object.hasOwn(s.data.targets,v.marker)) &&

@@ -2,6 +2,7 @@ extends RefCounted
 
 var data: Dictionary
 var grids: Dictionary
+var travel
 var doors := {}
 var scene := "campus"
 var x: float
@@ -18,6 +19,7 @@ var facing := Vector2.DOWN
 
 func _init(pack: Dictionary, masks: Dictionary):
     data = pack
+    travel=preload("res://travel.gd").new(pack)
     grids = masks
     x = data.spawn.x
     y = data.spawn.y
@@ -55,7 +57,7 @@ func nearest() -> String:
             best=t.id
     return best
 
-func step(ax: float, ay: float, run := false) -> String:
+func step(ax: float, ay: float, run := false, rate:=0., network:=false) -> String:
     var c = data.motion
     var length := sqrt(ax*ax+ay*ay)
     if length==0:
@@ -63,6 +65,7 @@ func step(ax: float, ay: float, run := false) -> String:
     facing=Vector2(ax/length,ay/length)
     running=run
     var speed = (data.meterScale*data.cast.gaits["run" if run else "walk"] if stroll else (c.run if run else c.walk))/c.hz
+    if rate:speed=rate/c.hz
     var n := ceili(speed/c.substep)
     var dx = ax*speed/maxf(1,length)/n
     var dy = ay*speed/maxf(1,length)/n
@@ -100,11 +103,11 @@ func step(ax: float, ay: float, run := false) -> String:
             lock=id
             last=id
             return id
-        if clear(x+dx,y):
+        if clear(x+dx,y) and (not rate or travel.can_step(x+dx,y,scene)):
             x+=dx
-        if clear(x,y+dy):
+        if clear(x,y+dy) and (not rate or travel.can_step(x,y+dy,scene)):
             y+=dy
-        if outside:
+        if outside and not network:
             var p=data.targets["point:south-gate-space"]
             var radii=data.portal
             var margin=c.radius+(radii[2] if portal else 0)

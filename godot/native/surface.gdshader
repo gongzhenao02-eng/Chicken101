@@ -19,7 +19,7 @@ void vertex(){
     vec3 world_normal=MODEL_NORMAL_MATRIX*NORMAL;
     face26=dot(world_normal,world_normal)>1e-15?normalize(world_normal):vec3(0.,1.,0.);
     vec3 rel=coord26-campus_eye26.xyz;
-    sight26=vec3((VIEW_MATRIX*vec4(rel,0.0)).xy,rel.z+.35);
+    sight26=vec3((VIEW_MATRIX*vec4(rel,0.0)).xy,dot(rel.xz,vec2(-VIEW_MATRIX[2][0],VIEW_MATRIX[0][0]))+.35);
 
 }
 

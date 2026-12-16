@@ -1,3 +1,4 @@
+import {overlay} from './travel.mjs';
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 import {contact} from './iris.mjs';
@@ -23,7 +24,7 @@ export async function company(world,s,j){
     dye.onBeforeCompile(shader,renderer);
     // Match the local depth-only offset in pigment.gdshader.
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',
-      '#include <project_vertex>\nmvPosition.z+=.62;gl_Position=projectionMatrix*mvPosition;');
+      '#include <project_vertex>\nif(projectionMatrix[3][3]>.5){mvPosition.z+=.62;gl_Position=projectionMatrix*mvPosition;}');
   };
   await Promise.all(['people05.bin','cats05.bin'].map(async filename=>{
     const res=await fetch('pack/'+filename);
@@ -82,6 +83,8 @@ export async function company(world,s,j){
       const key=stride.requested,twist=sample(clips[key],stride.time/clips[key].seconds);
       for(const k of ['Head','Chest'])keys[k]=twist[k];
     }
+    if(o.travel)overlay(keys,s.data.travelClips,o.travel,s.data.travel,sample,o.board);
+    if(o.bank&&keys.Spine)keys.Spine[2]+=o.bank;
     if(o.last!==name){o.mix=o.previous;o.age=0;o.last=name;}
     o.age+=dt;
     const t=Math.min(1,o.age/(name==='run'?.18:name==='walk'?.12:.165));
@@ -117,10 +120,16 @@ export async function company(world,s,j){
     const ax=.24*Math.sin(stride.yaw),az=.24*Math.cos(stride.yaw);
     s.grade=ground(x+ax,z+az)-ground(x-ax,z-az);
     obj.pivot.rotation.x=Math.max(-.14,Math.min(.14,-s.grade/.48));
+    const oldYaw=stride.yaw;
     const {name,p}=stride.tick(x-px,z-pz,dt,moving&&!changed,sitting,s,id,s.focus,j.quiet,
-      side=>window.dispatchEvent(new CustomEvent('campus-footstep',{detail:side})));
+      side=>!s.travel.vertical&&!s.travel.dash&&window.dispatchEvent(new CustomEvent('campus-footstep',{detail:side})));
     px=x;pz=z;
-    obj.pivot.position.set(x,ground(x,z),z);obj.pivot.rotation.y=stride.yaw+(s.closeup?s.portraitYaw:0);
+    const flight=s.closeup?0:s.travel.height;
+    const lean=j.quiet||s.closeup||!moving?0:T.MathUtils.clamp(-wrap(stride.yaw-oldYaw)/Math.max(.001,dt)*.022,-.21,.21);
+    obj.bank=(obj.bank||0)+(lean-(obj.bank||0))*(1-Math.exp(-dt*14));
+    obj.travel=s.closeup?null:s.travel;obj.board=!s.stroll;
+    obj.spot.position.y=.032+(s.closeup?0:s.travel.floor-flight)/obj.pivot.scale.y;
+    obj.pivot.position.set(x,ground(x,z)+flight,z);obj.pivot.rotation.y=stride.yaw+(s.closeup?s.portraitYaw:0);
     paint(obj,name,p,changed?1:dt,pixels);
     const keep=new Set([id]);
     if(!obj.halo){
@@ -135,9 +144,11 @@ export async function company(world,s,j){
       keep.add(k);
       const [a,b]=s.world(r.a,r.b);
       const offset=Math.hypot(x-a,z-b)<.7?.88*(index%2?-1:1):0;
-      actor.pivot.position.set(a+offset,ground(a,b),b);actor.pivot.rotation.y=r.yaw||0;
+      const [vx,vz,,vertical,dash,,land,,base]=r.travel;
+      actor.travel={vertical,dash,land};actor.spot.position.y=.032+(base-r.lift)/actor.pivot.scale.y;
+      actor.pivot.position.set(a+offset,ground(a,b)+r.lift,b);actor.pivot.rotation.y=r.yaw||0;
       const wave=r.wave&&!s.hidePeers;
-      const act=wave?'wave':r.walk?'walk':'idle';
+      const act=wave?'wave':Math.hypot(vx,vz)>2?'run':r.walk?'walk':'idle';
       paint(actor,act,(stride.clock/spec.clips[act].seconds)%1,dt,pixels);
       if(!actor.tag){
         actor.tag=document.createElement('span');actor.tag.className='pondTag';document.body.append(actor.tag);
