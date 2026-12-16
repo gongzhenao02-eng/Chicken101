@@ -1,4 +1,4 @@
-DKU Online  ·  26 晴廊  /  Clear Campus
+DKU Online  ·  晴廊 · 逐风  /  Stride
 独立网页体验  /  Local Web edition
 
 1. 完整解压。在终端输入 node 和一个空格，再把 Start-DKU.cjs 拖进窗口按回车。
@@ -7,6 +7,12 @@ DKU Online  ·  26 晴廊  /  Clear Campus
    Choose your language, then enter as a guest. Leave the terminal open.
 3. WASD 或方向键移动，Shift 跑步，F 切换滑板，F7 看角色动作，F8 切换镜头，滚轮缩放。
    Move with WASD or arrows. Shift runs, F toggles the board, F7 opens the studio, F8 changes lens.
+   按住鼠标左键或单指拖动校园画面转向，上下拖动调整俯仰。点罗盘或按 Home 恢复朝北。
+   触屏摇杆轻推慢走，推到外圈奔跑，另一只手可同时转向。双指在场景内捏合缩放。
+   Drag the scene to turn and tilt. Tap the compass or press Home to reset north.
+   Use the stick to walk, push to the edge to run, and steer with your other hand. Pinch to zoom.
+   空格跳跃，C 冲刺，T 切换跟随和俯视。朝北时，出生点左前方是台阶和矮栏。
+   Space jumps, C dashes, T swaps follow and overhead views. Try the raised steps northwest of spawn.
    F7 可切换水庭画幕或校园实景。选择动作后左右拖动查看造型，滚轮拉近，移动即可退出。
    F7 offers a painted backdrop or campus scenery. Pick a pose, drag to turn and scroll to zoom in. Move to exit.
 4. Q 互动，M 地图，H 隐藏界面，N 切换时段。推荐保留动态画质。关闭本地服务按 Ctrl+C。

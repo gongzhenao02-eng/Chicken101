@@ -22,8 +22,8 @@ node tests/language/check.mjs | tee "$root/language.log"
 node tests/language/gate.mjs | tee "$root/gate.log"
 python3 tests/native/visitor_test.py
 for script in dku-online/native/*.mjs dku-online/native/sw.js; do node --check "$script"; done
-for script in model replay save offline; do node "tests/native/$script.mjs" | tee "$root/$script.log"; done
-cp tests/native/{replay,smoke}.gd "$root/app/"
+for script in model replay save offline orbit travel; do node "tests/native/$script.mjs" | tee "$root/$script.log"; done
+cp tests/native/{replay,smoke,orbit_test,travel_test,framing}.gd "$root/app/"
 cp tests/cast/stride.gd "$root/app/"
 engine=$(command -v godot)
 mkdir "$tmp/empty"
@@ -39,9 +39,13 @@ engine_test probes --path "$root/app" -s probes.gd
 engine_test navigation --path "$root/app" -s check-route.gd
 grep -q "Godot outbound and return 144" "$root/navigation.log"
 
+engine_test travel-godot --path "$root/app" -s travel_test.gd
 engine_test replay-godot --path "$root/app" -s replay.gd
 engine_test stride-godot --path "$root/app" -s stride.gd
 grep -q "PASS 48 Godot skeleton routes" "$root/stride-godot.log"
+(tmp="$tmp/orbit"; mkdir -p "$tmp"; engine_test orbit-godot --path "$root/app" -s orbit_test.gd)
+grep -q "PASS orbit mouse" "$root/orbit-godot.log"
+(tmp="$tmp/framing"; mkdir -p "$tmp"; engine_test framing-godot --path "$root/app" -s framing.gd)
 engine_test cold --path "$root/app" --quit-after 3
 grep -q 'LANGUAGE GATE' "$root/cold.log"
 engine_test smoke --path "$root/app" -s smoke.gd

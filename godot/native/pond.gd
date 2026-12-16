@@ -30,7 +30,9 @@ func leave(notify=false):
     epoch=""
     point=""
     elapsed=0.0
-    if game.s:game.s.peers.clear()
+    if game.s:
+        game.s.peers.clear()
+        game.s.travel.reset()
     if notify:game.notice=t("lost")
 
 func join(channel,code):
@@ -62,7 +64,7 @@ func join(channel,code):
 
 func predict(f):
     for n in range(3):
-        if game.s.step(f.x,f.y,f.run):break
+        if game.s.travel.tick(game.s,f.x,f.y,f.run,f.act if n==0 else 0,f.stroll,true):break
 
 func snapshot(m):
     if not epoch:
@@ -83,17 +85,21 @@ func snapshot(m):
     s.lock=m.self.lock
     if s.scene=="campus":s.last=""
     elif m.self.lastDoor:s.last=m.self.lastDoor
+    s.travel.restore(m.self.travel)
     pending=pending.filter(func(f):return f.seq>m.seq)
     for f in pending:predict(f)
     if was!=s.scene:game.on_arrival()
     for id in m.gone:s.peers.erase(id)
     for p in m.upsert:
         var old=s.peers.get(p.id,{})
+        if old.get("sceneId")!=p.sceneId:old={}
+        p.yaw=old.get("yaw",0.)
+        p.lift=old.get("lift",p.travel[2])
         p.a=old.get("a",p.x)
         p.b=old.get("b",p.y)
         s.peers[p.id]=p
 
-func tick(dt,x,y,run):
+func tick(dt,x,y,run,halt=false):
     if not socket:return false
     blur=0.0 if game.active else blur+dt
     socket.poll()
@@ -106,6 +112,7 @@ func tick(dt,x,y,run):
     if not epoch:return false
     for p in game.s.peers.values():
         var v=Vector2(p.x-p.a,p.y-p.b)
+        p.lift+=(p.travel[2]-p.lift)*(1-exp(-dt/.06))
         p.walk=v.length()>.15
         if p.walk:p.yaw=atan2(v.x,v.y)
         p.a+=v.x*(1-exp(-dt/.12))
@@ -114,14 +121,17 @@ func tick(dt,x,y,run):
     while elapsed>=.04999:
         elapsed-=.05
         seq+=1
-        var f={"epoch":epoch,"seq":seq,"x":x,"y":y,"run":run,"stroll":game.s.stroll,"wave":wave,"point":point}
+        var f={"act":4 if halt else game.s.travel.take(),"epoch":epoch,"seq":seq,"x":x,"y":y,"run":run,"stroll":game.s.stroll,"wave":wave,"point":point}
         wave=false
         point=""
         socket.send_text(JSON.stringify(f))
         pending.append(f)
         var scene=game.s.scene
         predict(f)
-        if scene!=game.s.scene:game.on_arrival()
+        if scene!=game.s.scene:
+            game.on_arrival()
+            elapsed=0.
+            break
     return true
 
 func menu():

@@ -7,7 +7,7 @@ var blocked=false
 
 func blank(s):
     return {"version":2,"owner":owner,"scene":"campus","x":s.data.spawn.x,"y":s.data.spawn.y,
-        "last":"","avatar":"01-qinghe","lang":"zh","sky":0,"zoom":1,"view":0,"quiet":false,
+        "last":"","avatar":"01-qinghe","lang":"zh","sky":0,"zoom":1,"view":4,"quiet":false,
         "music":false,"marker":"","progress":[],"saved":[],"seen":[],"plans":[],"stamps":[]}
 
 func valid(s,v) -> bool:
@@ -34,9 +34,8 @@ func valid(s,v) -> bool:
         return false
     if v.marker and not s.data.targets.has(v.marker):
         return false
-    for i in [v.sky,v.view]:
-        if i!=int(i) or i<0 or i>3:
-            return false
+    if v.sky!=int(v.sky) or v.sky<0 or v.sky>3 or v.view!=int(v.view) or v.view<0 or v.view>4:
+        return false
     for k in ["progress","saved","seen","plans","stamps"]:
         if v[k].size()>500:
             return false

@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 def publish(d):
-    out={k:d[k] for k in ('motion','bounds','spawn','contentRevision')}
+    out={k:d[k] for k in ('motion','bounds','spawn','contentRevision','meterScale','travel')}
     out['gaits']={k:v*d['meterScale'] for k,v in d['cast']['gaits'].items()}
     out['targets']={k:True for k,v in d['targets'].items() if v['kind'] in ['PLACE','POINT','DOOR']}
     out['scenes']={k:{f:v[f] for f in ('w','h','doors')} for k,v in d['scenes'].items()}

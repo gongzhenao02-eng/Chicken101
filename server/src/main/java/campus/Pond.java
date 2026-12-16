@@ -115,7 +115,7 @@ class Pond implements ApplicationRunner {
         int i=(int)Math.round(y)*w+(int)Math.round(x);
         return (grids.get(scene)[i>>3]&(1<<(i&7)))!=0;
     }
-    record Frame(long seq,double dx,double dy,boolean run,boolean stroll){}
+    record Frame(long seq,double dx,double dy,boolean run,boolean stroll,int action){}
     class Peer {
         final Permit p;
         final Session ws;
@@ -126,6 +126,7 @@ class Pond implements ApplicationRunner {
         String scene="campus",lock="",lastDoor="",point="";
         long ack,seq,last=tick,wave=-100,share=-100,version;
         int burst;
+        final Travel travel=new Travel(world);
         volatile boolean busy;
         double x=world.path("spawn").path("x").asDouble(),y=world.path("spawn").path("y").asDouble();
         Peer(Permit grant,Session s){p=grant;ws=s;}
@@ -138,7 +139,7 @@ class Pond implements ApplicationRunner {
         }
         void input(JsonNode b){
             if(!epoch.equals(b.path("epoch").asText()))return;
-            if(++burst>40||!b.path("seq").canConvertToLong()||b.size()>8)throw new IllegalArgumentException();
+            if(++burst>40||!b.path("seq").canConvertToLong()||b.size()>9)throw new IllegalArgumentException();
             long n=b.path("seq").asLong();
             if(n<=seq)return;
             if(n!=seq+1)throw new IllegalArgumentException();
@@ -150,18 +151,29 @@ class Pond implements ApplicationRunner {
             if(b.path("wave").asBoolean()&&tick-wave>=45)wave=tick;
             String k=b.path("point").asText("");
             if(tick-share>=50&&world.path("targets").has(k)){point=k;share=tick;}
-            queue.add(new Frame(n,u/len,v/len,b.path("run").asBoolean(),b.path("stroll").asBoolean()));
+            var action=b.path("act");
+            if(!action.isMissingNode()&&(!action.isIntegralNumber()||!action.canConvertToInt()||
+                action.intValue()<0||action.intValue()>7))throw new IllegalArgumentException();
+            queue.add(new Frame(n,u/len,v/len,b.path("run").asBoolean(),b.path("stroll").asBoolean(),action.asInt()));
         }
         void step(){
             Frame f=queue.poll();if(f==null)return;
             ack=f.seq;
-            if(f.dx==0&&f.dy==0)return;
+            for(int frame=0;frame<3;frame++){
+                travel.advance(f.dx,f.dy,f.run,frame==0?f.action:0,f.stroll);
+                double startX=x,startY=y;
+                if(move()){travel.reset();break;}
+                travel.resolve(x-startX,y-startY,x,y,scene);
+            }
+        }
+        private boolean move(){
+            if(travel.vx==0&&travel.vz==0)return false;
             var m=world.path("motion");
-            double speed=(f.stroll?world.path("gaits"):m).path(f.run?"run":"walk").asDouble()/m.path("hz").asDouble();
-            int sub=(int)Math.ceil(speed/m.path("substep").asDouble());
-            double dx=f.dx*speed/sub,dy=f.dy*speed/sub;
+            double scale=travel.scale/travel.hz;
+            int sub=(int)Math.ceil(Math.hypot(travel.vx,travel.vz)*scale/m.path("substep").asDouble());
+            double dx=travel.vx*scale/sub,dy=travel.vz*scale/sub;
             boolean outer=scene.equals("campus");
-            for(int i=0;i<sub*3;i++){
+            for(int i=0;i<sub;i++){
                 for(var ref:world.path("scenes").path(scene).path("doors")){
                     String k=ref.asText();var d=doors.get(k);var pos=d.path(outer?"trigger":"inside");
                     double u=x-pos.path("x").asDouble(),v=y-pos.path("y").asDouble();
@@ -174,14 +186,15 @@ class Pond implements ApplicationRunner {
                     if(Math.abs((u+dx*t)*b-(v+dy*t)*a)>d.path("width").asDouble()/2||!clear(scene,x+t*dx,y+t*dy))continue;
                     var dest=d.path(outer?"inside":"outside");String to=outer?d.path("scene").asText():"campus";
                     double tx=dest.path("x").asDouble(),ty=dest.path("y").asDouble();
-                    if(clear(to,tx,ty)){scene=to;x=tx;y=ty;lastDoor=lock=k;return;}
+                    if(clear(to,tx,ty)){scene=to;x=tx;y=ty;lastDoor=lock=k;return true;}
                 }
-                if(clear(scene,x+dx,y))x+=dx;
-                if(clear(scene,x,y+dy))y+=dy;
+                if(clear(scene,x+dx,y)&&travel.canStep(x+dx,y,scene))x+=dx;
+                if(clear(scene,x,y+dy)&&travel.canStep(x,y+dy,scene))y+=dy;
             }
+            return false;
         }
         Map<String,Object> state(){
-            return Map.of("id",id,"x",x,"y",y,"sceneId",scene,"lock",lock,"lastDoor",lastDoor,"name",p.alias,"wave",tick-wave<22,"point",tick-share<160?point:"");
+            return Map.of("id",id,"x",x,"y",y,"sceneId",scene,"lock",lock,"lastDoor",lastDoor,"name",p.alias,"wave",tick-wave<22,"point",tick-share<160?point:"","travel",travel.state());
         }
         void send()throws IOException{
             if(busy)return;

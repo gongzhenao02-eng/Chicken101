@@ -99,7 +99,9 @@ export function environment(T,model,s,j){
  return ()=>{
    const now=performance.now(),dt=now-last;last=now;
    const p=s.prefs||d.prefs;
-   if(dt>35&&dt<320){slow++;fast=0;}
+   // Also downshift on sustained very slow frames. Previously a device
+   // missing 320 ms per frame stayed at full detail indefinitely.
+   if(dt>35&&!document.hidden){slow+=dt>120?3:1;fast=0;}
    else if(dt>0&&dt<21){fast++;slow=Math.max(0,slow-1);}
    else{slow=Math.max(0,slow-1);fast=Math.max(0,fast-3);}
    if(slow>=10){level=Math.max(0,level-1);slow=0;}

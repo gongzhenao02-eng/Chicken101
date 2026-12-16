@@ -1,4 +1,11 @@
+@font-face{
+  font-family:"Campus UI SC";src:url("design/CampusUI.otf") format("opentype");
+  font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF
+}
 *{box-sizing:border-box}
+body{--wj-body:"PingFang SC","Noto Sans CJK SC","Campus UI SC",system-ui,sans-serif}
+body .wj-gate button[data-lang="zh"],body .wj-gate p{font-family:var(--wj-body)}
+
 body{margin:0;background:radial-gradient(ellipse at bottom,#3d8c86,#0d3440);font:16px/1.5 var(--wj-body);color:#fff9ed;overflow:hidden}
 #world{display:block;width:100vw;height:100dvh;touch-action:none;outline:none}
 button,input{font:inherit;min-height:44px;padding:.55rem 1rem;border:0;border-radius:24px;background:#175553;color:#fff9ed}
@@ -18,9 +25,6 @@ article img{width:66px;height:66px;object-fit:contain;display:block}
 article canvas{width:100%;border-radius:20px}
 #pad{display:none;touch-action:none}
 @media(pointer:coarse),(max-width:780px){
- #pad{position:fixed;left:14px;bottom:92px;display:grid;grid-template-columns:repeat(3,48px);gap:3px}
- #pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
- #pad button{touch-action:none;user-select:none;background:#113f45cf}
  #head{top:74px;font-size:13px;max-width:90vw;width:max-content}
  article{padding:1rem}
 }
@@ -95,7 +99,7 @@ dialog[data-page=climate] [aria-pressed=true]{background:#ffe4ac;color:#103a40;b
 #fieldbook [data-action=interact]{border-color:#fff6cf;background:linear-gradient(#ffe7a3,#ffbd59);color:#4d341d}
 #fieldbook [data-action=interact] img{filter:brightness(.34)}
 #head{font-size:.91rem;top:24px;max-width:min(40vw,548px);line-height:1.35}
-#pad button{background:#12484de8;box-shadow:0 3px 0 #70492077;border:2px solid #ffe5ac;font-size:19px}
+
 dialog:not(.wc-native){border:2px solid #fff2cf;border-radius:29px;box-shadow:0 2px 0 2px #c89554,0 21px 69px #122d3580}
 dialog:not(.wc-native) header{background:radial-gradient(ellipse at 86% 120%,#288980,transparent 56%),#15445b;border-bottom:3px solid #edbd71}
 dialog:not(.wc-native) header button{background:#fff1c824;box-shadow:inset 0 0 0 1px #ffe7ad8c}
@@ -142,7 +146,7 @@ body{background:#082f3b;font-feature-settings:"kern" 1,"liga" 1}
 #sceneMeta{position:fixed;z-index:6;left:24px;bottom:24px;width:min(360px,calc(100vw - 48px));padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:9px;color:#fff9ec;border:1px solid #ffe2a48f;border-radius:30px 30px 12px 30px;background:linear-gradient(125deg,#0c3d49ef,#155f5be8);box-shadow:0 18px 50px #08273245,inset 0 1px #fff5;backdrop-filter:blur(16px) saturate(1.2)}
 #sceneMeta[hidden]{display:none}#sceneMeta>div{display:flex;flex-direction:column;min-width:0;padding:6px 7px}
 #sceneMeta small{font-size:.65rem;line-height:1.2;letter-spacing:.14em;color:#bfead6;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sceneMeta strong{font:650 1.18rem/1.35 Georgia,"Songti SC",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sceneMeta strong{font:650 1.18rem/1.35 Georgia,"Songti SC","Campus UI SC",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sceneMeta span{font-size:.75rem;color:#ffebbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #contextMission{--mission-progress:0%;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-width:0;padding:9px 12px;border:1px solid #fff5;border-radius:22px 22px 7px 22px;background:#fff9ed12;color:#fff9ed}
 #contextMission:after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,#ffd077 var(--mission-progress),#ffffff1c var(--mission-progress))}
@@ -154,14 +158,14 @@ output{z-index:8;background:linear-gradient(145deg,#fff8e9,#f6dfac);color:#153f4
 dialog:not(.wc-native){width:min(730px,94vw);border:1px solid #fff5da;border-radius:34px 34px 14px 34px;background:#fff9ed;box-shadow:0 2px 0 1px #d29b50,0 36px 110px #071e2c9c;overflow:hidden}
 dialog:not(.wc-native)::backdrop{background:radial-gradient(circle at 50% 25%,#235b5b3f,#061e2dbb);backdrop-filter:blur(10px) saturate(.8)}
 dialog:not(.wc-native) header{min-height:72px;padding:14px 18px;background:radial-gradient(circle at 78% -80%,#65b89d 0 42%,transparent 43%),linear-gradient(124deg,#0b3448,#17665d);border-bottom:1px solid #f2c66f;color:#fff9e8}
-dialog:not(.wc-native) h1{font:650 clamp(1.2rem,3vw,1.58rem)/1.2 Georgia,"Songti SC",serif;letter-spacing:-.015em}
+dialog:not(.wc-native) h1{font:650 clamp(1.2rem,3vw,1.58rem)/1.2 Georgia,"Songti SC","Campus UI SC",serif;letter-spacing:-.015em}
 dialog:not(.wc-native) article{padding:18px 20px 24px;gap:10px;background:radial-gradient(circle at 100% 0,#f3bf8b33 0 190px,transparent 191px),radial-gradient(circle at 0 100%,#90ceb130 0 230px,transparent 231px),linear-gradient(145deg,#fffdf7,#faf1df);min-height:9rem}
 article .row{position:relative;padding:12px 16px;border:1px solid #bfd5c9;border-left:0;border-radius:22px 22px 8px 22px;background:#f5fbf4;color:#17464c;box-shadow:0 5px 16px #1a544414}
 article .row:before{content:"";width:4px;align-self:stretch;position:absolute;left:0;top:12px;bottom:12px;border-radius:5px;background:linear-gradient(#e8ac54,#73b99e)}
 article .row:hover{background:#eaf6ee;translate:0 -1px}article .finder{border:1px solid #9abfb2;background:#fffdf6;box-shadow:inset 0 2px 8px #24483d10,0 6px 18px #24483d0f}
 .arrival{min-height:218px;padding:25px 26px;justify-content:flex-start;border:1px solid #fff7d8;border-radius:30px 30px 10px 30px;color:#103d49;background:radial-gradient(circle at 76% 28%,#fff5ca 0 12%,transparent 12.5%),radial-gradient(ellipse at 89% 120%,#348d77 0 41%,transparent 41.5%),radial-gradient(ellipse at 64% 130%,#77c2a6 0 37%,transparent 37.5%),linear-gradient(118deg,#ffe2aa,#bfe7cc 68%,#7fc7b1);box-shadow:inset 0 1px #fff,0 13px 34px #215b4c26}
 .arrival:before{content:"";position:absolute;inset:12px;border:1px solid #fff8d98c;border-radius:22px 22px 7px 22px;pointer-events:none}
-.arrival strong{font:700 clamp(2.1rem,7vw,4rem)/.96 Georgia,"Songti SC",serif;letter-spacing:-.055em;max-width:58%;position:relative;z-index:1;text-shadow:0 1px #fff7}
+.arrival strong{font:700 clamp(2.1rem,7vw,4rem)/.96 Georgia,"Songti SC","Campus UI SC",serif;letter-spacing:-.055em;max-width:58%;position:relative;z-index:1;text-shadow:0 1px #fff7}
 .arrival span{font-size:.65rem;letter-spacing:.24em;color:#25645c;position:relative;z-index:1}.arrival em{font-style:normal;font-weight:650;font-size:.86rem;line-height:1.4;max-width:46%;margin-top:6px;position:relative;z-index:1;color:#215651}
 .arrival img{right:3%;width:24%;filter:drop-shadow(0 12px 9px #174d4730)}.arrival img:nth-of-type(1){right:35%;width:21%;opacity:.86}.arrival img:nth-of-type(2){right:19%;width:23%;transform:translateY(2%) rotate(-4deg)}.arrival img:last-child{right:1%;width:27%;transform:translateY(4%)}
 article [data-semantic=start]{flex:1 1 100%;min-height:54px;font-weight:800;letter-spacing:.08em;background:linear-gradient(110deg,#0d5b5b,#25846f);box-shadow:0 8px 22px #145f502e,inset 0 1px #fff5}
@@ -186,7 +190,7 @@ article .arrival-card:is(:hover,:focus-visible){color:#fff;background:linear-gra
 /* Practical layer: daily briefing, journeys, map legend and community pulse. */
 .campus-card{position:relative;isolation:isolate;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:18px;border:1px solid #fff;border-radius:28px 28px 9px 28px;background:linear-gradient(135deg,#f7f7e9,#e4f1e7);box-shadow:0 8px 24px #173f3d18;overflow:hidden;color:#143f47}
 .campus-card:before{content:"";position:absolute;z-index:-1;right:-40px;top:-55px;width:150px;height:150px;border:24px solid #fff6;border-radius:50%}
-.campus-card h2{flex:1 1 70%;margin:0;font:650 1.18rem/1.2 Georgia,"Songti SC",serif}.campus-card p{flex:1 1 100%;font-size:.78rem;color:#476861;margin:0}
+.campus-card h2{flex:1 1 70%;margin:0;font:650 1.18rem/1.2 Georgia,"Songti SC","Campus UI SC",serif}.campus-card p{flex:1 1 100%;font-size:.78rem;color:#476861;margin:0}
 .campus-card>strong,.campus-card>span{flex:1 1 100%;display:block}.campus-card>strong{font:650 1rem/1.35 var(--wj-body)}.campus-card>span{font-size:.78rem;color:#41645f}
 .campus-card>i{--progress:0%;order:3;flex:1 1 100%;height:6px;border-radius:8px;background:linear-gradient(90deg,#e7ad50 var(--progress),#ffffffa8 var(--progress));box-shadow:inset 0 1px 2px #183c3d1f}
 .campus-card .card-action{margin-top:5px;min-height:40px;padding:.45rem .8rem;border:1px solid #ffffffa6;background:#ffffffb8;color:#16454b;box-shadow:none;font-size:.76rem;font-weight:700}
@@ -230,4 +234,93 @@ dialog[data-page=choose] article button[data-avatar=legacy] img{grid-row:1/3;wid
 @media(prefers-reduced-motion:no-preference){
   dialog[data-page=choose] button[data-avatar] img{transition:transform .26s ease}
   dialog[data-page=choose] button[data-avatar]:is(:focus-visible,:hover) img{transform:scale(1.055) translateY(-2px)}
+}
+
+/* North needle and two-thumb travel controls. */
+#world{cursor:grab;user-select:none;-webkit-touch-callout:none}
+#world.looking{cursor:grabbing}
+#fieldbook #compass[hidden]{display:none}
+#fieldbook #compass{
+  right:24px;top:87px;width:48px;height:48px;min-height:48px;padding:0;
+  display:grid;place-items:center;border-radius:50%;touch-action:manipulation;
+  background:radial-gradient(circle,#195b60,#0a3543);box-shadow:0 3px 12px #123b4350,inset 0 0 0 3px #ffe7ae24
+}
+#compass span{position:relative;width:36px;height:36px;text-align:center;font:700 11px/12px Georgia,serif;color:#ffe7b2}
+#compass span:before,#compass span:after{content:"";position:absolute;left:13px;top:12px;width:10px;height:10px;background:#ffbc67;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+#compass span:after{transform:rotate(180deg);background:#97e5d8;top:20px}
+@media(any-pointer:coarse),(max-width:780px){
+  #pad:not([hidden]){
+    display:grid;place-items:center;position:fixed;z-index:8;left:max(18px,env(safe-area-inset-left));
+    width:clamp(104px,min(34vw,30dvh),144px);aspect-ratio:1;border-radius:50%;user-select:none;
+    background:radial-gradient(circle,#103d507d 41%,#fceabd88 42%,#0e36485c 44%,#155252b5 70%);
+    border:1px solid #ffe4a9d9;box-shadow:0 5px 18px #082c4050,inset 0 0 0 5px #efffec22
+  }
+  #pad i{width:38%;aspect-ratio:1;border-radius:50%;transform:var(--knob,none);pointer-events:none;
+    background:radial-gradient(circle at 38% 25%,#fffbed,#ecd497);border:2px solid #fff6df;box-shadow:0 4px 10px #0a394a99}
+  #pad.running i{background:#ffc363;box-shadow:0 0 0 5px #ffc15a54,0 0 18px #ffaa47}
+  .left #pad:not([hidden]){left:auto;right:max(18px,env(safe-area-inset-right))}
+  .left #fieldbook [data-action=interact]{left:12px;right:auto}
+  #fieldbook #compass{right:12px;top:72px}
+  #wayfinder{max-width:calc(100vw - 136px)}
+  #head{max-width:calc(100vw - 136px)}
+  #sceneMeta{left:auto;right:12px;bottom:82px;width:min(184px,48vw);display:block;padding:4px}
+  .left #sceneMeta{right:auto;left:12px}
+  #sceneMeta>div,#sceneMeta[hidden]{display:none}
+  @media(min-width:630px) and (min-height:600px){
+    #sceneMeta{width:260px}
+    #sceneMeta>div{display:flex}
+    #fieldbook>button[data-action=interact]{bottom:234px}
+  }
+  #sceneMeta #contextMission{width:100%;height:52px;min-height:0;justify-content:center}
+  #sceneMeta #contextMission b{font-size:1.06rem}
+  #fieldbook [data-action=interact]{bottom:155px}
+}
+@media(max-height:480px){#sceneMeta{display:none}#fieldbook [data-action=interact]{bottom:86px}}
+
+@media(min-width:781px) and (max-width:1300px) and (pointer:fine){
+  #sceneMeta{bottom:107px}
+}
+/* Enamel action keys. Keep the canvas usable between the buttons. */
+#travel-deck{--inset:max(26px,env(safe-area-inset-right));--base:max(119px,calc(env(safe-area-inset-bottom) + 102px))}
+#travel-deck button{
+  position:fixed;z-index:8;right:var(--inset);bottom:var(--base);width:74px;height:74px;padding:0;
+  border:1px solid #fce9c1;box-shadow:0 6px 14px #082b4250,inset 0 0 0 4px #fff3cf44,inset 0 -7px 17px #83300023;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border-radius:50%;touch-action:none;user-select:none;-webkit-touch-callout:none;
+  font:700 12px/1.25 var(--wj-body);color:#50341e;background:radial-gradient(circle at 38% 21%,#fff3c9,#ffc873 68%,#f1a650);
+}
+#travel-deck button>*{pointer-events:none}
+#travel-deck svg{width:30px;height:30px}
+#travel-deck #dash,#travel-deck #lens{
+  color:#fff0cb;background:radial-gradient(circle at 40% 10%,#318375,#0e4351 78%);width:62px;height:62px
+}
+#travel-deck #dash{right:calc(var(--inset) + 84px);bottom:calc(var(--base) - 9px)}
+#travel-deck #dash:before{
+  content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#9bffe1 var(--charge),#10364180 0);
+  mask:radial-gradient(closest-side,transparent 90%,black 92%);pointer-events:none
+}
+#travel-deck #dash[aria-disabled=true]{background:#163f4bc9;color:#c6d5c8}
+#travel-deck #lens{right:24px;top:145px;bottom:auto;width:48px;height:48px;font-size:10px;line-height:1}
+#travel-deck #lens svg{width:22px;height:22px}
+#travel-deck #jump.airborne{box-shadow:0 0 0 4px #ffe7a588,inset 0 0 16px #fff}
+#travel-deck button:active{transform:scale(.94)}
+@media(hover:hover){#travel-deck button:hover{filter:brightness(1.14)}}
+@media(any-pointer:coarse),(max-width:780px){
+  #travel-deck{--inset:max(15px,env(safe-area-inset-right));--base:max(102px,calc(env(safe-area-inset-bottom) + 86px))}
+  #travel-deck #lens{right:12px;top:130px}
+  #travel-deck #dash{right:calc(var(--inset) + 79px)}
+  .left #travel-deck #jump{left:max(15px,env(safe-area-inset-left));right:auto}
+  .left #travel-deck #dash{left:calc(max(15px,env(safe-area-inset-left)) + 79px);right:auto}
+  #sceneMeta,.left #sceneMeta{left:12px;right:auto;top:121px;bottom:auto;width:min(156px,45vw)}
+  #sceneMeta>div{display:none}
+  #fieldbook>button[data-action=interact]{bottom:calc(191px + env(safe-area-inset-bottom))}
+}
+@media(max-height:515px){
+  #sceneMeta{display:none}
+  #travel-deck{--base:78px}
+  #travel-deck #lens{right:70px;top:72px}
+  #travel-deck #jump,#travel-deck #dash{width:56px;height:56px}
+  #travel-deck #dash{right:calc(var(--inset) + 62px)}
+  .left #travel-deck #dash{left:calc(max(15px,env(safe-area-inset-left)) + 62px)}
+  #fieldbook>button[data-action=interact]{bottom:147px}
 }

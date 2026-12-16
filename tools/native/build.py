@@ -146,6 +146,8 @@ from ground import runs
 rules['cast']['ground']=runs(app/'campus.bin',rules)
 import finish
 finish.build(app,pack,rules)
+from travel import compile_travel
+compile_travel(rules)
 shutil.copy('shared/cast/magnolia.png',pack)
 for p in Path('shared/cast/portraits').glob('*.png'):
     shutil.copy(p,pack)
@@ -165,6 +167,11 @@ for file in ('fieldbook.gd','journal_data.gd','journal.tres'):
 shutil.copytree('godot/native',app,dirs_exist_ok=True)
 shutil.copytree('dku-online/src/native',web,dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.ts'))
 shutil.copytree('dku-online/design',web/'design',dirs_exist_ok=True,ignore=shutil.ignore_patterns('watercourt.png','letters.png'))
+# Keep UI resources separate from the multiplayer simulation revision.
+fonts=Path('shared/typography')
+for name in ['CampusUI.otf','OFL.txt']:
+    shutil.copyfile(fonts/name,web/'design'/name)
+    shutil.copyfile(fonts/name,app/'pack'/(name+'.bytes' if name.endswith('otf') else name))
 css=web/'design/language.css'
 css.write_text(css.read_text().replace('url(watercourt.png)','url(../pack/watercourt.png)'))
 css=web/'design/letters.css'
@@ -177,9 +184,10 @@ finish.shaders(app,web)
 print(rules['contentRevision'],len(doors),'doors',len(targets),'targets',len(rules['scenes']),'scenes')
 # Only declared public inputs are part of the installation. Offline never
 # intercepts authentication, API responses, profile or community requests.
-inputs=[web/n for n in ['index.html','style.css','main.mjs','view.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','stride.mjs','motion.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','iris.mjs','surface.mjs']]
+inputs=[web/n for n in ['index.html','style.css','main.mjs','orbit.mjs','travel.mjs','deck.mjs','view.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','stride.mjs','motion.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','iris.mjs','surface.mjs']]
 inputs += [web/'pack'/n for n in [*rules['assets'],'campus.json']]
 inputs += [web/'design'/p.name for p in Path('dku-online/design').iterdir() if p.suffix in ('.css','.svg','.js')]
+inputs += [web/'design'/name for name in ('CampusUI.otf','OFL.txt')]
 inputs += [model]+[Path('dku-online/vendor')/n for n in ['three.module.js','three.core.min.js','GLTFLoader.js','BufferGeometryUtils.js','meshopt_decoder.module.js']]
 files={Path(os.path.relpath(p,web)).as_posix():sha(p) for p in sorted(inputs)}
 worker=Path('tools/native/worker.js').read_text()

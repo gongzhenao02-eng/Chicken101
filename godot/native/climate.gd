@@ -108,7 +108,7 @@ func menu():
     for k in ["auto","neutral","mist","noon","gold","night"]:
         choice(k,"mode",k,k==p.mode or (p.mode=="legacy" and game.data.pond.legacy[int(game.j.sky)]==k))
     for k in ["dynamic","low","high"]:choice(k,"quality",k,k==p.quality)
-    for k in ["rain","mute","captions","large","contrast"]:choice(k,k,not p[k],p[k])
+    for k in ["rain","mute","captions","left","large","contrast"]:choice(k,k,not p[k],p[k])
     choice("quiet","quiet",false,game.j.quiet)
     for k in ["music","ambience","steps","ui"]:
         choice(k,k,fmod(floor(p[k]*5)+1,6)/5.0,false," · "+str(roundi(p[k]*100))+"%")

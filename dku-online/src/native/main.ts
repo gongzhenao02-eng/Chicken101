@@ -1,3 +1,6 @@
+import {travelDeck} from './deck.mjs';
+import {JUMP,DASH} from './travel.mjs';
+import {controls} from './orbit.mjs';
 import {climate} from './climate.mjs';
 import {pond} from './pond.mjs';
 import {router} from './route.mjs';
@@ -33,7 +36,11 @@ async function start(){
   try{recovered=restore(s,localStorage);}catch{recovered={j:blank(s),blocked:true};}
   const {j}=recovered;
   j.lang=L.state.lang;
-  function apply(){Object.assign(s,{x:j.x,y:j.y,scene:j.scene,lock:j.last,last:j.last});}
+  function apply(){
+    s.travel.reset();
+    Object.assign(s,{x:j.x,y:j.y,scene:j.scene,lock:j.last,last:j.last});
+    s.travel.height=s.travel.floor=s.travel.platform(s.x,s.y,s.scene);
+  }
   apply();
   const tr=(k:string)=>L.t((Object.hasOwn(data.copy,k)?'ui.copy.':'ui.action.')+k);
   const title=(id:string)=>L.t('target.'+id+'.title');
@@ -60,7 +67,8 @@ async function start(){
   const targets=Object.values(data.targets);
   let camera,near='',sitting=false,hidden=false,loading=true,paused=false,moving=false,ready=false,warning='',page='',timer=0;
   const keys=new Set<string>(),stack:string[]=[];
-  function clear(){keys.clear();moving=false;}
+  let steering;
+  function clear(){keys.clear();s.travel.stop();moving=false;steering?.clear();}
   function toast(str:string){output.textContent=str;clearTimeout(timer);timer=window.setTimeout(()=>output.textContent='',2800);}
   function activate(id){
     link.leave();snapshot.clear();stack.length=0;source=null;changed=null;tag='';near='';sitting=false;s.portal=false;
@@ -85,10 +93,19 @@ async function start(){
   field.append(pace);
   let shownBadge='',shownPace='';
   function switchPace(){
-    s.stroll=!s.stroll;canvas.focus({preventScroll:true});
+    s.travel.stop();s.stroll=!s.stroll;canvas.focus({preventScroll:true});
     toast(L.t(s.stroll?'ui.copy.modeWalk':'ui.copy.modeFast'));
   }
   pace.onclick=switchPace;
+  let overview=0;
+  function toggleLens(){
+    if(s.closeup||dialog.open)return;
+    if(j.view===4)j.view=overview;
+    else{overview=j.view;j.view=4;}
+    j.zoom=1;steering.orbit.tilt=steering.orbit.pitch=0;
+    camera?.center();canvas.focus({preventScroll:true});save();
+  }
+  const deck=travelDeck(s,j,toggleLens);
   function insignia(){
     if(shownBadge!==j.avatar){
       shownBadge=j.avatar;badge.src='pack/'+j.avatar+'.png';
@@ -501,7 +518,9 @@ async function start(){
         insert(tr('today'),j.lang==='zh'?'任务、公告与今日节奏':'Missions, notices and your day','today','sun');
         insert(tr('map'),j.lang==='zh'?'路线、地点与实时方向':'Routes, places and live guidance','map','water');
         insert(tr('community'),feed?(j.lang==='zh'?'活动与同行空间已连接':'Events and co-presence are connected'):(j.lang==='zh'?'离线探索仍可完整使用':'Solo exploration remains available'),'community','violet');
-        line(tr('help'));menu('language','choose','resources');list(()=>true);break;
+        line(tr('help'));
+        line(j.lang==='zh'?'拖动转向，双指缩放，罗盘回正。摇杆推到底或按 Shift 奔跑。空格跳跃，C 冲刺，T 切换视角。试试南门左侧的台阶和矮栏。':'Drag to look, pinch to zoom, tap the compass to reset. Run with the outer stick or Shift. Space jumps, C dashes, T switches views. Try the low hurdles left of South Gate.');
+        menu('language','choose','resources');list(()=>true);break;
       }
       case 'today':dashboard();break;
       case 'daily':case 'events':activities();break;
@@ -587,10 +606,10 @@ async function start(){
       case 'start':case 'go':stop();sound();break;
       case 'interact':if(near)show(near);break;
       case 'sky':s.prefs.mode='legacy';season.apply();j.sky=(j.sky+1)%4;stop();break;
-      case 'scene':j.view=(j.view+1)%4;stop();break;
+      case 'scene':steering.orbit.tilt=steering.orbit.pitch=0;j.view=(j.view+1)%5;stop();break;
       case 'quiet':j.quiet=!j.quiet;stop();break;
       case 'music':j.music=!j.music;sound();stop();break;
-      case 'reset':Object.assign(s,{x:data.spawn.x,y:data.spawn.y,scene:'campus',last:'',lock:'',portal:false});stop();sound();break;
+      case 'reset':s.travel.reset();steering.reset();Object.assign(s,{x:data.spawn.x,y:data.spawn.y,scene:'campus',last:'',lock:'',portal:false});stop();sound();break;
       case 'picture':if(camera){stop();camera.draw(0,false);canvas.toBlob(blob=>{
         if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='DKU-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
       });}break;
@@ -604,6 +623,14 @@ async function start(){
     if(e.isComposing||e.keyCode===229||dialog.open||e.metaKey||e.altKey||e.ctrlKey)return;
     if(e.target?.matches?.('input,textarea,select,[contenteditable]')||e.code==='Tab'&&(e.target!==canvas||e.shiftKey))return;
     if(e.code==='Key'+s.prefs.bind){if(!e.repeat)action('interact');return;}
+    if(e.code==='Space'||e.code==='KeyC'){
+      if(e.target?.matches?.('button'))return;
+      e.preventDefault();
+      if(!e.repeat&&camera&&!s.closeup)s.travel.request(e.code==='Space'?JUMP:DASH);
+      return;
+    }
+    if(e.code==='KeyT'){if(!e.repeat)toggleLens();return;}
+    if(e.code==='Home'&&!s.closeup){e.preventDefault();if(!e.repeat)steering.reset();return;}
     if(e.code==='KeyF'&&!e.repeat){switchPace();return;}
     if(e.code==='KeyV'&&!e.repeat){link.wave();return;}
     if(e.code in shortcuts){e.preventDefault();if(!e.repeat)action(shortcuts[e.code]);return;}
@@ -616,27 +643,9 @@ async function start(){
   window.addEventListener('blur',clear);
   document.addEventListener('visibilitychange',()=>{clear();prev=performance.now();if(document.hidden)save();});
   window.addEventListener('pagehide',e=>{save();if(!e.persisted)camera?.dispose();});
-  for(const b of document.querySelectorAll<HTMLButtonElement>('[data-move]')){
-    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.move!);};
-    b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.move!);
-  }
-  canvas.onwheel=e=>{e.preventDefault();camera?.zoom(Math.exp(-e.deltaY*.001),e.clientX,e.clientY);};
-  const pointers=new Map<number,PointerEvent>();
-  canvas.onpointerdown=e=>{pointers.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId);};
-  window.addEventListener('blur',()=>pointers.clear());
-  document.addEventListener('visibilitychange',()=>pointers.clear());
-  canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
-  canvas.onpointermove=e=>{
-    if(!pointers.has(e.pointerId))return;
-    const other=[...pointers.values()].find(p=>p.pointerId!==e.pointerId);
-    if(!other&&s.closeup){
-      s.portraitYaw+=(e.clientX-pointers.get(e.pointerId)!.clientX)*.012;
-    }else if(other){
-      const dist=p=>Math.hypot(other.clientX-p.clientX,other.clientY-p.clientY);
-      const old=dist(pointers.get(e.pointerId));if(old>1)camera?.zoom(dist(e)/old,(other.clientX+e.clientX)/2,(other.clientY+e.clientY)/2);
-    }
-    pointers.set(e.pointerId,e);
-  };
+  steering=controls(canvas,field,s,j,()=>!!camera&&!paused&&!dialog.open&&!document.hidden,
+    (k,x,y)=>camera.zoom(k,x,y),()=>camera?.center());
+  window.addEventListener('resize',clear);
   canvas.onwebglcontextlost=e=>{e.preventDefault();clear();save();paused=true;show('resources');};
   canvas.onwebglcontextrestored=()=>location.reload();
   const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b));
@@ -644,20 +653,27 @@ async function start(){
   let prev=performance.now(),acc=0,lastSave=0;
   function frame(now:number){
     const dt=Math.max(0,Math.min(.12,(now-prev)/1000));prev=now;
-    const x=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),y=held('KeyS','ArrowDown')-held('KeyW','ArrowUp');
-    moving=!!(x||y)&&!dialog.open&&!paused&&!document.hidden&&!!camera;
+    const stick=steering.update(dt,!hidden&&!dialog.open);
+    const keyX=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),keyY=held('KeyS','ArrowDown')-held('KeyW','ArrowUp');
+    let [x,y]=keyX||keyY?steering.orbit.intent(keyX,keyY):steering.orbit.intent(stick.x,stick.y);
+    const running=!!held('ShiftLeft','ShiftRight')||(!keyX&&!keyY&&stick.run);
+    const active=!dialog.open&&!paused&&!document.hidden&&!!camera;
+    if(!x&&!y&&(s.travel.queued&DASH)&&!s.travel.cooldown)[x,y]=steering.orbit.intent(0,-1);
+    moving=active&&!!(x||y||s.travel.moving);
+    if(moving||s.travel.queued)sitting=false;
     if(moving&&s.closeup){s.closeup=false;s.portraitZoom=1;s.portraitYaw=0;s.demo='';}
     let advanced=0;
-    const online=link.update(dt,moving?x:0,moving?y:0,!!held('ShiftLeft','ShiftRight'));
+    const online=link.update(dt,active?x:0,active?y:0,running,!active);
     if(online){acc=0;advanced=dt;}
-    else if(moving){
-      sitting=false;acc+=dt;
+    else if(active){
+      acc+=dt;
       while(acc>=1/60){
         acc-=1/60;advanced+=1/60;
-        const event=s.step(x,y,!!held('ShiftLeft','ShiftRight'));
+        const event=s.travel.step(s,x,y,running,s.travel.take(),s.stroll);
         if(event){acc=0;progress(data,j,'enter:'+s.scene);save();if(event.startsWith('point:'))show('community');else sound();break;}
       }
     }else acc=0;
+    moving=active&&!!(x||y||s.travel.moving);
     if(now-lastSave>5000){save();lastSave=now;}
     if(j.stamps.length>stamps){
       toast('❧  '+L.t('pond.earned')+' · '+L.t('stamp.'+j.stamps.at(-1)));
@@ -667,6 +683,7 @@ async function start(){
     near=s.nearest();
     season.tick();
     insignia();
+    deck(active&&!hidden&&!s.closeup);
     hud.update((hidden||dialog.open?0:1)|(j.sky===2?2:0)|(near?4:0)|(j.lang==='en'?8:0)|(moving?16:0)|(j.quiet?32:0));
     updateTrip();guide();context();
     const info=[link.active()?L.t('pond.play')+' · '+s.peers.size:'',recovered.blocked?tr('error'):'',paused?tr('gpu'):loading?'DKU ONLINE …':'',s.scene==='campus'?'':tr('indoor'),
@@ -682,8 +699,6 @@ async function start(){
     j.lang=lang;document.title=L.t('ui.title');
     switcher.textContent=lang==='zh'?'English':'简体中文';
     switcher.title=tr('language');
-    for(const [id,dir] of Object.entries({KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'}))
-      document.querySelector('[data-move="'+id+'"]')!.setAttribute('aria-label',L.t('ui.direction.'+dir));
     if(dialog.open){
       capture();
       if(page==='import'&&body.querySelector('input:disabled')){
@@ -702,7 +717,7 @@ async function start(){
     channel.port1.onmessage=e=>{ready=e.data===true;channel.port1.close();};
     reg.active?.postMessage('check',[channel.port2]);
   }).catch(()=>{});
-  try{camera=await (await import('./view.mjs')).view(canvas,s,j);}
+  try{camera=await (await import('./view.mjs')).view(canvas,s,j,steering.orbit);}
   catch(err){console.error(err);paused=true;line(tr('gpu'));menu('map','resources');}
   loading=false;refreshEvents();
 }

@@ -1,12 +1,15 @@
+import {Travel} from './travel.mjs';
 type Point={x:number,y:number};
 type Door={id:string,dx:number,dy:number,trigger:Point,width:number,inside:Point,outside:Point,scene:string};
 type Data={anchor:number[],meterScale:number,bounds:number[],spawn:Point,scenes:Record<string,{w:number,h:number,doors:string[]}>,doors:Door[],motion:Record<string,number>,portal:number[],targets:Record<string,Point & {id:string,scene:string,kind:string}>};
 export class Motion {
+  travel:Travel;
   data:Data; grids:Record<string,Uint8Array>; doors:Record<string,Door>;
   stroll=false;running=false;closeup=false;focus='';demo='';gesture='';
   portraitYaw=0;portraitZoom=1;portraitBackdrop=true;
   scene='campus'; x:number; y:number; lock=''; last=''; portal=false; facing=[0,1];
   constructor(data:Data,grids:Record<string,Uint8Array>){
+    this.travel=new Travel(data);
     this.data=data;this.grids=grids;this.x=data.spawn.x;this.y=data.spawn.y;
     this.doors=Object.fromEntries(data.doors.map(d=>[d.id,d]));
   }
@@ -32,12 +35,12 @@ export class Motion {
     }
     return best;
   }
-  step(ax:number,ay:number,run=false){
+  step(ax:number,ay:number,run=false,rate=0,network=false){
     const c=this.data.motion, length=Math.hypot(ax,ay);
     if(!length)return '';
     this.facing=[ax/length,ay/length];
     this.running=run;
-    const speed=(this.stroll?this.data.meterScale*this.data.cast.gaits[run?"run":"walk"]:(run?c.run:c.walk))/c.hz, n=Math.ceil(speed/c.substep);
+    const speed=(rate||(this.stroll?this.data.meterScale*this.data.cast.gaits[run?"run":"walk"]:(run?c.run:c.walk)))/c.hz, n=Math.ceil(speed/c.substep);
     const dx=ax*speed/Math.max(1,length)/n,dy=ay*speed/Math.max(1,length)/n;
     const outside=this.scene==='campus';
     for(let i=0;i<n;i++){
@@ -60,9 +63,9 @@ export class Motion {
         this.x=dest.x;this.y=dest.y;this.scene=to;this.lock=id;this.last=id;
         return id;
       }
-      if(this.clear(this.x+dx,this.y))this.x+=dx;
-      if(this.clear(this.x,this.y+dy))this.y+=dy;
-      if(outside){
+      if(this.clear(this.x+dx,this.y)&&(!rate||this.travel.canStep(this.x+dx,this.y,this.scene)))this.x+=dx;
+      if(this.clear(this.x,this.y+dy)&&(!rate||this.travel.canStep(this.x,this.y+dy,this.scene)))this.y+=dy;
+      if(outside&&!network){
         const p=this.data.targets['point:south-gate-space'],[a,b,extra]=this.data.portal;
         const margin=c.radius+(this.portal?extra:0);
         const inside=((this.x-p.x)/(a+margin))**2+((this.y-p.y)/(b+margin))**2<=1;

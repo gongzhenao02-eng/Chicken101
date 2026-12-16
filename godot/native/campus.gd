@@ -11,6 +11,8 @@ var pond=preload("res://pond.gd").new(self)
 var identity=preload("res://identity.gd").new(self)
 var world=World.new()
 var hud=Fieldbook.new()
+var deck=preload("res://travel_pad.gd").new()
+var overview=0
 var ui=CanvasLayer.new()
 var panel=PanelContainer.new()
 var list=VBoxContainer.new()
@@ -99,6 +101,9 @@ func select_language(choice,remember=true):
     climate.init(self)
     audio.finished.connect(func(): audio.play())
     add_child(hud)
+    world.orbit.install(hud,reset_camera)
+    deck.install(hud,travel_action)
+    get_viewport().size_changed.connect(world.orbit.clear)
     hud.pace.pressed.connect(toggle_speed)
     hud.selected.connect(func(i): action(data.actions[i-1].key))
     add_child(ui)
@@ -148,9 +153,12 @@ func fail(message):
     set_process_unhandled_input(false)
 
 func apply():
+    s.travel.reset()
     s.x=j.x
     s.y=j.y
     s.scene=j.scene
+    s.travel.floor_height=s.travel.platform(s.x,s.y,s.scene)
+    s.travel.height=s.travel.floor_height
     s.last=j.last
     s.lock=j.last
     s.portal=false
@@ -763,6 +771,8 @@ func show_page(k,replace=false):
     present=k
     refresh_hosts()
     keys.clear()
+    world.orbit.clear()
+    s.travel.stop()
     moving=false
     panel.visible=true
     hud.visible=false
@@ -807,6 +817,7 @@ func show_page(k,replace=false):
             list.add_child(garden)
             menu("start today map community language choose resources")
             line(text("help"))
+            line("拖动转向，双指缩放，罗盘回正。摇杆推到底或按 Shift 奔跑。空格跳跃，C 冲刺，T 切换视角。试试南门左侧的台阶和矮栏。" if j.lang=="zh" else "Drag to look, pinch to zoom, tap the compass to reset. Run with the outer stick or Shift. Space jumps, C dashes, T switches views. Try the low hurdles left of South Gate.")
             button(pond.t("play"),show_page.bind("pond"))
             listing(k)
         "today":
@@ -988,6 +999,7 @@ func toggle_plan(i):
     show_page("diary",true)
 
 func toggle_speed():
+    s.travel.stop()
     s.stroll=not s.stroll
     notice=language.message("ui.copy.modeWalk" if s.stroll else "ui.copy.modeFast")
     resume()
@@ -1029,6 +1041,7 @@ func resume():
     history.clear()
     panel.hide()
     keys.clear()
+    world.orbit.clear()
     sound()
     save()
 
@@ -1083,8 +1096,11 @@ func action(k):
             if k=="sky":
                 climate.p.mode="legacy"
                 climate.persist()
+            if k=="scene":
+                world.orbit.tilt=0.
+                world.orbit.pitch=0.
             var key="view" if k=="scene" else "sky"
-            j[key]=(int(j[key])+1)%4
+            j[key]=(int(j[key])+1)%(5 if k=="scene" else 4)
             resume()
         "picture":
             resume()
@@ -1095,6 +1111,8 @@ func action(k):
             if img and img.save_png("user://DKU-%d.png"%Time.get_unix_time_from_system())==OK:
                 notice=text("savedPhoto")
         "reset":
+            s.travel.reset()
+            reset_camera()
             s.x=data.spawn.x
             s.y=data.spawn.y
             s.last=""
@@ -1108,13 +1126,44 @@ func _notification(what):
     if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
         active=false
         keys.clear()
+        world.orbit.clear()
+        if s:s.travel.stop()
         save()
     if what==NOTIFICATION_WM_WINDOW_FOCUS_IN:
         active=true
     if what==NOTIFICATION_WM_CLOSE_REQUEST:
         save()
 
+func toggle_lens():
+    if world.closeup or panel.visible:return
+    if j.view==4:j.view=overview
+    else:
+        overview=j.view
+        j.view=4
+    world.orbit.pitch=0.
+    world.orbit.tilt=0.
+    j.zoom=1.
+    save()
+
+func travel_action(index):
+    if not active or panel.visible or world.closeup or hide_hud:return
+    if index==2:toggle_lens()
+    else:s.travel.request(1 if index==0 else 2)
+
+func reset_camera():
+    if world.closeup:return
+    world.orbit.reset()
+    j.zoom=1.
+    world.orbit.compass.release_focus()
+
 func _input(e):
+    if initialized and active and not panel.visible:
+        var hit=deck.hit(e)
+        if hit>=0 and not hide_hud and not world.closeup:
+            travel_action(hit)
+            get_viewport().set_input_as_handled()
+            return
+        world.orbit.capture(e,get_viewport().get_visible_rect().size,world,j)
     if e is InputEventKey and not e.pressed:
         keys.erase(e.keycode)
 
@@ -1128,43 +1177,44 @@ func _unhandled_input(e):
         if panel.visible:return
         var shortcuts={KEY_F7:"studio",OS.find_keycode_from_string(climate.p.bind):"interact",KEY_M:"map",KEY_TAB:"map",KEY_N:"sky",KEY_B:"music",KEY_R:"resources",KEY_F8:"scene",KEY_F2:"picture"}
         if k in shortcuts:action(shortcuts[k])
+        elif k==KEY_T:toggle_lens()
+        elif k in [KEY_SPACE,KEY_C] and not world.closeup:
+            s.travel.request(1 if k==KEY_SPACE else 2)
+        elif k==KEY_HOME:reset_camera()
         elif k==KEY_F:toggle_speed()
-        elif k==KEY_H:hide_hud=not hide_hud
+        elif k==KEY_H:
+            hide_hud=not hide_hud
+            world.orbit.clear()
         elif k==KEY_F6:hud.focus_controls()
         elif k==KEY_F11:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
         else:keys[k]=true
-    if not panel.visible and world.closeup:
-        if e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_LEFT):
-            world.actor.portrait_yaw+=e.relative.x*.012
-        if e is InputEventScreenDrag:
-            world.actor.portrait_yaw+=e.relative.x*.012
-        if e is InputEventMagnifyGesture:
-            world.portrait_zoom=clampf(world.portrait_zoom*e.factor,1.,3.2)
-    if not panel.visible and e is InputEventMouseButton and e.pressed:
-        if e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-            var factor=1.12 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.12
-            if world.closeup:world.portrait_zoom=clampf(world.portrait_zoom*factor,1.,3.2)
-            else:j.zoom=clampf(j.zoom*factor,.5,4)
+    if active and not panel.visible:world.orbit.press(e,world,j)
 
 func _physics_process(_dt):
     moving=false
     var can_move=active and not panel.visible
     var x=int(KEY_D in keys or KEY_RIGHT in keys)-int(KEY_A in keys or KEY_LEFT in keys)
     var y=int(KEY_S in keys or KEY_DOWN in keys)-int(KEY_W in keys or KEY_UP in keys)
-    if not can_move:
-        x=0
-        y=0
-    moving=x!=0 or y!=0
+    var orbit=world.orbit
+    if can_move and not world.closeup:orbit.advance(_dt,j.quiet)
+    var keyboard=x!=0 or y!=0
+    var direction=orbit.intent(Vector2(x,y) if keyboard else orbit.axis) if can_move else Vector2.ZERO
+    var running=KEY_SHIFT in keys or (not keyboard and orbit.running)
+    if can_move and direction==Vector2.ZERO and (s.travel.queued&2) and not s.travel.cooldown:
+        direction=orbit.intent(Vector2.UP)
+    moving=can_move and (direction!=Vector2.ZERO or s.travel.moving)
     if moving and world.closeup:
         world.closeup=false
         reset_portrait()
         world.actor.demo=""
-    if pond.tick(_dt,x,y,KEY_SHIFT in keys):return
-    if moving:
+    if moving or s.travel.queued:
         world.actor.demo=""
         world.sitting=false
         notice=""
-        var event=s.step(x,y,KEY_SHIFT in keys)
+    if pond.tick(_dt,direction.x,direction.y,running,not can_move):return
+    if can_move:
+        var event=s.travel.tick(s,direction.x,direction.y,running,s.travel.take(),s.stroll)
+        moving=direction!=Vector2.ZERO or s.travel.moving
         if event:
             Tasks.progress(data,j,"enter:"+s.scene)
             save()
@@ -1203,6 +1253,8 @@ func _process(dt):
     var flags=(0 if panel.visible or hide_hud else 1)|(2 if j.sky==2 else 0)|(4 if near else 0)|(8 if j.lang=="en" else 0)|(16 if moving else 0)|(32 if j.quiet else 0)
     hud.badge(world.avatars[j.avatar],s.stroll,j.lang)
     hud.sync(flags)
+    world.orbit.sync(world,j,climate.p.left)
+    deck.sync(world,j,s.travel,climate.p.left)
     var lines=[]
     if error:lines.append(text(error))
     if notice:lines.append(notice)

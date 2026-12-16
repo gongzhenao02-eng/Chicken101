@@ -4,6 +4,7 @@ var j
 var stage
 var furniture=Node3D.new()
 var camera=Camera3D.new()
+var orbit=preload("res://orbit.gd").new()
 var sun=DirectionalLight3D.new()
 var fill=DirectionalLight3D.new()
 var env=Environment.new()
@@ -18,6 +19,8 @@ var avatars={}
 var active=""
 var light=""
 var focus=Vector3.ZERO
+var pull=0.
+var distance=5.35
 var elapsed=0.0
 var sitting=false
 var model_count=0
@@ -191,29 +194,58 @@ func draw_world(dt,moving):
     elapsed+=dt
     var cat_show=actor.spec.catClips.has(actor.demo)
     var portrait_height=(.92+.85*(1.-1./portrait_zoom))*actor.spec.people[j.avatar].get("heightScale",1.0)
-    var target=pos+Vector3.UP*((.45 if cat_show else portrait_height) if closeup else (0.0 if j.view==1 else 1.18))
+    var third=not closeup and j.view==4
+    var swapped=third!=(camera.projection==Camera3D.PROJECTION_PERSPECTIVE)
+    var travel=s.travel
+    var speed=Vector2(travel.vx,travel.vz).length()
+    var rush=0. if j.quiet else clampf((speed-1.45)/2.1,0.,1.18)
+    pull=lerpf(pull,rush,1. if j.quiet or swapped else 1.-exp(-dt*5))
+    var aim_height=(1.42 if third else (0. if j.view==1 else 1.18))+travel.height*.33
+    var target=pos+Vector3.UP*((.45 if cat_show else portrait_height) if closeup else aim_height)
     target.y+=actor.ground(pos.x,pos.z)
-    focus=target if j.quiet or closeup else focus.lerp(target,1-exp(-dt*16))
-    var angle=.14 if closeup else [.532,1.53,.79,.307][int(j.view)]
+    focus=target if j.quiet or closeup or swapped or changed else focus.lerp(target,1-exp(-dt*(52 if speed>10 else 16)))
+    if third:
+        focus.x=lerpf(focus.x,target.x,.26)
+        focus.z=lerpf(focus.z,target.z,.26)
+    var angle=.14 if closeup else orbit.elevation(int(j.view))
+    var yaw=0. if closeup else orbit.yaw
     var heights=[11.8 if s.stroll else 42.,84.0,38.0,11.6] if stage.visible else [11.6 if s.stroll else 32.,52.0,26.0,11.0]
-    var lens=(1.7 if cat_show else 2.24/portrait_zoom) if closeup else maxf(4.96,heights[int(j.view)]/j.zoom)
-    camera.size=lens if j.quiet or dt==0 or changed or closeup or absf(camera.size-lens)<.002 else lerpf(camera.size,lens,1-exp(-dt*12))
+    var aim=focus
+    var reach=500.
+    var span=0.
+    var snap=j.quiet or dt==0 or changed or closeup or swapped
+    if third:
+        var wanted=clampf((5.35+pull*1.26)/pow(j.zoom,.72),3.55,10.)
+        var limit=orbit.boom(s,wanted,angle)
+        distance=limit if snap else minf(limit,lerpf(distance,limit,1.-exp(-dt*6.)))
+        reach=distance
+        aim.y-=.36*clampf((5.2-distance)/1.72,0.,1.)
+        camera.set_perspective(48.+pull*3.4,.09,360.)
+        span=2.*distance*tan(deg_to_rad(camera.fov)*.5)
+    else:
+        if swapped:camera.set_orthogonal(11.8,.05,1500)
+        var lens=(1.7 if cat_show else 2.24/portrait_zoom) if closeup else maxf(4.96,heights[int(j.view)]*(1. if j.view==1 else 1.+.09*pull)/j.zoom)
+        camera.size=lens if snap or absf(camera.size-lens)<.002 else lerpf(camera.size,lens,1-exp(-dt*12))
+        span=camera.size
     var visible_size=get_viewport().get_visible_rect().size
-    if not studio:flowers.scan(s,focus,camera.size*.5*visible_size.x/visible_size.y,camera.size*.5,angle,dt,mode,j.quiet or closeup)
+    if not studio:flowers.scan(s,aim,span*.5*visible_size.x/visible_size.y,span*.5,angle,dt,mode,j.quiet or closeup,yaw,target,distance if third else 0.)
     actor.walk_mode=s.stroll
     actor.run_mode=s.running
-    actor.update(s,j,pos,dt,moving,sitting,get_viewport().get_visible_rect().size.y*1.92*maxf(.4,cos(angle))/camera.size)
+    actor.update(s,j,pos,dt,moving,sitting,get_viewport().get_visible_rect().size.y*1.92*maxf(.4,cos(angle))/span)
     aura.visible=stage.visible and not closeup
-    aura.position=Vector3(pos.x,actor.ground(pos.x,pos.z)+.047,pos.z)
+    aura.position=Vector3(pos.x,actor.ground(pos.x,pos.z)+travel.floor_height+.047,pos.z)
+    var impact=.38*sin(PI*travel.land/travel.config.landTicks)+.22*sin(PI*travel.dash/travel.config.dashTicks)
+    aura.scale=Vector3.ONE*(1. if j.quiet else 1.+impact)
     aura.rotation.y=elapsed*.12
     aura.mesh.material.set_shader_parameter("phase",elapsed)
     draw_thresholds(dt)
-    camera.position=focus+Vector3(0,sin(angle)*500,cos(angle)*500)
-    camera.look_at(focus)
+    camera.position=aim+Vector3(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle))*reach
+    camera.look_at(aim)
     var base=Vector3(pos.x,actor.ground(pos.x,pos.z),pos.z)
-    finishes.update(base,mode,camera.size,studio)
-    var units=camera.size/visible_size.y
-    locator.visible=not closeup and units>1./32.
+    if not closeup:base.y+=travel.height
+    finishes.update(base,mode,span,studio)
+    var units=span/visible_size.y
+    locator.visible=not closeup and not third and units>1./32.
     if locator.visible:
         locator.basis=camera.basis.scaled(Vector3.ONE*32.*units)
         locator.position=base+Vector3.UP*1.96+camera.basis.y*14.*units

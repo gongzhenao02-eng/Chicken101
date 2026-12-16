@@ -79,7 +79,8 @@ func put(key,at):
     groups[key].set_instance_transform(count[key],at)
     count[key]+=1
 
-func scan(s,aim,rx,ry,angle,dt,mode,quiet):
+func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.):
+    if player==null:player=aim
     if mode!=season:
         dye.set_shader_parameter("season",Color(tints[mode]))
         season=mode
@@ -93,10 +94,12 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet):
             var pos=Vector3(aim.x+fmod(i*3.79,19)-9.5+sin(u*.62)*1.5,7-fmod(.68*phase+5.41*i,7),aim.z+fmod(i*6.633,20)-10+cos(.6*u))
             var basis=Basis.from_euler(Vector3(u*.93,sin(u),u*.83))*Basis.from_scale(Vector3(1.56,.469,.84)*size)
             drops.multimesh.set_instance_transform(i,Transform3D(basis,pos))
-    var key=[s.scene,(aim*2).round(),rx,ry,angle,eco,mode]
+    var key=[s.scene,(aim*2).round(),rx,ry,angle,yaw,(player*2).round(),reach,eco,mode]
     if key==mark:return
     mark=key
     for k in count:count[k]=0
+    var sn=sin(yaw)
+    var cs=cos(yaw)
     var a=sin(angle)
     var b=cos(angle)
     var room=s.data.iris.get(s.scene,{})
@@ -106,13 +109,20 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet):
         var alt=kind.replace("canopy","distant") if tree else "far"+kind
         var alternate=groups.has(alt)
         for p in room[kind]:
-            var x=p[0]-aim.x
+            var dx=p[0]-aim.x
+            var dz=p[2]-aim.z
             var k=p[3]
             var r=bound.y*k+1
-            if absf(x)>rx+r:continue
-            var z=p[2]-aim.z
-            if absf((p[1]+bound.x*k-aim.y)*b-z*a)>ry+r:continue
-            if tree and absf(x)<2.12*k+.48 and z>0 and z*a<b*(5.75*k-aim.y)+1.9*k:continue
+            var depth=dx*sn+dz*cs
+            var dy=p[1]+bound.x*k-aim.y
+            var ahead=reach-dy*a-depth*b
+            if reach and (ahead< -r or ahead>210+r):continue
+            var spread=maxf(0.,(ahead+r)/reach) if reach else 1.
+            if absf(dx*cs-dz*sn)>rx*spread+r:continue
+            if absf(dy*b-depth*a)>ry*spread+r:continue
+            var x=(p[0]-player.x)*cs-(p[2]-player.z)*sn
+            var z=(p[0]-player.x)*sn+(p[2]-player.z)*cs
+            if tree and absf(x)<2.12*k+.48 and z>0 and z*a<b*(5.75*k-player.y)+1.9*k:continue
             if z>-.38 and WIDTHS.has(kind) and absf(x)<WIDTHS[kind]*k+.85 and z*a<(bound.x+bound.y)*k*b+.5:continue
             if kind=="cord" and z>0 and (4.08*k-2.93)*b<z*a:continue
             var far=ry>(15 if eco else 21) or x*x+z*z>(184 if eco else 286)
@@ -122,7 +132,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet):
             put(kind_id,Transform3D(Basis(Vector3.UP,p[4]).scaled(Vector3.ONE*k),pos))
             if kind=="lantern" and mode in ["gold","night"]:
                 var bulb=pos+Vector3(0,3.02*k,.32*k)
-                put("glow",Transform3D(Basis(Vector3.RIGHT,-angle).scaled(Vector3.ONE*(1.47*k)),bulb))
+                put("glow",Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,-angle).scaled(Vector3.ONE*(1.47*k)),bulb))
             if kind not in ["seal","cord"]:
                 var w=k*(2.61 if tree else 1.62 if kind.begins_with("bed") else 1.06)
                 put("shade",Transform3D(Basis.from_scale(Vector3(w,1,w*.84)),pos+Vector3(.19*w,.031,.11*w)))

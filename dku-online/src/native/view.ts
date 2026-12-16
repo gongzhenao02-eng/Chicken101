@@ -8,11 +8,14 @@ import {GLTFLoader} from '../vendor/GLTFLoader.js';
 import {MeshoptDecoder} from '../vendor/meshopt_decoder.module.js';
 import type {Motion} from './motion.mjs';
 import type {Journal} from './save.mjs';
-export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
+export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
   const r=new T.WebGLRenderer({canvas,antialias:false,alpha:false});
   r.outputColorSpace=T.SRGBColorSpace;
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.035;
-  const world=new T.Scene(), cam=new T.OrthographicCamera(-1,1,1,-1,.1,1500);
+  const world=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,.1,1500);
+  const chase=new T.PerspectiveCamera(48,1,.09,360);
+  let cam=ortho,pull=0,distance=5.35;
+  const frustum=new T.Frustum(),matrix=new T.Matrix4();
   const trail=new T.InstancedMesh(new T.OctahedronGeometry(.155,0),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),2400);
   trail.frustumCulled=false;trail.count=0;world.add(trail);
   const routePalette=[0xffc65c,0x8fe0c4,0xffe7a3].map(c=>new T.Color(c));
@@ -76,6 +79,7 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
   }
   const motes=new T.InstancedMesh(new T.OctahedronGeometry(.052,0),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.78,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending}),48);
   motes.frustumCulled=false;motes.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const streak=new T.Vector3();
   const motePalette=[0xffe5a6,0xa9efd3,0xffb7ad];
   for(let i=0;i<48;i++)motes.setColorAt(i,new T.Color(motePalette[i%3]));
   if(motes.instanceColor)motes.instanceColor.needsUpdate=true;
@@ -88,6 +92,7 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
   }
   const aim=new T.Vector3(),focus=new T.Vector3(),follow=new T.Vector3(),offset=new T.Vector3();
   let scene='',time=0,light=-1,w=0,h=0,dpr=0;
+  const weatherMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let frozen=false,prior='';
   function draw(dt:number,moving:boolean,sitting=false){
     // A modal without an active conversation freezes its backdrop. Keep
@@ -97,10 +102,18 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
     frozen=pause;
     const [x,z]=s.world(s.x,s.y);
     const kitty=Object.hasOwn(s.data.cast.catClips,s.demo);
-    const wide=j.view===1;
+    const wide=j.view===1,third=!s.closeup&&j.view===4;
+    const swapped=third!==(cam===chase);
+    cam=third?chase:ortho;
+    const t=s.travel;
+    const speed=Math.hypot(t.vx,t.vz);
+    const dynamic=!j.quiet&&weatherMotion.matches===false;
+    const rush=dynamic?Math.min(1.18,Math.max(0,(speed-1.45)/2.1)):0;
+    pull+=((swapped||!dynamic)?1:1-Math.exp(-dt*5))*(rush-pull);
     const portrait=1-1/s.portraitZoom;
-    const height=s.closeup?(kitty?.45:(.92+.85*portrait)*s.data.cast.people[j.avatar].heightScale):wide?0:1.18;
-    follow.set(x,cast.ground(x,z)+height,z);
+    const height=s.closeup?(kitty?.45:(.92+.85*portrait)*s.data.cast.people[j.avatar].heightScale):wide?0:third?1.42:1.18;
+    follow.set(x,cast.ground(x,z)+height+(s.closeup?0:t.height*.33),z);
+    if(swapped){focus.copy(follow);offset.setScalar(0);}
     if(scene!==s.scene){
       scene=s.scene;
       model.visible=scene==='campus';
@@ -135,17 +148,40 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
     }
     time+=dt;
     if(s.closeup)offset.setScalar(0);
-    if(moving)offset.multiplyScalar(Math.exp(-dt*4));
-    focus.lerp(follow,j.quiet||s.closeup?1:1-Math.exp(-dt*16));
-    const lens=s.closeup?(kitty?.85:1.12/s.portraitZoom):Math.max(2.48,(model.visible?[s.stroll?5.9:21,42,19,5.8]:[s.stroll?5.8:16,26,13,5.5])[j.view]/j.zoom);
-    let half=j.quiet||s.closeup||!prior||prior!==scene||dt===0?lens:cam.top+(lens-cam.top)*(1-Math.exp(-dt*12));
+    if(moving||orbit.yaw!==orbit.goal||orbit.pitch!==orbit.tilt)offset.multiplyScalar(Math.exp(-dt*4));
+    focus.lerp(follow,!dynamic||s.closeup?1:1-Math.exp(-dt*(speed>10?52:16)));
+    if(third){
+      focus.x+=(x-focus.x)*.26;
+      focus.z+=(z-focus.z)*.26;
+    }
+    const lens=third?0:s.closeup?(kitty?.85:1.12/s.portraitZoom):Math.max(2.48,(model.visible?[s.stroll?5.9:21,42,19,5.8]:[s.stroll?5.8:16,26,13,5.5])[j.view]*(1+(j.view===1?0:.09*pull))/j.zoom);
+    const snap=!dynamic||s.closeup||swapped||prior!==scene||dt===0;
+    let half=snap?lens:ortho.top+(lens-ortho.top)*(1-Math.exp(-dt*12));
     if(Math.abs(lens-half)<.001)half=lens;
     prior=scene;
-    cam.top=half;cam.bottom=-half;cam.left=-half*w/h;cam.right=-cam.left;
-    const angle=s.closeup?.14:[.532,1.53,.79,.307][j.view];
-    aim.copy(focus).add(offset);cam.position.copy(aim);
-    cam.position.y+=Math.sin(angle)*500;cam.position.z+=Math.cos(angle)*500;
-    cam.lookAt(aim);cam.updateProjectionMatrix();
+    const angle=s.closeup?.14:orbit.elevation(j.view),yaw=s.closeup?0:orbit.yaw;
+    const sin=Math.sin(yaw),cos=Math.cos(yaw);
+    let reach=500;
+    aim.copy(focus);
+    if(third){
+      const wanted=T.MathUtils.clamp((5.35+pull*1.26)/Math.pow(j.zoom,.72),3.55,10);
+      // Sweep the boom across the same stand grid as the player. Contract
+      // immediately, then ease out after a corner to avoid camera pumping.
+      const limit=orbit.boom(s,wanted,angle);
+      distance=snap?limit:Math.min(limit,distance+(limit-distance)*(1-Math.exp(-dt*6)));
+      reach=distance;
+      // Reserve room for the dock when a wall draws the lens in. Keep
+      // this correction out of the smoothed world-space follow target.
+      aim.y-=.36*T.MathUtils.clamp((5.2-distance)/1.72,0,1);
+      chase.aspect=w/h;chase.fov=48+pull*3.4;
+      half=distance*Math.tan(chase.fov*Math.PI/360);
+    }else{
+      aim.add(offset);
+      ortho.top=half;ortho.bottom=-half;ortho.left=-half*w/h;ortho.right=-ortho.left;
+    }
+    cam.position.set(sin*Math.cos(angle),Math.sin(angle),cos*Math.cos(angle)).multiplyScalar(reach).add(aim);
+    cam.lookAt(aim);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    if(third)frustum.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     cam.layers.set(portraitSession?1:0);
     garden.visible=portraitSession;
     if(portraitSession){
@@ -154,19 +190,26 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
       garden.quaternion.copy(cam.quaternion);
       garden.position.set(0,span-half,-3).applyQuaternion(cam.quaternion).add(aim);
     }else{
-      if(model.visible)cull(aim.x,aim.y,aim.z,cam.right,half,Math.sin(angle),Math.cos(angle));
-      flowers(s,j,aim,cam.right,half,angle,dt,weather);
+      if(model.visible)cull(aim.x,aim.y,aim.z,half*w/h,half,Math.sin(angle),Math.cos(angle),sin,cos,third?frustum:null);
+      flowers(s,j,aim,half*w/h,half,angle,dt,weather,yaw,follow,third?distance:0);
     }
     cast.update(x,z,dt,moving,sitting,h*1.92*Math.max(.4,Math.cos(angle))/(2*half));
     const floor=cast.ground(x,z);
-    finishes.update(x,floor,z,cam,h,mode,portraitSession,s.closeup);
-    aura.visible=model.visible&&!s.closeup;aura.position.set(x,floor+.045,z);aura.rotation.y=time*.12;
+    finishes.update(x,floor+(s.closeup?0:t.height),z,cam,h,mode,portraitSession,s.closeup,half);
+    aura.visible=model.visible&&!s.closeup;aura.position.set(x,floor+t.floor+.045,z);aura.rotation.y=time*.12;
     aura.children[0].scale.setScalar(1+.035*Math.sin(time*2.1));aura.children[1].scale.setScalar(1+.06*Math.sin(time*1.35+.8));
+    const land=dynamic&&t.land?Math.sin(Math.PI*t.land/t.config.landTicks):0;
+    const push=dynamic&&t.dash?Math.sin(Math.PI*t.dash/t.config.dashTicks):0;
+    aura.scale.setScalar(1+.38*land+.22*push);
     motes.visible=model.visible&&!j.quiet&&!s.closeup&&half<24;
     if(motes.visible){
       for(let i=0;i<48;i++){
         const u=time*.34+i*2.399,rad=2.2+(i%9)*.31,sz=.55+.5*(i%7)/6;
-        m.makeScale(sz,sz,sz).setPosition(x+Math.sin(u*.73)*rad,floor+.45+(i*1.73%3.8)+.25*Math.sin(u*1.7),z+Math.cos(u*.59)*rad);
+        if(push&&i<14){
+          const trail=push*(.08+.084*i),norm=Math.max(.01,speed);
+          m.makeRotationY(Math.atan2(t.vx,t.vz)).scale(streak.set(.22,.22,2.3*push+.24));
+          m.setPosition(x+Math.sin(i*2.4)*.5-t.vx/norm*trail,floor+t.height+.3+((i*7)%13)*.08,z+Math.cos(i*2.4)*.5-t.vz/norm*trail);
+        }else m.makeScale(sz,sz,sz).setPosition(x+Math.sin(u*.73)*rad,floor+.45+(i*1.73%3.8)+.25*Math.sin(u*1.7),z+Math.cos(u*.59)*rad);
         motes.setMatrixAt(i,m);
       }
       motes.instanceMatrix.needsUpdate=true;
@@ -179,7 +222,7 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
     r.render(world,cam);
     for(const o of cast.people.values())if(o.tag){
       const p=o.pivot.position.clone();p.y+=2.16;p.project(cam);
-      o.tag.hidden=portraitSession||Math.abs(p.x)>1||Math.abs(p.y)>1;
+      o.tag.hidden=portraitSession||Math.abs(p.x)>1||Math.abs(p.y)>1||Math.abs(p.z)>1;
       o.tag.style.left=(1+p.x)*50+'%';o.tag.style.top=(1-p.y)*50+'%';
     }
   }
@@ -190,10 +233,12 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
     }
     const previous=j.zoom;
     j.zoom=T.MathUtils.clamp(j.zoom*k,.5,4);
+    if(j.view===4)return;
     const diff=cam.top*(1-previous/j.zoom);
     if(!diff)return;
-    offset.x+=diff*(x*2-w)/h;
-    offset.z+=diff*(y*2/h-1)/Math.sin([.532,1.53,.79,.307][j.view]);
+    const dx=diff*(x*2-w)/h,dz=diff*(y*2/h-1)/Math.sin(orbit.elevation(j.view));
+    offset.x+=dx*Math.cos(orbit.yaw)+dz*Math.sin(orbit.yaw);
+    offset.z+=dz*Math.cos(orbit.yaw)-dx*Math.sin(orbit.yaw);
     offset.clampLength(0,cam.top*.6);
   }
   function dispose(){
@@ -209,5 +254,5 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal){
 
     r.dispose();
   }
-  return {draw,zoom,dispose,cast};
+  return {draw,zoom,dispose,cast,center:()=>offset.setScalar(0)};
 }

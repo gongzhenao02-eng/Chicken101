@@ -26,6 +26,8 @@ var last_speed=0.0
 var actor_id=""
 var contacts=0
 var clock=0.0
+var bank=0.0
+var layers
 var last_contact=""
 var heights={}
 signal footstep(side)
@@ -129,6 +131,10 @@ func paint(obj,name,p,dt=1.0):
         var twist=sample(clips[requested],action_time/clips[requested].seconds)
         keys["Head"]=twist["Head"]
         keys["Chest"]=twist["Chest"]
+    if obj.get("travel"):
+        obj.travel.overlay(keys,layers,sample,obj.get("board",false))
+        if obj.id==actor_id and obj.get("local",false) and keys.has("Spine"):
+            keys["Spine"].z+=bank
     if obj.last!=name:
         obj.mix=obj.previous
         obj.last=name
@@ -183,7 +189,14 @@ func update(s,j,pos,dt,wants,sitting,pixels):
     prev=pos
     var dist=Vector2(delta.x,delta.z).length()
     var player=people[actor_id]
-    player.pivot.position=pos
+    layers=s.data.travelClips
+    var old_yaw=yaw
+    var flight=0. if demo else s.travel.height
+    player.travel=null if demo else s.travel
+    player.local=true
+    player.board=not walk_mode
+    player.shadow.position.y=.032+(0. if demo else s.travel.floor_height-flight)/player.pivot.scale.y
+    player.pivot.position=pos+Vector3.UP*flight
     lod(player,pixels)
     var grade=ground(pos.x+sin(yaw)*.24,pos.z+cos(yaw)*.24)-ground(pos.x-sin(yaw)*.24,pos.z-cos(yaw)*.24)
     player.pivot.rotation.x=clampf(-grade/.48,-.14,.14)
@@ -209,7 +222,7 @@ func update(s,j,pos,dt,wants,sitting,pixels):
                 var k=event[1]
                 if (a<k and phase>=k) or (phase<a and (k>a or k<=phase)):
                     contacts+=1
-                    footstep.emit(event[0])
+                    if not s.travel.vertical and not s.travel.dash:footstep.emit(event[0])
         else:phase=fposmod(phase+dt/spec.clips[name].seconds,1)
         if requested not in ["door"] and not requested.begins_with("left") and not requested.begins_with("right"):requested=""
     elif wants and dt>0 and not changed:
@@ -232,6 +245,8 @@ func update(s,j,pos,dt,wants,sitting,pixels):
     if requested==name:p=action_time/spec.clips[name].seconds
     playing=name
     last_speed=velocity
+    var lean=0. if j.quiet or demo or not wants else clampf(-wrapf(yaw-old_yaw,-PI,PI)/maxf(.001,dt)*.022,-.21,.21)
+    bank=lerpf(bank,lean,1.-exp(-dt*14))
     player.pivot.rotation.y=yaw+portrait_yaw
     paint(player,name,p,dt if not changed else 1.0)
     var keep={}
@@ -254,11 +269,15 @@ func update(s,j,pos,dt,wants,sitting,pixels):
         var v=s.world(r.a,r.b)
         v.y=ground(v.x,v.z)
         if v.distance_to(pos)<.75:v.x+=.88 if index%2==0 else -.88
+        if not remote.has("travel"):remote.travel=preload("res://travel.gd").new(s.data)
+        remote.travel.restore(r.travel)
+        remote.shadow.position.y=.032+(r.travel[8]-r.lift)/remote.pivot.scale.y
+        v.y+=r.lift
         remote.pivot.position=v
         remote.pivot.rotation.y=r.get("yaw",0.0)
         remote.tag.position.y=2.24+(index%4)*1.8
         remote.tag.text="❧ "+("" if s.hide_peers else r.name)
-        var act="wave" if r.wave and not s.hide_peers else ("walk" if r.get("walk",false) else "idle")
+        var act="wave" if r.wave and not s.hide_peers else ("run" if Vector2(r.travel[0],r.travel[1]).length()>2 else ("walk" if r.get("walk",false) else "idle"))
         lod(remote,pixels)
         paint(remote,act,fposmod(clock/spec.clips[act].seconds,1),dt)
         index+=1
