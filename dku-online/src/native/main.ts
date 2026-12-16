@@ -282,7 +282,12 @@ async function start(){
     const legend=document.createElement('div');legend.className='map-legend';
     for(const [color,label] of [['navy',j.lang==='zh'?'你的位置':'You'],['gold',j.lang==='zh'?'入口':'Entrance'],['coral',j.lang==='zh'?'目的地':'Destination'],['sage',j.lang==='zh'?'校园景点':'Campus view']]){const span=document.createElement('span');span.className=color;span.textContent=label;legend.append(span);}
     body.append(legend);
-    if(s.scene==='campus')for(const gate of data.perimeter)if(gate.mapPoint)line(L.t(gate.label));
+    if(s.scene==='campus'){
+      const notes=foldout(say('校门说明','Campus entrances'));
+      for(const gate of data.perimeter)if(gate.mapPoint){
+        const note=document.createElement('p');note.textContent=L.t(gate.label);notes.append(note);
+      }
+    }
     if(j.marker)line(F(trip?'route':'none')+' · '+F('unknown')+(trip?.via?' · '+F('via')+' '+title(trip.via):''));
     if(j.marker)button(tr('remove'),()=>mark(''));
   }
@@ -432,7 +437,8 @@ async function start(){
       if(next){const p=document.createElement('strong');p.textContent=next[j.lang==='zh'?1:2];panel.append(p);}
       if(!accepted)cardButton(panel,tr('accept'),()=>{j.progress.push(task.id);progress(data,j,'accept');save();show('tasks',true);},true);
       else if(!finished)cardButton(panel,L.t(paused?'pond.continue':'pond.pause'),()=>{if(paused)j.progress.splice(j.progress.indexOf(pause),1);else j.progress.push(pause);progress(data,j,'accept');save();show('tasks',true);},!paused);
-      const links=document.createElement('nav');links.className='mission-links';panel.append(links);
+      const sites=foldout(say('任务地点','Stops')+' · '+task.ids.length);panel.append(sites);
+      const links=document.createElement('nav');links.className='mission-links';sites.append(links);
       for(const id of task.ids)links.append(cardButton(links,title(id),()=>show(id)));
     }
   }
@@ -616,6 +622,196 @@ async function start(){
     if(view>=0)cardButton(right,tr('lookouts'),()=>scenes.enter(view));
     if(stack.at(-2)!=='moments')cardButton(right,tr('walks'),()=>show('moments',true));
   }
+  // Campus window. Navigation and list actions share the existing page stack.
+  const say=(zh:string,en:string)=>j.lang==='zh'?zh:en;
+  const symbols={
+    boot:['#218afa','M3 10 12 3l9 7v11h-6v-7H9v7H3Z'],
+    today:['#ff9734','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'],
+    map:['#23b879','M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2ZM9 3v15m6-12v15'],
+    journal:['#ed7843','M5 3h14v18H5zM9 3v18m3-13h4'],
+    resources:['#788699','M2 6h8l2 2h10v12H2ZM2 11h20'],
+    community:['#6c65ee','M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M2 20q0-6 7-6t7 6M16 5q5 3 0 6m1 3q5 1 5 6'],
+    settings:['#777f8f','M3 6h18M3 12h18M3 18h18M8 4v4m8 2v4m-9 2v4'],
+    climate:['#16a9eb','M7 19a4 4 0 1 1 0-8 6 6 0 0 1 12-1 4.6 4.6 0 0 1-1 9Z'],
+    choose:['#9071f7','M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-6 8-6t8 6'],
+    lookouts:['#218afa','M3 4h18v16H3ZM3 17l6-7 6 7 3-4 3 4M16 8h.1'],
+    moments:['#fb9036','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14'],
+    pond:['#4e69eb','M2 12 22 3l-8 19-3-8ZM11 14 22 3'],
+    tasks:['#e75a58','M9 6h12M9 12h12M9 18h12M2 6l1 1 2-2m-3 7 1 1 2-2m-3 7 1 1 2-2'],
+    language:['#328dcf','M2 12h20M12 2c6 5 6 15 0 20-6-5-6-15 0-20M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0'],
+    help:['#798796','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9c0-4 6-4 6 0 0 2-3 2-3 5m0 3h.01'],
+    studio:['#db568f','M2 7h6l2-3h4l2 3h6v13H2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
+    sidebar:['','M3 4h18v16H3zM10 4v16M6 8h1m-1 4h1'],
+    search:['','M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'],
+    back:['','M15 5l-7 7 7 7']
+  };
+  function glyph(key:string){
+    const [color,path]=symbols[key];
+    const box=document.createElement('span');
+    box.className=color?'app-symbol':'tool-symbol';
+    box.style.backgroundColor=color;box.setAttribute('aria-hidden','true');
+    box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="'+path+'"/></svg>';
+    return box;
+  }
+  function labelFor(key:string){
+    const labels={boot:say('校园概览','Overview'),today:say('今日校园','Today'),map:say('校园地图','Campus map'),
+      community:say('校园社区','Community'),journal:say('我的手记','Journal'),resources:say('校园资源','Resources'),
+      settings:say('通用设置','General'),climate:L.t('pond.scene'),studio:say('照相馆','Photo studio'),
+      mine:L.t('mine.title'),help:say('操作指南','Controls'),pond:L.t('pond.play')};
+    return labels[key]||tr(key);
+  }
+  function group(label:string){
+    const box=document.createElement('section');box.className='pref-group';
+    const h=document.createElement('h3');h.textContent=label;body.append(h,box);return box;
+  }
+  function item(box:HTMLElement,key:string,note='',fn=()=>action(key)){
+    const b=button('',fn);b.dataset.semantic=key;
+    const label=document.createElement('span');label.textContent=labelFor(key);
+    b.append(glyph(key),label);
+    if(note){const small=document.createElement('small');small.textContent=note;b.append(small);}
+    box.append(b);return b;
+  }
+  function foldout(title:string){
+    const details=document.createElement('details');
+    const heading=document.createElement('summary');heading.textContent=title;
+    details.append(heading);body.append(details);return details;
+  }
+  function campusHome(){
+    const hero=document.createElement('section');hero.className='campus-banner';
+    const name=document.createElement('strong');name.textContent='DKU Online';
+    const note=document.createElement('span');note.textContent=say('昆山杜克大学','Duke Kunshan University');
+    const enter=button(tr('start'),()=>action('start'));enter.dataset.semantic='start';
+    hero.append(note,name,enter);body.append(hero);
+    const explore=group(say('探索校园','Explore campus'));
+    item(explore,'map',say('查找建筑与教室','Buildings and classrooms'));
+    item(explore,'lookouts',say('16 个取景点','16 viewpoints'));
+    item(explore,'moments',say('3 条路线 · 12 封来信','3 walks · 12 letters'));
+    const personal=group(say('漫游选项','Visit options'));
+    item(personal,'choose',L.t('ui.avatar.'+j.avatar));
+    item(personal,'pond');
+    item(personal,'help','',()=>show('help'));
+  }
+  function general(){
+    const user=group(say('个人与偏好','Personal'));
+    item(user,'choose',L.t('ui.avatar.'+j.avatar));
+    item(user,'climate','',()=>show('climate'));
+    item(user,'language',j.lang==='zh'?'简体中文':'English',()=>L.toggle());
+    const controls=group(say('漫游','Exploration'));
+    for(const id of ['sky','scene','music','quiet','reset']){
+      const b=button(id==='music'?say('背景音乐','Background music'):tr(id),()=>action(id));controls.append(b);
+      if(id==='music'||id==='quiet'){
+        b.className='pref-switch';b.setAttribute('aria-pressed',String(!!j[id]));
+        b.onclick=()=>{j[id]=!j[id];if(id==='music')sound();save();b.setAttribute('aria-pressed',String(!!j[id]));};
+      }
+    }
+    const records=group(say('资料与进度','Profile and progress'));
+    for(const id of ['profile','import'])records.append(button(tr(id),()=>action(id)));
+  }
+  function preferences(){
+    season.menu();
+    const nodes=Array.from(body.children);
+    const sections=[
+      [say('环境','Environment'),['weather','season','crowds']],
+      [say('时段','Time of day'),['auto',...Object.keys(data.pond.modes)]],
+      [say('声音','Sound'),['mute','captions']],
+      [say('辅助功能与控制','Accessibility & controls'),['left','contrast','large','quiet','bind']],
+      [say('画质','Graphics'),['dynamic','high','low']]
+    ] as const;
+    for(const [title,keys] of sections){
+      const box=group(title);
+      for(const key of keys){
+        const b=nodes.find(node=>node.getAttribute('data-pref')===key);
+        if(!b)continue;
+        if(['season','weather','bind'].includes(key)){
+          const [name,value]=b.textContent.split(' · ');
+          if(value){
+            const detail=document.createElement('small');detail.textContent=value.replace('›','').trim();
+            b.textContent=name;b.append(detail);
+          }
+        }
+        if(['crowds','mute','captions','left','contrast','large','quiet'].includes(key)){
+          b.classList.add('pref-switch');b.textContent=b.textContent.replace(/^✓\s*/,'');
+        }
+        box.append(b);
+      }
+      if(keys[0]==='mute')for(const label of nodes.filter(n=>n.tagName==='LABEL'))box.append(label);
+    }
+    body.append(nodes.at(-1)!);
+  }
+  function windowLayout(k:string){
+    const header=dialog.querySelector('header')!;
+    dialog.querySelector('.campus-nav')?.remove();header.querySelector('.nav-toggle')?.remove();
+    dialog.classList.remove('drawer');
+    if(dialog.classList.contains('wc-native'))return;
+    const nav=document.createElement('nav');nav.className='campus-nav';
+    nav.ariaLabel=say('校园导航','Campus navigation');
+    const toggle=document.createElement('button');toggle.className='nav-toggle';toggle.append(glyph('sidebar'));
+    toggle.ariaLabel=nav.ariaLabel;toggle.setAttribute('aria-expanded','false');
+    toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(dialog.classList.toggle('drawer')));
+    header.prepend(toggle);
+    const close=header.querySelector<HTMLButtonElement>('#close')!;
+    if(stack.length>1){close.replaceChildren(glyph('back'));close.ariaLabel=tr('back');}
+    const sections=[['boot','today','map','resources','community'],['journal','tasks','studio'],['settings','climate']];
+    const labels=[say('校园','Campus'),say('个人','Personal'),say('设置','Settings')];
+    const active=k==='me'?'settings':k;
+    if(sections.flat().includes(active)||active==='help')header.querySelector('h1')!.textContent=labelFor(active);
+    function navigate(id:string){
+      if(id==='boot'){stack.length=0;}
+      else if(stack[0]==='boot')stack.length=1;
+      else stack.length=0;
+      show(id);
+    }
+    const search=document.createElement('input');search.type='search';
+    search.placeholder=say('搜索功能或地点','Search tools or places');search.ariaLabel=search.placeholder;
+    const field=document.createElement('label');field.append(glyph('search'),search);
+    const profile=document.createElement('button');profile.className='campus-user';
+    const avatar=new Image();avatar.src='pack/'+j.avatar+'.png';avatar.alt='';
+    const text=document.createElement('span');text.textContent=labelFor('mine');
+    const detail=document.createElement('small');detail.textContent=L.t('ui.avatar.'+j.avatar);
+    text.append(detail);profile.append(avatar,text);profile.onclick=()=>navigate('mine');
+    nav.append(field,profile);
+    for(const [index,ids] of sections.entries()){
+      const section=document.createElement('section');
+      const h=document.createElement('h3');h.textContent=labels[index];section.append(h);
+      for(const id of ids){
+        const entry=document.createElement('button');entry.append(glyph(id),labelFor(id));
+        entry.dataset.dest=id;entry.onclick=()=>navigate(id);
+        if(id===active||(!sections.flat().includes(active)&&id===stack.at(-2)))entry.setAttribute('aria-current','page');
+        section.append(entry);
+      }
+      nav.append(section);
+    }
+    const lookup=document.createElement('button');lookup.hidden=true;lookup.className='lookup';
+    lookup.onclick=()=>{
+      const value=search.value.trim();navigate('resources');
+      const finder=body.querySelector<HTMLInputElement>('.finder')!;
+      finder.value=value;finder.dispatchEvent(new Event('input'));finder.focus();
+    };
+    nav.append(lookup);
+    search.oninput=()=>{
+      const query=search.value.trim().toLocaleLowerCase();
+      for(const section of nav.querySelectorAll('section')){
+        for(const b of section.querySelectorAll('button'))b.hidden=!b.textContent.toLocaleLowerCase().includes(query);
+        section.hidden=!section.querySelector('button:not([hidden])');
+      }
+      profile.hidden=!!query;lookup.hidden=!query;
+      lookup.textContent=say('搜索校园：','Search campus: ')+search.value;
+    };
+    search.onkeydown=e=>{
+      if(e.key==='Enter'){e.preventDefault();(nav.querySelector<HTMLButtonElement>('button[data-dest]:not([hidden])')||lookup).click();}
+    };
+    dialog.prepend(nav);
+    if(k==='mine')profile.setAttribute('aria-current','page');
+    if(k==='resources'||k==='map'){
+      const choices=Array.from(body.querySelectorAll(':scope > button:not(.row)')).filter(b=>b.compareDocumentPosition(body.querySelector('.finder')!)&Node.DOCUMENT_POSITION_FOLLOWING);
+      if(choices.length){
+        const tools=document.createElement('section');tools.className='pref-group';
+        choices[0].before(tools);tools.append(...choices);
+      }
+    }
+    if(!stack.length||stack.length===1)close.title=tr('close');else close.title=tr('back');
+    body.scrollTop=0;
+  }
   function show(k:string,replace=false,repaint=false){
     if(dialog.open&&!replace&&page!==k)returns.set(page,[...body.querySelectorAll('button,input,a')].indexOf(document.activeElement));
     if(page==='mine')account.hide();
@@ -625,61 +821,54 @@ async function start(){
     const moment=data.moments?.[k];
     const mail=k==='news'||k.startsWith('guide.');
     hosts();dialog.classList.toggle('wc-native',mail);dialog.dataset.page=k;
-    document.querySelector('h1')!.textContent=mail?L.t('letters.title'):k==='mine'?L.t('mine.title'):target||moment?title(k):k==='climate'?L.t('pond.scene'):k==='pond'?L.t('pond.play'):k==='group'?L.t('talk.group'):k==='daily'?L.t('talk.today'):tr(k);
+    document.querySelector('h1')!.textContent=k==='help'?labelFor(k):mail?L.t('letters.title'):k==='mine'?L.t('mine.title'):target||moment?title(k):k==='climate'?L.t('pond.scene'):k==='pond'?L.t('pond.play'):k==='group'?L.t('talk.group'):k==='daily'?L.t('talk.today'):tr(k);
     document.querySelector('#close')!.textContent=stack.length>1?'‹ '+tr('back'):'×';
     document.querySelector('#close')!.setAttribute('aria-label',tr('close'));
     body.replaceChildren();
-    if(['boot','journal','settings','me'].includes(k))button(L.t('mine.title'),()=>show('mine')).dataset.semantic='mine';
     if(mail)letters(k);
     else if(target)detail(target,repaint);
     else if(moment)momentDetail(moment);
     else switch(k){
       case 'mine':account.render();break;
-      case 'climate':season.menu();break;
+      case 'climate':preferences();break;
       case 'pond':link.menu();break;
-      case 'boot':{
-        const cover=document.createElement('section');
-        cover.className='arrival';
-        const text=document.createElement('strong');text.textContent='DKU Online';
-        const chips=document.createElement('span');chips.textContent='LIVING CAMPUS   ·   31';
-        const subtitle=document.createElement('em');subtitle.textContent=j.lang==='zh'?'把校园变成一场可以行走的信息体验':'A campus guide you can actually walk through';
-        cover.append(chips,text,subtitle);
-        for(const id of [j.avatar==='03-zhenshu'?'05-linyue':'03-zhenshu',j.avatar==='04-xingran'?'02-moning':'04-xingran',j.avatar]){
-          const img=new Image();img.alt='';img.src='pack/'+id+'.png';cover.append(img);
-        }
-        body.prepend(cover);
-        button(tr('start'),()=>action('start')).dataset.semantic='start';
-        button('O    '+tr('lookouts'),()=>action('lookouts')).dataset.semantic='lookouts';
-        const grid=document.createElement('section');grid.className='arrival-grid';body.append(grid);
-        const insert=(label,note,key,tone)=>{const b=feature(label,note,()=>show(key),tone);grid.append(b);};
-        insert(tr('today'),j.lang==='zh'?'任务、公告与今日节奏':'Missions, notices and your day','today','sun');
-        insert(tr('map'),j.lang==='zh'?'路线、地点与实时方向':'Routes, places and live guidance','map','water');
-        insert(tr('walks'),j.lang==='zh'?'三条路线，十二封校园来信':'Three walks and twelve letters','moments','sun');
-        insert(tr('community'),feed?(j.lang==='zh'?'活动与同行空间已连接':'Events and co-presence are connected'):(j.lang==='zh'?'离线探索仍可完整使用':'Solo exploration remains available'),'community','violet');
+      case 'boot':campusHome();break;
+      case 'help':
         line(tr('help'));
-        line(j.lang==='zh'?'拖动转向，双指缩放，罗盘回正。摇杆推到底或按 Shift 奔跑。空格跳跃，C 冲刺，T 切换视角。试试南门左侧的台阶和矮栏。':'Drag to look, pinch to zoom, tap the compass to reset. Run with the outer stick or Shift. Space jumps, C dashes, T switches views. Try the low hurdles left of South Gate.');
-        menu('language','choose','resources');list(()=>true);break;
-      }
+        line(say('拖动转向，双指缩放，点击罗盘回正。摇杆推到底或按 Shift 奔跑。','Drag to look, pinch to zoom and tap the compass to reset. Push the stick to the edge or hold Shift to run.'));
+        line(say('空格跳跃，C 冲刺，T 切换视角，O 打开水岸十六景。','Space to jump, C to dash, T to switch views and O for the gallery.'));
+        break;
       case 'today':dashboard();break;
       case 'daily':case 'events':activities();break;
       case 'group':line(L.t(data.groupStudy.length?'talk.confirm':'talk.offline'));for(const id of data.groupStudy)button(title(id),()=>show(id));button(title('resource:room-booking'),()=>show('resource:room-booking'));break;
       case 'track':lapPage();break;
       case 'map':map();menu('lookouts','moments','track','space');list(t=>'x'in t);break;
-      case 'journal':if(feed)button(L.t('life.clock'),()=>window.open('/#agenda','_blank','noopener,noreferrer'));menu('moments','saved','diary','passport','tasks','choose');break;
+      case 'journal':{
+        const history=group(say('我的记录','My records'));
+        if(feed)history.append(button(L.t('life.clock'),()=>window.open('/#agenda','_blank','noopener,noreferrer')));
+        for(const key of ['saved','diary','passport'])history.append(button(tr(key),()=>action(key)));
+        const routes=group(say('校园探索','Explore campus'));
+        for(const key of ['moments','tasks','choose'])item(routes,key);
+        break;
+      }
       case 'moments':walks();break;
       case 'saved':list(t=>j.saved.includes(t.id),true);break;
       case 'resources':if(feed)button(L.t('life.visit'),()=>window.open('/#services','_blank','noopener,noreferrer'));menu('study','clubs');list(t=>['RESOURCE','PLACE'].includes(t.kind));break;
       case 'study':list(t=>t.id.startsWith('study:'));break;
       case 'clubs':list(t=>t.kind==='CLUB');break;
       case 'community':communityBoard();break;
-      case 'me':case 'settings':button(L.t('pond.scene'),()=>show('climate')).dataset.semantic='climate';menu('choose','language','sky','scene','music','quiet','reset','profile','import');break;
+      case 'me':case 'settings':general();break;
       case 'studio':{
         button('U    '+L.t('atelier.title'),()=>studio.open(false));
         button('Y    '+L.t('atelier.wheel'),()=>studio.open(true));
         button('P    '+L.t('atelier.card'),()=>{stop();postcard(canvas,s,j,L,camera);});
+        const options=Array.from(body.children);
+        group(say('拍摄','Camera')).append(...options);
+        const tips=foldout(say('使用说明','Instructions'));
         line(L.t('atelier.photoHint'));
         line(L.t('portrait.controls'));
         line(L.t('ui.copy.movetip'));line(L.t(s.stroll?'ui.copy.modeWalk':'ui.copy.modeFast'));
+        tips.append(...body.querySelectorAll(':scope > p'));
         button(tr(s.stroll?'commute':'stroll'),()=>{s.stroll=!s.stroll;stop();toast(L.t(s.stroll?'ui.copy.modeWalk':'ui.copy.modeFast'));});
         button(tr(s.closeup?'returnView':'closeup'),()=>{s.pair29=false;s.mood29=0;s.closeup=!s.closeup;if(!s.closeup)s.demo='';s.portraitZoom=1;s.portraitYaw=0;stop();});
         const preview=(key:string)=>{
@@ -692,9 +881,11 @@ async function start(){
           if(!s.closeup)preview('idle');else stop();
         }).dataset.backdrop='toggle';
         button(tr('cancelPose'),()=>preview(''));
+        const modes=Array.from(body.querySelectorAll(':scope > button'));
+        group(say('取景与步行','Camera and movement')).append(...modes);
         for(const pack of ['clips','catClips']){
-          if(pack==='catClips')line(L.t('ui.copy.catMotion'));
-          for(const key of Object.keys(data.cast[pack]))button(L.t('cast.'+key),()=>preview(key));
+          const list=foldout(pack==='catClips'?L.t('ui.copy.catMotion'):say('人物动作','Character poses'));
+          for(const key of Object.keys(data.cast[pack]))list.append(button(L.t('cast.'+key),()=>preview(key)));
         }
         break;
       }
@@ -732,8 +923,9 @@ async function start(){
       }
       default:line(tr('locked'));
     }
-    if(['today','community','boot','settings'].includes(k))button(L.t('pond.play'),()=>show('pond')).dataset.semantic='pond';
+    if(['today','community'].includes(k))button(L.t('pond.play'),()=>show('pond')).dataset.semantic='pond';
     if(k==='pond')document.querySelector('#heading').textContent=L.t('pond.play');
+    windowLayout(k);
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
     if(k!=='climate')recover();
@@ -762,7 +954,7 @@ async function start(){
       default:show(k);
     }
   }
-  dialog.oncancel=e=>{e.preventDefault();back();};
+  dialog.oncancel=e=>{e.preventDefault();if(dialog.classList.contains('drawer')&&matchMedia('(max-width:760px)').matches)dialog.querySelector<HTMLButtonElement>('.nav-toggle')?.click();else back();};
   document.querySelector('#close')!.onclick=back;
   const shortcuts={KeyO:'lookouts',F7:'studio',KeyM:'map',KeyI:'moments',KeyZ:'track',KeyB:'music',KeyN:'sky',Tab:'map',KeyR:'resources',F8:'scene',F2:'picture'};
   window.addEventListener('keydown',e=>{

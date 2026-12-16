@@ -499,3 +499,179 @@ body.inLookout > :not(#lookouts):not(#world){visibility:hidden!important;pointer
 #lookouts .planLegend{display:flex;align-items:center;gap:9px;position:absolute;bottom:2%;left:2%;background:#0a3643e8;padding:6px 13px;border-radius:18px;font-size:13px;pointer-events:none}
 #lookouts .planLegend:before{content:"";width:8px;height:8px}
 @media(max-width:650px){#lookouts .planLegend{font-size:10px;padding:4px 7px}.shoreKicker b:after{width:20px}.shoreKicker{letter-spacing:.07em;gap:6px}}
+
+/* DKU campus window — source order keeps navigation separate from page content. */
+dialog[aria-labelledby=heading]:not(.wc-native){
+ --blue:#087af3;--ink:#202128;--secondary:#71747d;--rule:#e5e5e9;
+ --list:#fff;--bar:225px;--pad:28px;
+ color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Campus UI SC",sans-serif;
+ width:min(940px,95vw);height:min(680px,92dvh);max-width:none;max-height:96dvh;
+ padding:0;border:1px solid #fff9;border-radius:19px;background:#f5f5f7;
+ box-shadow:0 24px 84px #07152552,0 0 0 1px #14253e28;
+ grid-template-columns:var(--bar) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+}
+dialog[aria-labelledby=heading]:not(.wc-native)[open]{display:grid}
+dialog[aria-labelledby=heading]:not(.wc-native)::backdrop{background:linear-gradient(#283d5b3b,#17283958),url(pack/watercourt.png) center/cover;backdrop-filter:blur(10px)}
+dialog[data-page]:not(.wc-native):not([data-page=boot])::backdrop{background:#15273e60;backdrop-filter:blur(16px)}
+dialog[data-page]:not(.wc-native) [hidden]{display:none}
+dialog[data-page]:not(.wc-native) button{font-family:inherit;font-size:14px;min-height:34px;min-width:0;padding:7px 13px;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:8px;font-weight:500;box-shadow:none;letter-spacing:0;transform:none;translate:none;text-shadow:none}
+dialog[data-page]:not(.wc-native) button:hover{background:#e3eaf5;color:var(--ink)}
+dialog[data-page]:not(.wc-native) :is(button,input,summary):focus-visible{outline:3px solid #007aff66;outline-offset:1px}
+dialog[data-page]:not(.wc-native) input:not([type=range]){background:white;color:var(--ink);border:1px solid #cfcfd5;font:inherit;padding:9px 12px;border-radius:9px;box-shadow:none}
+dialog[data-page]:not(.wc-native) .campus-nav{
+ grid-area:1/1/3/2;min-height:0;overflow:auto;scrollbar-width:thin;padding:20px 12px;
+ background:linear-gradient(152deg,#e1e7ef,#ebedf3 48%,#e6eaee);border-right:1px solid #0001
+}
+dialog[data-page] .campus-nav label{display:flex;align-items:center;gap:6px;padding:0 9px;border-radius:8px;background:#222b4010;border:1px solid #0000000d;color:#636771;height:33px;width:100%}
+dialog[data-page]:not(.wc-native) .campus-nav input[type=search]{background:none;outline:none;padding:0;border:0;font-size:13px;min-height:0;width:100%;min-width:0}
+.campus-nav label:focus-within{box-shadow:0 0 0 3px #1381f844}
+dialog[data-page]:not(.wc-native) .campus-nav button{display:flex;align-items:center;justify-content:flex-start;gap:9px;background:none;border:0;text-align:left;width:100%;padding:6px 9px;min-height:37px;line-height:1.25;font-weight:450;margin:1px 0;overflow-wrap:anywhere}
+dialog[data-page]:not(.wc-native) .campus-nav button:hover{background:#0001}
+dialog[data-page]:not(.wc-native) .campus-nav button[aria-current]{background:var(--blue);color:white;font-weight:550}
+dialog[data-page]:not(.wc-native) button.campus-user{padding:7px 5px;margin:12px 0 16px;font-weight:600;font-size:15px}
+.campus-user img{width:43px;height:43px;object-fit:contain;background:#aaccea;border-radius:50%}
+.campus-user small{display:block;margin-top:4px;color:#646976;font-weight:400;font-size:12px}
+.campus-nav h3{margin:15px 9px 4px;color:#717681;font-size:12px;font-weight:600}
+.app-symbol,.tool-symbol{display:inline-grid;place-items:center;flex:none;line-height:1}
+.app-symbol{width:23px;height:23px;color:white;border-radius:6px;background-image:linear-gradient(#fff2,#00000008);box-shadow:0 1px 2px #0002,inset 0 0 0 1px #00000008}
+.app-symbol svg,.tool-symbol svg{width:16px;height:16px}
+dialog[data-page]:not(.wc-native)>header{position:static;grid-area:1/2/2/3;flex-wrap:nowrap;min-height:63px;gap:10px;padding:10px var(--pad);color:var(--ink);background:none;border:none}
+dialog[data-page]:not(.wc-native) h1{font:650 19px/1.25 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;flex:1;max-width:none}
+dialog[data-page]:not(.wc-native) header button{padding:5px 10px;min-height:30px;background:transparent;font-size:13px;border-color:transparent;color:#535760}
+dialog[data-page]:not(.wc-native) #language{color:#076cdb;background:#e6edf9;border:0}
+dialog[data-page]:not(.wc-native) #close{display:inline-grid;place-items:center;font:20px/1 system-ui;width:30px;padding:0;background:#e6e6eb;border-radius:50%}
+dialog[data-page] #close:has(svg){order:-1}
+.nav-toggle{display:none}
+dialog[data-page]:not(.wc-native)>article{
+ grid-area:2/2/3/3;min-width:0;min-height:0;display:flex;flex-flow:column nowrap;align-items:stretch;
+ background:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b2b7c1 transparent;gap:10px;padding:1px var(--pad) 26px;
+}
+dialog[data-page]:not(.wc-native)>article>*{flex:none;margin:0}
+dialog[data-page]:not(.wc-native) article>h3{font-size:14px;margin:9px 2px -2px;font-weight:600}
+dialog[data-page]:not(.wc-native) article>h3:first-child{margin-top:0}
+.campus-banner{background:linear-gradient(90deg,#102e48bb,#112b444d 56%,transparent),url(pack/watercourt.png) center 39%/cover;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-radius:14px;padding:22px 26px;min-height:161px;color:white}
+.campus-banner strong{font-size:34px;letter-spacing:-1.4px;line-height:1.25;font-weight:700}
+.campus-banner span{font-size:13px;font-weight:550;letter-spacing:.5px}
+dialog[data-page]:not(.wc-native) .campus-banner button[data-semantic=start]{flex:none;border:none;color:white;background:#007aff;border-radius:9px;font-size:14px;padding:8px 19px;margin-top:17px;font-weight:600;box-shadow:0 2px 5px #102d542b}
+dialog[data-page] .campus-banner button:hover{filter:brightness(1.1)}
+dialog[data-page] :is(.pref-group,.campus-grid,.dashboard-tools){
+ display:flex;flex-direction:column;gap:0;border:1px solid #dedfe4;border-radius:12px;box-shadow:0 1px 2px #161a2210;overflow:hidden;background:white;padding:0;width:100%;
+}
+dialog[data-page]:not(.wc-native) :is(.pref-group>button,.pref-group>label,.campus-grid>button,.dashboard-tools>button){
+ display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;
+ border-radius:0;border:0;gap:11px;padding:10px 15px;background:transparent;min-height:49px;line-height:1.4;font-weight:450;
+}
+dialog[data-page]:not(.wc-native) :is(.pref-group,.campus-grid,.dashboard-tools)>*+*{border-top:1px solid var(--rule)}
+dialog[data-page]:not(.wc-native) :is(.pref-group,.campus-grid,.dashboard-tools)>button:hover{background:#edf4fe}
+dialog[data-page]:not(.wc-native) :is(.pref-group,.campus-grid,.dashboard-tools)>button:focus-visible{outline-offset:-3px}
+dialog[data-page] :is(.pref-group,.campus-grid) button small{margin:0 0 0 auto;max-width:54%;font-size:13px;line-height:1.3;text-align:right;color:var(--secondary);font-weight:400;opacity:1}
+dialog[data-page] .arrival-card:before,dialog[data-page] .campus-card:before,dialog[data-page] article .row:before{display:none}
+dialog[data-page] :is(.pref-group,.campus-grid,.dashboard-tools)>button:after{content:"";width:6px;height:6px;border:solid #9c9da5;border-width:1.6px 1.6px 0 0;transform:rotate(45deg);margin-left:auto;flex:none}
+dialog[data-page] :is(.pref-group,.campus-grid)>button:has(small):after{margin-left:1px}
+dialog[data-page] .pref-group button.pref-switch:after{width:34px;height:21px;transform:none;border:none;border-radius:14px;background:radial-gradient(circle at 10.5px center,white 8px,transparent 9px),#cacbd0}
+dialog[data-page] .pref-group button.pref-switch[aria-pressed=true]:after{background:radial-gradient(circle at 23.5px center,white 8px,transparent 9px),var(--blue)}
+dialog[data-page] .pref-group button[aria-pressed]:not(.pref-switch):after{display:none}
+dialog[data-page] .pref-group button[aria-pressed=true]:not(.pref-switch){color:#076bd9}
+dialog[data-page=climate] input[type=range]{accent-color:#007aff;margin-left:auto;flex:none;min-height:24px}
+dialog[data-page]:not(.wc-native) article>.row{border:0;border-radius:0;min-height:43px;padding:11px 14px;text-align:left}
+dialog[data-page]:not(.wc-native) article>.row+.row{margin-top:-10px;border-top:1px solid var(--rule)}
+dialog[data-page] article .row small{color:var(--secondary)}
+dialog[data-page]:not(.wc-native) .campus-card{border-radius:12px;border:1px solid #e1e1e6;box-shadow:none;background:white;padding:16px;color:var(--ink);gap:9px}
+dialog[data-page] .campus-card h2,dialog[data-page] .campus-card>strong{font:600 16px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+dialog[data-page] .campus-card :is(p,span){color:#5a6270;font-size:13px}
+dialog[data-page] .campus-card>i{background:linear-gradient(90deg,var(--blue) var(--progress),#e7eaf1 var(--progress));height:5px;box-shadow:none}
+dialog[data-page]:not(.wc-native) button.primary{background:var(--blue);color:white}
+dialog[data-page=choose]:not(.wc-native) article{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+dialog[data-page=choose]:not(.wc-native) article button[data-avatar]{background:#fff;border:2px solid #e3e4ea;border-radius:12px;padding:12px}
+dialog[data-page=choose]:not(.wc-native) article button[data-avatar][aria-pressed=true]{border-color:var(--blue)}
+dialog[data-page=map] article>canvas{width:100%;border-radius:12px;box-shadow:none}
+dialog[data-page=help] article>p{padding:16px;background:white;border:1px solid var(--rule);border-radius:12px}
+@media(max-width:760px){
+ dialog[aria-labelledby=heading]:not(.wc-native){--bar:0px;--pad:15px;width:96vw;max-height:96dvh;height:94dvh;border-radius:15px}
+ dialog[data-page]:not(.wc-native) .campus-nav{display:none}
+ dialog[data-page].drawer:not(.wc-native) .campus-nav{display:block;grid-area:2/2/3/3;z-index:4;border:none;padding:10px 16px 22px}
+ dialog[data-page].drawer:not(.wc-native) article{visibility:hidden}
+ dialog[data-page]:not(.wc-native)>header{gap:6px;min-height:54px}
+ dialog[data-page]:not(.wc-native) h1{font-size:16px}
+ dialog[data-page]:not(.wc-native) .nav-toggle{display:grid;place-items:center;order:-2;padding:6px;color:var(--blue)}
+ .nav-toggle svg{width:21px;height:21px}
+ dialog[data-page]:not(.wc-native) .campus-nav button{min-height:44px}
+ dialog[data-page]:not(.wc-native) :is(.pref-group,.campus-grid) button{gap:9px;padding:10px 12px}
+ dialog[data-page] :is(.pref-group,.campus-grid) button small{font-size:12px;max-width:43%}
+ .campus-banner{padding:18px;min-height:145px}
+ .campus-banner strong{font-size:28px}
+ dialog[data-page=choose]:not(.wc-native) article{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+dialog[data-page]:not(.wc-native) :is(.dashboard-tools,.campus-grid,.pref-group)>button{flex:none;box-shadow:none;appearance:none}
+dialog[data-page]:not(.wc-native) button{appearance:none}
+dialog[data-page]:not(.wc-native) :is(.dashboard-tools,.campus-grid,.pref-group)>*+*{border-top:1px solid #e8e8ed}
+dialog[data-page] .campus-user[aria-current] small{color:white}
+dialog[data-page]:not(.wc-native) details{flex-basis:100%;background:#fff;border:1px solid #e5e5eb;color:#34343c;border-radius:10px;padding:0 14px}
+dialog[data-page] details summary{padding:12px 0;cursor:pointer;font-size:14px;font-weight:550}
+dialog[data-page] details summary::marker{color:#808189}
+dialog[data-page] details[open]{padding-bottom:10px}
+dialog[data-page] details p{color:#565961;margin:8px 0;line-height:1.6}
+dialog[data-page] .mission-card details{padding:0;border:0}
+dialog[data-page] .mission-card details summary{color:#076cdb;padding:6px 0}
+dialog[data-page=studio] details button{margin:4px}
+dialog[data-page=choose] article>button:first-child{grid-column:1/-1}
+dialog[data-page] .campus-card button.primary{border-color:transparent}
+dialog[data-page] .campus-card button.primary:hover{background:#046bd3;color:white}
+dialog[data-page] .campus-card .mission-links{flex-wrap:wrap;gap:5px}
+dialog[data-page]:not(.wc-native) article button.row{border-radius:9px}
+dialog[data-page]:not(.wc-native) article .row:has(+.row){border-bottom-left-radius:0;border-bottom-right-radius:0}
+dialog[data-page]:not(.wc-native) article .row+.row{border-top-left-radius:0;border-top-right-radius:0}
+dialog[data-page] .finder{position:sticky;top:0;z-index:2}
+dialog[data-page] article .row{scroll-margin-top:60px}
+dialog[data-page=boot]:not(.wc-native)::backdrop{background:linear-gradient(#1d395448,#19334777),url(pack/watercourt.png) center/cover}
+dialog.wj-gate:not(.wj-inline) .wj-bookmarks{width:min(92%,350px);grid-template-columns:1fr 1fr;gap:10px}
+dialog.wj-gate:not(.wj-inline) .wj-bookmarks button{border-radius:13px;padding:14px 10px;font:550 17px system-ui;color:#122337;background:#fffefcf2;box-shadow:0 3px 18px #091e3933;border:1px solid #ffffffbb}
+dialog.wj-gate:not(.wj-inline) .wj-bookmarks button:before{display:none}
+dialog.wj-gate:not(.wj-inline) .wj-bookmarks button:is(:hover,:focus){color:white;background:#007aff;outline:2px solid #fffb;outline-offset:2px;transform:none}
+dialog.wj-gate:not(.wj-inline) p{font:500 14px/1.5 system-ui}
+dialog.wj-gate:not(.wj-inline) .wj-bookmarks:before{content:"DKU Online";grid-column:1/-1;text-align:center;font:700 38px/1.25 system-ui;letter-spacing:-1px;color:white;text-shadow:0 2px 18px #08244288;margin-bottom:14px}
+#fieldbook div,#fieldbook>button,#fieldbook #pace,#travel-deck button,#sceneMeta,#head{
+ background:#f7f9ffec;color:#182337;border:1px solid #ffffff9c;box-shadow:0 3px 15px #14243b22;backdrop-filter:blur(16px);border-radius:17px
+}
+#head:empty{display:none}
+#fieldbook div button{color:#27364b;font-family:system-ui;font-weight:500;border-radius:12px}
+#fieldbook div button:hover,#fieldbook>button:hover,#fieldbook #pace:hover{background:#e4efff;color:#025cb6}
+#fieldbook div button+button:before{display:none}
+#fieldbook [data-action=me] img{background:#c6dffa;border:none}
+#fieldbook [data-action=news] img{filter:brightness(.24)}
+#fieldbook #pace:before{background:#dde6f3;color:#243c56;font-family:system-ui}
+#fieldbook #pace[aria-pressed=true],#fieldbook [data-action=interact],#travel-deck #jump{background:#087af3;color:white;border-color:#ffffff80}
+#fieldbook [data-action=interact] img{filter:brightness(0) invert()}
+#fieldbook #compass{background:#23364ad9;border-radius:50%;border-color:#fff9}
+#travel-deck #lens,#travel-deck #dash{background:#f3f7ffec;color:#1b354e;border-color:#ffffffa6}
+#travel-deck #dash,#travel-deck #jump{border-radius:50%}
+#sceneMeta :is(strong,small,span){color:#34445d;font-family:system-ui}
+#contextMission{background:#e2edff;color:#1954a4;border-radius:11px;border:0}
+#contextMission:hover{background:#d4e4ff}
+#contextMission span{color:#244f8a}
+#contextMission:after{background:linear-gradient(90deg,#007aff var(--mission-progress),#c9daef 0)}
+#contextMission i{background:#007aff;box-shadow:none}
+dialog[data-page]:not(.wc-native) article>details{flex:0 0 auto}
+dialog[data-page]:not(.wc-native) article button:not(.row){box-shadow:none;font-weight:500}
+dialog[data-page]:not(.wc-native) article button[data-semantic=start]{font-weight:600}
+dialog[data-page]:not(.wc-native) :is(.pref-group,.campus-grid,.dashboard-tools)>button+button{box-shadow:inset 0 1px #e6e6eb;border-top:0}
+dialog[data-page=mine] .myCampus{grid-template-columns:1fr}
+dialog[data-page=mine] :is(.myCampus section,.transfer){background:#fff;color:#292a31;border:1px solid #e1e2e9;box-shadow:none;border-radius:12px;gap:10px}
+dialog[data-page=mine] .myCampus h2{font:600 16px system-ui}
+dialog[data-page=mine] article img.cast-face{width:70px;height:70px;background:#dbeafa}
+dialog[data-page=mine] article .myCampus button:first-of-type{background:#0978f0;color:white}
+dialog[data-page]:not(.wc-native) .campus-nav button.lookup{color:#0065cc}
+dialog[data-page=map] .map-legend{background:white;border-radius:10px;box-shadow:none}
+dialog[data-page] .pref-group button[data-pref] small{margin-left:auto}
+dialog[data-page=boot] .campus-banner button:focus-visible{outline-color:white}
+dialog[data-page] article .pref-group :is(button,label) {scroll-margin-top:8px}
+@media(max-width:760px){
+ dialog[data-page]:not(.wc-native) .campus-nav input[type=search]{font-size:16px}
+ dialog[data-page]:not(.wc-native) .campus-nav label{height:40px}
+ dialog[data-page]:not(.wc-native) .nav-toggle{min-width:36px;min-height:36px}
+ dialog[data-page].drawer:not(.wc-native) header #close{visibility:hidden}
+}
+dialog.wj-gate:not(.wj-inline) p{flex:0 0 auto}
+dialog.wj-gate:not(.wj-inline) .wj-bookmarks{flex:none;margin-top:auto}
+dialog.wj-gate[open]:not(.wj-inline)::before{background:linear-gradient(transparent 37%,#0a24333d 57%,#081d35c7)}
+dialog[data-page] .myCampus p{flex:0 0 auto}
