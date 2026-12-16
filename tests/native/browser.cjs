@@ -13,8 +13,9 @@ fs.mkdirSync(evidence,{recursive:true});
       const ctx=await browser.newContext({viewport:{width,height},hasTouch:name==='narrow',locale:'en-US'});
       await ctx.tracing.start({screenshots:true,snapshots:true});
       const page=await ctx.newPage();
+      page.setDefaultTimeout(60000);
       const errors=[],requests=[];
-      page.on('pageerror',e=>errors.push(e.message));
+      page.on('pageerror',e=>{errors.push(e.message);console.error(name,e.message);});
       page.on('request',req=>requests.push(new URL(req.url()).pathname));
       await page.goto(base+'native/');
       await page.locator('.wj-gate[open]').waitFor();
@@ -57,7 +58,8 @@ fs.mkdirSync(evidence,{recursive:true});
       await page.mouse.down();
       await page.mouse.move(width*.47,height*.55,{steps:3});
       await page.mouse.up();
-      await page.waitForFunction(v=>document.querySelector('#compass span').style.transform!==v,before);
+      await page.waitForFunction(v=>document.querySelector('#compass span').style.transform!==v,before,{timeout:30000});
+      console.log(name,'drag received');
       await page.screenshot({path:evidence+'/'+name+'-orbit.png'});
       if(name==='narrow'){
         await page.locator('#jump').tap();
@@ -69,7 +71,11 @@ fs.mkdirSync(evidence,{recursive:true});
         await page.keyboard.press('KeyC');
         await page.keyboard.press('KeyT');
       }
-      await page.waitForFunction(()=>window.testAction.jump&&window.testAction.dash);
+      await page.waitForFunction(()=>window.testAction.jump&&window.testAction.dash,null,{timeout:45000}).catch(async e=>{
+        console.error(name,await page.evaluate(()=>({buttons:window.testAction,view:document.querySelector('#travel-deck').dataset.view})));
+        throw e;
+      });
+      console.log(name,'jump and dash received');
       await page.locator('#travel-deck[data-view=overview] #jump').waitFor();
       await page.locator('#world').focus();
       await page.keyboard.press('KeyT');

@@ -40,7 +40,13 @@ async def check(d):
         ws,m=a
         m['seq']+=1
         await ws.send(json.dumps(dict(epoch=m['epoch'],seq=m['seq'],x=x,y=y,run=True,stroll=True,act=act,wave=False,point='')))
-        return (await until(ws,lambda v:v['seq']==m['seq']))['self']
+        # After checking the first airborne upsert below, drain the observer
+        # on every step. Otherwise the block assertion reads old movement
+        # snapshots and may exhaust its 16-frame budget before 'gone'.
+        player=until(ws,lambda v:v['seq']==m['seq'])
+        if act==1:return (await player)['self']
+        mine,other=await asyncio.gather(player,until(b[0],lambda v:v['seq']==b[1]['seq']))
+        return mine['self']
     jump=await drive(1,0,-1)
     assert 0<jump['travel'][2]<.35 and jump['travel'][3]>0
     airborne=await until(b[0],lambda v:any(r['travel'][2]>0 for r in v['upsert']))
