@@ -39,18 +39,24 @@ func snap(label,x,y,view,zoom,area="campus",mode="neutral"):
     if OS.get_environment("ALL")!="1" and img.save_png(base+".png")!=OK:quit(1)
     var row=[label,s.clear(x,y,area),x,y,view,zoom,pixel.x,pixel.y,pp]
     if OS.get_environment("MASKS")=="1":
+        # The wardrobe hides the original mesh and parents the visible parts
+        # to the skeleton. Measure that same outfit in both passes. Toggling
+        # the base mesh alone changes nothing, then adds a second body.
+        assert(actor.rig.is_visible_in_tree())
+        var mask=stage.camera.cull_mask
+        var shadow=actor.shadow.visible
         var a=img.get_region(crop)
-        actor.mesh.visible=false
+        actor.rig.hide()
         var b=(await capture()).get_region(crop)
-        actor.mesh.visible=true
+        actor.rig.show()
         stage.camera.cull_mask=2
-        actor.shadow.visible=false
+        actor.shadow.hide()
         var c=(await capture()).get_region(crop)
-        actor.mesh.visible=false
+        actor.rig.hide()
         var d=(await capture()).get_region(crop)
-        actor.mesh.visible=true
-        actor.shadow.visible=true
-        stage.camera.cull_mask=1
+        actor.rig.show()
+        actor.shadow.visible=shadow
+        stage.camera.cull_mask=mask
         var total=0
         var shown=0
         for j in range(c.get_height()):
