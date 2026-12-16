@@ -100,6 +100,24 @@ fs.mkdirSync(evidence,{recursive:true});
       await page.keyboard.press('Escape');
       await page.keyboard.press('KeyN');
       await page.screenshot({path:evidence+'/'+name+'-en.png'});
+      if(name==='narrow'){
+        const dock=page.locator('#fieldbook:lang(en) div');
+        await dock.waitFor();
+        const result=await dock.evaluate(el=>{
+          const buttons=Array.from(el.querySelectorAll('button'));
+          return {
+            count:buttons.length, fits:el.scrollWidth<=el.clientWidth+1,
+            split:buttons.filter(b=>{
+              const s=b.querySelector('span'),r=document.createRange();
+              r.selectNodeContents(s);
+              return r.getClientRects().length!==1||b.scrollWidth>b.clientWidth+1||b.clientWidth<44;
+            }).map(b=>b.textContent.trim())
+          };
+        });
+        assert.deepEqual(result,{count:5,fits:true,split:[]});
+        assert(await page.locator('#missionLabel').evaluate(n=>n.scrollHeight<=n.clientHeight+1));
+        console.log('narrow English dock and mission labels fit');
+      }
       await ctx.setOffline(true);
       await page.reload();
       await page.getByRole('button',{name:'Continue as guest'}).click();
