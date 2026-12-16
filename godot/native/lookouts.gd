@@ -11,6 +11,9 @@ var playing=false
 var air=false
 var index=0
 var light=0
+var season=-1
+var orbit=false
+var overview=false
 var pan=0.
 var pitch=0.
 var zoom=1.
@@ -39,7 +42,7 @@ func tr2(zh,en):
 func local(pair):
     return tr2(pair[0],pair[1])
 
-func open(i=0):
+func open(i=0,rotate=false):
     if showing:return
     if g.s.scene!="campus" or g.lap.active or g.pond.room!="" or g.world.closeup or g.atelier.showing:
         g.notice=g.text("shoreBusy")
@@ -53,6 +56,9 @@ func open(i=0):
     g.hud.hide()
     showing=true
     light=0
+    season=-1
+    overview=false
+    orbit=rotate
     air=false
     clean=false
     playing=false
@@ -85,6 +91,7 @@ func go(i):
     update_view(0.)
 
 func jump(i):
+    overview=false
     playing=false
     clean=false
     go(i)
@@ -97,7 +104,35 @@ func atlas():
     layout()
     update_view(0.)
 
+func next_season():
+    season=season+1 if season<3 else -1
+    layout()
+    update_view(0.)
+
+func wide():
+    air=false
+    orbit=false
+    playing=false
+    overview=not overview
+    go(index)
+
+func circle():
+    overview=false
+    orbit=not orbit
+    air=false
+    go(index)
+
+func open_place():
+    leave()
+    g.show_page(views[index].place)
+
+func follow():
+    leave()
+    g.passage.walk(views[index].to)
+
 func aerial():
+    overview=false
+    orbit=false
     air=not air
     go(index)
 
@@ -107,6 +142,7 @@ func next_light():
     update_view(0.)
 
 func play():
+    if overview:wide()
     playing=not playing
     clock=0.
     if playing and index==views.size()-1:go(0)
@@ -130,17 +166,45 @@ func key(k):
                 KEY_LEFT:jump(index-1)
                 KEY_SPACE:play()
                 KEY_T:aerial()
+                KEY_A:wide()
+                KEY_C:next_season()
+                KEY_R:circle()
+                KEY_F11:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
                 KEY_H:toggle_clean()
                 KEY_HOME:go(index)
                 KEY_P,KEY_F2:photo()
 
-func photo():
+func photo(hd=false):
     if capturing:return
     capturing=true
     pane.hide()
-    await RenderingServer.frame_post_draw
+    var frame=null
+    if hd:
+        var screen=Vector2(get_window().size)
+        var k=minf(4096./maxf(screen.x,screen.y),sqrt(8294400./maxf(1.,screen.x*screen.y)))
+        var plate=SubViewport.new()
+        plate.size=Vector2i((screen*k).floor())
+        plate.world_3d=get_viewport().world_3d
+        plate.render_target_update_mode=SubViewport.UPDATE_ONCE
+        var lens=Camera3D.new()
+        var source=g.world.camera
+        lens.cull_mask=source.cull_mask
+        if source.projection==Camera3D.PROJECTION_ORTHOGONAL:
+            lens.set_orthogonal(source.size,source.near,source.far)
+        else:
+            lens.set_perspective(source.fov,source.near,source.far)
+        get_viewport().add_child(plate)
+        plate.add_child(lens)
+        lens.global_transform=source.global_transform
+        lens.current=true
+        await RenderingServer.frame_post_draw
+        frame=plate.get_texture().get_image()
+        plate.queue_free()
+    if not frame or frame.is_empty():
+        await RenderingServer.frame_post_draw
+        frame=get_viewport().get_texture().get_image()
     var file="user://DKU-Water-Court-"+str(Time.get_unix_time_from_system())+".png"
-    var ok=get_viewport().get_texture().get_image().save_png(file)==OK
+    var ok=frame!=null and frame.save_png(file)==OK
     capturing=false
     if not showing:return
     pane.show()
@@ -156,21 +220,24 @@ func gesture(e):
             toggle_clean()
             return
         if e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and e.pressed:
-            zoom=clampf(zoom*(1.11 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1./1.11),.78,1.6)
+            zoom=clampf(zoom*(1.11 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1./1.11),.78,2.8 if overview else 1.6)
         if e.button_index==MOUSE_BUTTON_LEFT:
             if e.pressed and playing:play()
-            drag=[e.position,pan,pitch] if e.pressed else null
+            if not e.pressed and drag and not drag[3] and e.position.distance_to(drag[0])<=6:
+                g.passage.pick(e.position)
+            drag=[e.position,pan,pitch,false] if e.pressed else null
     if e is InputEventMouseMotion and drag:
         var delta=(e.position-drag[0])/pane.size
-        var limit=PI if air else .29
-        pan=clampf(drag[1]-delta.x*(5.2 if air else .65),-limit,limit)
+        if e.position.distance_to(drag[0])>6:drag[3]=true
+        var limit=PI if air or orbit or overview else .29
+        pan=clampf(drag[1]-delta.x*(6.3 if air or orbit or overview else .65),-limit,limit)
         pitch=drag[2]+delta.y*(1. if air else .52)
 
 func vec(a):
     return Vector3(a[0],a[1],a[2])
 
 func update_view(dt):
-    if not showing:return
+    if not showing or capturing:return
     if playing and not sheet:
         clock+=dt
         if clock>=10.:
@@ -192,7 +259,15 @@ func update_view(dt):
         angle=clampf(angle+pitch,minf(angle,asin((1.08-aim.y)/reach)),.98)
     var aspect=pane.size.aspect()
     var fov=clampf((48. if air else shot.fov)*clampf(1.37/aspect,1.,1.54)/zoom,24.,78.)
-    g.world.sight={"aim":aim,"angle":angle,"yaw":yaw,"reach":reach,"fov":fov,"light":LIGHTS[light],"bed":shot.bed}
+    if orbit:
+        angle=clampf(.5+pitch,.29,1.23)
+        reach=clampf(reach*1.38,38.,125.)
+        fov=clampf(51.*clampf(1.37/aspect,1.,1.45)/zoom,25.,75.)
+    g.world.sight={"season":season,"aim":aim,"angle":angle,"yaw":yaw,"reach":reach,"fov":fov,"light":LIGHTS[light],"bed":shot.bed}
+
+    if overview:
+        g.world.sight.merge({"overview":true,"aim":Vector3.ZERO,"yaw":pan,"reach":900.,
+            "angle":clampf(1.12+pitch,.64,1.55),"span":maxf(518.,845./aspect)/zoom},true)
 
 func label(value,at,sz,ink="fffaf0"):
     var l=Label.new()
@@ -265,18 +340,24 @@ func layout():
     if sheet:
         chart(mx,my+78.,w-2.*mx,h-2.*my-78.,trip,meters)
         return
+    control(pane,tr2("全校","Campus"),Vector2(w-mx-872,my),104,wide,overview)
+    control(pane,tr2(["四季","春樱","盛夏","金秋","初雪"],["Season","Spring","Summer","Autumn","Winter"])[season+1],Vector2(w-mx-758,my),112,next_season,season>=0)
+    control(pane,tr2("原景","Original") if orbit else tr2("环绕","Orbit"),Vector2(w-mx-636,my),102,circle,orbit)
+    control(pane,tr2("地点详情","Details"),Vector2(w-mx-524,my),122,open_place)
+    control(pane,tr2("辅助步行","Auto walk"),Vector2(w-mx-392,my),132,follow)
     var y=h-my-46.
     var shot=views[index]
     label("%02d  /  16      ───      "%(index+1)+tr2(shot.title[1].to_upper(),shot.title[0])+("    ·    "+meters if trip else ""),Vector2(mx,y-166),15,GOLD)
-    label(local(shot.title),Vector2(mx-2,y-142),48)
-    label(local(shot.note),Vector2(mx,y-57),19)
+    label(tr2("全校鸟瞰","Campus overview") if overview else local(shot.title),Vector2(mx-2,y-142),48)
+    label(tr2("轻点建筑查入口。拖动旋转，滚轮缩放。","Pick a building for its entrances. Drag to turn and scroll to zoom.") if overview else local(shot.note),Vector2(mx,y-57),19)
     control(pane,"‹",Vector2(mx,y),46,jump.bind(index-1))
     control(pane,"›",Vector2(mx+55,y),46,jump.bind(index+1))
     control(pane,tr2("暂停","Pause") if playing else tr2("自动导览","Auto tour"),Vector2(mx+110,y),118,play,playing)
-    control(pane,tr2("步行去这里","Walk here"),Vector2(mx+238,y),140,leave.bind(true),true)
+    if overview:control(pane,tr2("回到原景","Return"),Vector2(mx+238,y),140,wide,true)
+    else:control(pane,tr2("步行去这里","Walk here"),Vector2(mx+238,y),140,leave.bind(true),true)
     control(pane,tr2("原景","Original") if air else tr2("鸟瞰","Aerial"),Vector2(w-mx-448,y),100,aerial)
     control(pane,tr2(["随校园","日光","夕照","月夜"],["Campus light","Day","Dusk","Night"])[light],Vector2(w-mx-338,y),138,next_light)
-    control(pane,tr2("留影","Save PNG"),Vector2(w-mx-190,y),100,photo)
+    control(pane,tr2("高清","HD PNG"),Vector2(w-mx-190,y),100,photo.bind(true))
     control(pane,tr2("净屏","Hide UI"),Vector2(w-mx-80,y),80,toggle_clean)
     if playing:
         timer_bar=ColorRect.new()

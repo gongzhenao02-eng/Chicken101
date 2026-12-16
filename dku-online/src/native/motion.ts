@@ -50,7 +50,7 @@ export class Motion {
     }
     return best;
   }
-  step(ax:number,ay:number,run=false,rate=0,network=false){
+  step(ax:number,ay:number,run=false,rate=0,network=false,assist=false){
     const c=this.data.motion, length=Math.hypot(ax,ay);
     if(!length)return '';
     this.facing=[ax/length,ay/length];
@@ -75,6 +75,7 @@ export class Motion {
         if(Math.abs(cx*door.dy-cy*door.dx)>door.width/2||!this.clear(p.x+cx,p.y+cy))continue;
         const dest=outside?door.inside:door.outside,to=outside?door.scene:'campus';
         if(!this.clear(dest.x,dest.y,to))continue;
+        if(assist)return '';
         this.x=dest.x;this.y=dest.y;this.scene=to;this.lock=id;this.last=id;
         return id;
       }

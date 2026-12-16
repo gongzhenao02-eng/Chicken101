@@ -11,7 +11,7 @@ var drops
 var rain
 var pets={}
 var current_leaves=-1
-const PALETTES=[["ffd5c9","f9ada6","efbec0","fff6e6"],["9db852","e1e99b","b3cf7d","f5edaa"],["f4c339","bf5e28","e49333","f7ca65"]]
+const PALETTES=[["ffd5c9","f9ada6","efbec0","fff6e6"],["9db852","e1e99b","b3cf7d","f5edaa"],["f4c339","bf5e28","e49333","f7ca65"],["ffffff","d6ecff","fffafa","f2faff"]]
 const FAUNA={"butterfly":1.,"bird":2.,"duck":3.}
 var mark=[]
 var phase=0.0
@@ -27,12 +27,15 @@ func batch(key,mesh,capacity):
     mm.instance_count=capacity
     mm.visible_instance_count=0
     node.multimesh=mm
+    # scan() already compacts visible transforms. Avoid one-frame-old GPU bounds
+    # dropping entire batches when jumping between distant lookout shots.
+    node.custom_aabb=AABB(Vector3(-480,-20,-340),Vector3(960,138,680))
     if FAUNA.has(key):node.extra_cull_margin=18.
     add_child(node)
     groups[key]=mm
     count[key]=0
 
-func init(data,bytes,grain):
+func init(data,bytes,grain,branches):
     var doc=GLTFDocument.new()
     var state=GLTFState.new()
     if doc.append_from_buffer(bytes,"",state)!=OK:return false
@@ -48,6 +51,7 @@ func init(data,bytes,grain):
     capacity.bare=capacity.canopy1+capacity.canopy2+capacity.canopy3
     dye.shader=preload("res://lacquer.gdshader")
     blades.shader=dye.shader
+    blades.set_shader_parameter("branch_field",branches)
     blades.set_shader_parameter("botanical",true)
     blades.set_shader_parameter("botanical_grain",grain)
     lights.shader=dye.shader
@@ -60,9 +64,9 @@ func init(data,bytes,grain):
     for node in source.find_children("*","MeshInstance3D",true,false):
         var key=String(node.name)
         var mesh=node.mesh
-        var foliage=key.begins_with("canopy") or key.begins_with("distant") or key.trim_prefix("far").begins_with("bed") or key in ["grass","rushes","blossom","farblossom"]
+        var foliage=key.begins_with("canopy") or key.begins_with("distant") or key.trim_prefix("far").begins_with("bed") or key in ["grass","rushes","shoreIris","blossom","farblossom"]
         var lit=key.ends_with("lantern") or key=="cord"
-        mesh.surface_set_material(0,pets.get(key,blades if foliage else (lights if lit else dye)))
+        mesh.surface_set_material(0,pets.get(key,blades if foliage else (lights if lit or key=="teaHall" else dye)))
         var box=mesh.get_aabb()
         bounds[key]=Vector2(box.get_center().y,box.size.length()*.5)
         batch(key,mesh,capacity.get(key.replace("distant","canopy").trim_prefix("far"),1))
@@ -127,8 +131,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
         rain.multimesh.mesh.material.set_shader_parameter("center28",Vector4(aim.x,aim.y,aim.z,1.))
     if current_leaves!=foliage_index:
         current_leaves=foliage_index
-        if current_leaves<3:
-            for i in 64:drops.multimesh.set_instance_color(i,Color(PALETTES[current_leaves][i%4]))
+        for i in 64:drops.multimesh.set_instance_color(i,Color(PALETTES[current_leaves][i%4]))
     if mode!=season:
         for mat in pets.values():mat.set_shader_parameter("season",Color(tints[mode]))
         dye.set_shader_parameter("season",Color(tints[mode]))
@@ -137,7 +140,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
         lights.set_shader_parameter("evening",1. if mode=="night" else (.48 if mode=="gold" else .0))
         season=mode
     var eco=get_viewport().scaling_3d_scale<.8
-    drops.visible=not quiet and not eco and s.scene=="campus" and ry<35 and rainfall<.2 and current_leaves!=3
+    drops.visible=not quiet and not eco and s.scene=="campus" and ry<35 and rainfall<.2
     if not quiet:phase+=minf(dt,.08)
     if drops.visible:
         var eye=aim+Vector3(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle))*reach
@@ -147,7 +150,8 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
             var pos=Vector3(aim.x+fmod(i*3.79,19)-9.5+sin(u*.62)*1.5,7-fmod(.68*phase+5.41*i,7),aim.z+fmod(i*6.633,20)-10+cos(.6*u))
             # Keep near-camera petals from becoming oversized polygons.
             if reach>0.:size*=smoothstep(1.25,3.82,eye.distance_to(pos))
-            var basis=Basis.from_euler(Vector3(u*.93,sin(u),u*.83))*Basis.from_scale(Vector3(1.56,.469,.84)*size)
+            var weight=Vector3(.754,.72,.75) if current_leaves==3 else Vector3(1.56,.469,.84)
+            var basis=Basis.from_euler(Vector3(u*.93,sin(u),u*.83))*Basis.from_scale(weight*size)
             drops.multimesh.set_instance_transform(i,Transform3D(basis,pos))
     blades.set_shader_parameter("breeze",Vector2(phase,breeze if ry<35 else 0.))
     var key=[s.scene,(aim*2).round(),rx,ry,angle,yaw,(player*2).round(),reach,eco,mode,current_leaves,rainfall>.24]
@@ -160,6 +164,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
     var b=cos(angle)
     var room=s.data.iris.get(s.scene,{})
     for kind in room:
+        if (kind.begins_with("waterRose") or kind=="shoreIris") and current_leaves==3:continue
         if kind=="ginkgo" and current_leaves!=2:continue
         if kind=="petals" and current_leaves!=0:continue
         if kind=="butterfly" and (mode=="night" or current_leaves==3 or rainfall>.24):continue
@@ -186,9 +191,10 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
             if z>-.38 and WIDTHS.has(kind) and absf(x)<WIDTHS[kind]*k+.85 and z*a<(bound.x+bound.y)*k*b+.5:continue
             if kind=="cord" and z>0 and (4.08*k-2.93)*b<z*a:continue
             var far=ry>(15 if eco else 21) or x*x+z*z>(184 if eco else 286)
-            if tree:far=ry>(17 if eco else 29) or x*x+z*z>(242 if eco else 470)
+            if tree:far=ry>(17 if eco else 29) or x*x+z*z>(242 if eco else 824)
             if kind in ["grass","butterfly","petals","ginkgo"] and (far or eco):continue
             var pos=Vector3(p[0],p[1],p[2])
+            if (kind.begins_with("waterRose") or kind=="shoreIris") and (ry>44 or x*x+z*z>4096.):continue
             var kind_id=alt if far and alternate else kind
             if current_leaves==0 and kind=="canopy2":kind_id="farblossom" if far else "blossom"
             if current_leaves==3 and tree and kind!="canopy0":kind_id="farbare" if far else "bare"
@@ -196,7 +202,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
             if kind=="lantern" and mode in ["gold","night"]:
                 var bulb=pos+Vector3(.275*k*sn,3.02*k,.275*k*cs)
                 put("glow",Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,-angle).scaled(Vector3.ONE*(1.16*k)),bulb))
-            if kind not in ["seal","cord","grass","bird","butterfly","duck","rushes","petals","ginkgo"]:
+            if kind not in ["teaHall","atriumTrim","shoreIris"] and not kind.begins_with("waterRose") and kind not in ["seal","cord","grass","bird","butterfly","duck","rushes","petals","ginkgo"]:
                 var w=k*(2.61 if tree else 1.62 if kind.begins_with("bed") else 1.06)
                 put("shade",Transform3D(Basis.from_scale(Vector3(w,1,w*.84)),pos+Vector3(.19*w,.031,.11*w)))
     for k in count:groups[k].visible_instance_count=count[k]

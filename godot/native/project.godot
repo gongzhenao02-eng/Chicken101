@@ -15,6 +15,10 @@ window/dpi/allow_hidpi=true
 renderer/rendering_method="gl_compatibility"
 
 [shader_globals]
+touch33={
+"type": "vec4",
+"value": Vector4(0,0,100,0)
+}
 campus_eye26={
 "type": "vec4",
 "value": Vector4(0,0,0,0)

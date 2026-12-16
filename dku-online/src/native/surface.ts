@@ -37,6 +37,7 @@ const vertexShader=`
   }
 `;
 const fragmentShader=`
+  uniform vec4 touch33;
   uniform vec4 sun28,cloud28,era28,walk28,eye28,cap28,rim28;
   uniform sampler2D terrain28,vapour28;
   uniform sampler2D weave26,sun26,painted26,aggregate26;
@@ -141,5 +142,5 @@ export async function surfaces(world,asset,data,renderer,outdoor){
     for(const tex of textures)tex.dispose();
     for(const src of materials.keys())src.dispose();
   }
-  return {update,furnishing,dispose,weave,vapour};
+  return {update,furnishing,dispose,weave,vapour,basin:()=>material(['Fountain basin',21,0,0,0,.2,.3,.4])};
 }

@@ -161,6 +161,13 @@ def shaders(app,web):
             template=target.read_text()
             assert template.count(tag)==1
             target.write_text(template.replace(tag,common))
+    for key in ('glass','jet','eave'):
+        include=Path('shared/campus/'+key+'.glsl').read_text()
+        tag='// DKU_SHARED_'+key.upper()
+        for target in (app/(key+'.gdshader'),web/'shore.mjs'):
+            template=target.read_text()
+            assert template.count(tag)==1
+            target.write_text(template.replace(tag,include))
     sky=Path('shared/campus/horizon.glsl').read_text()
     for target in (app/'horizon.gdshader',web/'view.mjs'):
         template=target.read_text()

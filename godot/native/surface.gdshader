@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
+global uniform vec4 touch33;
 global uniform vec4 sun28;
 global uniform vec4 cloud28;
 global uniform vec4 era28;

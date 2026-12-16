@@ -11,7 +11,12 @@ for fn in [lambda:unique([('k',1),('k',2)]),lambda:check('k',['zh','']),lambda:c
     except ValueError:continue
     raise AssertionError('validator failed')
 assert d['assets']['watercourt.png']['bytes']<=3200000
-assert len(d['targets'])==282 and len(d['doors'])==72
+legacy=read('shared/language/targets.json')
+paths={'path:academic-quad','path:academic-avenue-west','path:academic-avenue-east'}
+assert len(legacy)==282 and len(d['doors'])==72
+assert set(d['targets'])==set(legacy)|paths and set(x[0] for x in d['footways'])==paths
+for route in paths:
+    for field in ('title','body'):check(route,words['target.'+route+'.'+field])
 assert read('build/native/app/pack/campus.json')['words']==words
 for k,pair in words.items():
     check(k,pair)

@@ -158,12 +158,19 @@ rules['avatars']['legacy']='初代访客'
 rules['cast']=compile_cast(rules,pack)
 from bloom import make
 rules['iris']=make(pack/'iris.bin',app/'campus.bin',rules)
+# Keep a legacy pole on the south bank of the Innovation basin.
+for post in rules['iris']['campus']['lantern']:
+    if -145<post[0]<-74 and 93<post[2]<109.5:post[2]=110.3
 from ground import runs
 rules['cast']['ground']=runs(app/'campus.bin',rules,layer)
 import finish
 finish.build(app,pack,rules)
 from atmosphere import bake
 bake(pack,rules)
+from waterside import garden
+garden(pack,rules)
+from waterside import destinations
+destinations(pack,rules)
 from atlas import plate
 plate(pack,rules)
 from travel import compile_travel
@@ -205,7 +212,8 @@ finish.shaders(app,web)
 print(rules['contentRevision'],len(doors),'doors',len(targets),'targets',len(rules['scenes']),'scenes')
 # Only declared public inputs are part of the installation. Offline never
 # intercepts authentication, API responses, profile or community requests.
-inputs=[web/n for n in ['index.html','style.css','main.mjs','orbit.mjs','travel.mjs','deck.mjs','view.mjs','shore.mjs','lookouts.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','stride.mjs','motion.mjs','lap.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','elements.mjs','atelier.mjs','iris.mjs','surface.mjs']]
+inputs=[web/n for n in ['index.html','style.css','main.mjs','orbit.mjs','travel.mjs','deck.mjs','view.mjs','shore.mjs','lookouts.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','passage.mjs','prints.mjs','stride.mjs','motion.mjs','lap.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','elements.mjs','atelier.mjs','iris.mjs','surface.mjs']]
+inputs += sorted((web/'gallery').glob('*.webp'))
 inputs += [web/'pack'/n for n in [*rules['assets'],'campus.json']]
 inputs += [web/'design'/p.name for p in Path('dku-online/design').iterdir() if p.suffix in ('.css','.svg','.js')]
 inputs += [web/'design'/name for name in ('CampusUI.otf','OFL.txt')]

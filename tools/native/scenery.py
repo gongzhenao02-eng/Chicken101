@@ -74,6 +74,11 @@ def make(d):
                 for arg in args:
                     a,b,*rot=map(float,arg.split(','))
                     x,z=pos(u+a,v+b)
+                    # Legacy garden offsets were authored before the IB basins.
+                    # Keep the movable stool on the north bank, off the water.
+                    if kind=='STOOL' and -145<x<-74 and 93<z<109.5:
+                        z=91.85
+                        b=round((z-s)*k+y0-v,4)
                     d['garden'].append([kind,u+a,v+b,*rot])
                     if kind in ('FLOWER_BOX','HEDGE','HYDRANGEA','STOOL','TABLE'):
                         w,l=(.68,2.2) if rot and rot[0]%2 else (2.2,.68)
