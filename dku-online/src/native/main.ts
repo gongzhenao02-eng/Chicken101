@@ -103,7 +103,7 @@ async function start(){
     if(j.view===4)j.view=overview;
     else{overview=j.view;j.view=4;}
     j.zoom=1;steering.orbit.tilt=steering.orbit.pitch=0;
-    camera?.center();save();
+    camera?.center();canvas.focus({preventScroll:true});save();
   }
   const deck=travelDeck(s,j,toggleLens);
   function insignia(){

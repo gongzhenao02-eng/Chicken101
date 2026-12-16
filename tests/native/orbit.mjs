@@ -108,3 +108,25 @@ for(const d of data.doors.filter(d=>d.active)){
   }
 }
 console.log('PASS',entries,'rotated door entries');
+
+// Touch compatibility clicks may have detail=0. A toggle must never run twice.
+const {travelDeck}=await import('../../dku-online/native/deck.mjs');
+const items={},fired=[];
+let flips=0;
+document.createElement=()=>({...node(),dataset:{},lastChild:{},append(el){items[el.id]=el;}});
+document.body={append(){}};
+state.travel={request:bit=>fired.push(bit),vertical:0,cooldown:0,config:{cooldown:72}};
+const sync=travelDeck(state,j,()=>flips++);
+sync(true);
+for(const key of ['jump','dash','lens']){
+  items[key].onpointerdown?.(pointer(5,0,0));
+  items[key].onclick({pointerType:'touch',detail:0});
+}
+assert.equal(flips,1);
+assert.deepEqual(fired,[1,2]);
+items.jump.onclick({detail:0,pointerType:''});
+assert.deepEqual(fired,[1,2,1]);
+sync(false);
+items.lens.onclick({detail:1,pointerType:'mouse'});
+assert.equal(flips,1);
+console.log('PASS simultaneous stick and action inputs, single touch toggle, keyboard activation');

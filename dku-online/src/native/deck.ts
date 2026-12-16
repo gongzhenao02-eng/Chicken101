@@ -13,12 +13,20 @@ export function travelDeck(s,j,toggle) {
     button.setAttribute('aria-keyshortcuts',key);
     button.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="'+path+'"/></svg><span></span>';
     const fire=()=>{if(!deck.hidden&&!s.closeup)act();};
-    button.onpointerdown=e=>{
-      if(e.button!==0)return;
-      e.preventDefault();button.setPointerCapture(e.pointerId);
-      fire();
-    };
-    button.onclick=e=>{if(!e.detail)fire();};
+    if(id==='lens'){
+      // Use exactly one activation path for the toggle. A touch can emit
+      // both pointerdown and a compatibility click with detail zero.
+      button.onclick=fire;
+    }else{
+      // Movement fires immediately, even as a second finger on the screen.
+      button.onpointerdown=e=>{
+        if(e.button!==0)return;
+        e.preventDefault();fire();
+      };
+      button.onclick=e=>{
+        if(!e.detail&&!e.pointerType)fire();
+      };
+    }
     button.oncontextmenu=e=>e.preventDefault();
     deck.append(button);
     return button;

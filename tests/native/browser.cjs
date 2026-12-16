@@ -77,6 +77,8 @@ fs.mkdirSync(evidence,{recursive:true});
       });
       console.log(name,'jump and dash received');
       await page.locator('#travel-deck[data-view=overview] #jump').waitFor();
+      console.log(name,'overview active');
+      if(name==='narrow')await page.screenshot({path:evidence+'/narrow-overview.png'});
       await page.locator('#world').focus();
       await page.keyboard.press('KeyT');
       await page.keyboard.press('Home');
