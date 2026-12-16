@@ -210,6 +210,7 @@ func draw_world(dt,moving):
     var angle=.14 if closeup else orbit.elevation(int(j.view))
     var yaw=0. if closeup else orbit.yaw
     var heights=[11.8 if s.stroll else 42.,84.0,38.0,11.6] if stage.visible else [11.6 if s.stroll else 32.,52.0,26.0,11.0]
+    var aim=focus
     var reach=500.
     var span=0.
     var snap=j.quiet or dt==0 or changed or closeup or swapped
@@ -218,6 +219,7 @@ func draw_world(dt,moving):
         var limit=orbit.boom(s,wanted,angle)
         distance=limit if snap else minf(limit,lerpf(distance,limit,1.-exp(-dt*6.)))
         reach=distance
+        aim.y-=.36*clampf((5.2-distance)/1.72,0.,1.)
         camera.set_perspective(48.+pull*3.4,.09,360.)
         span=2.*distance*tan(deg_to_rad(camera.fov)*.5)
     else:
@@ -226,7 +228,7 @@ func draw_world(dt,moving):
         camera.size=lens if snap or absf(camera.size-lens)<.002 else lerpf(camera.size,lens,1-exp(-dt*12))
         span=camera.size
     var visible_size=get_viewport().get_visible_rect().size
-    if not studio:flowers.scan(s,focus,span*.5*visible_size.x/visible_size.y,span*.5,angle,dt,mode,j.quiet or closeup,yaw,target,distance if third else 0.)
+    if not studio:flowers.scan(s,aim,span*.5*visible_size.x/visible_size.y,span*.5,angle,dt,mode,j.quiet or closeup,yaw,target,distance if third else 0.)
     actor.walk_mode=s.stroll
     actor.run_mode=s.running
     actor.update(s,j,pos,dt,moving,sitting,get_viewport().get_visible_rect().size.y*1.92*maxf(.4,cos(angle))/span)
@@ -237,8 +239,8 @@ func draw_world(dt,moving):
     aura.rotation.y=elapsed*.12
     aura.mesh.material.set_shader_parameter("phase",elapsed)
     draw_thresholds(dt)
-    camera.position=focus+Vector3(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle))*reach
-    camera.look_at(focus)
+    camera.position=aim+Vector3(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle))*reach
+    camera.look_at(aim)
     var base=Vector3(pos.x,actor.ground(pos.x,pos.z),pos.z)
     if not closeup:base.y+=travel.height
     finishes.update(base,mode,span,studio)

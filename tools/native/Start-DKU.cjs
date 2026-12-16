@@ -11,7 +11,7 @@ if(!Number.isInteger(port)||port<1024||port>65535){
 const root=fs.realpathSync(__dirname);
 const files=new Set(JSON.parse(fs.readFileSync(path.join(root,'campus-files.json'),'utf8')));
 const mime={js:'text/javascript',mjs:'text/javascript',html:'text/html',css:'text/css',json:'application/json',
-  svg:'image/svg+xml',wav:'audio/wav',glb:'model/gltf-binary',png:'image/png',jpg:'image/jpeg',webp:'image/webp',woff2:'font/woff2',txt:'text/plain'};
+  svg:'image/svg+xml',wav:'audio/wav',glb:'model/gltf-binary',png:'image/png',jpg:'image/jpeg',webp:'image/webp',woff2:'font/woff2',otf:'font/otf',txt:'text/plain'};
 http.createServer((req,res)=>{
   function fail(code){res.writeHead(code);res.end();}
   if(!['GET','HEAD'].includes(req.method))return fail(405);

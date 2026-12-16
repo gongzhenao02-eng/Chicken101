@@ -42,8 +42,12 @@ def compile_travel(d):
         assert x+w/2 < -1.4 and 0<h<.6
         a,b=ox+x,oz+z
         for tone,parts in {
-            '144957':[[a,h/2,b,w-.06,h,l-.04]],
+            # The top of the plinth sits underneath the wood cap. Two
+            # coincident top faces shimmered on moving perspective cameras.
+            '144957':[[a,(h-.052)/2,b,w-.06,h-.052,l-.04]],
+            '287678':[[a,(h-.052)*.5,b+l*.5-.017,w-.12,(h-.052)*.6,.012]],
             'b56a45':[[a,h-.026,b,w,.052,l]],
-            'ffe1a3':[[a,h+.004,b+l*.5-.06,w-.06,.008,.065]],
-            '74e4c6':[[a+i*(w/2-.075),h+.004,b,.062,.009,l-.06] for i in [-1,1]]
+            'ffe1a3':[[a,h+.004,b+l*.5-.06,w-.24,.008,.065]],
+            '74e4c6':[[a+i*(w/2-.075),h+.004,b,.062,.009,l-.06] for i in [-1,1]],
+            'e4a461':[[a,h+.003,b+i*.065,.16+.17*(i+1),.006,.029] for i in [-1,0,1]]
         }.items():boxes.setdefault(tone,[]).extend(parts)

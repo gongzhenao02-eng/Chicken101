@@ -36,7 +36,11 @@ async function start(){
   try{recovered=restore(s,localStorage);}catch{recovered={j:blank(s),blocked:true};}
   const {j}=recovered;
   j.lang=L.state.lang;
-  function apply(){s.travel.reset();Object.assign(s,{x:j.x,y:j.y,scene:j.scene,lock:j.last,last:j.last});}
+  function apply(){
+    s.travel.reset();
+    Object.assign(s,{x:j.x,y:j.y,scene:j.scene,lock:j.last,last:j.last});
+    s.travel.height=s.travel.floor=s.travel.platform(s.x,s.y,s.scene);
+  }
   apply();
   const tr=(k:string)=>L.t((Object.hasOwn(data.copy,k)?'ui.copy.':'ui.action.')+k);
   const title=(id:string)=>L.t('target.'+id+'.title');

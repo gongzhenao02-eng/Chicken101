@@ -27,6 +27,8 @@ func run():
     await process_frame
     if game.chooser:game.select_language("zh",false)
     game.resume()
+    var font=game.deck.controls[0].get_theme_font("font")
+    for glyph in "简体中文我的校园跳跃冲刺俯视跟随":check(font.has_char(glyph.unicode_at(0)),"CJK face "+glyph)
     await process_frame
     game.set_physics_process(false)
     game.set_process(false)

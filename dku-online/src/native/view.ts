@@ -170,6 +170,9 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
       const limit=orbit.boom(s,wanted,angle);
       distance=snap?limit:Math.min(limit,distance+(limit-distance)*(1-Math.exp(-dt*6)));
       reach=distance;
+      // Reserve room for the dock when a wall draws the lens in. Keep
+      // this correction out of the smoothed world-space follow target.
+      aim.y-=.36*T.MathUtils.clamp((5.2-distance)/1.72,0,1);
       chase.aspect=w/h;chase.fov=48+pull*3.4;
       half=distance*Math.tan(chase.fov*Math.PI/360);
     }else{

@@ -6,6 +6,14 @@ var resources=[]
 var lang="en"
 
 func install(data):
+    # Bundle the authored labels even on machines without system CJK fonts.
+    # This shared theme also covers the pre-login language gate and fieldbook.
+    var theme=preload("res://journal.tres")
+    if theme.default_font==null:
+        var font=FontFile.new()
+        font.data=FileAccess.get_file_as_bytes("res://pack/CampusUI.otf.bytes")
+        font.allow_system_fallback=true
+        theme.default_font=font
     messages=data.words
     for i in range(2):
         var t=Translation.new()

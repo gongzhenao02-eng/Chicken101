@@ -45,6 +45,8 @@ for p in [*Path('godot/native').iterdir(),Path('godot/fieldbook.gd'),Path('godot
 for key in [*json.loads((app/'pack/campus.json').read_text())['assets'],'campus.json']:
     dest=key+'.bytes' if key.endswith(('.png','.wav','.bin')) else key
     paths[Path('pack')/dest]=app/'pack'/key
+for name in ('CampusUI.otf.bytes','OFL.txt'):
+    paths[Path('pack')/name]=app/'pack'/name
 for k,p in paths.items():
     (clean/k).parent.mkdir(exist_ok=True,parents=True)
     shutil.copyfile(p,clean/k)

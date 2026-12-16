@@ -50,6 +50,7 @@ fs.mkdirSync(evidence,{recursive:true});
           }).observe(el,{attributes:true,attributeFilter:[attr]});
         }
       });
+      assert(await page.evaluate(async()=> (await document.fonts.load('16px "Campus UI SC"','跳跃冲刺')).length>0));
       const heading=()=>page.locator('#compass span').evaluate(el=>el.style.transform);
       const before=await heading();
       await page.mouse.move(width*.35,height*.49);

@@ -157,6 +157,8 @@ func apply():
     s.x=j.x
     s.y=j.y
     s.scene=j.scene
+    s.travel.floor_height=s.travel.platform(s.x,s.y,s.scene)
+    s.travel.height=s.travel.floor_height
     s.last=j.last
     s.lock=j.last
     s.portal=false

@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'shared/campus/**'
+      - 'shared/typography/**'
       - 'shared/language/**'
       - 'shared/letters/**'
       - 'shared/cast/**'
