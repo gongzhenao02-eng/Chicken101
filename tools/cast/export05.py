@@ -37,8 +37,8 @@ def glb(file,items,clips,cat,*,highest_only=False):
         info['triangles']=[]
         levels=3 if info['kind']=='player' else 2
         for tier in range(levels-1 if highest_only else 0,levels):
-            name=info['code']+str(tier)
-            v,f=(feline if cat else human)(info,tier)
+            name=info['code'] if 'piece' in info else info['code']+str(tier)
+            v,f=info['piece'] if 'piece' in info else (feline if cat else human)(info,tier)
             # The dyes use vertex colours only. Weld the duplicate seam of
             # each ring within the same material and rig. Preserve both weights.
             starts=np.nonzero(v[:,6]==0)[0]
@@ -55,6 +55,7 @@ def glb(file,items,clips,cat,*,highest_only=False):
             lookup=np.cumsum(keep)-1
             lookup[ends]=lookup[starts]
             v,f=v[keep],lookup[f]
+            if v.shape[1]==21:v[:,6:8]=v[:,19:21]
             assert len(v)<65536 and np.isfinite(v).all()
             info['triangles'].append(len(f))
             idx=add(f.flatten(),'SCALAR',5123)
@@ -99,6 +100,9 @@ def compile_cast(d,out):
         path=out/(name+'.bin')
         glb(path,group,clips,cat)
         result['catClips' if cat else 'clips']=clips
+    from atelier import collection
+    pieces,result['atelier']=collection(items)
+    glb(out/'atelier29.bin',pieces,{},False,highest_only=True)
     return result
 if __name__=='__main__':
     out=Path('build/cast');out.mkdir(exist_ok=True,parents=True)

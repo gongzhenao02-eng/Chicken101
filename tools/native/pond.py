@@ -34,3 +34,34 @@ def soundbank(pack):
         with wave.open(str(pack/('pond-'+name+'.wav')),'wb') as out:
             out.setparams((1,2,rate,0,'NONE',''))
             out.writeframes(buf)
+    # Original ambient loops made from filtered noise and short resonances.
+    import numpy as np
+    rng31=np.random.default_rng(3103)
+    count=rate*9
+    for name in ('rain','pages','court'):
+        noise=rng31.standard_normal(count)
+        air=np.convolve(noise,np.hanning(35)/17,mode='same')
+        stream=air*.055
+        if name=='rain':
+            stream+=noise*.025+air*.138
+            for _ in range(250):
+                start=int(rng31.uniform(0,count-rate//8))
+                t=np.arange(rate//8)/rate
+                pulse=np.sin(t*rng31.uniform(4100,14200)+8*np.exp(-57*t))
+                stream[start:start+len(t)]+=pulse*np.exp(-65*t)*np.minimum(t*820,1)*rng31.uniform(.025,.141)
+        if name=='pages':
+            for start,duration in [(1.35,.42),(4.83,.26),(5.33,.61),(8.,.38)]:
+                a=int(start*rate)
+                t=np.linspace(0,1,int(duration*rate))
+                band=air[a:a+len(t)]-.6*np.roll(air[a:a+len(t)],6)
+                stream[a:a+len(t)]+=(band*.48+noise[a:a+len(t)]*.036)*np.sin(t*np.pi)**2
+        if name=='court':
+            for start,weight in [(1,.7),(1.61,.55),(2.1,.49),(2.54,.34),(4.83,.88),(6.1,.6),(6.58,.55),(7.12,.39)]:
+                a=int(start*rate)
+                t=np.arange(rate//2)/rate
+                bounce=np.sin(2*np.pi*98*t+1.5*np.exp(-90*t))+.3*np.sin(2*np.pi*172*t)
+                stream[a:a+len(t)]+=weight*.32*bounce*np.exp(-17*t)*np.minimum(t*380,1)
+        edge=np.clip(np.minimum(np.arange(count),np.arange(count)[::-1])/(.09*rate),0,1)
+        with wave.open(str(pack/('pond-'+name+'.wav')),'wb') as out:
+            out.setparams((1,2,rate,0,'NONE',''))
+            out.writeframes((np.clip(stream*edge,-1,1)*30000).astype('<i2').tobytes())

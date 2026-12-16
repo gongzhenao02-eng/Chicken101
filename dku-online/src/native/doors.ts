@@ -7,6 +7,7 @@ export function thresholds(world,s,cast){
   const m=new T.Matrix4(),levels=new Map();
   world.add(strip);
   return (dt)=>{
+    strip.visible=!s.sight;
     let i=0;
     for(const id of s.data.scenes[s.scene].doors){
       const d=s.doors[id],out=s.scene==='campus',p=out?d.trigger:d.inside;

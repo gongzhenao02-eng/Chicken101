@@ -1,0 +1,35 @@
+[
+  {
+    "name": ["初见 · 一路向北", "First steps · Northbound"],
+    "art": "south",
+    "intro": ["从南门走到书架前。沿途收集四张被人遗落的小纸条。", "Four scraps of paper trace the way from South Gate to the bookshelves."],
+    "stops": [
+      ["south-gate-first-light","point:south-gate-space","resource:visitor-access","行李箱的轮子在砖缝上唱了四拍。第五拍，有人接过了我的箱子。","Four clicks of suitcase wheels on stone. On the fifth beat, someone took the handle."],
+      ["tower-between-classes","point:tower","resource:calendar","课间只有十分钟。我们花了九分钟争论，塔影能不能当一根指针。","We had ten minutes between classes. We spent nine debating whether a tower could tell time."],
+      ["campus-axis-breath","place:duke-kunshan-square","resource:official-campus-map","在广场约人有个秘诀。别说「我在树下」，要说「我拿着一把黄伞」。","A tip for meeting on the square. Say “I have a yellow umbrella.” There are far too many trees."],
+      ["library-leaf-window","place:library","resource:room-booking","借来的书里夹了一片银杏叶。还书时我换上了一片新的，像回了一封信。","A ginkgo leaf fell from a borrowed book. I slipped a fresh one inside by way of reply."]
+    ]
+  },
+  {
+    "name": ["水岸 · 风的来信", "Waterside · Letters on the wind"],
+    "art":"rain",
+    "intro":["从天文台到西庭，收集五个只在停下来时听得见的声音。","Five quiet sounds on the way from the observatory to the west court."],
+    "stops":[
+      ["observatory-open-sky","place:duke-kunshan-observatory","resource:observatory","数到第七颗星，自动铅笔咔哒一声。我决定把第八颗留给明天。","Seven stars, then the click of a pencil. I left the eighth for tomorrow."],
+      ["innovation-courtyard","place:innovation-building","resource:innovation-hub","纸飞机撞在玻璃上。我们给它加了一道折痕，第二次，它飞过了整张长桌。","A paper plane hit the glass. One more fold and it sailed the length of the table."],
+      ["lakeside-windline","point:lake","resource:photo-gallery","我把耳机摘下来，才发现歌里的水声一直来自左边。","The water in the song was always in my left ear. I took the headphones off. It was still there."],
+      ["water-pavilion-frame","place:water-pavilion","resource:study-spaces","风把书翻了两页，正好翻到一句我想读给你听的话。","The breeze turned two pages and found the line I wanted to read aloud."],
+      ["west-court-after-rain","place:conference-center","resource:conference-center","雨停了，屋檐还在排练最后一小节。我们站在檐下听完。","The rain stopped. The eaves rehearsed the final bar once more. We stayed to hear it."]
+    ]
+  },
+  {
+    "name":["晚归 · 灯火接力","After class · Passing the light"],
+    "art":"walk",
+    "intro":["从宿舍到球场，再到北门。把今天留在三盏灯下。","Follow three lights from the residence court past the field to North Gate."],
+    "stops":[
+      ["residence-evening-window","place:undergraduate-student-residence-courtyard","resource:housing-help","从前我靠楼号认路。现在我认得公共客厅那扇总比别处亮一点的窗。","I used to look for a building number. Now I look for the bright window of the common room."],
+      ["field-last-whistle","place:soccer-field","resource:sports-hours","球飞出了边线，滚到一双陌生的鞋边。下一局，我们多了一个人。","The ball rolled past the line and stopped at an unfamiliar pair of shoes. We had one more player for the next game."],
+      ["north-gate-departure","place:north-gate","resource:transport","门外的车灯晃了一下。我在车窗上画了一条线，从这里一直连回南门。","A headlight flashed. On the misted window I drew a line all the way back to South Gate."]
+    ]
+  }
+]

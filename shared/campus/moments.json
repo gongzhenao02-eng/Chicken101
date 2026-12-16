@@ -1,0 +1,122 @@
+[
+  {
+    "id": "moment:south-gate-first-light",
+    "anchor": "place:south-gate",
+    "offset": [-38, -3],
+    "tone": "arrival",
+    "title": ["南门第一束光", "First Light at South Gate"],
+    "subtitle": ["抵达不是经过，而是校园故事的第一页", "Arrival is the first page, not a passing moment"],
+    "body": ["站到轴线一侧，让南门、树影和远处的塔楼同时进入画面。这里适合记录第一次来到校园，也适合在很久以后重新拍一张。", "Stand just off the central axis so the gate, tree shadows and distant tower share the frame. It is a place for first arrivals—and for returning years later."],
+    "details": [["观察：门廊的水平线如何把视线引向校园内部", "Notice how the gate's horizontal line leads the eye into campus"], ["声音：脚步、风和门前短暂停留的人群", "Listen for footsteps, wind and the brief pause before entry"], ["拍摄：低机位、轴线偏心，保留前景树影", "Frame it low and off-centre, keeping tree shadows in the foreground"]]
+  },
+  {
+    "id": "moment:campus-axis-breath",
+    "anchor": "place:duke-kunshan-square",
+    "offset": [-42, -4],
+    "tone": "garden",
+    "title": ["会呼吸的校园轴线", "The Breathing Campus Axis"],
+    "subtitle": ["建筑给出秩序，植物让秩序变得柔软", "Architecture gives order; planting makes it gentle"],
+    "body": ["沿主轴慢走，不必把塔楼永远放在正中央。花坛、灯带与两侧树冠形成不断变化的框景，晨昏会给同一条路完全不同的性格。", "Walk the main axis slowly without keeping the tower perfectly centred. Beds, lights and tree crowns create changing frames; dawn and dusk give the same path different personalities."],
+    "details": [["观察：重复的灯柱与树列形成视觉节拍", "Notice the visual rhythm of repeated lamps and trees"], ["时间：清晨更通透，傍晚的层次更温暖", "Morning feels open; evening adds warmer layers"], ["玩法：切换天气后从同一位置再观察一次", "Try returning from the same spot under another sky"]]
+  },
+  {
+    "id": "moment:library-leaf-window",
+    "anchor": "place:library",
+    "offset": [-36, 27],
+    "tone": "reading",
+    "title": ["树叶之间的图书馆", "Library Through the Leaves"],
+    "subtitle": ["把一栋建筑看成被植物慢慢打开的书", "See the building as a book slowly opened by leaves"],
+    "body": ["从侧面接近图书馆，树冠会先遮住一部分立面，再随着行走把入口逐渐露出来。这个短短的移动比正面截图更能表达“走进学习”。", "Approach the library from the side: the canopy hides part of the façade, then gradually reveals the entrance. That short movement conveys entering a place of study better than a flat frontal view."],
+    "details": [["观察：前景叶片、建筑中景与天空背景的三层关系", "Find three layers: foreground leaves, the building, and sky"], ["动作：慢走而非奔跑，让入口自然出现", "Walk rather than run so the entrance reveals itself"], ["拍摄：人物放在画面下三分之一处", "Place your character in the lower third of the frame"]]
+  },
+  {
+    "id": "moment:tower-between-classes",
+    "anchor": "point:tower",
+    "offset": [-44, 24],
+    "tone": "landmark",
+    "title": ["课间的塔影", "Tower Between Classes"],
+    "subtitle": ["地标不只用来定位，也用来感知一天的进度", "A landmark marks time as much as place"],
+    "body": ["从广场边缘回望塔楼，人物与地标之间留下足够的空白。不同天空模式会改变轮廓的清晰度，也让这里成为测试光影最直观的地点。", "Look back from the square's edge and leave breathing room between character and tower. Different skies reshape the silhouette, making this the clearest place to read changing light."],
+    "details": [["构图：不要让人物与塔尖重叠", "Keep the character clear of the tower tip"], ["天气：阴天看体块，夕阳看轮廓", "Read mass on cloudy days and silhouette at sunset"], ["记录：在四种天空下各留一张照片", "Keep one photograph under each of the four skies"]]
+  },
+  {
+    "id": "moment:water-pavilion-frame",
+    "anchor": "place:water-pavilion",
+    "offset": [37, -28],
+    "tone": "water",
+    "title": ["水亭借景", "Borrowed View at the Pavilion"],
+    "subtitle": ["一座小亭把湖面裁成可以停留的画面", "The pavilion crops the lake into a view worth pausing for"],
+    "body": ["让亭柱成为画框，而不是画面的主体。湖岸植被、低矮灯光和水面留白共同组成安静的观看区，适合阅读、发呆或等待朋友。", "Use the pavilion posts as a frame rather than the subject. Shore planting, low lights and open water create a quiet place to read, wait or simply pause."],
+    "details": [["观察：硬质柱线与柔软水岸的对比", "Compare the rigid posts with the soft shoreline"], ["声音：靠近水边时环境声会更突出", "Ambient sound becomes more present near the water"], ["拍摄：保留大面积水面，不要填满画面", "Leave generous water in the composition"]]
+  },
+  {
+    "id": "moment:lakeside-windline",
+    "anchor": "point:lake",
+    "offset": [-33, -31],
+    "tone": "water",
+    "title": ["湖岸风线", "Windline by the Lake"],
+    "subtitle": ["看不见的风，会被芦苇、树叶和水鸟写出来", "Invisible wind is written by reeds, leaves and birds"],
+    "body": ["不要只看湖心。沿岸的芦苇方向、掠过的鸟群与树冠摆动共同构成动态景观；停留几秒，画面会自己发生变化。", "Do not look only at the water. Reed direction, passing birds and moving crowns form a living scene; stay for a few seconds and the frame changes on its own."],
+    "details": [["观察：寻找同时发生的三种微小运动", "Find three small motions happening at once"], ["时间：夜间灯光会把湖岸切成明暗段落", "At night, lights divide the shore into pools of brightness"], ["动作：使用安静姿态，让环境成为主角", "Use a quiet pose and let the environment lead"]]
+  },
+  {
+    "id": "moment:innovation-courtyard",
+    "anchor": "place:innovation-building",
+    "offset": [43, -24],
+    "tone": "making",
+    "title": ["创新楼外的未完成", "The Unfinished Outside Innovation"],
+    "subtitle": ["好点子往往先以草图、问题和偶遇出现", "Ideas often arrive first as sketches, questions and encounters"],
+    "body": ["这个观察点把入口、步道和停留设施放在同一视野中。它不是展示“完成品”，而是提醒玩家：校园内容可以从一个问题、一张便签或一次临时讨论开始。", "This point holds the entrance, path and places to pause in one view. It celebrates not finished products, but the question, note or chance discussion from which campus work begins."],
+    "details": [["观察：入口附近的人流如何自然汇合", "Notice how paths naturally gather near the entrance"], ["互动：完成观察后写下一条待验证的问题", "After observing, record one question worth testing"], ["拍摄：让自行车或公告栏成为生活化前景", "Use a bicycle or noticeboard as an everyday foreground"]]
+  },
+  {
+    "id": "moment:west-court-after-rain",
+    "anchor": "place:conference-center",
+    "offset": [42, 30],
+    "tone": "rain",
+    "title": ["西庭雨后", "West Court After Rain"],
+    "subtitle": ["灰色天空并不会减少色彩，只会让细节更安静", "A grey sky does not remove colour; it quiets the details"],
+    "body": ["切换阴雨天气，观察石材、植物与灯具如何形成低饱和层次。这里不依靠强烈特效，而依靠材质明暗和少量暖色把空间组织起来。", "Switch to a rainy sky and watch stone, planting and lamps settle into low-saturation layers. The space relies on material value and restrained warm accents rather than spectacle."],
+    "details": [["观察：湿润地面的暗部比天空更有层次", "The wet ground holds more tonal detail than the sky"], ["色彩：寻找灰绿环境中的一处暖色", "Find one warm accent within the grey-green scene"], ["拍摄：降低镜头，不让天空占比过大", "Lower the camera and keep the sky from dominating"]]
+  },
+  {
+    "id": "moment:residence-evening-window",
+    "anchor": "place:undergraduate-student-residence-courtyard",
+    "offset": [35, 27],
+    "tone": "home",
+    "title": ["宿舍窗灯", "Residence Window Lights"],
+    "subtitle": ["校园在下课后没有结束，只是换成更私人的节奏", "Campus does not end after class; it shifts into a more personal rhythm"],
+    "body": ["在傍晚或夜间模式下观察宿舍庭院。重复的窗格、入口灯和归来路线让大型建筑出现生活尺度，这里适合表达“回去”而不是“到达”。", "Visit the residence court at dusk or night. Repeated windows, entry lights and paths home give a large building a human scale—a scene about returning rather than arriving."],
+    "details": [["观察：明暗窗格形成的随机节奏", "Notice the irregular rhythm of lit and dark windows"], ["叙事：想象人物刚结束了怎样的一天", "Imagine the day your character is returning from"], ["拍摄：让入口灯成为视觉中心而非人物", "Let the entry light, not the character, be the focal point"]]
+  },
+  {
+    "id": "moment:field-last-whistle",
+    "anchor": "place:soccer-field",
+    "offset": [-35, 27],
+    "tone": "sport",
+    "title": ["球场最后一声哨", "The Field's Last Whistle"],
+    "subtitle": ["运动空间的美感来自路线、节奏和留下的余温", "A sports space is shaped by routes, rhythm and the warmth left behind"],
+    "body": ["从场边而不是正中央观看，跑道、边线与远处建筑会组成清晰的方向感。奔跑到这里再停下，角色的动作与环境的静止形成自然对比。", "Watch from the edge rather than the centre. Track, touchline and distant buildings create clear direction. Run here, then stop: the character's motion leaves a useful contrast with the still field."],
+    "details": [["观察：场地线条把视线带向哪个方向", "See where the field markings carry your eye"], ["动作：从奔跑切换到放松站姿", "Shift from a run into a relaxed standing pose"], ["拍摄：人物沿边线放置，避免居中", "Place the character along a sideline, away from centre"]]
+  },
+  {
+    "id": "moment:observatory-open-sky",
+    "anchor": "place:duke-kunshan-observatory",
+    "offset": [35, 31],
+    "tone": "sky",
+    "title": ["天文台的开阔天空", "Open Sky at the Observatory"],
+    "subtitle": ["抬头不是离开校园，而是把校园放进更大的尺度", "Looking up places campus within a larger scale"],
+    "body": ["这里的重点是留白。降低周围元素的存在感，让天际线与天空承担大部分画面；夜间模式下，人物只需成为一个很小的尺度参照。", "This scene is about open space. Let skyline and sky carry most of the frame; at night, the character needs only to provide a small sense of scale."],
+    "details": [["观察：建筑轮廓与天空的负形", "Read the negative space between building and sky"], ["时间：日落后再停留一会儿", "Stay a little longer after sunset"], ["拍摄：向上构图并减少地面比例", "Frame upward and reduce the amount of ground"]]
+  },
+  {
+    "id": "moment:north-gate-departure",
+    "anchor": "place:north-gate",
+    "offset": [-38, 25],
+    "tone": "departure",
+    "title": ["北门未完的路", "The Unfinished Road at North Gate"],
+    "subtitle": ["离开校园的方向，也可以是下一次探索的开头", "A way out can also begin the next exploration"],
+    "body": ["把北门作为十二景的最后一站。道路延伸到画面外，适合用开放式构图收束旅程：不是完成了校园，而是已经知道下次想往哪里走。", "Let North Gate close the twelve-view journey. The road continues beyond the frame, ending the route openly: campus is not completed; you now know where you want to go next."],
+    "details": [["观察：道路消失点与门体的关系", "Notice how the road's vanishing point relates to the gate"], ["回顾：选出十二景中最想重拍的一处", "Choose the one view you most want to photograph again"], ["拍摄：人物朝向画面外，保留继续前进的感觉", "Face the character outward to suggest continuation"]]
+  }
+]

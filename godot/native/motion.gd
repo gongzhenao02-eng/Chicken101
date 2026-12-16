@@ -1,6 +1,8 @@
 extends RefCounted
 
 var data: Dictionary
+var interactables={}
+var views=[]
 var grids: Dictionary
 var travel
 var doors := {}
@@ -21,6 +23,11 @@ func _init(pack: Dictionary, masks: Dictionary):
     data = pack
     travel=preload("res://travel.gd").new(pack)
     grids = masks
+    views=data.get("moments",{}).values()
+    for t in data.targets.values():
+        if t.kind in ["NPC","CAT","POINT","SEAT","CLUB","FACILITY"] and t.has("scene"):
+            if not interactables.has(t.scene):interactables[t.scene]=[]
+            interactables[t.scene].append(t)
     x = data.spawn.x
     y = data.spawn.y
     for door in data.doors:
@@ -47,14 +54,22 @@ func clear(px: float, py: float, area := scene) -> bool:
 func nearest() -> String:
     var best := ""
     var distance := INF
-    for t in data.targets.values():
-        if (t.get("silent",false) and not t.has("live")) or t.get("scene")!=scene or t.kind not in ["NPC","CAT","POINT","SEAT","CLUB","FACILITY"]:
+    for t in interactables.get(scene,[]):
+        if t.get("silent",false) and not t.has("live"):
             continue
         var p=t.get("live",t)
-        var r := sqrt((p.x-x)**2+(p.y-y)**2)
-        if r<distance and r<=(data.motion.cat if t.kind=="CAT" else data.motion.reach):
+        var r:float=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y)
+        var limit=data.motion.cat if t.kind=="CAT" else data.motion.reach
+        if r<distance and r<=limit*limit:
             distance=r
             best=t.id
+    for m in views:
+        if m.scene!=scene:
+            continue
+        var r:float=(m.x-x)*(m.x-x)+(m.y-y)*(m.y-y)
+        if r<distance and r<=m.radius*m.radius:
+            distance=r
+            best=m.id
     return best
 
 func step(ax: float, ay: float, run := false, rate:=0., network:=false) -> String:

@@ -1,3 +1,4 @@
+import {elements} from './elements.mjs';
 import {architecture,court} from './iris.mjs';
 import {surfaces} from './surface.mjs';
 import {environment} from './climate.mjs';
@@ -6,6 +7,7 @@ import {company} from './cast.mjs';
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 import {MeshoptDecoder} from '../vendor/meshopt_decoder.module.js';
+import {shoreline} from './shore.mjs';
 import type {Motion} from './motion.mjs';
 import type {Journal} from './save.mjs';
 export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
@@ -13,6 +15,21 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
   r.outputColorSpace=T.SRGBColorSpace;
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.035;
   const world=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,.1,1500);
+  const outdoor=elements(T);
+  const air={...outdoor.fields,vapour28:{value:null},zenith:{value:new T.Vector3()},horizon:{value:new T.Vector3()},sunAxis:{value:new T.Vector3()}};
+  const dome=new T.Mesh(new T.SphereGeometry(336,24,12),new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,toneMapped:false,uniforms:air,
+    vertexShader:`varying vec3 direction;
+    void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 direction;
+    uniform vec4 sun28,cloud28,era28,walk28,eye28,cap28,rim28;
+    uniform sampler2D vapour28;
+    uniform vec3 zenith,horizon,sunAxis;
+    // DKU_SHARED_HORIZON
+    void main(){gl_FragColor=vec4(daylight(direction,zenith,horizon,sunAxis),1.);}`
+  }));
+  dome.renderOrder=20;
+  world.add(dome);
   const chase=new T.PerspectiveCamera(48,1,.09,360);
   let cam=ortho,pull=0,distance=5.35;
   const frustum=new T.Frustum(),matrix=new T.Matrix4();
@@ -55,8 +72,13 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
   });
   world.add(model);
   const climate=environment(T,model,s,j);let scale=0;
-  const cull=architecture(model);
-  const [cast,flowers,finishes]=await Promise.all([company(world,s,j),court(world,s.data),surfaces(world,asset,s.data,r)]);
+  const upgrade=shoreline(T,loader,world,model,s.data).catch(e=>{
+    console.warn('Retaining original exterior',e);return ()=>{};
+  });
+  const botanicalGrain={value:null};
+  const [cast,flowers,finishes]=await Promise.all([company(world,s,j),court(world,s.data,botanicalGrain,outdoor.fields),surfaces(world,asset,s.data,r,outdoor.fields)]);
+  const shore=await upgrade,cull=architecture(model);
+  botanicalGrain.value=finishes.weave;air.vapour28.value=finishes.vapour;
   const doors=thresholds(world,s,cast);
   // Render the original skinned mesh against a single still illustration.
   // Keep the illustrated paving at the bottom even on ultrawide screens.
@@ -102,7 +124,7 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
     frozen=pause;
     const [x,z]=s.world(s.x,s.y);
     const kitty=Object.hasOwn(s.data.cast.catClips,s.demo);
-    const wide=j.view===1,third=!s.closeup&&j.view===4;
+    const sight=s.sight,wide=j.view===1,third=!s.closeup&&(j.view===4||!!sight);
     const swapped=third!==(cam===chase);
     cam=third?chase:ortho;
     const t=s.travel;
@@ -126,7 +148,7 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
       }
       focus.copy(follow);offset.set(0,0,0);
     }
-    const weather=climate();
+    const weather=climate(dt);
     if(scale!==weather.scale||w!==innerWidth||h!==innerHeight||dpr!==devicePixelRatio){
       w=innerWidth;h=innerHeight;dpr=devicePixelRatio;
       scale=weather.scale;
@@ -138,7 +160,10 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
     const mode=portraitSession?'neutral':weather.mode;
     if(light!==mode){
       light=mode;cast.fill.value=light==='night'?.36:.185;
-      const [sky,sun,n,x,z]=s.data.pond.modes[light];
+      const [sky,sun,n,x,z,zenith,horizon]=s.data.pond.modes[light];
+      air.sunAxis.value.set(x,68,z);
+      air.zenith.value.fromArray(new T.Color(zenith).convertLinearToSRGB().toArray());
+      air.horizon.value.fromArray(new T.Color(horizon).convertLinearToSRGB().toArray());
       key.position.set(x,180,z);
       for(const m of weather.windows)m.emissive.setHex(light==='night'?0x623a14:0);
       world.background=new T.Color(sky);
@@ -146,6 +171,9 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
       fill.color.set(light==='night'?0x8198e7:light==='gold'?0xffb886:0x9ad8c6);fill.intensity=light==='night'?.31:.22;
       ambient.intensity=n*2.02+.36;
     }
+    const daylight=weather.air;
+    key.position.fromArray(daylight.sun).normalize().multiplyScalar(200);
+    key.intensity=s.data.pond.modes[light][2]*2*(1-.61*daylight.sky[0]);
     time+=dt;
     if(s.closeup)offset.setScalar(0);
     if(moving||orbit.yaw!==orbit.goal||orbit.pitch!==orbit.tilt)offset.multiplyScalar(Math.exp(-dt*4));
@@ -154,16 +182,21 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
       focus.x+=(x-focus.x)*.26;
       focus.z+=(z-focus.z)*.26;
     }
-    const lens=third?0:s.closeup?(kitty?.85:1.12/s.portraitZoom):Math.max(2.48,(model.visible?[s.stroll?5.9:21,42,19,5.8]:[s.stroll?5.8:16,26,13,5.5])[j.view]*(1+(j.view===1?0:.09*pull))/j.zoom);
+    const lens=third?0:s.closeup?(kitty?.85:1.12/s.portraitZoom/(s.dress29?.factor??1)):Math.max(2.48,(model.visible?[s.stroll?5.9:21,42,19,5.8]:[s.stroll?5.8:16,26,13,5.5])[j.view]*(1+(j.view===1?0:.09*pull))/j.zoom);
     const snap=!dynamic||s.closeup||swapped||prior!==scene||dt===0;
     let half=snap?lens:ortho.top+(lens-ortho.top)*(1-Math.exp(-dt*12));
     if(Math.abs(lens-half)<.001)half=lens;
     prior=scene;
-    const angle=s.closeup?.14:orbit.elevation(j.view),yaw=s.closeup?0:orbit.yaw;
+    const angle=sight?.angle??(s.closeup?.14:orbit.elevation(j.view)),yaw=sight?.yaw??(s.closeup?0:orbit.yaw);
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
     let reach=500;
     aim.copy(focus);
-    if(third){
+    if(sight){
+      aim.fromArray(sight.aim);
+      reach=sight.reach;
+      chase.aspect=w/h;chase.fov=sight.fov;
+      half=reach*Math.tan(chase.fov*Math.PI/360);
+    }else if(third){
       const wanted=T.MathUtils.clamp((5.35+pull*1.26)/Math.pow(j.zoom,.72),3.55,10);
       // Sweep the boom across the same stand grid as the player. Contract
       // immediately, then ease out after a corner to avoid camera pumping.
@@ -180,7 +213,13 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
       ortho.top=half;ortho.bottom=-half;ortho.left=-half*w/h;ortho.right=-ortho.left;
     }
     cam.position.set(sin*Math.cos(angle),Math.sin(angle),cos*Math.cos(angle)).multiplyScalar(reach).add(aim);
-    cam.lookAt(aim);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    cam.lookAt(aim);
+    shore(third?cam.position:aim,model.visible,scale<.8);
+    if(s.dress29&&s.closeup){
+      cam.translateX(half*s.dress29.x/h);
+      cam.translateY(-half*s.dress29.y/h);
+    }
+    cam.updateProjectionMatrix();cam.updateMatrixWorld();
     if(third)frustum.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     cam.layers.set(portraitSession?1:0);
     garden.visible=portraitSession;
@@ -191,17 +230,18 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
       garden.position.set(0,span-half,-3).applyQuaternion(cam.quaternion).add(aim);
     }else{
       if(model.visible)cull(aim.x,aim.y,aim.z,half*w/h,half,Math.sin(angle),Math.cos(angle),sin,cos,third?frustum:null);
-      flowers(s,j,aim,half*w/h,half,angle,dt,weather,yaw,follow,third?distance:0);
+      flowers(s,j,aim,half*w/h,half,angle,dt,weather,yaw,sight?aim:follow,third?reach:0);
     }
-    cast.update(x,z,dt,moving,sitting,h*1.92*Math.max(.4,Math.cos(angle))/(2*half));
+    cast.update(x,z,dt,moving,sitting,h*1.92*Math.max(.4,Math.cos(angle))/(2*half),weather,flowers.props,cam);
     const floor=cast.ground(x,z);
-    finishes.update(x,floor+(s.closeup?0:t.height),z,cam,h,mode,portraitSession,s.closeup,half);
-    aura.visible=model.visible&&!s.closeup;aura.position.set(x,floor+t.floor+.045,z);aura.rotation.y=time*.12;
+    if(sight&&cast.people.has(j.avatar))cast.people.get(j.avatar).pivot.visible=false;
+    finishes.update(x,floor+(s.closeup?0:t.height),z,cam,h,mode,portraitSession||!!sight,s.closeup||!!sight,half);
+    aura.visible=model.visible&&!s.closeup&&!sight;aura.position.set(x,floor+t.floor+.045,z);aura.rotation.y=time*.12;
     aura.children[0].scale.setScalar(1+.035*Math.sin(time*2.1));aura.children[1].scale.setScalar(1+.06*Math.sin(time*1.35+.8));
     const land=dynamic&&t.land?Math.sin(Math.PI*t.land/t.config.landTicks):0;
     const push=dynamic&&t.dash?Math.sin(Math.PI*t.dash/t.config.dashTicks):0;
     aura.scale.setScalar(1+.38*land+.22*push);
-    motes.visible=model.visible&&!j.quiet&&!s.closeup&&half<24;
+    motes.visible=model.visible&&!j.quiet&&!s.closeup&&!sight&&half<24;
     if(motes.visible){
       for(let i=0;i<48;i++){
         const u=time*.34+i*2.399,rad=2.2+(i%9)*.31,sz=.55+.5*(i%7)/6;
@@ -216,13 +256,23 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
     }
     const portal=s.data.targets['point:south-gate-space'];
     const [mx,mz]=s.world(portal.x,portal.y,'campus');
-    ring.visible=model.visible;ring.position.set(mx,.21,mz);
+    ring.visible=model.visible&&!sight;ring.position.set(mx,.21,mz);
     ring.scale.setScalar(j.quiet?1:1+.07*Math.sin(time*2));
-    doors(dt);trace();
+    doors(dt);trace();trail.visible=!sight;
+    dome.visible=third&&model.visible;
+    if(dome.visible)dome.position.copy(cam.position);
+    outdoor.update(daylight,cam,cast,t,moving);
     r.render(world,cam);
+    if(s.bubble29&&!s.bubble29.hidden){
+      const o=cast.people.get(j.avatar),b=s.bubble29;
+      const v=o.pivot.position.clone();v.y+=1.86*o.pivot.scale.y;v.project(cam);
+      b.style.left=T.MathUtils.clamp((1+v.x)*w/2,78,w-78)+'px';
+      b.style.top=T.MathUtils.clamp((1-v.y)*h/2,62,h-10)+'px';
+      b.style.visibility=Math.abs(v.z)>1?'hidden':'visible';
+    }
     for(const o of cast.people.values())if(o.tag){
       const p=o.pivot.position.clone();p.y+=2.16;p.project(cam);
-      o.tag.hidden=portraitSession||Math.abs(p.x)>1||Math.abs(p.y)>1||Math.abs(p.z)>1;
+      o.tag.hidden=!!sight||portraitSession||Math.abs(p.x)>1||Math.abs(p.y)>1||Math.abs(p.z)>1;
       o.tag.style.left=(1+p.x)*50+'%';o.tag.style.top=(1-p.y)*50+'%';
     }
   }

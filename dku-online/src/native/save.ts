@@ -14,7 +14,7 @@ export function valid(s:Motion,v:Journal){
     Number.isInteger(v.view)&&v.view>=0&&v.view<=4&&Number.isInteger(v.sky)&&v.sky>=0&&v.sky<=3 && v.zoom>=.5 && v.zoom<=4 &&
     Object.hasOwn(s.data.scenes,v.scene) && s.clear(v.x,v.y,v.scene) &&
     (!v.last?v.scene==='campus':Object.hasOwn(s.doors,v.last)&&(v.scene==='campus'||v.scene===s.doors[v.last].scene)) &&
-    (!v.marker||Object.hasOwn(s.data.targets,v.marker)) &&
+    (!v.marker||v.marker==='track'||Object.hasOwn(s.data.targets,v.marker)||Object.hasOwn(s.data.moments||{},v.marker)) &&
     [v.progress,v.plans,v.seen,v.saved,v.stamps].every(a=>Array.isArray(a)&&a.length<=500&&a.every(i=>typeof i==='string'&&i.length<=512)) &&
     [...v.saved,...v.seen].every(id=>Object.hasOwn(s.data.targets,id));
 }

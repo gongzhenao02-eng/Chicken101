@@ -32,7 +32,7 @@ func valid(s,v) -> bool:
         return false
     if v.last and (not s.doors.has(v.last) or v.scene not in ["campus",s.doors[v.last].scene]):
         return false
-    if v.marker and not s.data.targets.has(v.marker):
+    if v.marker and v.marker!="track" and not s.data.targets.has(v.marker) and not s.data.get("moments",{}).has(v.marker):
         return false
     if v.sky!=int(v.sky) or v.sky<0 or v.sky>3 or v.view!=int(v.view) or v.view<0 or v.view>4:
         return false

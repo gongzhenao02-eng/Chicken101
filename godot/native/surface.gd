@@ -9,6 +9,8 @@ const PALETTE={
     "gold":Vector4(1.065,.822,.626,0.),
     "night":Vector4(.394,.519,.732,1.)
 }
+var vapour
+var terrain
 var grain
 var shade
 var templates={}
@@ -27,6 +29,8 @@ func material(kind,albedo,normals,fields):
     mat.set_shader_parameter("pigment26",Vector3(fields[4],fields[5],fields[6]))
     mat.set_shader_parameter("weave26",grain)
     mat.set_shader_parameter("sun26",shade)
+    mat.set_shader_parameter("terrain28",terrain)
+    mat.set_shader_parameter("vapour28",vapour)
     if albedo:mat.set_shader_parameter("painted26",albedo)
     if normals:mat.set_shader_parameter("aggregate26",normals)
     return mat
@@ -34,13 +38,19 @@ func material(kind,albedo,normals,fields):
 func init(data,read,state):
     grain=texture_field(read.call("weave.png"))
     shade=texture_field(read.call("sunprint.png"))
-    if not grain or not shade:return false
+    terrain=texture_field(read.call("estuary.png"))
+    vapour=texture_field(read.call("vapour.png"))
+    if not grain or not shade or not terrain or not vapour:return false
     var sources=state.get_materials()
     if data.finishes.size()!=sources.size():return false
     for i in range(sources.size()):
         var src=sources[i]
         var row=data.finishes[i]
-        if row[1]<0:continue
+        if row[1]<0:
+            var key=row[0].to_lower()
+            if key.ends_with("water") or key.ends_with("pool surface"):
+                templates[src]=material(21,null,null,[21,0.,0.,0.,row[5],row[6],row[7]])
+            continue
         templates[src]=material(row[1],src.albedo_texture,src.normal_texture,row.slice(1))
     print("Campus finishes ",templates.size())
     return true
@@ -50,6 +60,12 @@ func furnishing(color,interior):
     var style=12 if color=="ebdabc" else (13 if color=="bdc3ae" else (6 if color=="ad684b" else 0))
     if color=="ffcb7b":style=8
     if color=="638c89":style=15
+    if color=="c5c1af":style=16
+    if color=="526e6a":style=17
+    if color=="d4cebc":style=18
+    if color=="966648":style=19
+    if color=="879f92":style=2
+    if color=="264947":style=20
     if interior and style==0:style=14
     return material(style,null,null,[style,0.,0.,0.,tone.r,tone.g,tone.b])
 

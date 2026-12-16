@@ -1,4 +1,38 @@
-# 走进昆杜的一天 · DKU Online V3.0
+# 走进昆杜的一天 · DKU Online V3.1
+
+## 水岸十六景 · 3D 校园（32）
+
+- 按 **O** 打开中英双语取景。方向键选景，拖动调整角度，**T** 鸟瞰，**M** 看当前位置和预计路线，空格自动导览，**P** 保存纯景。点「步行去这里」沿用游戏的寻路与收信规则。原十二封来信和四个入口共用一套镜头表。
+- 校园底图、通行网格和手记仍来自 Chicken101。观景交互参考 [Waterwalk](https://zhixinjasmineliu-dku-waterwalk.static.hf.space/)。地图由已有校园平面、树木和楼体轮廓绘制。游戏无需访问参考网站。
+- `shared/campus/shore.bin` 是从项目方提供的 Blender 文件中筛选的室外层。源文件指纹、替换对象和分区统计见 `shared/campus/shore.json`。常规运行和构建不依赖 Blender。重新制作该层时，在项目根目录用 Blender 5.2 运行 `blender --background --factory-startup --disable-autoexec /path/to/DKU-Complete-v2-exterior-audited.blend --python-exit-code 1 --python tools/native/extract_shore.py`。
+- 从源码运行 `bash tools/native/verify.sh` 构建和测试双端。Godot 使用 4.8。网页独立包解压后运行 `node Start-DKU.cjs`，打开终端打印的地址。数据变更后同步部署同版服务端。地图和距离用于游戏内导航。
+
+## 水庭漫游 · 单机校园（31）
+
+- **I** 打开三本校园手记。选择一站，在实地按互动键收录来信，再导航到下一景。原有十二景进度继续有效。地图上的景点可以点开，**R** 输入 AB1087、IB1046 等教室号可查询楼栋。图书馆另附楼层图入口。
+- **Z** 前往田径场西侧的绿金格线，选「开始单圈计时」。可顺时针或逆时针跑，切换滑板、离开场地或跳过路段会中止计时。本机手记只保留个人最佳成绩。手机端可从「今日」或「地图」进入。
+- 晴雨和时段会改变校园行人、骑行者和跑步者。时光与声音面板可关闭人流。图书馆、体育馆和雨天有独立环境声，受环境音量和静音控制。高画质下水岸可见游鱼。
+- 两端的场地与交互共用 `tools/native/promenade.py` 导出的路线。用 `bash tools/native/verify.sh` 验证运动、旧档、路线、双向整圈、画面资源与分发包。自动化脚本沿用 26 的内部产物名。手记内容见 `shared/campus/walks.json`。
+
+## 水庭照相馆 · 角色与动作（29）
+
+按 U 进水庭衣橱，按 Y 切换心情、动作和双人合拍。选一套「水庭来信」再试「双人 → 击掌」。按 P 会在动作中段保存带花形邮戳的 PNG。F2 保留普通快照。所有入口也可通过 F7 找到。双人排练使用本地角色，衣橱按本机身份与角色分别保存，不上传到房间。
+
+`tools/cast/atelier.py` 生成两端共享的 107 个蒙皮部件、试衣选项、套装和动作分组。原骨架继续驱动角色。场景中的长椅、栏杆和藤墙仅作拍摄布景。客户端分别在 `godot/native/atelier.gd` 与 `dku-online/src/native/atelier.ts` 实现试穿、轮盘与相片。运行 `bash tools/native/verify.sh` 验证两端。需要复拍时，在隔离的测试用户目录运行，将 `tests/native/portraits.gd` 复制到构建好的 `build/native/app` 内，设置绝对输出目录 `VISTA_OUT`，运行 `godot --path build/native/app --resolution 1600x1000 -s portraits.gd`。
+
+## 水庭四时 · 3D 校园（28）
+
+从「今日 → 校园设置 → 时光与声音」切换季节、天气和时段。默认春日晴天。季节可按上海月份切换，天气可手选或播放八分钟的本地模拟循环。时段和活动日程分开计时。轻量绘制保留水色和建筑，减少植被、倒影、阴影采样和粒子。
+
+树冠、落叶、动物与设施由 `tools/native/nature.py`、`tools/native/bloom.py` 生成。水岸、楼高与树高数据来自 `tools/native/atmosphere.py`。两端的地面、鸟翼、雨线和天空使用 `shared/campus/` 中的同一份着色器源文件。场景复查可在完成构建后复制 `tests/native/seasons.gd` 到 `build/native/app`，指定一个已存在的绝对输出目录 `VISTA_OUT`，在有图形显示的环境执行 `godot --path build/native/app --resolution 1440x900 -s seasons.gd`。可设环境变量 `SHOTS=blossoms,orange,ducks,copper,market` 只拍指定机位。
+
+[玩家与组织者使用说明书](docs/next/DKU-Online-Manual.txt) 包含启动方法、游戏操作、手记、账号、多人同行、社团工作台、经典版和地点索引。独立网页包可直接漫游，账号和房间需要同版服务端。
+
+Three.js 与 Godot 4 共用石材、草地、天光和近远两套树木模型。修改景观时编辑 `tools/native/bloom.py`、`tools/native/finish.py` 和 `shared/campus/` 下的着色器。在仓库根目录运行 `bash tools/native/verify.sh` 可重新生成资源，核对两个客户端、入口、导航和服务端的版本。构建目录中的文件名沿用 26。
+
+### 校园十二景
+
+校园内容层在 `shared/campus/moments.json` 中维护。十二个双语观察点覆盖南北门、校园轴线、图书馆、塔楼、湖岸、水亭、创新楼、宿舍、运动场、天文台与西庭。玩家靠近地面的黄铜玉色花叶章后可按互动键阅读场景叙事、观察提示与摄影建议，并将该景收录进手记；地图以金色标示未收录景点、绿色标示已收录景点。完成十二景后获得“校园十二景 / Twelve Campus Views”护照印章。网页 Three.js 与 Godot 4 读取同一组坐标、文字和进度键，构建器会拒绝不可行走或数量不为十二的观察点。
 
 ## 逐风 · Three.js 和 Godot 4
 

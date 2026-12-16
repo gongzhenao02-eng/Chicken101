@@ -117,6 +117,22 @@ apply_journey(rules)
 from scenery import make
 make(rules)
 rules['copy']=read('shared/campus/copy.json')
+from moments import compile_moments
+compile_moments(rules)
+from promenade import compile_walks, compile_lanes
+compile_walks(rules)
+shore = read('shared/campus/shore.json')
+layer = Path('shared/campus/shore.bin')
+require(sha(layer)==shore['sha256'] and layer.stat().st_size<8*1024**2,'shore payload')
+require(sum(shore['batches'].values())==shore['triangles']<350000,'shore geometry')
+shutil.copy(layer,pack)
+rules['shore']={k:shore[k] for k in ('replace','raw','triangles')}
+rules['lookouts']=read('shared/campus/lookouts.json')
+require(len(set(v['to'] for v in rules['lookouts']))==len(rules['lookouts'])==16,'atlas targets')
+for shot in rules['lookouts']:
+    require(shot.get('bed') in ('water','grass','path','sports'),'soundscape')
+    require(shot['to'] in rules['moments'] or shot['to'] in rules['targets'],shot['to'])
+    require(20<shot['fov']<65 and 1<math.dist(shot['eye'],shot['at'])<225,'framing')
 for q,(id,reward,steps) in zip(rules['tasks'],read('shared/campus/steps.json'),strict=True):
     q.update(id=id,reward=reward,steps=steps)
 rules['services']={'notices':'/campus/notices','events':'/campus/events','ask':'/campus/go/point:south-gate-space'}
@@ -143,11 +159,16 @@ rules['cast']=compile_cast(rules,pack)
 from bloom import make
 rules['iris']=make(pack/'iris.bin',app/'campus.bin',rules)
 from ground import runs
-rules['cast']['ground']=runs(app/'campus.bin',rules)
+rules['cast']['ground']=runs(app/'campus.bin',rules,layer)
 import finish
 finish.build(app,pack,rules)
+from atmosphere import bake
+bake(pack,rules)
+from atlas import plate
+plate(pack,rules)
 from travel import compile_travel
 compile_travel(rules)
+compile_lanes(rules)
 shutil.copy('shared/cast/magnolia.png',pack)
 for p in Path('shared/cast/portraits').glob('*.png'):
     shutil.copy(p,pack)
@@ -184,7 +205,7 @@ finish.shaders(app,web)
 print(rules['contentRevision'],len(doors),'doors',len(targets),'targets',len(rules['scenes']),'scenes')
 # Only declared public inputs are part of the installation. Offline never
 # intercepts authentication, API responses, profile or community requests.
-inputs=[web/n for n in ['index.html','style.css','main.mjs','orbit.mjs','travel.mjs','deck.mjs','view.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','stride.mjs','motion.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','iris.mjs','surface.mjs']]
+inputs=[web/n for n in ['index.html','style.css','main.mjs','orbit.mjs','travel.mjs','deck.mjs','view.mjs','shore.mjs','lookouts.mjs','cast.mjs','doors.mjs','identity.mjs','route.mjs','stride.mjs','motion.mjs','lap.mjs','save.mjs','tasks.mjs','pond.mjs','climate.mjs','elements.mjs','atelier.mjs','iris.mjs','surface.mjs']]
 inputs += [web/'pack'/n for n in [*rules['assets'],'campus.json']]
 inputs += [web/'design'/p.name for p in Path('dku-online/design').iterdir() if p.suffix in ('.css','.svg','.js')]
 inputs += [web/'design'/name for name in ('CampusUI.otf','OFL.txt')]

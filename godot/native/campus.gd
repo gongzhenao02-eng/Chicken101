@@ -6,11 +6,14 @@ const World=preload("res://world.gd")
 const Store=preload("res://store.gd")
 const Fieldbook=preload("res://fieldbook.gd")
 var store=Store.new()
+var lap=preload("res://lap.gd").new()
 var climate=preload("res://climate.gd").new()
 var pond=preload("res://pond.gd").new(self)
 var identity=preload("res://identity.gd").new(self)
 var world=World.new()
 var hud=Fieldbook.new()
+var lookout=preload("res://lookouts.gd").new()
+var atelier=preload("res://atelier.gd").new()
 var deck=preload("res://travel_pad.gd").new()
 var overview=0
 var ui=CanvasLayer.new()
@@ -68,7 +71,7 @@ func _exit_tree():
         songs.clear()
     if not initialized:
         # The language gate can close before setup() parents these child nodes.
-        for n in [world.furniture,world.camera,world.sun,world.fill,world.aura,world.actor,world.flowers,hud.dock,hud.pace,world,hud,ui,panel,list,caption,audio,ribbon]:
+        for n in [lookout.pane,lookout,atelier.pane,atelier.bubble,atelier,world.furniture,world.camera,world.sun,world.fill,world.aura,world.actor,world.flowers,hud.dock,hud.pace,world,hud,ui,panel,list,caption,audio,ribbon]:
             if is_instance_valid(n) and not n.get_parent():n.free()
 
 func select_language(choice,remember=true):
@@ -137,6 +140,10 @@ func select_language(choice,remember=true):
     scroll.add_child(list)
     list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     list.add_theme_constant_override("separation",9)
+    add_child(atelier)
+    atelier.setup(self)
+    add_child(lookout)
+    lookout.setup(self)
     initialized=true
     set_process(true)
     set_physics_process(true)
@@ -153,6 +160,7 @@ func fail(message):
     set_process_unhandled_input(false)
 
 func apply():
+    lap=preload("res://lap.gd").new()
     s.travel.reset()
     s.x=j.x
     s.y=j.y
@@ -171,7 +179,13 @@ func text(k):
     return language.message(("ui.copy." if data.copy.has(k) else "ui.action.")+k)
 
 func title(id):
+    if id=="track":return text("track")
+    if data.get("moments",{}).has(id):
+        return data.moments[id].title[0 if j.lang=="zh" else 1]
     return language.message("target."+id+".title")
+
+func local(value):
+    return value[0 if j.lang=="zh" else 1]
 
 func retain():
     if present=="" or present=="mine":return
@@ -274,7 +288,7 @@ func result(k,q,id):
 
 func listing(k):
     var input=LineEdit.new()
-    input.placeholder_text=text("search")
+    input.placeholder_text=text("search")+("   ·   AB1087 / IB1046" if k in ["boot","resources","map"] else "")
     input.max_length=120
     input.custom_minimum_size.y=46
     list.add_child(input)
@@ -309,6 +323,18 @@ func render_search(query,edit,k,expanded=false):
                 button(title(t.id),show_page.bind(t.id)).set_meta("action",t.id)
         if list.get_child_count()==edit.get_index()+1:line(text("empty"))
         return
+    var room=""
+    if global_search:
+        var code=RegEx.create_from_string("^([A-Z]{2,4})[ -]*([0-9]{3,4})$").search(q.to_upper())
+        if code:room=data.roomCodes.get(code.get_string(1),"")
+        if room:
+            line(code.get_string(1)+code.get_string(2)+"   ·   "+title(room),21)
+            line(text("roomNote"))
+            button(text("walkHere"),mark.bind(room)).set_meta("action","room")
+            var guide="resource:floor-plan" if room=="place:library" else "resource:official-campus-map"
+            button(title(guide),show_page.bind(guide)).set_meta("action",guide)
+            button(title(room),show_page.bind(room)).set_meta("action",room)
+            return
     var rows=Finder.find(data.finder,q)
     if not feed:line(f("offline"))
     if global_search and feed:
@@ -348,7 +374,7 @@ func ribbon_button(label,callback):
     ribbon.add_child(b)
 
 func guide():
-    ribbon.visible=not panel.visible and not hide_hud and j.marker!=""
+    ribbon.visible=not panel.visible and not hide_hud and not atelier.showing and j.marker!=""
     if not ribbon.visible:return
     var msg=f("none")
     if trip:
@@ -392,6 +418,18 @@ func map():
     rect.custom_minimum_size.y=minf(330,525.0*h/w)
     rect.texture=ImageTexture.create_from_image(img)
     rect.modulate=Color("bdeedb")
+    if s.scene=="campus":
+        rect.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+        rect.gui_input.connect(func(e):
+            if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+                var best=15.
+                var hit=""
+                for m in data.moments.values():
+                    var dist=e.position.distance_to(Vector2(m.x,m.y)*rect.size/Vector2(w,h))
+                    if dist<best:
+                        best=dist
+                        hit=m.id
+                if hit:show_page(hit))
     list.add_child(rect)
     var target=destination()
     rect.draw.connect(func():
@@ -400,6 +438,12 @@ func map():
             var d=s.doors[id]
             var p=d.outside if s.scene=="campus" else d.inside
             rect.draw_circle(Vector2(p.x,p.y)*scale2,2,Color("ffb43c"))
+        if s.scene=="campus":
+            for m in data.moments.values():
+                var collected="moment/"+m.id in j.progress
+                var center=Vector2(m.x,m.y)*scale2
+                rect.draw_circle(center,6.2,Color("123b40"))
+                rect.draw_circle(center,4.6,Color("66dbb6") if collected else Color("fff4af"))
         if trip and trip.points.size()>1:
             var trail=PackedVector2Array()
             for p in trip.points:trail.append(p*scale2)
@@ -600,6 +644,7 @@ func detail(t):
         Tasks.progress(data,j,"bookmarks")
         save()
         show_page(t.id,true))
+    if t.id=="place:soccer-field":menu("track")
     if t.id=="point:south-gate-space":
         menu("space forum")
     if t.kind=="CLUB":
@@ -630,6 +675,131 @@ func detail(t):
     for id in t.get("doors",[]):
         if id!=t.id:
             button(title(id),show_page.bind(id))
+
+func lap_page():
+    line(text("trackGuide"),17)
+    var best=lap.best_time(j)
+    if best:line(text("trackBest")+"    "+lap.time_label(best),23)
+    if lap.result:line(text("trackFinish")+"    "+lap.time_label(lap.result),20)
+    if lap.active:
+        button(text("go"),resume)
+        button(text("trackEnd"),func():
+            lap.active=false
+            resume())
+    elif pond.room:line(text("trackSolo"))
+    elif lap.near(s):
+        button(text("trackStart"),func():
+            if not pond.room and lap.arm(s):
+                if j.marker=="track":
+                    j.marker=""
+                    trip_key=""
+                notice=""
+                resume()).set_meta("action","trackStart")
+    else:button(text("walkHere"),mark.bind("track")).set_meta("action","trackGo")
+    button(title("place:soccer-field"),show_page.bind("place:soccer-field"))
+    button(title("resource:sports-hours"),show_page.bind("resource:sports-hours"))
+
+func collected(id):
+    return "moment/"+id in j.progress
+
+func next_view(route,start=""):
+    var ids=route.ids
+    for step in range(1,ids.size()+1):
+        var id=ids[(ids.find(start)+step)%ids.size()]
+        if not collected(id):return id
+    return ""
+
+func observe_view(m):
+    if s.nearest()!=m.id or collected(m.id):return
+    if store.blocked or j.progress.size()>=500 or j.stamps.size()>=500:
+        letter_label(list,text("walkFull"),17,"97442a")
+        return
+    j.progress.append("moment/"+m.id)
+    if data.moments.keys().all(collected) and "campus-observer" not in j.stamps:
+        j.stamps.append("campus-observer")
+    if j.marker==m.id:
+        j.marker=""
+        trip_key=""
+    save()
+    show_page(m.id,true)
+
+func walk_column(row,route):
+    var column=VBoxContainer.new()
+    column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    column.add_theme_constant_override("separation",7)
+    row.add_child(column)
+    if route:
+        var picture=TextureRect.new()
+        picture.texture=letter_tile(route)
+        picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+        picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+        picture.custom_minimum_size.y=144 if row.name=="Index" else 218
+        column.add_child(picture)
+    return column
+
+func walking_book(m):
+    load_plates()
+    var header=HBoxContainer.new()
+    header.add_theme_constant_override("separation",12)
+    list.add_child(header)
+    var n=data.moments.keys().filter(collected).size()
+    var heading=title(m.id) if m else text("walks")+"   ·   "+text("moments")
+    letter_label(header,heading+"     %02d / 12"%n,26).vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    var lang=letter_button(header,text("language"),action.bind("language"))
+    lang.custom_minimum_size.x=160
+    lang.set_meta("action","language")
+    var close=letter_button(header,text("back" if history.size()>1 else "close"),back)
+    close.custom_minimum_size.x=110
+    close.grab_focus()
+    list.add_child(HSeparator.new())
+    var row=HBoxContainer.new()
+    row.add_theme_constant_override("separation",22)
+    list.add_child(row)
+    if not m:
+        row.name="Index"
+        for route in data.walks:
+            var col=walk_column(row,route)
+            var count=route.ids.filter(collected).size()
+            letter_label(col,local(route.name),20).custom_minimum_size.y=30 if j.lang=="zh" else 50
+            letter_label(col,local(route.intro),15,"48665d").custom_minimum_size.y=48
+            var first=next_view(route)
+            var status="%d / %d   "%[count,route.ids.size()]
+            var go=letter_button(col,status+(text("nextView") if first else text("observed")),mark.bind(first) if first else show_page.bind(route.ids[0]),true)
+            go.custom_minimum_size.y=40
+            for id in route.ids:
+                var number="✓" if collected(id) else "%02d"%(route.ids.find(id)+1)
+                var b=letter_button(col,number+"    "+title(id),show_page.bind(id))
+                b.custom_minimum_size.y=38
+                b.alignment=HORIZONTAL_ALIGNMENT_LEFT
+                b.set_meta("action",id)
+        return
+    var tour=data.walks[m.tour]
+    var left=walk_column(row,tour)
+    var right=walk_column(row,null)
+    var here=s.nearest()==m.id
+    var found=collected(m.id)
+    letter_label(left,local(tour.name)+"    ·    %02d / %02d"%[tour.ids.find(m.id)+1,tour.ids.size()],17,"866436")
+    letter_label(left,local(m.story) if found or here else local(m.subtitle),22)
+    letter_label(left,local(m.body),17,"48665d")
+    letter_label(right,("✓   "+text("observed")) if found else (text("walkField") if here else text("walkNear")),21)
+    for note in m.details:letter_label(right,"•   "+local(note),16,"48665d")
+    if here and not found:
+        letter_button(right,text("observe"),observe_view.bind(m),true).set_meta("action","observe")
+    elif found:
+        var next=next_view(tour,m.id)
+        if next:
+            letter_button(right,text("nextView")+"   ·   "+title(next),mark.bind(next),true).set_meta("action","nextView")
+        else:
+            letter_label(right,text("walkComplete"),18,"866436")
+    if not here:
+        letter_button(right,text("walkHere"),mark.bind(m.id),not found).set_meta("action","walkHere")
+    else:letter_button(right,"P    "+language.message("atelier.card"),atelier.postcard)
+    for id in [m.service,m.place]:letter_button(right,title(id),show_page.bind(id))
+    for i in data.lookouts.size():
+        if data.lookouts[i].to==m.id:letter_button(right,text("lookouts"),lookout.open.bind(i))
+    if history.size()<2 or history[-2]!="moments":
+        letter_button(right,text("walks"),show_page.bind("moments",true))
+
 var plate_texture
 func letter_label(parent,value,size=17,ink="153e41"):
     var label=Label.new()
@@ -684,11 +854,14 @@ func paper_panel(enabled):
     paper.set_content_margin_all(24)
     panel.add_theme_stylebox_override("panel",paper)
 
-func letters(k):
+func load_plates():
     if not plate_texture:
         var image=Image.new()
         if image.load_png_from_buffer(world.asset("letters.png"))==OK:
             plate_texture=ImageTexture.create_from_image(image)
+
+func letters(k):
+    load_plates()
     var heading=HBoxContainer.new()
     list.add_child(heading)
     heading.add_theme_constant_override("separation",12)
@@ -783,15 +956,20 @@ func show_page(k,replace=false):
         c.queue_free()
     list.get_parent().scroll_vertical=0
     var t=data.targets.get(k)
+    var moment=data.get("moments",{}).get(k)
     var mail=k=="news" or k.begins_with("guide.")
-    paper_panel(mail)
+    var book=k=="moments" or moment!=null
+    paper_panel(mail or book)
+    if book:
+        walking_book(moment)
+        return
     if mail:
         letters(k)
         return
     if k=="climate":line(pond.t("scene"),25)
     elif k=="pond":line(pond.t("play"),25)
     elif k=="mine":line(language.message("mine.title"),26)
-    else:line(title(t.id) if t else (language.message("talk."+("today" if k=="daily" else k)) if k in ["daily","group"] else text(k)),25)
+    else:line(title(t.id) if t else title(moment.id) if moment else (language.message("talk."+("today" if k=="daily" else k)) if k in ["daily","group"] else text(k)),25)
     var close=button(text("back" if history.size()>1 else "close"),back)
     close.grab_focus()
     if k in ["boot","me","journal","settings"]:button(language.message("mine.title"),show_page.bind("mine"))
@@ -803,7 +981,7 @@ func show_page(k,replace=false):
     match k:
         "mine":identity.draw()
         "boot":
-            line("LIVING CAMPUS  ·  26",13)
+            line("LIVING CAMPUS  ·  31",13)
             line("把校园变成一场可以行走的信息体验" if j.lang=="zh" else "A campus guide you can actually walk through",18)
             var garden=HBoxContainer.new()
             garden.alignment=BoxContainer.ALIGNMENT_CENTER
@@ -815,7 +993,7 @@ func show_page(k,replace=false):
                 portrait.custom_minimum_size=Vector2(112,112)
                 garden.add_child(portrait)
             list.add_child(garden)
-            menu("start today map community language choose resources")
+            menu("start lookouts today map moments community language choose resources")
             line(text("help"))
             line("拖动转向，双指缩放，罗盘回正。摇杆推到底或按 Shift 奔跑。空格跳跃，C 冲刺，T 切换视角。试试南门左侧的台阶和矮栏。" if j.lang=="zh" else "Drag to look, pinch to zoom, tap the compass to reset. Run with the outer stick or Shift. Space jumps, C dashes, T switches views. Try the low hurdles left of South Gate.")
             button(pond.t("play"),show_page.bind("pond"))
@@ -831,7 +1009,8 @@ func show_page(k,replace=false):
                     if task.id+"/"+step[0] not in j.progress:
                         line(step[1 if j.lang=="zh" else 2],19)
                         break
-            menu("go tasks news map community picture diary studio settings")
+            menu("go lookouts moments track tasks news map community picture diary studio settings")
+        "track":lap_page()
         "events","daily":events_for()
         "group":
             line(language.message("talk.confirm" if data.groupStudy else "talk.offline"))
@@ -839,9 +1018,9 @@ func show_page(k,replace=false):
             button(title("resource:room-booking"),show_page.bind("resource:room-booking"))
         "map":
             map()
-            menu("space")
+            menu("lookouts moments track space")
             listing(k)
-        "journal":menu("saved diary passport tasks choose")
+        "journal":menu("moments saved diary passport tasks choose")
         "resources":
             menu("study clubs")
             listing(k)
@@ -857,6 +1036,10 @@ func show_page(k,replace=false):
             button(pond.t("play"),show_page.bind("pond"))
             menu("choose language sky scene music quiet reset profile import")
         "studio":
+            button("U    "+language.message("atelier.title"),atelier.open)
+            button("Y    "+language.message("atelier.wheel"),atelier.open.bind(true))
+            button("P    "+language.message("atelier.card"),atelier.postcard)
+            line(language.message("atelier.photoHint"))
             line(language.message("portrait.controls"))
             line(language.message("ui.copy.movetip"))
             line(language.message("ui.copy.modeWalk" if s.stroll else "ui.copy.modeFast"))
@@ -868,6 +1051,7 @@ func show_page(k,replace=false):
             line(language.message("ui.copy.catMotion"))
             for key in data.cast.catClips:button(language.message("cast."+key),preview_motion.bind(key))
         "choose":
+            button("U    "+language.message("atelier.title"),atelier.open)
             for id in data.avatars:
                 var b=button(language.message("ui.avatar."+id)+"\n"+language.message("portrait."+id),select_avatar.bind(id))
                 b.icon=world.avatars[id]
@@ -875,6 +1059,7 @@ func show_page(k,replace=false):
                 b.custom_minimum_size.y=102
                 if id==j.avatar:b.add_theme_stylebox_override("normal",hud.surface(Color("246e69"),24,Color("ffe89b")))
         "passport":
+            button(text("walks"),show_page.bind("moments"))
             button(text("tasks"),show_page.bind("tasks"))
             if not j.stamps:
                 line(text("empty"))
@@ -1005,6 +1190,10 @@ func toggle_speed():
     resume()
 
 func reset_portrait():
+    world.actor.paired=false
+    world.actor.mood=0
+    atelier.remaining=0.
+    atelier.bubble.hide()
     world.actor.portrait_yaw=0.0
     world.portrait_zoom=1.0
 
@@ -1065,6 +1254,7 @@ func sound():
 
 func action(k):
     match k:
+        "lookouts":lookout.open()
         "events":
             show_page("events")
             refresh_events()
@@ -1157,6 +1347,14 @@ func reset_camera():
     world.orbit.compass.release_focus()
 
 func _input(e):
+    if lookout.showing:
+        if e is InputEventKey:
+            if e.pressed and not e.echo:lookout.key(e.keycode)
+            if e.keycode!=KEY_TAB and e.keycode!=KEY_ENTER:get_viewport().set_input_as_handled()
+        return
+    if atelier.showing:
+        atelier.capture(e)
+        return
     if initialized and active and not panel.visible:
         var hit=deck.hit(e)
         if hit>=0 and not hide_hud and not world.closeup:
@@ -1168,6 +1366,7 @@ func _input(e):
         keys.erase(e.keycode)
 
 func _unhandled_input(e):
+    if atelier.showing or lookout.showing:return
     if e is InputEventKey and e.pressed and not e.echo:
         var k=e.keycode
         if k==KEY_ESCAPE:
@@ -1175,8 +1374,10 @@ func _unhandled_input(e):
             else:show_page("today")
             return
         if panel.visible:return
-        var shortcuts={KEY_F7:"studio",OS.find_keycode_from_string(climate.p.bind):"interact",KEY_M:"map",KEY_TAB:"map",KEY_N:"sky",KEY_B:"music",KEY_R:"resources",KEY_F8:"scene",KEY_F2:"picture"}
+        var shortcuts={KEY_O:"lookouts",KEY_F7:"studio",OS.find_keycode_from_string(climate.p.bind):"interact",KEY_M:"map",KEY_I:"moments",KEY_Z:"track",KEY_TAB:"map",KEY_N:"sky",KEY_B:"music",KEY_R:"resources",KEY_F8:"scene",KEY_F2:"picture"}
         if k in shortcuts:action(shortcuts[k])
+        elif k in [KEY_U,KEY_Y]:atelier.open(k==KEY_Y)
+        elif k==KEY_P:atelier.postcard()
         elif k==KEY_T:toggle_lens()
         elif k in [KEY_SPACE,KEY_C] and not world.closeup:
             s.travel.request(1 if k==KEY_SPACE else 2)
@@ -1192,7 +1393,8 @@ func _unhandled_input(e):
 
 func _physics_process(_dt):
     moving=false
-    var can_move=active and not panel.visible
+    if lookout.showing:return
+    var can_move=active and not panel.visible and not atelier.showing
     var x=int(KEY_D in keys or KEY_RIGHT in keys)-int(KEY_A in keys or KEY_LEFT in keys)
     var y=int(KEY_S in keys or KEY_DOWN in keys)-int(KEY_W in keys or KEY_UP in keys)
     var orbit=world.orbit
@@ -1229,6 +1431,11 @@ func on_arrival():
 func _process(dt):
     climate.mix(dt)
     if identity.account and Time.get_ticks_msec()-identity.session_time>900000:identity.logout()
+    if lookout.showing:
+        if active:
+            lookout.update_view(minf(dt,.12))
+            world.draw_world(minf(dt,.12),false)
+        return
     if stamp_count>=0 and stamp_count<j.stamps.size():
         notice="❧ "+pond.t("earned")+" · "+language.message("stamp."+j.stamps.back())
     stamp_count=j.stamps.size()
@@ -1249,16 +1456,25 @@ func _process(dt):
     last_step=Engine.get_physics_frames()
     if not frozen:world.draw_world(visual_delta,moving)
     visual_delta=0.0
+    var lap_event=lap.tick(s,j,Time.get_ticks_msec(),pond.room!="")
+    if lap_event:
+        notice=text(lap_event)
+        if lap.result:
+            notice+="   "+lap.time_label(lap.result)
+            save()
     near=s.nearest()
-    var flags=(0 if panel.visible or hide_hud else 1)|(2 if j.sky==2 else 0)|(4 if near else 0)|(8 if j.lang=="en" else 0)|(16 if moving else 0)|(32 if j.quiet else 0)
+    if not near and not lap.active and lap.near(s):near="track"
+    atelier.tick(dt)
+    var flags=(0 if panel.visible or hide_hud or atelier.showing else 1)|(2 if j.sky==2 else 0)|(4 if near else 0)|(8 if j.lang=="en" else 0)|(16 if moving else 0)|(32 if j.quiet else 0)
     hud.badge(world.avatars[j.avatar],s.stroll,j.lang)
     hud.sync(flags)
     world.orbit.sync(world,j,climate.p.left)
     deck.sync(world,j,s.travel,climate.p.left)
     var lines=[]
+    if lap.active:lines.append(lap.status(s,text("trackReady"),Time.get_ticks_msec()))
     if error:lines.append(text(error))
     if notice:lines.append(notice)
     if s.scene!="campus":lines.append(text("indoor"))
     if near:lines.append(climate.p.bind+" · "+title(near))
-    caption.visible=not lines.is_empty() and not panel.visible and not hide_hud
+    caption.visible=not atelier.showing and not lines.is_empty() and not panel.visible and not hide_hud
     caption.text="\n".join(lines)

@@ -139,7 +139,7 @@ func menu():
     if epoch:
         game.line(t("invite")+" · "+room)
         game.button(t("wave"),func():wave=true;game.resume())
-        if game.j.marker and game.data.targets[game.j.marker].kind in ["PLACE","POINT","DOOR"]:
+        if game.data.targets.has(game.j.marker) and game.data.targets[game.j.marker].kind in ["PLACE","POINT","DOOR"]:
             game.button(t("share"),func():point=game.j.marker;game.resume())
         for p in game.s.peers.values():
             if p.point:game.button(t("go")+" · "+game.title(p.point),game.show_page.bind(p.point))

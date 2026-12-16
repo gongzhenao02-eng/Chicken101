@@ -47,7 +47,7 @@ func tile(scene,x,y):
     return {"at":at,"point":point,"best":best}
 
 func plan(s,id):
-    var t=data.targets.get(id)
+    var t=data.get("startLine") if id=="track" else data.targets.get(id,data.get("moments",{}).get(id))
     if not t:return {}
     if t.get("anchor",""):t=data.targets[t.anchor]
     if t.get("retired",false):t=data.targets[doors[t.id].replacement]

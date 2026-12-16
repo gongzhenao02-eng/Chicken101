@@ -3,11 +3,12 @@ from math import sin,cos,pi,acos,atan2,hypot
 TAU=2*pi
 walk=1.44
 run=2.48
-names='idle start walk run slow brake left45 right45 left90 right90 left180 right180 diagonal reverse slope stairs door sitDown seated standUp read phone listen wave point photo pet blocked skate glide ask finish strap page glasses holdCamera holdBook'.split()
+names='idle start walk run slow brake left45 right45 left90 right90 left180 right180 diagonal reverse slope stairs door sitDown seated standUp read phone listen wave point photo pet blocked skate glide ask finish strap page glasses holdCamera holdBook stretchUp tidy leanWall rail vault five fiveL duo salute'.split()
 cats='sit pace turn stretch tail interact leave'.split()
 
 def description(k,cat):
     speed={'walk':1,'run':.70,'idle':4,'start':.12,'slow':.18,'brake':.16,'sitDown':.56,'standUp':.48,'door':.45,'glide':1.8,'skate':1.4,'pace':1.3,'leave':.85,'tail':3.3}
+    speed.update(stretchUp=3.4,tidy=2.25,leanWall=4,rail=4,vault=.74,five=2.2,fiveL=2.2,duo=3.2)
     sec=speed.get(k,.44 if k[-1].isdigit() else 2.45)
     cycle=k in 'walk run idle diagonal reverse slope stairs seated read phone listen blocked skate glide pace tail sit holdCamera holdBook'.split()
     gait=k in ('walk','run','diagonal','reverse','slope','stairs','start','slow')
@@ -144,6 +145,49 @@ def pose(k,p):
         xyz('HairTail',.014*sin(q-.74),-.071*sin(q-.98),-.023*sin(q-.34))
     elif k=='wave':
         xyz('HairTail',.027*u,.065*u,-.085*pulse)
+    if k in ('stretchUp','tidy','leanWall','rail','vault','five','fiveL','duo','salute'):
+        t=min(1,pulse*2.4)
+        t=t*t*(3-2*t)
+        xyz('HairTail',.046*u,.09*u,-.085*pulse)
+        xyz('Bag',-.09*sin(q-.48)*t,.07*t,.04*u)
+        if k=='stretchUp':
+            xyz('Spine',-.12*t,0,.13*u*t);xyz('Head',-.21*t,.13*u,.13*t)
+            for side,sign in [('L',1),('R',-1)]:
+                xyz('Arm'+side,-.25*t,0,sign*(.1+2.35*t))
+                xyz('Forearm'+side,-.21,0,sign*1.16*t)
+                xyz('Hand'+side,0,.92*t,sign*.24*t)
+        if k=='tidy':
+            xyz('Head',.38*t,-.25*t)
+            xyz('ArmL',-.37*t,0,.38*t);xyz('ForearmL',-1.07*t,0,-1.68*t)
+            xyz('ArmR',-.48*t,0,.43*t);xyz('ForearmR',-.46*t,0,(1.75+.19*sin(q*3))*t)
+        if k=='leanWall':
+            xyz('Chest',-.13*t,-.21*t,.09*t);xyz('Head',.1*t,.38*t,-.09*t)
+            xyz('ThighR',-.54*t,-.12*t,-.09*t);xyz('ShinR',1.57*t);xyz('AnkleR',-.5*t)
+            xyz('ArmR',.12,0,.18*t);xyz('ForearmR',-.68*t,0,1.49*t)
+        if k=='rail':
+            xyz('Spine',.26*t);xyz('Head',-.24*t,.33*u)
+            for side,sign in [('L',1),('R',-1)]:
+                xyz('Arm'+side,-.48*t,0,sign*.2);xyz('Forearm'+side,-1.05*t,0,-sign*.17)
+                xyz('Hand'+side,.45*t)
+        if k=='vault':
+            xyz('Spine',.48*t,0,.21*t);xyz('Head',-.29*t);xyz('ArmL',.5*t,0,.22)
+            xyz('ArmR',-.78*t,0,-.88*t);xyz('ThighR',-1.72*t,.34*t,-.23*t)
+            xyz('ShinR',1.39*t);xyz('ThighL',-.59*t);xyz('ShinL',1.73*t)
+        if k in ('five','fiveL'):
+            side,sign=('R',-1) if k=='five' else ('L',1)
+            meet=sin(pi*p)**8
+            xyz('Head',-.04*t,.55*sign*t,.06*sign*t)
+            xyz('Arm'+side,-.08*t,0,sign*(.09+1.52*t+.11*meet))
+            xyz('Forearm'+side,-.04,0,sign*(1.44*t-.58*meet))
+            xyz('Hand'+side,0,sign*1.43*t,sign*.41*t)
+        if k=='duo':
+            xyz('Head',-.04,.12*t,-.16*t);xyz('Spine',0,.14*t,.11*t)
+            xyz('ArmL',-.41*t,0,1.11*t);xyz('ForearmL',-.18*t,0,2.39*t)
+            xyz('HandL',0,-1.44*t,-.56*t)
+        if k=='salute':
+            xyz('Head',.075*t,.07*t,-.08*t)
+            xyz('ArmR',-.68*t,0,-1.43*t);xyz('ForearmR',-.54*t,0,-2.16*t)
+            xyz('HandR',0,.22*t,-.44*t)
     return a
 
 def catpose(k,p):

@@ -27,7 +27,7 @@ class Mesh:
         self.tier=tier
         self.bones=list(bones)
         self.n=[5,9,17][tier]
-        self.v=[];self.i=[];self.count=0
+        self.swatches=[];self.marks={};self.v=[];self.i=[];self.count=0
     def panel(self,b,c,grid,normal=(0,0,1),blend=None):
         """Open strips for eyelids, lapels and ribbons. No welded edge."""
         p=np.array(grid,dtype=float)
@@ -46,7 +46,7 @@ class Mesh:
             data[:,12]=self.bones.index(k)
             data[:,16]=np.clip((data[:,1]-start)/(end-start),0,1)
             data[:,15]-=data[:,16]
-        self.v.append(data)
+        self.swatches.append(c);self.v.append(data)
         self.i.append(tris.reshape(-1,3)+self.count)
         self.count+=len(data)
     def skin(self,b,c,sections,n=None,p=1,rot=None,blend=None):
@@ -72,7 +72,7 @@ class Mesh:
             j[:,:,1]=self.bones.index(k)
             wt[:,:,1]=np.clip((xyz[:,:,1]-start)/(end-start),0,1)
             wt[:,:,0]=1-wt[:,:,1]
-        self.v.append(np.concatenate([xyz,norm,uv,color,j,wt],2).reshape(-1,19))
+        self.swatches.append(c);self.v.append(np.concatenate([xyz,norm,uv,color,j,wt],2).reshape(-1,19))
         self.i.append(tri+self.count)
         self.count+=xyz.shape[0]*xyz.shape[1]
     def oval(self,b,c,center,r,n=None,m=None,p=1,slant=0):

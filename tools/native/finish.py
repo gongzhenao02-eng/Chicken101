@@ -46,21 +46,25 @@ def detail(path):
         return roll(roll(source,w,1),h,0)
     rock=0.20*noise(11)+.23*noise(39)+.22*noise(128)+.47*noise(497)+.37*noise(997)
     rock+=.31*noise(2048)
-    rock-=.85*(noise(692)>1.21)
+    # Quartz inclusions and pits, with a fine lit lip.
+    grain=noise(692)
+    pits=grain>1.21
+    rock-=.88*pits
+    rock+=.29*np.roll(pits,(1,-1),axis=(0,1))+.68*(grain<-1.51)
     fines=noise(73,17)*.35+noise(14,93)*.33+noise(18,312)*.51+noise(88,1353)*.32
     turf=noise(18)*.36+noise(85)*.26+noise(436,256)*.31+noise(1008,560)*.52
     # Overlapping blade tips, gently inclined towards the prevailing wind.
     bins=rng.random((side,side),dtype=np.float32)
-    for i in range(7):
+    for i in range(10):
         tip=np.roll(bins,(i,-int(i*.55)),axis=(0,1))
-        turf+=(tip>.968)*(.19+i*.15)-(tip<.024)*(.82-i*.08)
+        turf+=(tip>.968)*(.18+i*.108)-(tip<.024)*(.79-i*.074)
     fields=np.stack([rock,fines,turf],axis=2)
     # Sixteen levels per channel keep storage low. Hardware interpolation
     # and trilinear mip sampling provide intermediate values.
     levels=np.clip(np.rint(7.5+fields*3.6),0,15).astype('uint8')
     Image.fromarray(levels*17).save(path,compress_level=6)
 
-def penumbra(path,g,buf,layout,library):
+def penumbra(path,g,buf,layout):
     # Fixed orthographic sunlight projection, baked only onto the ground.
     # Use roof triangles instead of rectangular building envelopes so courts
     # and recesses remain bright. No extra shadow-map pass during gameplay.
@@ -78,9 +82,7 @@ def penumbra(path,g,buf,layout,library):
         if 'mesh' not in node or 'rotation' in node or 'matrix' in node:continue
         for prim in g['meshes'][node['mesh']]['primitives']:
             pos=array(prim['attributes']['POSITION'])*node.get('scale',[1,1,1])+node.get('translation',[0,0,0])
-            if node.get('extras',{}).get('Campus group')==library['group']:
-                pivot=np.array(library['pivot'])
-                pos=pivot+(pos-pivot)*library['factor']
+            # convert.mjs has already applied the library pivot and scale.
             if np.max(pos[:,1])<2.4:continue
             ids=array(prim['indices']).reshape(-1,3) if 'indices' in prim else np.arange(len(pos)).reshape(-1,3)
             projected=(pos[:,[0,2]]-pos[:,1:2]*[.48,.325])*3.5+[w*.5,h*.5]
@@ -92,18 +94,41 @@ def penumbra(path,g,buf,layout,library):
     foliage=Image.new('L',(w,h))
     brush=ImageDraw.Draw(foliage)
     for kind,trees in layout.items():
+        if kind in ('lantern','pennant') or kind.startswith('bed'):
+            for x,y,z,size,heading in trees:
+                u=x*3.5+w*.5
+                v=z*3.5+h*.5
+                if kind.startswith('bed'):
+                    dx,dz=3.29*size*np.cos(heading),-3.29*size*np.sin(heading)
+                    brush.line((u-dx,v-dz,u+dx,v+dz),fill=159,width=5)
+                else:
+                    brush.line((u,v,u-5.73*size,v-3.86*size),fill=198,width=2)
+            continue
         if not kind.startswith('canopy'):continue
         for x,y,z,size,heading in trees:
-            for a in range(6):
+            for a in range(11):
                 angle=heading+a*2.399
-                u=(x+size*(1.36*np.cos(angle)-1.73))*3.5+w*.5
-                v=(z+size*(1.2*np.sin(angle)-1.3))*3.5+h*.5
-                r=size*(4.45+.57*(a%3))
-                brush.ellipse((u-r,v-r*.85,u+r,v+r*.85),fill=190)
+                u=(x+size*(1.48*np.cos(angle)-1.79))*3.5+w*.5
+                v=(z+size*(1.31*np.sin(angle)-1.32))*3.5+h*.5
+                r=size*(2.86+.66*(a%4))
+                brush.ellipse((u-r,v-r*.85,u+r,v+r*.85),fill=154+23*(a%5))
     low=canvas.filter(ImageFilter.GaussianBlur(5.8))
     edge=canvas.filter(ImageFilter.GaussianBlur(1.18))
-    leaves=foliage.filter(ImageFilter.GaussianBlur(1.4))
-    Image.merge('RGB',(edge,low,leaves)).save(path,compress_level=5)
+    leaves=foliage.filter(ImageFilter.GaussianBlur(.84))
+    # A fourth channel encodes the union of fixed pools of lantern light.
+    # No moving light sources, runtime loop over lamps or extra texture reads.
+    pools=np.zeros((h,w),dtype=np.uint8)
+    for x,y,z,size,heading in layout['lantern']:
+        u=x*3.5+w*.5
+        v=z*3.5+h*.5
+        r=max(2.0,12.35*size)
+        a,b=max(0,int(u-r)),min(w,int(u+r+1))
+        c,d=max(0,int(v-r)),min(h,int(v+r+1))
+        if b<=a or d<=c:continue
+        yy,xx=np.ogrid[c:d,a:b]
+        glow=np.maximum(0,1-((yy-v)**2+(xx-u)**2)/r**2)**2
+        pools[c:d,a:b]=np.maximum(pools[c:d,a:b],np.rint(255*glow).astype('uint8'))
+    Image.merge('RGBA',(edge,low,leaves,Image.fromarray(128+pools//2))).save(path,compress_level=5)
 
 def landings(rules):
     # Visual only. A single batch of entrance mosaics follows the registry,
@@ -124,12 +149,24 @@ def build(app,pack,rules):
     recipes=[recipe(m) for m in gltf['materials']]
     rules['finishes']=recipes
     detail(pack/'weave.png')
-    penumbra(pack/'sunprint.png',gltf,memoryview(raw)[28+n:],rules['iris']['campus'],rules['library'])
+    penumbra(pack/'sunprint.png',gltf,memoryview(raw)[28+n:],rules['iris']['campus'])
     landings(rules)
     print('Surface profiles',len(recipes),'materials, 2048 detail and 3072 x 2048 baked light')
 
 def shaders(app,web):
-    common=Path('shared/campus/surface.glsl').read_text()
+    for key,name in [('grove','lacquer'),('rain','rain')]:
+        common=Path('shared/campus/'+key+'.glsl').read_text()
+        tag='// DKU_SHARED_'+key.upper()
+        for target in (app/(name+'.gdshader'),web/'iris.mjs'):
+            template=target.read_text()
+            assert template.count(tag)==1
+            target.write_text(template.replace(tag,common))
+    sky=Path('shared/campus/horizon.glsl').read_text()
+    for target in (app/'horizon.gdshader',web/'view.mjs'):
+        template=target.read_text()
+        assert template.count('// DKU_SHARED_HORIZON')==1
+        target.write_text(template.replace('// DKU_SHARED_HORIZON',sky))
+    common=Path('shared/campus/elements.glsl').read_text()+'\n'+Path('shared/campus/surface.glsl').read_text()
     for target in (app/'surface.gdshader',web/'surface.mjs'):
         template=target.read_text()
         assert template.count('// DKU_SHARED_SURFACE')==1

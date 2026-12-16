@@ -4,7 +4,7 @@ r=Path('build/native/release')
 o=Path('build/pond')
 with zipfile.ZipFile(o/'Campus-26.jar') as jar:
  revision=json.loads(jar.read('BOOT-INF/classes/static/native/pack/campus.json'))['contentRevision']
-readme=f"""DKU Online   |   晴廊 · 逐风 · 本机联调版   |   2026-12-16
+readme=f"""DKU Online   |   水庭照相馆 29 · 本机联调版   |   2026-12-16
 
 解压到新的可写目录。Mac 可在终端输入 cd 和一个空格，拖入该文件夹并按回车。已安装 Temurin 21 的 Mac 可运行
 

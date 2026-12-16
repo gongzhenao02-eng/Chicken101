@@ -1,7 +1,11 @@
 {
- "modes":{"neutral":["#b9dfd9","#fff2c7",1,90,65],"mist":["#adc8d2","#fff0d9",0.78,-170,50],"noon":["#cce9eb","#fff6de",1.08,-24,18],"gold":["#ffc49e","#ffa95b",0.88,310,80],"night":["#132b4c","#93bfff",0.39,105,-70]},
+ "modes":{"neutral":["#b9dfd9","#fff2c7",1,90,65,"#398bc8","#f8f6dd"],"mist":["#adc8d2","#fff0d9",0.78,-170,50,"#92aec4","#dae5df"],"noon":["#cce9eb","#fff6de",1.08,-24,18,"#287ec6","#dcf6ff"],"gold":["#ffc49e","#ffa95b",0.88,310,80,"#595d99","#ffb475"],"night":["#132b4c","#93bfff",0.39,105,-70,"#081339","#436898"]},
  "hours":["night","night","night","night","night","mist","mist","mist","mist","noon","noon","noon","noon","noon","noon","noon","gold","gold","gold","night","night","night","night","night"],
  "legacy":["neutral","gold","night","mist"],
  "zones":[["water","point:lake",110],["sports","place:soccer-field",115],["grass","place:residence-hall",85],["water","place:innovation-building",58]],
- "prefs":{"mode":"legacy","quality":"dynamic","ambience":0.16,"music":0.22,"steps":0.26,"ui":0.14,"rain":false,"left":false,"large":false,"contrast":false,"mute":false,"captions":false,"bind":"Q"}
+ "prefs":{"crowds":true,"mode":"legacy","quality":"dynamic","ambience":0.16,"music":0.22,"steps":0.26,"ui":0.14,"rain":false,"left":false,"large":false,"contrast":false,"mute":false,"captions":false,"bind":"Q","season":"spring","weather":"clear"},
+ "weather":{"clear":[0.19,0,0,0.015],"cloudy":[0.81,0,0,0.22],"drizzle":[0.85,0.41,0.68,0.32],"downpour":[1.0,1.0,1.0,0.63],"clearing":[0.36,0,0.93,0.12],"fog":[0.57,0,0.17,0.95]},
+ "sequence":["clear","cloudy","drizzle","downpour","drizzle","clearing","clear","fog"],
+ "seasons":["spring","summer","autumn","winter"],
+ "sun":{"neutral":[0.62,0.74,0.27],"mist":[0.9,0.25,0.32],"gold":[-0.96,0.167,0.23],"noon":[-0.15,0.94,0.31],"night":[0.34,0.238,-0.91]}
 }

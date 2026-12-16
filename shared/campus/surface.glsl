@@ -15,14 +15,109 @@ float hash26(vec2 v) {
     return fract((q.x+q.y)*q.z);
 }
 
+// Filter the joints using the un-staggered footprint. A step in the
+// staggered UVs is not a real change in the pixel size of the stone.
 float bond26(vec2 p,float width,float stagger) {
-    vec2 cell=p;
-    cell.x+=stagger*mod(floor(p.y),2.0);
+    vec2 fp=max(fwidth(p),vec2(.00025));
+    vec2 cell=p+vec2(stagger*mod(floor(p.y),2.0),0.);
     float tile=hash26(floor(cell));
-    float closeUp=1.0-smoothstep(.06,.37,max(fwidth(p.x),fwidth(p.y)));
-    float joint=seam26(cell,width);
-    float bevel=seam26(cell-vec2(.008,.013),width*.68);
-    return 1.0+closeUp*((tile-.5)*.079-.225*joint+.083*bevel);
+    vec2 q=fract(cell+.5)-.5;
+    vec2 gate=1.-smoothstep(vec2(.082),vec2(.36),fp);
+    vec2 joint=(1.0-smoothstep(vec2(width*.46),fp*.72+width,abs(q)))*gate;
+    vec2 lit=(1.0-smoothstep(vec2(width*.46),fp*.67+width,abs(q-width*2.1)))*gate;
+    float closeUp=1.0-smoothstep(.081,.39,max(fp.x,fp.y));
+    return 1.+closeUp*(tile-.5)*.105-.285*max(joint.x,joint.y)+.118*max(lit.x,lit.y);
+}
+
+float traceJade(float d,float width,float aa){
+    return 1.-smoothstep(max(.0,width-aa*.48),width+aa*.66,abs(d));
+}
+
+// Fold the 5.92 metre arrival disc into eight identical sectors. This
+// leaves the inscription lines smooth under zoom without a decal texture.
+vec3 courtJade(vec2 local,vec3 thread,float span){
+    float r=length(local);
+    if(r>.994)discard;
+    float aa=clamp(span/2.96,.0007,.025);
+    vec2 q=abs(local);
+    vec2 p=vec2(max(q.x,q.y),min(q.x,q.y));
+    vec2 rot=vec2((p.x+p.y)*.70710678,(p.x-p.y)*.70710678);
+    vec2 petal=p.y<rot.y?p:rot;
+    vec3 celadon=vec3(.235,.428,.414);
+    vec3 deep=vec3(.151,.293,.313);
+    vec3 ivory=vec3(.828,.804,.709);
+    vec3 bronze=vec3(.824,.659,.388);
+    vec3 base=mix(ivory,celadon,smoothstep(.322,.322+aa,r));
+    base=mix(base,deep,smoothstep(.856,.856+aa,r));
+    base=mix(base,ivory,smoothstep(.914,.914+aa,r));
+    base=mix(base,deep,smoothstep(.973,.973+aa,r));
+    // Curved jade leaves on either side of each brass vein.
+    float inside=length((petal-vec2(.568,-.182))*vec2(.885,1.))-.285;
+    float outline=traceJade(inside,.004,aa);
+    vec3 glaze=mix(vec3(.355,.574,.513),vec3(.595,.723,.616),smoothstep(.33,.804,petal.x));
+    base=mix(base,glaze,1.-smoothstep(-aa,aa,inside));
+    float spine=traceJade(petal.y,.0028,aa)*smoothstep(.325,.347,r)*(1.-smoothstep(.784,.81,r));
+    vec2 offset=vec2(.92387953*(p.x)+.38268343*p.y,abs(.92387953*p.y-.38268343*p.x));
+    float diamond=abs(offset.x-.627)+2.54*offset.y;
+    base=mix(base,deep,1.-smoothstep(.131,.132+aa,diamond));
+    float inlay=max(traceJade(diamond-.133,.0048,aa),max(outline,spine));
+    float dots=traceJade(length(offset-vec2(.632,0.))-.029,.006,aa);
+    float rings=max(traceJade(r-.302,.005,aa),traceJade(r-.329,.01,aa));
+    rings=max(rings,max(traceJade(r-.849,.008,aa),traceJade(r-.915,.005,aa)));
+    rings=max(rings,max(traceJade(r-.979,.006,aa),traceJade(r-.799,.0027,aa)));
+    float ticks=min(petal.y,offset.y);
+    float tick=traceJade(ticks,.006,aa)*traceJade(r-.942,.021,aa);
+    float mark=traceJade(abs(petal.y)+.5*abs(r-.888),.014,aa);
+    base=mix(base,bronze+thread.g*.181,max(max(rings,dots),max(inlay,mark)));
+    base=mix(base,deep,tick);
+    float grout=bond26(local*vec2(5.,8.),.003,.5);
+    return base*(1.+.248*thread.r+.092*thread.g)*mix(1.,grout,.42);
+}
+
+// Athletics field. Work in metres so a touchline remains a line from
+// ground level. Radial distance continues smoothly around both bends.
+vec3 stadium31(vec3 source,vec2 point,float px,vec3 fibres,vec3 speck){
+    vec2 p=point-vec2(317.09,-140.);
+    p=vec2(p.x+.017*p.y,p.y-.017*p.x)*.999711;
+    vec2 a=abs(p);
+    float r=length(vec2(p.x,max(0.,a.y-39.)));
+    if(r>46.9)return source;
+    float aa=clamp(px,.003,.177);
+    float stripe=.5+.5*sin(.615*p.y+.104*fibres.g);
+    vec3 grass=mix(vec3(.317,.543,.309),vec3(.426,.635,.339),stripe);
+    grass+=vec3(.183,.275,.158)*(fibres.b+.43*speck.b)+.052*fibres.g;
+    // Bounds, midfield, centre circle and penalty areas on the inner turf.
+    float border=max(a.x-34.,a.y-52.95);
+    float paint=traceJade(border,.066,aa);
+    if(border<0.){
+        vec2 end=vec2(a.x,52.95-a.y);
+        float box=max(end.x-20.15,end.y-16.5);
+        float smallBox=max(end.x-9.16,end.y-5.5);
+        float spot=length(end-vec2(0.,11.));
+        float circle=min(abs(length(p)-9.15),abs(spot-9.15)*step(16.5,end.y)+step(end.y,16.5));
+        float line=min(min(abs(box),abs(smallBox)),min(a.y,circle));
+        paint=max(paint,traceJade(line,.064,aa));
+        paint=max(paint,traceJade(min(spot,length(p)),.174,aa));
+    }
+    grass=mix(grass,vec3(.929,.955,.811),paint*.895);
+    // Eight rubber lanes with stagger marks and a chequered start.
+    float lane=(r-35.94)/1.22;
+    float grain=.137*fibres.r+.116*speck.g+.095*fibres.g;
+    vec3 rubber=mix(vec3(.734,.295,.213),vec3(.819,.371,.269),mod(floor(lane),2.));
+    rubber+=grain;
+    float marking=traceJade((fract(lane+.5)-.5)*1.22,.046,aa);
+    if(p.x<0. && a.y<34.){
+        float start=traceJade(p.y,.084,aa);
+        float offset=mod(floor(lane),8.)*3.83;
+        float tick=traceJade(p.y+offset,.048,aa);
+        float checkers=mod(floor(p.y*4.)+floor((r-35.94)*4.),2.);
+        rubber=mix(rubber,mix(vec3(.084,.322,.314),vec3(1.,.865,.58),checkers),traceJade(p.y-.31,.25,aa));
+        marking=max(marking,max(tick,start));
+    }
+    rubber=mix(rubber,vec3(1.,.934,.794),marking*(1.-smoothstep(.09,.35,px)));
+    vec3 result=mix(grass,rubber,smoothstep(35.91-aa,35.98+aa,r));
+    result=mix(result,vec3(.73,.742,.669),smoothstep(45.65-aa,45.79+aa,r));
+    return mix(result,source,smoothstep(46.1,46.9,r));
 }
 
 vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosphere,float radius,vec2 address){
@@ -44,36 +139,61 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
     float night=atmosphere.w;
     vec3 tint=atmosphere.rgb;
     vec3 result=dye;
+    bool exterior=era28.z>=0.;
+    bool level=side.y>.67 && point.y<1.49;
+    float soak=0.;
+    float lip=0.;
+    if(exterior && (kind==21. || (level && point.y<.148 && (kind<=4. || kind==11.)))){
+        float bank=bank28(point.xz,.0).b;
+        if(bank>.59 || kind==21.)return water28(point,max(kind==21.?.61:0.,bank),span);
+        lip=smoothstep(.163,.59,bank);
+    }
     // At map scale the mortar would be sub-pixel. Skip both micro-normal
     // samples and the paving pattern once its band limit is reached.
     if(kind==1.0 && point.y>1.35)kind=7.0;
     if(kind==1.0 || kind==2.0){
         float luminance=dot(dye,vec3(.255,.62,.125));
         float green=dye.g-max(dye.r*.91,dye.b*1.075);
-        float lawn=kind==2.0?1.0:smoothstep(.027,.102,green);
-        float road=1.0-smoothstep(.49,.69,luminance);
+        // Reconstruct distinct turf, asphalt and stone borders at play scale.
+        // Preserve authored coverage when several markings share one pixel.
+        float verge=mix(.0375,min(.0375,.008+.64*fwidth(green)),fade);
+        float paintEdge=mix(.10,min(.10,.018+.69*fwidth(luminance)),fade);
+        float lawn=kind==2.0?1.0:smoothstep(.064-verge,.064+verge,green);
+        float road=1.0-smoothstep(.59-paintEdge,.59+paintEdge,luminance);
         bool nearField=span<.102;
         vec3 mixin=vec3(0.);
         if(nearField)mixin=(texture(weave26,coord*.182).rgb-.5)*(1.0-smoothstep(.071,.101,span));
         float seed=mixin.r;
         float grit=0.;
         if(nearField && profile.w>.5)grit=(texture(aggregate26,address).r-.5)*(1.0-smoothstep(.071,.101,span));
-        vec3 concrete=mix(vec3(.805,.821,.785),dye,.435);
+        // A finer pass gives the broad grains a broken, flamed surface.
+        // A quarter turn hides repetition on wide plazas and long roads.
+        vec3 fleck=vec3(0.);
+        if(span<.046)fleck=(texture(weave26,coord.yx*vec2(.582,-.413)).rgb-.5)*(1.-smoothstep(.017,.046,span));
+        vec3 concrete=mix(vec3(.791,.808,.781),dye,.339);
         float courses=1.;
-        if(nearField)courses=mix(bond26(coord*vec2(.811,1.53),.003,.5),1.,smoothstep(.075,.102,span));
-        concrete*=courses*(1.0+.19*seed+.055*grit);
-        vec3 asphalt=mix(vec3(.32,.39,.43),dye,.39);
-        asphalt*=1.0+.36*seed+.148*grit;
-        asphalt*=mix(1.,courses,.33);
+        if(nearField)courses=mix(bond26(coord*vec2(1.18,2.24),.006,.5),1.,smoothstep(.075,.102,span));
+        concrete*=courses*(1.0+.292*seed+.106*grit+.172*fleck.r+.077*mixin.g);
+        vec3 asphalt=mix(vec3(.329,.395,.413),dye,.286);
+        asphalt*=1.0+.421*seed+.207*grit+.176*fleck.r;
         vec3 land=mix(concrete,asphalt,road);
-        vec3 field=mix(vec3(.411,.685,.429),dye,.231);
-        field+=vec3(.264,.327,.146)*mixin.b+vec3(.048,.04,.0)*seed;
-        float stripe=cos((point.x+point.z*.24)*1.44);
-        field*=1.0+.037*stripe;
+        vec3 field=mix(vec3(.418,.581,.353),dye,.173);
+        field+=vec3(.291,.343,.187)*mixin.b+vec3(.118,.094,.039)*seed;
+        field+=vec3(.09,.122,.045)*fleck.b;
+        field+=vec3(.052,.059,.017)*smoothstep(.128,.301,mixin.b);
+        // Soft irregular islands break up the former regular mowing stripes.
+        float grove=sin(point.x*.227+sin(point.z*.271))*cos(point.z*.398+point.x*.113);
+        field+=vec3(.044,.035,-.009)*grove;
+        if(era28.y==2.)field=field*vec3(1.269,.989,.813);
+        if(era28.y==3.)field=mix(field,vec3(.731,.711,.592),.42);
+        soak=1.-lawn;
         result=mix(land,field,lawn);
         // Preserve the saturated painted courts and athletics track.
         float painted=smoothstep(.085,.195,max(dye.r,dye.b)-min(dye.r,dye.b))*(1.0-lawn);
         result=mix(result,dye*(1.0+.103*seed),painted*.81);
+        if(exterior && level && abs(point.x-317.09)<49. && abs(point.z+140.)<87.){
+            result=stadium31(result,point.xz,span,mixin,fleck);
+        }
     }else{
         vec2 ripple=coord/4.7;
         if(kind==5.0)ripple=vec2(coord.y*.31,coord.x*.33);
@@ -85,12 +205,12 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
             detail=dot(bump,vec2(.173,.132));
         }
         if(kind==3.0){
-            float paving=bond26(coord*vec2(1.0,1.84),.004,.5);
-            result=mix(dye,vec3(.781,.784,.731),.23)*paving*(1.0+thread.r*.24+detail);
+            float paving=bond26(coord*vec2(1.24,2.28),.006,.5);
+            result=mix(dye,vec3(.781,.784,.731),.23)*paving*(1.0+thread.r*.31+thread.g*.077+detail);
         }else if(kind==4.0 || kind==11.0){
             vec2 slab=coord*(kind==4.0?vec2(.786,1.57):vec2(.41,.851));
             result*=bond26(slab,.003,kind==4.0?.5:0.0);
-            result*=1.0+thread.r*.166+thread.g*.062+detail;
+            result*=1.0+thread.r*.183+thread.g*.103+detail;
         }else if(kind==5.0){
             float light=.88+.135*smoothstep(-.9,.62,face.x-face.z*.39);
             result=result*(light+.24*thread.g+detail)+vec3(.045,.062,.065);
@@ -98,7 +218,7 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
             vec2 board=coord*vec2(.413,2.45);
             float ring=sin(39.0*board.y+thread.g*3.72+sin(board.x*4.0)+thread.r*.993);
             result=mix(dye,vec3(.772,.52,.296),kind==12.0?.29:.18);
-            result*=bond26(board,.004,.5)*(1.0+.035*ring*fade+.273*thread.g+.07*thread.r+detail);
+            result*=bond26(board,.004,.5)*(1.0+.057*ring*(1.-smoothstep(.012,.041,span))+.357*thread.g+.07*thread.r+detail);
         }else if(kind==7.0){
             vec3 roof=mix(vec3(.622,.695,.71),dye,.06);
             vec2 seam=coord*vec2(.39,.235);
@@ -135,7 +255,9 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
             vec2 bay=fract(pane);
             float variation=hash26(floor(pane));
             float skylight=smoothstep(-2.0,19.0,point.y);
-            float reflection=.85+.14*sin(coord.x*.48+point.y*.62+thread.g*.074);
+            float reflection=.84+.113*sin(coord.x*.48+point.y*.62+thread.g*.074);
+            float lintel=1.-smoothstep(.0,.083,1.-bay.y);
+            reflection*=1.-.19*lintel*fade;
             vec3 cobalt=mix(vec3(.124,.319,.392),vec3(.563,.82,.85),.34+.64*skylight);
             cobalt*=reflection;
             float blinds=1.0-smoothstep(.05,.39,abs(bay.x-.511));
@@ -143,15 +265,17 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
             result=mix(dye*.93,cobalt,.54)+vec3(.06,.064,.05)*(variation-.5);
             float streak=abs(fract((coord.x+.617*point.y)*.064)-.412);
             result+=vec3(.094,.121,.114)*(1.0-smoothstep(.0,.092,streak))*fade;
-            result*=1.0-.18*seam26(pane,.004);
+            float sash=seam26(pane,.005);
+            result=mix(result,vec3(.13,.247,.269),.456*sash);
+            float reveal=1.-smoothstep(.006,.022+span*.29,abs(bay.y-.275));
+            result*=1.-.124*reveal*fade;
             result+=vec3(.035,.057,.056)*seam26(pane-vec2(.011,.003),.001);
-            if(night>.2 && variation>.621){
-                vec3 lamp=mix(vec3(.88,.523,.287),vec3(1.,.882,.604),variation);
-                float rooms=smoothstep(.01,.115,min(bay.x,1.-bay.x))*smoothstep(.0,.065,min(bay.y,1.0-bay.y));
-                return mix(result*tint,lamp,rooms*.74*night);
+            if(exterior){
+                vec3 room=window28(result*tint,point,side,bay,variation,fade,night);
+                return mist28(room,depthJade);
             }
         }else if(kind==10.0){
-            result*=1.0+.44*thread.b;
+            result=mix(dye,vec3(.272,.438,.286),.56)*(1.0+.48*thread.b+.127*thread.r);
         }else if(kind==15.0){
             // Porcelain, slate and a brass four-petal compass at usable doors.
             vec2 q=abs(address);
@@ -170,23 +294,81 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
             result=mix(result,vec3(.359,.536,.524),.6*lotus);
             result=mix(result,vec3(.997,.843,.533),max(rim,goldBand));
             result*=1.+.216*thread.r;
-        }else if(kind==13.0){
-            result=mix(dye,vec3(.82,.812,.751),.24);
-            result*=bond26(coord*vec2(.655,1.256),.004,.5)*(1.0+.18*thread.r+.032*thread.g);
+        }else if(kind==13.0 || kind==16.0){
+            bool bridge=kind==16.0;
+            vec2 stone=coord*(bridge?vec2(1.472,2.94):vec2(1.19,2.38));
+            // Vary the inclusion colour and use a slightly worn stone edge.
+            float faceTone=hash26(floor(stone+vec2(.5*mod(floor(stone.y),2.),0.)));
+            result=mix(dye,vec3(.825,.805,.739),bridge?.29:.524);
+            result+=vec3(.058,.023,-.029)*(faceTone-.5)*fade;
+            float mortar=bond26(stone,.007,.5);
+            float chip=smoothstep(.12,.32,-thread.r);
+            float speckle=.0;
+            if(span<.046)speckle=(texture(weave26,coord.yx*.422).r-.5)*(1.-smoothstep(.016,.046,span));
+            result*=mortar*(1.0+.236*thread.r+.071*thread.g+.171*speckle-.086*chip);
+        }else if(kind==17.0){
+            result=dye*bond26(vec2(coord.x*.167,coord.y*.93),.004,0.)*(1.+.32*thread.r);
+        }else if(kind==18.0){
+            result=courtJade(address,thread,span);
+        }else if(kind==20.0){
+            // Enamelled wayfinding badge. No invented building names or directions.
+            vec2 panel=address*vec2(2.07,1.);
+            vec2 trim=abs(panel)-vec2(1.922,.86);
+            float band=traceJade(max(trim.x,trim.y),.022,max(.009,span*4.));
+            float ring=traceJade(length(panel)-.59,.037,span*4.);
+            float leaf=traceJade(abs(panel.x-.39*panel.y)+.51*abs(panel.y),.238,span*3.);
+            float rule=traceJade(abs(panel.x)-1.22,.398,span*2.)*traceJade(panel.y,.022,span*3.);
+            result=mix(dye,vec3(.893,.755,.491),max(band,rule));
+            result=mix(result,vec3(.886,.923,.798),max(ring,leaf));
+            result*=1.+.127*thread.g;
+        }else if(kind==19.0){
+            float grain=sin(107.*coord.y+thread.g*5.3+sin(coord.x*5.3+thread.g));
+            result=dye*bond26(coord*vec2(.42,5.2),.008,.5)*(1.+.36*thread.g+.072*grain*(1.-smoothstep(.012,.038,span)));
         }else{
             result*=1.0+.112*thread.r+detail;
         }
     }
-    float bright=clamp(.5+dot(face,vec3(.433,.804,.32))*.49,.0,1.0);
+    vec3 sun=normalize(sun28.xyz);
+    float bright=clamp(.5+dot(face,sun)*.49,.0,1.0);
     result*=mix(vec3(.75,.815,.886),vec3(1.052,1.03,.992),bright);
-    if((kind<12.0 || kind==15.0) && point.y<1.49 && side.y>.60){
+    float litStone=.0;
+    if((kind!=12.0 && kind!=14.0) && point.y<1.49 && side.y>.60){
         vec2 atlas=point.xz*vec2(3.5/3072.,3.5/2048.)+.5;
-        vec3 shadow=texture(sun26,atlas).rgb;
-        float opacity=max(dot(shadow.rg,vec2(.49,.51)),shadow.b*.81);
-        result*=mix(vec3(1.0),vec3(.678,.779,.846),opacity*(1.0-.84*night));
+        vec4 baked=texture(sun26,atlas);
+        vec3 shadow=baked.rgb;
+        litStone=max(.0,baked.a*2.-1.004);
+        float canopy=shadow.b;
+        if(canopy>.015 && span<.12){
+            float gaps=texture(weave26,coord*.086).b;
+            canopy*=mix(.96,.54+.76*smoothstep(.243,.702,gaps),fade);
+        }
+        float opacity=min(1.,max(dot(shadow.rg,vec2(.58,.42)),canopy));
+        if(exterior){
+            if(era28.z==0. && span<.19)opacity=mix(shade28(point,sun),opacity,.152);
+
+            opacity*=1.-.747*cloud28.x;
+        }
+        result*=mix(vec3(1.0),vec3(.504,.639,.754),opacity*(1.0-.84*night));
     }
-    if(side.y<.6 && kind!=12.0)result*=.81+.19*smoothstep(.0,1.75,point.y);
-    result*=tint;
+    if(side.y<.6 && kind!=12.0)result*=.774+.226*smoothstep(.0,1.62,point.y);
+    // Haze uses perspective depth. Map and detail lenses are orthographic.
+    float air=.47*smoothstep(28.,178.,depthJade);
+    result=mix(result,vec3(.819,.892,.904),air)*tint;
+    float sunset=1.-smoothstep(.0,.12,abs(tint.g-.822));
+    result+=vec3(.399,.251,.103)*litStone*(night+.36*sunset);
+    if(exterior){
+        result*=1.-.152*cloud28.x;
+        if(soak==0. && kind>=3. && kind!=10.)soak=.84;
+        if(level && soak>.02 && cloud28.z>.01 && eye28.w>.5)
+            result=damp28(result,point,span,soak*cloud28.z);
+        result=mist28(result,depthJade);
+    }
+    if(exterior && level && night<.5){
+        // A separate contact term remains legible on the dappled paving.
+        float silhouette=runner28(point,sun)*(1.-cloud28.x*.89);
+        result=mix(result,result*vec3(.374,.488,.647),.8*silhouette);
+    }
+    if(lip>.001)result=mix(result,water28(point,.55,span),lip);
     // Fine copper cut edge. An outer blue-green half-shadow separates the
     // foreground from the usable path without a translucent sorting pass.
     result=mix(result,vec3(.092,.273,.314),edge*.79);

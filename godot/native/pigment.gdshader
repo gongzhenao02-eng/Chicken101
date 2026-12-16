@@ -4,7 +4,16 @@ uniform float fill = .17;
 // Orthographic depth only. Preserve the silhouette and the original ground
 // contact point over raised grass, door strips and overlapping floor decals.
 uniform float local_lift = 0.;
+uniform vec3 complexion=vec3(1.);
+uniform vec3 hair_dye=vec3(1.);
+uniform bool tailored=false;
+uniform float flutter=0.;
 void vertex(){
+    if(tailored){
+        if(abs(UV.x-.25)<.01)COLOR.rgb*=2.*complexion;
+        if(abs(UV.x-.5)<.01)COLOR.rgb*=2.5*hair_dye;
+        VERTEX.z+=flutter*UV.y*sin(VERTEX.x*18.+VERTEX.z*7.);
+    }
     vec4 p=MODELVIEW_MATRIX*vec4(VERTEX,1.);
     if(PROJECTION_MATRIX[3][3]>.5)p.z+=local_lift;
     POSITION=PROJECTION_MATRIX*p;

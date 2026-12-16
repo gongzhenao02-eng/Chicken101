@@ -30,6 +30,7 @@ def tailor(m,a,t,shade,pigment):
         m.skin(b,c,[(y,w,d,0,0) for y,w,d in profile],n,p,blend=blend)
     def edge(b,c,y,w,d,h=.01):
         shell(b,c,[(y-h,w,d),(y+h,w,d)])
+    m.marks["legs"]=len(m.v)
     # Articulated, high-rise trousers. The two knee rows blend across a
     # continuous leg, eliminating the old overlapping upper and lower tubes.
     for side,s in [('L',1),('R',-1)]:
@@ -60,6 +61,7 @@ def tailor(m,a,t,shade,pigment):
             hem=socktop if pleat else end+.025
             rr=.058 if pleat else rad+.006
             m.skin(shin,shade(sock,1.3) if pleat else shade(pants,1.26),[(hem+d,rr,rr+(.003 if pleat else .015),x,-.009 if pleat else .001) for d in [-.015,.015]],n,.93)
+        m.marks["foot"+side]=len(m.v)
         shoe=shade(pants,.45) if pleat or num==5 else ('e4dbca' if num in (0,3) else '30313c')
         sole=ink if pleat or num==5 else 'fff4de'
         m.skin(foot,sole,[(.002,.048,.125,x,.052),(.006,.058,.136,x,.052),(.025,.059,.137,x,.052),(.03,.057,.134,x,.052)],n,.64)
@@ -71,6 +73,7 @@ def tailor(m,a,t,shade,pigment):
                 z=.112+.015*k
                 wire(foot,gold if pleat else cream,(x-.033,y-.008,z-.018),(x,y,z),(x+.033,y-.008,z-.018),r=.003)
             oval(foot,shade(accent,.86),(x+s*.054,.058,.035),(.004,.014,.053),.7)
+        m.marks["sole"+side]=len(m.v)
     if pleat:
         # Fan-shaped pleats, with each half following the nearer thigh.
         sections=[(.57,.237,.196),(.584,.235,.193),(.621,.227,.188),(.785,.20,.164),(.898,.182,.138),(.976,.151,.11),(1.052,.136,.102)]
@@ -92,6 +95,7 @@ def tailor(m,a,t,shade,pigment):
         m.v[-1][:,8:11]*=.89
         edge('Hips',shade(pants,.58),1.031,.153,.11,.018)
         if t:oval('Hips',gold,(0,1.03,.114),(.022,.012,.004))
+    m.marks["top"]=len(m.v)
     # The front panels and knit borders follow the same elliptical sections
     # as the main piece. This also keeps their weights identical in motion.
     root='Chest'
@@ -135,9 +139,10 @@ def tailor(m,a,t,shade,pigment):
         if tall:
             shell('Neck',top,[(1.393,.081,.065),(1.452,.051,.054),(1.47,.047,.05)])
         shape=[(1.169,.003),(1.24,.04),(1.293,.059),(1.35,.072),(1.39,.076),(1.414,.072),(1.44,.05)]
+        if a.get('atelier'):shape[-2:]=[(1.414,.062),(1.44,.042)]
         if loose or fit=='COAT':shape=[(hem,.053),(hem+.029,.05),(1.09,.039),(1.157,.033)]+shape[1:]
         if fit=='UNIFORM':shape=shape[2:]
-        bib(top,shape,.011 if loose else .006)
+        bib(top,shape,.013 if a.get('atelier') else (.011 if loose else .006))
         for s in (-1,1):
             def lapel(c,profile):panel(c,[(y,l*s,r*s) for y,l,r in profile],.011)
             if not tall and not loose and fit!='UNIFORM':
@@ -146,7 +151,7 @@ def tailor(m,a,t,shade,pigment):
                 lapel(light,[(1.15,.028,.033),(1.246,.04,.083),(1.306,.06,.129),
                              (1.32,.064,.101),(1.357,.067,.123),(1.421,.052,.087)])
             if t:
-                trimline(accent if not loose else light,[(y,x*s) for y,x in shape],.004,.012)
+                trimline(accent if not loose else light,[(y,x*s) for y,x in shape],.004,.016 if a.get('atelier') else .012)
                 if not loose and not tall and fit!='UNIFORM':
                     wire(root,shade(accent,.87),(0,1.391,.107),(.015*s,1.356,.125),(.041*s,1.313,.137),r=.009)
             if fit=='OVERALLS':
@@ -215,10 +220,13 @@ def tailor(m,a,t,shade,pigment):
         for s in [-1,1]:
             m.rod('Board',ink,(-.141,-.087,.316*s),(.141,-.087,.316*s),.033,n=6)
             for x in [-.125,.125]:oval('Board','df884c',(x,-.086,.316*s),(.025,.058,.058))
+    m.marks["gear"]=len(m.v)
     if prop in ('SATCHEL','TOTE'):
         leather=shade(accent,.51)
         for s in [-1,1]:
             path=[(-.125,1.421,.05),(-.091,1.375,.096),(-.037,1.29,.14),(.037,1.186,.126),(.105,1.09,.116),(.158,1.01,.109),(.175,.978,.134)]
+            if a.get('atelier'):
+                path=[(-.125,1.421,.05),(-.091,1.375,.119),(-.037,1.29,.158),(-.001,1.239,.157),(.037,1.186,.149),(.105,1.09,.143),(.158,1.01,.14),(.175,.978,.149)]
             m.panel('Chest',leather,[[(x+dx,y,z*s) for dx in (-.014,.014)] for x,y,z in path],(0,0,s))
             if t:m.panel('Chest',shade(accent,.89),[[(x+dx,y,(z+.002)*s) for dx in (.008,.011)] for x,y,z in path],(0,0,s))
         wire(root,leather,(-.125,1.424,.059),(-.125,1.424,-.059),r=.012)

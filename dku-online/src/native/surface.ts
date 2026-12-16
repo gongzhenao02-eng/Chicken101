@@ -9,14 +9,16 @@ const palette={
 };
 const vertexShader=`
   uniform vec4 campus_eye26;
+  uniform vec4 profile26;
   attribute vec2 detailUv26;
   varying vec2 base26,detail26;
   varying vec3 coord26,face26,sight26;
+  varying float depthJade;
   void main(){
     base26=uv;
     detail26=detailUv26;
     #ifdef USE_INSTANCING
-      detail26=position.xz*2.;
+      detail26=(profile26.x==20.?position.xy:position.xz)*2.;
     #endif
     vec4 p=vec4(position,1.);
     vec3 n=normal;
@@ -29,15 +31,20 @@ const vertexShader=`
     face26=dot(wn,wn)>1e-15?normalize(wn):vec3(0.,1.,0.);
     vec3 rel=coord26-campus_eye26.xyz;
     sight26=vec3((viewMatrix*vec4(rel,0.)).xy,dot(rel.xz,vec2(-viewMatrix[2][0],viewMatrix[0][0]))+.35);
-    gl_Position=projectionMatrix*viewMatrix*vec4(coord26,1.);
+    vec4 viewPos=viewMatrix*vec4(coord26,1.);
+    depthJade=projectionMatrix[3][3]<.5?-viewPos.z:0.;
+    gl_Position=projectionMatrix*viewPos;
   }
 `;
 const fragmentShader=`
+  uniform vec4 sun28,cloud28,era28,walk28,eye28,cap28,rim28;
+  uniform sampler2D terrain28,vapour28;
   uniform sampler2D weave26,sun26,painted26,aggregate26;
   uniform vec4 profile26,campus_eye26,campus_light26;
   uniform vec3 pigment26;
   varying vec2 base26,detail26;
   varying vec3 coord26,face26,sight26;
+  varying float depthJade;
   ${shared}
   void main(){
     vec3 dye=pigment26;
@@ -46,26 +53,28 @@ const fragmentShader=`
       vec3 paint=texture(painted26,uv0).rgb;
       dye*=sqrt(max(paint,vec3(0.)));
     }
-    vec2 detailUV=(profile26.x==1.0 && profile26.w>.5)||profile26.x==15.0?detail26:uv0;
+    vec2 detailUV=(profile26.x==1.0 && profile26.w>.5)||(profile26.x==15.0||profile26.x==18.0||profile26.x==20.0)?detail26:uv0;
     vec3 sight=coord26.y<campus_eye26.y-.774?vec3(0.,0.,-1.):sight26;
     gl_FragColor=vec4(finish26(dye,coord26,normalize(face26),sight,profile26,campus_light26,campus_eye26.w,detailUV),1.);
   }
 `;
 
-export async function surfaces(world,asset,data,renderer){
+export async function surfaces(world,asset,data,renderer,outdoor){
   const loader=new T.TextureLoader();
-  const [weave,sun]=await Promise.all(['weave','sunprint'].map(name=>loader.loadAsync('pack/'+name+'.png')));
-  const anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-  for(const map of [weave,sun]){
+  const [weave,sun,terrain,vapour]=await Promise.all(['weave','sunprint','estuary','vapour'].map(name=>loader.loadAsync('pack/'+name+'.png')));
+  const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  for(const map of [weave,sun,terrain,vapour]){
     map.flipY=false;
     map.minFilter=T.LinearMipmapLinearFilter;
   }
+  vapour.wrapS=vapour.wrapT=T.RepeatWrapping;
   weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.anisotropy=anisotropy;
   const eye={value:new T.Vector4()},light={value:new T.Vector4(1,1,1,0)};
-  const materials=new Map(),textures=new Set([weave,sun]);
+  const materials=new Map(),textures=new Set([weave,sun,terrain,vapour]);
   function material(row,paint=null,normal=null){
     const mat=new T.ShaderMaterial({name:row[0],side:T.DoubleSide,toneMapped:false,vertexShader,fragmentShader,
       uniforms:{
+        ...outdoor,terrain28:{value:terrain},vapour28:{value:vapour},
         weave26:{value:weave},sun26:{value:sun},painted26:{value:paint},aggregate26:{value:normal},
         campus_eye26:eye,campus_light26:light,
         profile26:{value:new T.Vector4().fromArray(row,1)},pigment26:{value:new T.Vector3().fromArray(row,5)}
@@ -78,7 +87,12 @@ export async function surfaces(world,asset,data,renderer){
     if(materials.has(src))return materials.get(src);
     const row=data.finishes[asset.parser.associations.get(src)?.materials]||data.finishes.find(r=>r[0]===src.name);
     if(!row)throw Error('Unknown campus material '+src.name);
-    if(row[1]<0)return src;
+    if(row[1]<0){
+      if(!/water$|pool surface$/i.test(row[0]))return src;
+      const next=material([row[0],21,...row.slice(2)]);
+      materials.set(src,next);
+      return next;
+    }
     for(const tex of [src.map,src.normalMap])if(tex){
       textures.add(tex);
       tex.anisotropy=anisotropy;
@@ -94,7 +108,7 @@ export async function surfaces(world,asset,data,renderer){
     node.material=Array.isArray(node.material)?node.material.map(replace):replace(node.material);
   });
   function furnishing(color,interior){
-    const kind=({ebdabc:12,bdc3ae:13,ad684b:6,ffcb7b:8,"638c89":15})[color]??(interior?14:0);
+    const kind=({ebdabc:12,bdc3ae:13,ad684b:6,ffcb7b:8,"638c89":15,c5c1af:16,"526e6a":17,d4cebc:18,"966648":19,"879f92":2,"264947":20})[color]??(interior?14:0);
     return material([color,kind,0,0,0,...color.match(/../g).map(x=>parseInt(x,16)/255)]);
   }
   const locator=new T.Mesh(new T.PlaneGeometry(),new T.ShaderMaterial({
@@ -127,5 +141,5 @@ export async function surfaces(world,asset,data,renderer){
     for(const tex of textures)tex.dispose();
     for(const src of materials.keys())src.dispose();
   }
-  return {update,furnishing,dispose};
+  return {update,furnishing,dispose,weave,vapour};
 }

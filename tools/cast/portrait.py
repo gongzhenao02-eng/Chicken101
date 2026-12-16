@@ -10,6 +10,7 @@ E='Eyes'
 
 def head(m,a,t,shade,pigment):
     skin,hair,coat,accent,_,cut,fit,prop,glasses=a['style']
+    mood=a.get("mood",0)
     num=int(a['code'][1:])
     strong=num in (4,5) or (num>6 and cut in ('CROP','CAP','SIDE_PART','UNIFORM_CAP'))
     # Soft, continuous jaw, asymmetric forelock and small projecting nose.
@@ -19,7 +20,7 @@ def head(m,a,t,shade,pigment):
     ink='291e30' if num!=3 else '403454'
     eye=['29766c','944b34','93602a','5958a0','396365','597388','347f82'][num%7]
     milk='fff9ed'
-    n=[12,24,44][t]
+    n=64 if "mood" in a else [12,24,44][t]
     def oval(c,pt,rad,angle=0,b=H,big=False,p=1):
         seg,rows=([(4,3),(7,4),(11,6)],[(8,4),(12,6),(20,9)])[int(big)][t]
         m.oval(b,c,pt,rad,seg,rows,p,angle)
@@ -37,6 +38,7 @@ def head(m,a,t,shade,pigment):
     # A soft gradient on the cheeks is baked into vertex colours, so it
     # follows profile turns and never looks like a pair of raised stickers.
     warm=np.exp(-((abs(x)-.053)/.022)**2-((y-1.562)/.017)**2)*(z>.045)
+    if mood in (1,2,4):warm*=1.42
     v[:,8:11]*=np.array([1.06,1.045,1.09])+warm[:,None]*[.10,-.37,-.29]
     v[:,8:11]*=(1-.16*np.clip((y-1.59)*18,0,1)-.10*np.clip((1.51-y)*30,0,1))[:,None]
     def at(x,y,offset=0):
@@ -58,35 +60,44 @@ def head(m,a,t,shade,pigment):
         center=sign*gap
         slope=[.0023,.004,-.0006,.0008,.0007,.003,.002][num%7]
         h=[.0134,.011,.014,.012,.0102,.0098,.0124][num%7]
+        h*=[1,.86,1,1.23,.94,.76,.92][mood]
         radius=.0188 if strong else .0205
         steps=[6,10,16][t]
         ts=[i*2/steps-1 for i in range(steps+1)]
         def lid(u):return EYE+slope*u+h*.86*(1-u*u)**.84
         def lower(u):return EYE+slope*u-h*.64*(1-u*u)**.87
         def ex(u):return center+sign*u*radius
-        m.panel(E,'fff4e4',[[at(ex(u),lower(u),.0011),at(ex(u),lid(u),.0011)] for u in ts])
-        # Clip the layered iris to the almond, including upper lash shadow.
-        for col,r,dy,depth in [(ink,.0106,.001,.0021),(eye,.0091,0,.0026),
-                              (ink,.0061,.002,.0031)]:
-            disc=[]
-            for u in ts:
-                dx=u*r-.0015
-                curve=sqrt(max(0,1-u*u))*r
-                low=max(lower(dx/radius)+.0001,EYE+dy-curve)
-                high=min(lid(dx/radius)-.0001,EYE+dy+curve)
-                disc.append([at(center+sign*dx,low,depth),at(center+sign*dx,high,depth)])
-            m.panel(E,col,disc)
-        band(E,ink,[(ex(u),lid(u),.0005+(.00095 if strong else .00185)*(u+1)**.65) for u in ts]+
-             [(ex(1.088 if strong else 1.23),EYE+slope+.005,.00008)],.0038)
-        band(E,shade(ink,1.7),[(ex(u),lower(u),.00024+.0005*(u+1)/2) for u in ts[steps//2:]],.002)
-        oval('ffffff',at(center-.0045,EYE+.004,.0047),(.0032,.00325,.0015),b=E)
-        if t:
-            oval('ffedba',at(center+.003,EYE-.004,.004),(.0017,.0013,.0008),b=E)
-            if not strong:band(E,ink,[(ex(.81),lid(.81),.0015),(ex(1.11),EYE+.01,.00009)],.0039)
-            band(H,shade(skin,.62),[(ex(u),lid(u)+.005,.00054*(1-u*u)) for u in ts],.0012)
+        if mood==1 or (mood==2 and sign==1):
+            band(E,ink,[(ex(u),EYE+.005*(1-u*u)+.001*u,.0022*(1-.78*u*u)) for u in ts],.0026)
+            band(H,shade(skin,.7),[(ex(u),EYE-.007+.002*u*u,.0008*(1-u*u)) for u in ts],.0019)
+        else:
+            m.panel(E,'fff4e4',[[at(ex(u),lower(u),.0011),at(ex(u),lid(u),.0011)] for u in ts])
+            # Clip the layered iris to the almond, including upper lash shadow.
+            for col,r,dy,depth in [(ink,.0106,.001,.0021),(eye,.0091,0,.0026),
+                                  (ink,.0061,.002,.0031)]:
+                disc=[]
+                for u in ts:
+                    dx=u*r-.0015
+                    curve=sqrt(max(0,1-u*u))*r
+                    low=max(lower(dx/radius)+.0001,EYE+dy-curve)
+                    high=min(lid(dx/radius)-.0001,EYE+dy+curve)
+                    disc.append([at(center+sign*dx,low,depth),at(center+sign*dx,high,depth)])
+                m.panel(E,col,disc)
+            band(E,ink,[(ex(u),lid(u),.0005+(.00095 if strong else .00185)*(u+1)**.65) for u in ts]+
+                 [(ex(1.088 if strong else 1.23),EYE+slope+.005,.00008)],.0038)
+            band(E,shade(ink,1.7),[(ex(u),lower(u),.00024+.0005*(u+1)/2) for u in ts[steps//2:]],.002)
+            oval('ffffff',at(center-.0045,EYE+.004,.0047),(.0032,.00325,.0015),b=E)
+            if t:
+                oval('ffedba',at(center+.003,EYE-.004,.004),(.0017,.0013,.0008),b=E)
+                if not strong:band(E,ink,[(ex(.81),lid(.81),.0015),(ex(1.11),EYE+.01,.00009)],.0039)
+                band(H,shade(skin,.62),[(ex(u),lid(u)+.005,.00054*(1-u*u)) for u in ts],.0012)
+            if 'mood' in a:
+                band(E,'f8d59d',[(center+u*.006,EYE-.0055+.0022*u*u,.00083*(1-u*u)) for u in ts],.0037)
+                oval('ffffff',at(center-.0007,EYE+.0052,.0047),(.0011,.0012,.0007),b=E)
         brow=.003 if strong else .00192
         slant=[-.001,.003,-.003,-.002,.002,.004][num%6]
-        band(H,shade(hair,.58),[(ex(u),EYE+(.02 if strong else .024)+(.0027 if strong else .005)*(1-u*u)+slant*u,brow*w)
+        slant+=[0,-.002,.003*sign,-.001,-.005,.006,.006*sign][mood]
+        band(H,shade(hair,.58),[(ex(u),EYE+[0,.001,.002*sign,.007,.004,-.004,.004*sign][mood]+(.02 if strong else .024)+(.0027 if strong else .005)*(1-u*u)+slant*u,brow*w)
              for u,w in [(-1,.27),(-.85,.93),(-.3,1),(.53,.78),(1,.45),(1.28,.02)]],.0022)
         if glasses:
             count=[10,16,26][t]
@@ -104,8 +115,12 @@ def head(m,a,t,shade,pigment):
     m.v[-1][:,8:11]*=[1.08,.985,1.02]
     if t:oval(shade(skin,.69),(.003,1.546,.113),(.002,.00083,.0008),-.08)
     lift=[.0035,.002,.004,.0018,.002,.0032][num%6]
+    if mood:lift=[0,.007,.005,.001,-.002,-.003,.0003][mood]
     lip='823f43' if int(skin[:2],16)>176 else '642f37'
     smile=[(-1,.2),(-.72,.87),(-.29,1),(0,.84),(.31,1),(.77,.85),(1,.03)]
+    if mood in (1,3):
+        oval('77343b',at(0,1.516,.002),(.014 if mood==1 else .007,.005 if mood==1 else .008,.002))
+        if mood==1:band(H,milk,[(.012*u,1.518+.002*u*u,.00155*(1-u*u)) for u,w in smile],.0043)
     band(H,lip,[((.017 if num%2 else .0158)*u,1.516+lift*u*u+(.0016 if num%3==1 else .00045)*u,(.0013 if strong else .00166)*w) for u,w in smile],.0022)
     if t:
         band(H,shade(skin,.88) if strong else ('ba695a' if num==1 else 'e69180'),[(.011*u,1.513+.001*u*u,.00175*(1-u*u)) for u,w in smile],.0018)
@@ -114,6 +129,7 @@ def head(m,a,t,shade,pigment):
                 for u,dy in [(.034,.004),(.044,-.001),(.058,.005),(.05,.008)]:
                     oval(shade(skin,.54),at(sign*u,1.562+dy,.00086),(.00135,.0013,.0008))
     start=len(m.v)
+    m.marks["hair"]=start
     coiffure(m,num,t,cut,hair,coat,accent,shade,pigment,oval,rod)
     if cut in ('BOB','BRAID','PONYTAIL','LONG','HALF_BUN'):
         for part in m.v[start:]:
@@ -143,6 +159,16 @@ def coiffure(m,num,t,cut,hair,coat,accent,shade,pigment,oval,rod):
         x,y,z=v[:,:3].T
         band=np.exp(-((y-(1.682-abs(x)*.35))/.019)**2)[:,None]
         v[:,8:11]*=.76+.36*v[:,7,None]+(.69 if streak else .28)*band
+        if getattr(m,'illustrated',False):
+            # Uneven glints broken into three tapered, curved silk filaments.
+            for j,dx in enumerate([-.48,-.23,.38]):
+                ribbon=[]
+                for i,(h,x,z,w,d) in enumerate(profile):
+                    f=i/(len(profile)-1)
+                    u=dx+.09*sin(f*4+j)
+                    r=.028*sin(pi*f)**2*(1+.49*sin(f*7))
+                    ribbon.append([(x+w*l,h,z+(d*sqrt(1-l*l)+.0011)*(-1 if back else 1)) for l in [u-r,u+r]])
+                m.panel(H,shade(hair,[.53,1.82,1.47][j]),ribbon,(0,0,-1 if back else 1))
         if streak and t==2:
             ribbon=[]
             for i,(h,x,z,w,d) in enumerate(profile):

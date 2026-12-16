@@ -9,17 +9,16 @@ from mesh import Mesh,pigment
 
 TAU=pi*2
 cream='fff4ce'
-honey='ffbf4b'
-pine='174f58'
-shell='ffd29b'
-rose='fa7783'
+honey='c99d57'
+pine='203e40'
 white='fffdf0'
-bark='9a5842'
-jade='308c7b'
+bark='765039'
+jade='457d6e'
 
 class Sculpture(Mesh):
     def __init__(self):
         super().__init__({'a':0},1)
+        self.tips,self.dyes,self.panels=[],[],[]
     def blob(self,c,pos,r,n=7,m=4,rot=0,p=1):
         self.oval('a',c,pos,r,n,m,p,rot)
     def reed(self,c,A,B,w,n=6):
@@ -38,63 +37,239 @@ class Sculpture(Mesh):
             u=TAU*i/6
             rings.append((y+d*sin(u),w+d*cos(u),w+d*cos(u),x,z))
         self.skin('a',c,rings,n)
+    def facet(self,points,cols,tri):
+        """Small coloured facets share a single opaque GLB surface."""
+        base=len(self.tips)
+        self.tips.extend(points)
+        self.dyes.extend(cols)
+        self.panels.extend((base+a,base+b,base+c) for a,b,c in tri)
+
+    def leaf(self,color,pos,angle,length,lift,width,twist=0):
+        # Fold along an off-centre vein. Double winding keeps the paper-thin
+        # silhouette readable from below as well as from the overhead camera.
+        x,y,z=pos
+        a,b=cos(angle),sin(angle)
+        def pt(t,h,side):
+            return (x+length*t*a-width*b*side,y+h+lift*t+side*twist,z+length*t*b+width*a*side)
+        c=pigment(color)
+        self.facet([pt(0,0,0),pt(.43,.22*width,-1),pt(.45,.82*width,0),pt(.53,0,1),pt(1,0,0)],
+                   [c*.56,c*.91,c*1.19,c*.72,c*1.15],
+                   [(0,2,1),(1,2,4),(0,3,2),(2,3,4),(0,1,2),(1,4,2),(0,2,3),(2,4,3)])
+
+    def bough(self,pos,radius,height,shadows,mid,tip,angle,low=False):
+        # A broken rim of overlapping pointed lobes. Close and distant
+        # versions share the support points, light direction and crown height.
+        x,y,z=pos
+        n=6 if low else 14
+        points=[(x-.07*radius,y-height*.87,z+.15*radius),(x+.07*radius,y+height,z-.12*radius)]
+        colors=[pigment(shadows),pigment(tip)]
+        faces=[]
+        for i in range(n):
+            u=angle+i*TAU/n
+            a,b=cos(u),sin(u)
+            scale=radius*(1+.139*sin(3*u+angle)+.102*cos(5*u))
+            light=.85-.19*a+.104*b
+            lip=.21*sin(5*u+angle)+(.129 if i%2 else -.179)
+            middle=pigment(mid)
+            dark=pigment(shadows)
+            # Rounded shoulders above the rim, with hanging lobes below it.
+            points.extend([(x+a*scale,y+height*lip,z+b*scale*.89),
+                           (x+.713*a*scale,y+height*(.69+lip*.48),z+.664*b*scale)])
+            colors.extend([(middle*.72+dark*.28)*light,(middle*.54+pigment(tip)*.46)*light])
+            if not low:
+                points.append((x+.694*a*scale,y+height*(-.54+lip*.73),z+.59*b*scale))
+                colors.append((middle*.44+dark*.56)*light)
+            j=2+i*(2 if low else 3)
+            k=2+((i+1)%n)*(2 if low else 3)
+            if low:faces.append((0,j,k))
+            else:faces.extend([(0,j+2,k+2),(j+2,j,k),(j+2,k,k+2)])
+            faces.extend([(j,k+1,k),(j,j+1,k+1),(1,k+1,j+1)])
+        self.facet(points,colors,faces)
+
+    def spray(self,point,color,r,phase):
+        x,y,z=point
+        for i in range(5):
+            self.leaf(color,(x,y,z),phase+i*TAU/5,r,r*(.58+.24*sin(i*4+phase)),r*.341)
+        self.leaf('edb853',(x,y+r*.19,z),phase,.23*r,.64*r,.26*r)
+
     def shade(self):
+        if not self.v:
+            return np.asarray(self.tips),np.clip(self.dyes,0,1),np.asarray(self.panels)
         v,f=self.finish()
-        # Sky fill and peach rim baked over local curvature. Re-tint by weather at runtime.
         light=np.clip(v[:,3:6]@np.array([-.46,.79,.38]),0,1)[:,None]
-        rgb=v[:,8:11]*(np.array([.58,.68,.82])+light*np.array([.66,.57,.43]))
-        rgb+=np.maximum(0,v[:,4:5])**5*np.array([.085,.063,.035])
-        # Merge the seams and tiny cap rings of the swept solids. Removing
-        # the degenerate faces matters more than reducing silhouette quality.
+        rgb=v[:,8:11]*(np.array([.54,.65,.78])+light*np.array([.58,.49,.34]))
+        rgb+=np.maximum(0,v[:,4:5])**5*np.array([.036,.028,.014])
         points=v[:,:3]
         _,idx,inv=np.unique(np.round(points,3),axis=0,return_index=True,return_inverse=True)
         f=inv.reshape(-1)[f]
         f=f[(f[:,0]!=f[:,1]) & (f[:,1]!=f[:,2]) & (f[:,0]!=f[:,2])]
-        return points[idx],np.clip(rgb[idx],0,1),f
+        points,rgb=points[idx],rgb[idx]
+        if self.tips:
+            f=np.vstack((f,np.asarray(self.panels)+len(points)))
+            points=np.vstack((points,self.tips))
+            rgb=np.vstack((rgb,self.dyes))
+        return points,np.clip(rgb,0,1),f
 
-def crown(seed,low):
+# Camphor, weeping willow, flowering magnolia and young ginkgo.
+GROVES=[
+    ('203e3c','275849','387057','57894f','83a653','b9cb75'),
+    ('244645','336653','4f835d','729d5e','96b968','bed783'),
+    ('243e3c','345746','49765b','67965d','95b46d','bdd68b'),
+    ('3d503c','516b40','738944','94a74c','b6bd5f','dbd175')]
+
+def crown(seed,low,flowers=False):
     s=Sculpture()
-    rnd=random.Random(81+seed)
-    colors=[('376658','398c64','62b761','9bd662','d8ed87'),('2e736c','3ca288','63c494','8cdb99','d1f499'),
-            ('ac4757','df6576','f5979b','ffbdba','fff1d0'),('97512b','dc8638','ffab43','ffd36a','fff0a7')][seed]
-    s.disk('81553e',0,1.55,0,.253,3.18,.154,n=7)
+    form=random.Random(81+seed)
+    rnd=random.Random(73+seed)
+    colors=('763f4f','aa5e6c','cd7886','ec929b','f4baba','ffe2cf') if flowers else GROVES[seed]
+    lean=[.11,-.22,.17,-.065][seed]
+    wood=['685343','615244','705543','716044'][seed]
+    trunk=[(-.09,.38,.35,0,0),(.21,.237,.227,0,0),(1.48,.161,.18,lean,-.03),
+           (2.21,.132,.146,lean*.46,.076),(3.33,.082,.096,-lean,.18),(4.41,.021,.04,.04,0)]
+    s.skin('a',wood,trunk,5 if low else 10)
+    if not low:
+        for i in range(9):
+            a=i*TAU/9
+            b=a+.069+.016*sin(i*6.02)
+            strip=[]
+            for h,rx,rz,offx,offz in trunk[:4]:
+                strip.append([(offx+(rx+.003)*sin(u),h,offz+(rz+.004)*cos(u)) for u in (a,b)])
+            s.panel('a','584335' if i%3 else '957556',strip)
+        for i in range(7):
+            u=i*2.399
+            a,b=cos(u),sin(u)
+            s.skin('a',('674a39','805d45','57493a')[i%3],[
+                (.008,.126,.131,.418*a,.427*b),(.14,.107,.095,.232*a,.235*b),
+                (.62+.31*sin(3*u),.04,.047,.176*a+.39*lean,.176*b)],5)
+    # Low fern rosettes soften the root flare without billboard textures.
+    if not low:
+        for i in range(7):
+            a=i*2.399
+            x,z=.478*cos(a),.477*sin(a)
+            for j in range(6):
+                u=a+j*1.0472
+                s.leaf(('33583c','487246','638b4b','8eaa62')[(i+j)%4],
+                       (x,.018,z),u,.22+.11*sin(a+u),.175+.104*cos(3*a-u),.044)
+    broad=(1.03,1.08,.97,.81)[seed]
+    for i in range(13):
+        h=i/12
+        u=i*2.4+seed*.83+form.uniform(-.14,.14)
+        reach=(1.47-.984*h+(form.random()-.5)*.32)*broad if i<12 else .18
+        x,z=reach*cos(u),reach*sin(u)
+        y=2.68+1.97*h+.33*form.random()+(.59*h if seed==3 else .0)
+        r=form.uniform(.97,1.243)*broad
+        depth=r*(.747 if seed!=1 else .683)
+        if i<7 or not low:
+            s.skin('a',wood,[(1.47+h*1.29,.106,.115,lean*.76,.02),
+                    (y-.42,.067,.063,x*.53-.08*sin(u),z*.56+.08*cos(u)),
+                    (y,.031,.028,x,z)],3 if low else 5)
+            if not low and i<7:
+                s.reed('826047',(x*.49,y-.55,z*.49),(x+.42*cos(u+.79),y+.04,z+.42*sin(u+.79)),.032,4)
+        j=1+int(h*2.16)
+        s.bough((x,y,z),r,depth,colors[0],colors[j],colors[j+2],u,low)
+        if low:
+            if i%2==0:
+                s.leaf(colors[j+2],(x+.75*r*cos(u),y,z+.68*r*sin(u)),u,.337,-.152,.18,.06)
+            continue
+        for side in (-1,1):
+            a=u+side*.81
+            s.bough((x+.57*r*cos(a),y+depth*.27,z+.59*r*sin(a)),r*.61,depth*.74,
+                    colors[j-1],colors[j+1],colors[j+2],a,True)
+        for k in range(14):
+            a=u+2.4*k
+            b=a+rnd.uniform(-.6,.6)
+            top=k%3==1
+            dist=(.38 if top else .81)*r
+            X,Y,Z=x+dist*cos(a),y+depth*(.78 if top else .19),z+dist*sin(a)*.89
+            tone=colors[min(5,j+(1 if top else 0)+rnd.randrange(2))]
+            s.leaf(tone,(X,Y,Z),b,rnd.uniform(.225,.43),rnd.uniform(-.21,.22),.119,.063*cos(a))
+            # Flecks of transmitted light on the edge that faces the path.
+            if not top:
+                base=(x+.897*r*cos(a),y+depth*(.12+.144*cos(3*a)),z+.792*r*sin(a))
+                s.leaf(colors[j+1],base,b+.46,.218,-.193,.089,.026)
+                s.leaf(colors[j],base,b-.47,.216,-.099,.077,-.051)
+            if not top and k%2==1:
+                # Lacy peripheral sprays break up the silhouette against the sky.
+                tip=(x+.911*r*cos(a),y+depth*(.075+.236*cos(3*a)),z+.861*r*sin(a))
+                for j2 in [-1,0,1]:
+                    t=b+j2*.397
+                    s.leaf(colors[min(5,j+1+(j2%2))],tip,t,.196+.087*cos(t),.172*sin(a+t),.054,.052*cos(t))
+            if flowers and k%2==0:
+                s.spray((X+.14*cos(b),Y+.084,Z+.14*sin(b)),rnd.choice(['fff4d9','efc4af','fff9ed']),rnd.uniform(.116,.184),b)
+        if seed==1 and i<9:
+            for k in range(5):
+                a=u+k*.445-.89
+                X,Y,Z=x+.89*r*cos(a),y+.171,z+.80*r*sin(a)
+                drop=rnd.uniform(.63,1.42)
+                for t in range(4):
+                    pos=(X+.028*t*cos(a),Y-drop*.25*t,Z+.028*t*sin(a))
+                    s.leaf(colors[j+1+t//2],pos,a+(-1)**t*.61,.105,-drop*.326,.052,.032)
+    return s
+
+def garden(seed,low=False):
+    s=Sculpture()
+    rnd=random.Random(1782+seed)
+    petals=[('fff8df','f5c2aa','eea387'),('bec4ed','fbf2df','9cafe3'),('f8df9e','fff7da','eeb361')][seed]
+    s.disk('375c40',0,.11,0,.218,.15,.196,4)
+    for i in range(7):
+        x=-.93+.31*i
+        z=sin(4.9*i)*.21
+        h=.217+.068*cos(i*2.81)
+        s.bough((x,h,z),.544,.31,'1c3933','35674c','779752',i*.7,low)
+        if low:continue
+        for j in range(12):
+            u=j*2.399+seed+i
+            r=rnd.uniform(.21,.43)
+            s.leaf(rnd.choice(['315f42','628746','466e44','83a35b','3d7958']),
+                   (x+.236*cos(u),h,z+.263*sin(u)),u,r,rnd.uniform(.157,.422),.076,.046*sin(u*4))
+        for j in range(3):
+            u=i*2.4+2.09*j
+            a=x+.275*cos(u)
+            b=z+.256*sin(u)
+            H=.614+rnd.uniform(-.08,.25)
+            s.reed('4e7849',(x,h,z),(a,H,b),.013,4)
+            s.leaf('84a559',(a,H-.17,b),u,.17,.11,.055)
+            s.spray((a,H,b),petals[(i+j)%3],rnd.uniform(.062,.113),u)
     if low:
-        s.blob(colors[2],(0,3.58,0),(1.93,1.71,1.9),7,4)
-        s.blob(colors[3],(.23,4.48,0),(1.45,1.12,1.38),6,4)
-        return s
-    for x,z in [(-1,.3),(.82,.5),(.09,-.76)]:
-        s.reed(bark,(0,1.22,0),(x,2.95,z),.114)
-    s.blob(colors[0],(0,3.24,0),(1.64,1.42,1.58),9,5)
-    for i in range(14):
-        u=i*2.4
-        h=i/13
-        x=(1.49-.93*h)*cos(u);z=(1.44-.95*h)*sin(u)
-        r=rnd.uniform(.76,1.06)
-        y=2.975+1.88*h+.29*rnd.random()
-        s.blob(colors[1+int(h*2.85)],(x,y,z),(r,.94*r,r*.98),7,4)
-        for j in range(2):
-            a=u+.63-j*1.1
-            s.blob(colors[2+int(h*2.25)],(x+.59*cos(a),y+.49*r,z+.61*sin(a)),(.312,.218,.32),5,3,a)
-    for i in range(11):
-        u=i*2.4
-        s.blob(colors[4],(1.88*sin(u),3.69+.53*cos(3*u),1.88*cos(u)),(.127,.067,.079),4,3,u)
+        for i in range(6):
+            s.leaf(petals[i%3],(-1+.37*i,.52,.27*cos(i*2.4)),i,.113,.107,.09)
+    return s
+
+def lamp(low=False):
+    s=Sculpture()
+    # Keep the centre of the glass at y=3.02, where both engines put the halo.
+    for mat,y,w,h,r in [('424e4b',.08,.25,.16,.218),(pine,.285,.192,.265,.119),
+            (pine,1.507,.078,2.36,.058),(pine,2.588,.094,.22,.244),
+            ('ffe5af',3.02,.195,.634,.23),(pine,3.375,.364,.077,.289),
+            ('345b58',3.512,.308,.21,.077)]:
+        s.disk(mat,0,y,0,w,h,r,6)
+    if low:return s
+    for y,w in [(.177,.207),(.426,.136),(2.462,.108),(2.68,.273),(3.35,.315),(3.612,.089)]:
+        s.disk(honey,0,y,0,w,.043,n=8)
+    for i in range(6):
+        u=(i+.5)*TAU/6
+        a,b=cos(u),sin(u)
+        s.reed(pine,(.213*a,2.702,.213*b),(.249*a,3.354,.249*b),.018,4)
+        s.reed('b58d52',(.317*a,3.414,.317*b),(.076*a,3.612,.076*b),.012,4)
+    s.disk('ad8652',0,3.025,0,.233,.019,n=12)
+    s.blob(honey,(0,3.699,0),(.077,.101,.077))
+    return s
+
+def medal(low=False):
+    # Brass points lie over a single analytic stone and celadon inlay.
+    s=Sculpture()
+    for i in range(8):
+        u=i*pi/4
+        x,z=2.707*sin(u),2.707*cos(u)
+        s.disk('d7b476',x,.016,z,.048,.009,n=4)
+        if not low:s.disk('fff1be',x,.022,z,.027,.004,n=6)
     return s
 
 def small(kind):
-    """A second, opaque mesh tier for garden furniture in aerial views."""
+    if kind.startswith('bed'):return garden(int(kind[-1]),True)
+    if kind=='lantern':return lamp(True)
+    if kind=='seal':return medal(True)
     s=Sculpture()
-    if kind.startswith("bed"):
-        s.blob("49a773",(0,.327,0),(1.32,.521,.839),7,4)
-        c=[rose,"e0b8ff",honey][int(kind[-1])]
-        for i in range(6):
-            s.blob(cream if i%3==0 else c,(-.94+i*.381,.728,.317*cos(i*2.4)),(.167,.148,.168),4,2)
-    if kind=="lantern":
-        s.disk(pine,0,1.37,0,.153,2.74,.088,5)
-        s.disk("ffdd80",0,3.02,0,.323,.694,.36,6)
-        s.disk(jade,0,3.62,0,.517,.557,.045,6)
-    if kind=="seal":
-        for i,(c,w) in enumerate([(pine,2.935),(honey,2.89),(cream,2.748),("63bdab",2.444),(cream,1.128)]):
-            s.disk(c,0,.003+i*.002,0,w,.003,n=28)
     if kind=="shelf":
         s.blob(bark,(0,1.221,0),(1.545,1.13,.325),8,4,p=.21)
         for i in range(3):
@@ -102,93 +277,61 @@ def small(kind):
                 s.blob([cream,"75be93",pine,"c29376","699db6"][(i+j)%5],(j*.557-1.131,.559+i*.712,.332),(.26,.279,.052),6,3,p=.27)
     return s
 
-def lamp():
-    s=Sculpture()
-    for mat,y,w,h,r in [(pine,.1,.32,.2,.295),(honey,.231,.278,.065,.265),(jade,.43,.245,.39,.154),
-        (pine,1.53,.105,2.04,.073),(honey,.681,.176,.081,.131),(honey,2.298,.154,.075,.152),
-        (pine,2.49,.14,.29,.388),(honey,2.656,.416,.066,.41),('ffdd80',3.02,.298,.68,.36),
-        (pine,3.427,.532,.167,.388),(jade,3.682,.42,.36,.105),(honey,3.886,.12,.12,.082)]:
-        s.disk(mat,0,y,0,w,h,r,8)
-    for i in range(6):
-        u=(i+.5)*TAU/6
-        s.reed(pine,(.32*cos(u),2.688,.32*sin(u)),(.379*cos(u),3.39,.379*sin(u)),.029,4)
-    s.blob('ffed9c',(0,4.026,0),(.132,.172,.132),8,5)
-    s.bloom(0,2.5,.213,.132)
-    return s
-
-def garden(seed):
-    rnd=random.Random(seed+2377)
-    s=Sculpture()
-    colors=[[white,rose,'ffae68'],['bba1ff',white,'ffa4c5'],['ffbe43',white,'fff681']][seed]
-    s.blob('3a9b71',(0,.24,0),(1.31,.42,.822),9,5)
-    for i in range(9):
-        x=rnd.uniform(-1.09,1.09);z=rnd.uniform(-.46,.61)
-        r=rnd.uniform(.21,.43)
-        s.blob(rnd.choice(['79c95c','99d961','47ae6c','52b787']),(x,.378,z),(r,1.22*r,r),6,4,x)
-        for j in range(2):
-            s.blob('b8e77a' if j else '64c569',(x+j*.235,.493,z+.26),(.101,.318,.118),5,2,j*1.65-.826)
-        if i<6:
-            s.bloom(x,.51+rnd.random()*.427,z+.31,rnd.uniform(.084,.154),colors[i%3])
-    return s
-
-def medal():
-    s=Sculpture()
-    # Compass rose set flush in the arrival paving.
-    for i,(c,r) in enumerate([(pine,2.933),(honey,2.893),(cream,2.822),('358b88',2.639),('5eaea0',2.452)]):
-        s.disk(c,0,.0018+i*.0013,0,r,.002,n=72)
-    for i in range(24):
-        u=i*TAU/24
-        s.blob(rose if i%3==0 else honey,(2.729*sin(u),.012,2.729*cos(u)),(.066,.004,.06),6,3)
-        if i%3==0:
-            for k in [-1,1]:
-                a=u+.146*k
-                s.reed('ffe2a0',(.92*sin(a),.007,.92*cos(a)),(2.35*sin(u),.007,2.35*cos(u)),.027,5)
-        else:s.blob('c8f1cb',(1.91*sin(u),.008,1.91*cos(u)),(.079,.017,.079),5,3)
-    s.disk('ffe0a1',0,.009,0,1.24,.002,n=56)
-    s.disk('fff3ce',0,.011,0,1.149,.002,n=56)
-    return s
-
 def flag():
     s=Sculpture()
-    s.reed(pine,(-.21,4.05,0),(1.49,4.05,0),.056)
-    s.disk(pine,0,2.065,0,.085,4.12,.062)
-    s.disk(honey,0,.22,0,.221,.44,.18)
-    s.blob(honey,(0,4.27,0),(.136,.179,.135))
-    s.blob('12667a',(.752,2.954,0),(.512,1.082,.058),8,6,p=.24)
-    for x in [.344,1.159]:
-        s.reed('f7c469',(x,1.94,.045),(x,4,.045),.021)
-    for face in [1,-1]:s.bloom(.754,3.292,.093*face,.231)
-    s.blob(honey,(.754,3.292,-.165),(.116,.116,.092))
-    for i,w in enumerate([.245,.15,.076]):
-        for face in [1,-1]:s.reed(shell,(.75-w,2.685-i*.18,.082*face),(.75+w,2.685-i*.18,.082*face),.021)
-    for x in [.35,.755,1.16]:
-        s.blob(honey,(x,1.86,.02),(.051,.137,.058))
+    s.reed(pine,(-.122,3.65,0),(1.236,3.65,0),.033)
+    s.disk(pine,0,1.874,0,.064,3.738,.043)
+    s.disk('435753',0,.138,0,.196,.294,.138)
+    for y,w in [(.301,.146),(3.561,.083),(3.713,.089)]:s.disk(honey,0,y,0,w,.051)
+    s.blob(honey,(0,3.813,0),(.072,.117,.072))
+    # The trailing edge bows in the breeze. A gold thread runs down each selvedge.
+    def ribbon(u,v):
+        return (.228+u*.888+.054*v,3.613-1.914*v+.109*v**5*cos(TAU*u),.07*sin(6*u+2*v)+.091*v*v)
+    for left,right,c in [(0,.042,'d9b574'),(.042,.958,'24605c'),(.958,1,'d9b574')]:
+        grid=[[ribbon(left+(right-left)*i/12,j/8) for i in range(13)] for j in range(9)]
+        s.panel('a',c,grid)
+        s.panel('a',c,grid[::-1])
+    for sign in [-1,1]:
+        for i in range(8):
+            a=i*pi/4
+            s.blob(cream if i%2==0 else honey,(.71+.161*sin(a),2.905+.161*cos(a),sign*.104),(.042,.118,.023),6,3,-a)
+        s.blob(honey,(.71,2.905,sign*.132),(.074,.074,.042))
+        for i,w in enumerate([.213,.146,.074]):
+            s.reed('eed4a2',(.707-w,2.372-.102*i,.064+sign*.12),(.707+w,2.372-.102*i,.064+sign*.12),.012,4)
+    for i in (0,1):
+        x,y,z=ribbon(i,1)
+        s.reed(honey,(x,y,z),(x,y-.14,z),.014)
+        s.disk(honey,x,y-.18,z,.036,.113,.013,6)
     return s
 
 def bunting():
     s=Sculpture()
-    def cord(x):return (x,4.891+.026*x*x,0)
+    def cord(x):return (x,4.22+.022*x*x,0)
     for i in range(-10,10):
-        a=cord(i*.82)
-        z=cord((i+1)*.82)
-        s.reed('995835',a,z,.019,4)
-        x,y,_=cord((i+.5)*.82)
-        if i%2:
-            s.skin('a',[rose,honey,jade,cream,'8b94cb'][i%5],[(y-.625,.012,.009,x+.062,.083),(y-.055,.288,.038,x,0),(y,.272,.029,x,0)],4,.38)
-        else:
-            s.reed('875331',(x,y,0),(x,y-.198,0),.034,4)
-            s.blob('fff3af',(x,y-.259,0),(.116,.166,.121))
+        s.reed('645442',cord(i*.806),cord((i+1)*.806),.012,4)
+        x,y,_=cord((i+.5)*.806)
+        drop=.113+.112*(i%3==0)
+        s.reed('92734f',(x,y,0),(x,y-drop,0),.014,4)
+        s.disk('ffedbd',x,y-drop-.114,0,.086,.212,.117,6)
+        for d in [.018,.218]:s.disk(honey,x,y-drop-d,0,.115,.024,n=6)
     return s
 
 def pot():
     s=Sculpture()
-    s.disk('ba6952',0,.344,0,.312,.699,.45)
-    s.disk('ffc984',0,.639,0,.481,.115)
-    for i in range(11):
+    s.disk('40615f',0,.26,0,.264,.531,.373)
+    s.disk('8ba79a',0,.495,0,.384,.069)
+    s.disk('bd9e68',0,.436,0,.368,.022)
+    s.disk('484339',0,.531,0,.341,.027)
+    for i in range(24):
         a=i*2.398
-        r=.251+.11*cos(3*a)
-        s.blob('24926b' if i%2 else '74c46b',(r*cos(a),1.04+r*cos(2*a),r*sin(a)),(.183,.477,.24),7,4,-cos(a)*.79)
-    s.bloom(.01,1.136,.38,.197)
+        length=.216+.175*(1+cos(4*a))
+        s.leaf(['2c5848','406c52','659455','96b865'][i%4],(.073*cos(a),.53,.073*sin(a)),
+               a,length,.814-length*.96,.105,.042)
+        if i%4==0:
+            x,z=.251*sin(a),.251*cos(a)
+            y=1.142+.176*sin(3*a)
+            s.reed('427451',(0,.528,0),(x,y,z),.014,5)
+            s.spray((x,y,z),cream if i%8==0 else 'f1b795',.13,a)
     return s
 
 def bench():
@@ -198,8 +341,8 @@ def bench():
         s.reed(pine,(sign*.828,.472,-.237),(sign*.828,1.228,-.328),.061)
         s.blob(honey,(sign*.828,1.229,-.328),(.081,.082,.084))
     for y in [.79,1.064]:
-        s.blob('bc7144',(0,y,-.311),(1.075,.117,.047),8,4,p=.24)
-    for z in [-.186,.018,.222]:s.blob('e49859',(0,.522,z),(1.06,.049,.098),8,4,p=.24)
+        s.blob('996449',(0,y,-.311),(1.075,.117,.047),8,4,p=.24)
+    for z in [-.186,.018,.222]:s.blob('b27a53',(0,.522,z),(1.06,.049,.098),8,4,p=.24)
     return s
 
 def case():
@@ -219,18 +362,20 @@ def case():
     return s
 
 def portal():
+    # Recess the inlay below the foot plane. A brass compass replaces the
+    # floating blossom that could land between the subject and camera.
     s=Sculpture()
-    s.disk(pine,0,.041,0,1.575,.081,n=40)
-    s.disk(honey,0,.087,0,1.487,.016,n=40)
-    s.disk(jade,0,.104,0,1.399,.017,n=40)
-    s.torus('ffde93',0,.134,0,1.189,.028)
+    s.disk(pine,0,.004,0,1.21,.008,n=48)
+    s.torus('f9d090',0,.009,0,1.15,.009)
+    s.torus('c78d50',0,.009,0,.53,.008)
+    for i in range(16):
+        a=TAU*i/16
+        r=.79 if i%4==0 else .96
+        s.reed(cream,(r*sin(a),.01,r*cos(a)),(1.08*sin(a),.01,1.08*cos(a)),.009)
     for i in range(8):
-        a=i*pi*.25
-        s.blob(cream,(1.351*sin(a),.132,1.351*cos(a)),(.061,.027,.065),5,3)
-    for i in range(5):
-        u=i*TAU/5
-        s.blob('b8fcdd',(.223*sin(u),3.526+.236*cos(u),0),(.131,.276,.111),7,4,-u)
-    s.blob(honey,(0,3.516,.128),(.145,.163,.119))
+        a=TAU*i/8
+        s.leaf('e2b875' if i%2 else '8ed2ab',(.12*sin(a),.012,.12*cos(a)),a,.61,.005,.104,.001)
+    s.disk(honey,0,.013,0,.154,.009,n=20)
     return s
 
 def reading_table():
@@ -239,7 +384,7 @@ def reading_table():
         for dz in (-.42,.42):
             s.reed(bark,(dx,0,dz),(dx,.921,dz),.076)
             s.disk(honey,dx,.12,dz,.095,.152)
-    s.blob('c78458',(0,.903,0),(1.351,.119,.69),12,6,p=.172)
+    s.blob('ab7350',(0,.903,0),(1.351,.119,.69),12,6,p=.172)
     s.blob('31716d',(-.395,1.024,.037),(.644,.027,.453),8,4,p=.218)
     for sign in [-1,1]:
         x=-.414+sign*.233
@@ -251,11 +396,31 @@ def reading_table():
     s.blob('fff1b7',(.823,1.471,-.212),(.135,.129,.135))
     return s
 
+def memory_marker():
+    """A flush brass-and-jade inlay: readable, but never a movement obstacle."""
+    s=Sculpture()
+    s.disk('1c5350',0,.018,0,.72,.036,n=32)
+    s.torus(honey,0,.041,0,.57,.026,32)
+    s.torus('f7e2a1',0,.052,0,.38,.012,28)
+    for i in range(12):
+        u=i*TAU/12
+        r=.46 if i%3 else .49
+        s.blob(cream,(r*sin(u),.066,r*cos(u)),(.032,.018,.052),5,2,-u)
+    # An open magnolia leaf doubles as the observation mark.
+    s.leaf('8fc69a',(-.12,.065,.09),-.58,.47,.035,.16,.022)
+    s.leaf('f5d78e',(.09,.069,-.11),2.56,.39,.028,.135,-.018)
+    s.blob('d46b54',(0,.082,0),(.054,.021,.054),7,3)
+    return s
+
 def make(path,source,data):
     raw=source.read_bytes()
     g=json.loads(raw[20:20+struct.unpack_from('<I',raw,12)[0]])
     rnd=random.Random(2207)
-    objects={'desk':reading_table(),'shelf':case(),'bench':bench(),'orbit':portal(),'lantern':lamp(),'seal':medal(),'pennant':flag(),'cord':bunting(),'planter':pot()}
+    objects={'desk':reading_table(),'shelf':case(),'bench':bench(),'orbit':portal(),'lantern':lamp(),'seal':medal(),'pennant':flag(),'cord':bunting(),'planter':pot(),'memory':memory_marker()}
+    import nature
+    objects.update(nature.props(Sculpture))
+    objects['blossom']=crown(2,False,True)
+    objects['farblossom']=crown(2,True,True)
     for i in range(4):
         objects['canopy'+str(i)]=crown(i,False)
         objects['distant'+str(i)]=crown(i,True)
@@ -280,21 +445,30 @@ def make(path,source,data):
     x=east+(data['spawn']['x']-u)/k
     z=south+(data['spawn']['y']-v)/k
     add('seal',x,z)
-    add('cord',x,z-6.37)
+    # Frame the distant campus axis. Move ornamental trunks out of the
+    # carriageway, retaining their scale and the full tree inventory.
+    for group in layout['campus'].values():
+        for row in group:
+            if abs(row[0]-x)<3.82 and -29<row[2]-z<6:
+                row[0]=round(x+(7.8 if row[0]>=x else -7.8),3)
+    add('cord',x,z-9.72)
     for sign in (-1,1):
         for i in range(-4,6):
-            tree(x+sign*(8.247+.48*sin(i)),z-6.4+i*5.06,1.22+.153*cos(i),[2,0,3,1,2][i%5])
+            tree(x+sign*(7.284+.61*sin(i)),z-6.4+i*5.06,1.265+.126*cos(i),[2,0,0,1,3][i%5])
+            if i<-2:continue
             for j in range(2):
                 add('bed'+str((i+j+sign)%3),x+sign*(5.364+.448*cos(i+j)),z+i*4.11+j*1.976,.932+rnd.random()*.272,sign*1.21)
-        for i in range(-3,3):
-            add('lantern',x+sign*4.294,z-1.894+i*7.984,1.02)
-        add('pennant',x+sign*3.632,z-5.021,1.136,0 if sign<0 else pi)
+        for distance in [-25.4,-10.21,-2.92,7.25,15.56]:
+            add('lantern',x+sign*4.107,z+distance,.934)
+        add('pennant',x+sign*3.743,z-6.474,.96,0 if sign<0 else pi)
     for kind,a,b,*turn in data['garden']:
         px=east+(a-u)/k
         pz=south+(b-v)/k
         yaw=turn[0]*pi*.5 if turn else 0
         if kind in ('FLOWER_BOX','HEDGE','HYDRANGEA'):
             add('bed'+str(rnd.randrange(3)),px,pz,.968,yaw,.384)
+        fixture={'BICYCLE':'bicycle','RACK':'rack','PARCEL_SHELF':'parcel','BIN_PAIR':'bins','NOTICE':'posters','REEDS':'rushes'}.get(kind)
+        if fixture:add(fixture,px,pz,1.,yaw)
         if kind=='BENCH':add('bench',px,pz,1,yaw)
         if kind in ('PATHLIGHT','STREETLIGHT','BOLLARD'):add('lantern',px,pz,.91)
     # Lamp posts and portals use the old coordinates. The collision source
@@ -320,14 +494,18 @@ def make(path,source,data):
             if room=='library' or item['kind']=='SEAT':
                 for side in [-1,1]:add('shelf',a+side*1.65,b-2.69,.977,room=room)
             else:add('pennant',a-2.187,b-1.645,.77,room=room)
+    # Twelve low observation inlays connect environment art to actual content.
+    # They are flush with the floor and therefore do not invent new collision.
+    for i,item in enumerate(data.get('moments',{}).values()):
+        a=east+(item['x']-u)/k
+        b=south+(item['y']-v)/k
+        add('memory',a,b,.88,TAU*i/12,y=.012)
     for sign in [-1,1]:
         for i in range(7):
             add('bed'+str(i%3),x+sign*(8.34+i*2.27),south-5.46,.94)
             if i%3==0:tree(x+sign*(10.85+i*2.679),south-16.348,1.672,i%4)
         for i in range(5):
             tree(x+sign*24.493,south-13.342-i*5.147,1.435,i%3)
-        for i in range(4):
-            add('lantern',x+sign*3.576,z-12.122-i*3.237,.826)
         for i in range(10):
             add('bed'+str(i%3),x+sign*4.793,z-12.434-i*1.878,.92,sign*pi*.5)
     for j,door in enumerate(data['doors']):
@@ -339,15 +517,13 @@ def make(path,source,data):
             a=east+(p['x']-u)/k+dy*sign*r+dx*.58
             b=south+(p['y']-v)/k-dx*sign*r+dy*.58
             add('planter',a,b,1.147)
-    # Decorative bridge and tiled apron sit below the sole, with a thin
-    # brass border. The original traversal masks remain authoritative.
+    # One seamless surface for the full walkway. The custom joint shader
+    # preserves sub-pixel gaps without exposing the low resolution atlas.
     floor=data['scenes']['campus']['boxes']
-    for i in range(32):
-        for sign in [-1,1]:
-            c=['ebc89b','f1d9ae','f5debc','e5c397'][(i*3+sign)%4]
-            floor.setdefault(c,[]).append([x+sign*1.736,-.009,z-5.71-i*.686,3.458,.027,.674])
-        for sign in [-1,1]:
-            floor.setdefault('528680',[]).append([x+sign*3.611,-.009,z-5.71-i*.686,.243,.061,.673])
+    floor['c5c1af']=[[x,.0005,z-16.32,6.94,.035,21.96]]
+    floor['526e6a']=[[x+sign*3.606,.001,z-16.32,.272,.049,21.96] for sign in [-1,1]]
+    floor['cca568']=[[x+sign*3.402,.01,z-16.32,.041,.024,21.96] for sign in [-1,1]]
+    floor['d4cebc']=[[x,.001,z,5.92,.018,5.92]]
     for room,sc in data['scenes'].items():
         if room=='campus':continue
         # Replace hundreds of single-row boxes with continuous slabs. No
@@ -388,6 +564,7 @@ def make(path,source,data):
             a,_,b,size,_=row
             if any((a-px)**2+(b-pz)**2<(size*1.95+.48)**2 for px,pz in clear):
                 row[3]=min(size,.55)
+    nature.arrange(add,layout,x,z)
     # GLB palettes. No image uploads, no per-frame tessellation.
     doc=dict(asset={'version':'2.0'},scene=0,scenes=[dict(nodes=[])],meshes=[],nodes=[],accessors=[],bufferViews=[])
     blob=bytearray()

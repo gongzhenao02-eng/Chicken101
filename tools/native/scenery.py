@@ -33,7 +33,7 @@ def make(d):
                     box(x+door['dx']*dist/k,.038 if w>1 else .082,z+door['dy']*dist/k,
                         (w*abs(door['dx'])+door['width']*abs(door['dy']))/k,.072,
                         (w*abs(door['dy'])+door['width']*abs(door['dx']))/k,col)
-                if door['model'] and door['no']!=6:continue
+                if door['scene']=='duke-kunshan-observatory' or (door['model'] and door['no']!=6):continue
             for side in (-door['width']/2/k,door['width']/2/k):
                 box(x+side*door['dy'],1.3,z+side*door['dx'],.14,2.6,.14,ink)
             box(x,2.62,z,.16+door['width']/k*abs(door['dy']),.15,.16+door['width']/k*abs(door['dx']),jade)
@@ -50,7 +50,7 @@ def make(d):
             box(sx,-.026,sz+6.5,102,.05,24.7,'bdc3ae')
             for x in [-3.5,3.5]:
                 box(sx+x,-.006,sz+6.5,.11,.014,24.5,'dfc28a')
-                box(sx+x+.13,-.006,sz+6.5,.05,.014,24.5,'758b7c')
+                box(sx+x-(.13 if x>0 else -.13),-.006,sz+6.5,.05,.014,24.5,'758b7c')
             for kind,pairs in d['furniture']:
                 xs,ns=zip(*pairs)
                 x,z=sum(xs)/len(xs),-sum(ns)/len(ns)
@@ -78,7 +78,10 @@ def make(d):
                     if kind in ('FLOWER_BOX','HEDGE','HYDRANGEA','STOOL','TABLE'):
                         w,l=(.68,2.2) if rot and rot[0]%2 else (2.2,.68)
                         box(x,.34,z,w,.55,l,wood)
-                    elif kind in ('SIGNPOST','MAP_CASE','NOTICE'):
+                    elif kind in ('SIGNPOST','MAP_CASE'):
                         box(x,.69,z,.12,1.38,.12,ink)
-                        box(x,1.43,z,1.2 if kind in ('SIGNPOST','MAP_CASE','NOTICE') else .26,.52,.24,brass)
+                        box(x,1.406,z,1.22,.589,.118,'264947')
+                        for cap in [1.105,1.707]:
+                            box(x,cap,z,1.29,.034,.171,'bc9b65')
+                        box(x,.221,z,.208,.442,.198,'536a63')
         info['boxes']=batches

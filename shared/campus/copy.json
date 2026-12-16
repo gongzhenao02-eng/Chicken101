@@ -1,4 +1,7 @@
 {
+  "lookouts": ["水岸十六景", "Sixteen views"],
+  "shoreBusy": ["请先回到室外，结束计时或离开同行房间，再打开十六景。", "Return outdoors and finish your lap or leave your room first."],
+  "shoreWait": ["正在载入校园，请稍后再试。", "The campus is loading. Try again shortly."],
   "boot": [
     "水庭手记",
     "Water Court"
@@ -178,5 +181,37 @@
   "ask": [
     "问组织者",
     "Ask the organizer"
+  ],
+  "crowds": ["校园行人和骑行者 · 本地模拟","Walkers and cyclists · Local simulation"],
+  "walkFull": ["当前存档无法写入，请先备份并检查存储空间。","Unable to save. Back up your journal and check available storage."],
+  "walkNear": ["到现场解锁这封信","Visit to reveal this letter"],
+  "walkComplete": ["本段已走完 · 试试另一条路线","Walk complete · Try a new trail"],
+  "roomNote": ["导航至楼栋入口。具体教室请核对楼层图或现场标识。","Directions end at the building. Check the floor plan or signs for your room."],
+  "pages": ["阅览室 · 轻轻翻页","Reading room · Turning pages"],
+  "court": ["体育馆 · 场地回响","Sports centre · Court echoes"],
+  "walkField": ["沿途观察","Field notes"],
+  "track": ["逐风 · 一圈挑战","Windward · One lap"],
+  "trackGuide": ["到田径场西侧的绿金格起跑线。开始后自动切换为步行，迈步开始计时。沿任意方向绕场一圈，按住 Shift 或把摇杆推到底奔跑。可冲刺，打开菜单不会停表。","Find the green and gold line on the west straight. Start on foot and move to begin timing. Run either way around the oval. Hold Shift or push the stick fully to run. Dashes are allowed. Menus do not pause the clock."],
+  "trackReady": ["准备好了 · 迈步起跑","Ready · Move to start"],
+  "trackStart": ["开始单圈计时","Start a lap"],
+  "trackEnd": ["结束本次挑战","Stop this attempt"],
+  "trackFailed": ["已结束 · 请全程徒步沿跑道完成一圈","Attempt ended · Stay on foot and follow the track"],
+  "trackFinish": ["完赛成绩","Lap time"],
+  "trackBest": ["个人最佳","Personal best"],
+  "trackSolo": ["离开联机房间后即可计时。","Leave the shared room to start a solo lap."],
+  "walks": ["水庭漫游","Campus walks"],
+  "nextView": ["前往下一景","Walk to next view"],
+  "walkHere": ["导航到这里","Guide me here"],
+  "moments": [
+    "校园十二景",
+    "Twelve Campus Views"
+  ],
+  "observe": [
+    "收录这一景",
+    "Collect this view"
+  ],
+  "observed": [
+    "已收录",
+    "Collected"
   ]
 }

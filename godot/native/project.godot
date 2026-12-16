@@ -23,3 +23,31 @@ campus_light26={
 "type": "vec4",
 "value": Vector4(1,1,1,0)
 }
+sun28={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+cloud28={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+era28={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+walk28={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+eye28={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+cap28={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+rim28={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}

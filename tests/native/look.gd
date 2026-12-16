@@ -42,6 +42,30 @@ func run():
     game._process(.02)
     game.world.draw_world(.015,true)
     await shot("03-overlook")
+    # Repeat with unchanged simulation coordinates and no overlays, to
+    # compare the stone detail, warm lamps and sky across the whole day.
+    game.hide_hud=true
+    game.j.view=4
+    game.j.zoom=1.
+    game.j.quiet=true
+    s.travel.reset()
+    s.x=s.data.spawn.x
+    s.y=s.data.spawn.y
+    o.yaw=0.
+    o.tilt=0.
+    o.goal=0.
+    o.pitch=0.
+    game._process(.02)
+    for mode in ["neutral","gold","night"]:
+        s.prefs.mode=mode
+        game.world.draw_world(0.,false)
+        await shot("court-"+mode)
+    s.prefs.mode="neutral"
+    o.tilt=.516
+    o.yaw=.38
+    game.j.zoom=1.5
+    game.world.draw_world(0.,false)
+    await shot("court-detail")
     game.queue_free()
     await process_frame
     quit()

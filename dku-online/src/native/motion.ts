@@ -1,9 +1,12 @@
 import {Travel} from './travel.mjs';
 type Point={x:number,y:number};
 type Door={id:string,dx:number,dy:number,trigger:Point,width:number,inside:Point,outside:Point,scene:string};
-type Data={anchor:number[],meterScale:number,bounds:number[],spawn:Point,scenes:Record<string,{w:number,h:number,doors:string[]}>,doors:Door[],motion:Record<string,number>,portal:number[],targets:Record<string,Point & {id:string,scene:string,kind:string}>};
+type Data={anchor:number[],meterScale:number,bounds:number[],spawn:Point,scenes:Record<string,{w:number,h:number,doors:string[]}>,doors:Door[],motion:Record<string,number>,portal:number[],targets:Record<string,Point & {id:string,scene:string,kind:string}>,moments:Record<string,Point & {id:string,scene:string,radius:number}>};
 export class Motion {
+  sight=null;
   travel:Travel;
+  private nearby=new Map<string,any[]>();
+  private views:Data['moments'][string][];
   data:Data; grids:Record<string,Uint8Array>; doors:Record<string,Door>;
   stroll=false;running=false;closeup=false;focus='';demo='';gesture='';
   portraitYaw=0;portraitZoom=1;portraitBackdrop=true;
@@ -12,6 +15,12 @@ export class Motion {
     this.travel=new Travel(data);
     this.data=data;this.grids=grids;this.x=data.spawn.x;this.y=data.spawn.y;
     this.doors=Object.fromEntries(data.doors.map(d=>[d.id,d]));
+    this.views=Object.values(data.moments||{});
+    for(const t of Object.values(data.targets)){
+      if(!t.scene||!['NPC','CAT','POINT','SEAT','CLUB','FACILITY'].includes(t.kind))continue;
+      if(!this.nearby.has(t.scene))this.nearby.set(t.scene,[]);
+      this.nearby.get(t.scene)!.push(t);
+    }
   }
   world(x:number,y:number,scene=this.scene){
     const [u,v,e,s]=this.data.anchor,k=this.data.meterScale;
@@ -26,12 +35,18 @@ export class Motion {
   }
   nearest(){
     let best='',distance=Infinity;
-    for(const t of Object.values(this.data.targets)){
-      if(t.silent&&!t.live||t.scene!==this.scene||!['NPC','CAT','POINT','SEAT','CLUB','FACILITY'].includes(t.kind))continue;
-      const r=Math.hypot((t.live?.x??t.x)-this.x,(t.live?.y??t.y)-this.y);
-      if(r<distance && r<=(t.kind==='CAT'?this.data.motion.cat:this.data.motion.reach)){
+    for(const t of this.nearby.get(this.scene)??[]){
+      if(t.silent&&!t.live)continue;
+      const dx=(t.live?.x??t.x)-this.x,dy=(t.live?.y??t.y)-this.y;
+      const r=dx*dx+dy*dy,limit=t.kind==='CAT'?this.data.motion.cat:this.data.motion.reach;
+      if(r<distance&&r<=limit*limit){
         best=t.id;distance=r;
       }
+    }
+    for(const m of this.views){
+      if(m.scene!==this.scene)continue;
+      const dx=m.x-this.x,dy=m.y-this.y,r=dx*dx+dy*dy;
+      if(r<distance&&r<=m.radius*m.radius){best=m.id;distance=r;}
     }
     return best;
   }
