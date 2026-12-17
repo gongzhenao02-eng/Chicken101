@@ -12,6 +12,10 @@ var lift_off=0.
 var templates={}
 var shapes={}
 var people={}
+# A short LRU of off-screen lane extras avoids rebuilding rigs on every pan.
+# Never pool peers, interactive NPCs, the player or a studio partner.
+var parked={}
+const MAX_PARKED=10
 var shadow_mesh
 var shadow_material
 var ink=ShaderMaterial.new()
@@ -201,6 +205,8 @@ func update(s,j,pos,dt,wants,sitting,pixels,air=null,mode="",props=null,cam=null
     if changed:
         for obj in people.values():obj.pivot.queue_free()
         people.clear()
+        for obj in parked.values():obj.pivot.queue_free()
+        parked.clear()
         actor_id=j.avatar
         prev=pos
         if last_scene!="" and last_scene!=s.scene:play("door")
@@ -396,9 +402,17 @@ func update(s,j,pos,dt,wants,sitting,pixels,air=null,mode="",props=null,cam=null
     if air and not closeup and not j.quiet and s.prefs.get("crowds",true) and s.scene=="campus":
         promenade(s,pos,dt,pixels,air,mode,props,cam,keep)
     for id in people.keys():
-        if not keep.has(id):
-            people[id].pivot.queue_free()
-            people.erase(id)
+        if keep.has(id):continue
+        var obj=people[id]
+        people.erase(id)
+        if id.begins_with("ambient/"):
+            obj.pivot.hide()
+            parked[id]=obj
+            if parked.size()>MAX_PARKED:
+                var oldest=parked.keys()[0]
+                parked[oldest].pivot.queue_free()
+                parked.erase(oldest)
+        else:obj.pivot.queue_free()
 
 # Independent scenic extras have no interaction IDs, network or collision.
 func promenade(s,pos,dt,pixels,air,mode,props,cam,keep):
@@ -445,6 +459,12 @@ func promenade(s,pos,dt,pixels,air,mode,props,cam,keep):
         if d<5 and v.x<.125 and v.y<.32 and cam.position.distance_squared_to(head)<cam.position.distance_squared_to(pos+Vector3.UP):continue
         var key="ambient/"+str(i)
         var o=people.get(key)
+        if not o and parked.has(key):
+            o=parked[key]
+            parked.erase(key)
+            people[key]=o
+            o.pivot.show()
+            o.last=""
         if not o:o=spawn(lane.look,key)
         keep[key]=true
         o.pivot.position=at

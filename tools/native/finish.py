@@ -16,6 +16,7 @@ def classify(m):
     if 'timber' in name or 'oak veneer' in name:return 6
     if 'roof' in name:return 7
     if 'emissiveFactor' in m:return 8
+    if name.startswith('dku residence | warm shade through glazing'):return 9
     if re.search(r'glass|glazing|glazed|curtain|sky pane|bay pane|\bpane [0-9]|clear doors|vestibule clear|spandrel|housing_room',name) and not re.search('behind|frame|through',name):return 9
     if 'boxwood' in name:return 10
     if 'concrete' in name or 'facade panels' in name:return 11
@@ -93,6 +94,8 @@ def penumbra(path,g,buf,layout):
             for t in tri[keep]:draw.polygon(t.ravel().tolist(),fill=235)
     foliage=Image.new('L',(w,h))
     brush=ImageDraw.Draw(foliage)
+    from fieldwork import ground_contacts
+    ground_contacts(brush,layout,w,h)
     for kind,trees in layout.items():
         if kind in ('lantern','pennant') or kind.startswith('bed'):
             for x,y,z,size,heading in trees:

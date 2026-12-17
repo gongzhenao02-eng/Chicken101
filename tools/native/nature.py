@@ -121,13 +121,19 @@ def props(S):
             size=.119 if autumn else .081
             s.leaf(c[i%5],(x,.005+(i%6)*.001,z),u+2.35*v,size+.025*v,.012+.008*v,.048 if autumn else .039,.006)
         return s
-    def twigs(low=False):
+    def twigs(low=False,ridge=False):
         s=S()
         s.skin('a','6c5041',[(-.07,.294,.284,0,0),(.19,.229,.221,0,0),(1.35,.152,.164,.11,.012),(2.42,.11,.112,-.085,.043),(4.22,.048,.054,.235,0),(5.6,.01,.012,.119,.09)],6 if low else 9)
         for i in range(13):
             a=i*2.4
             length=1.89-1.17*i/13+.138*sin(4*a)
             p=(.054,1.54+i*.219,.03)
+            if ridge:
+                # One tapered main branch per fork, keeping the winter silhouette.
+                s.skin('a','624c42',[(p[1],.075,.075,p[0],p[2]),
+                    (p[1]+.81,.047,.047,p[0]+.46*length*cos(a),p[2]+.46*length*sin(a)),
+                    (p[1]+1.86,.012,.012,p[0]+.924*length*cos(a+.17),p[2]+.961*length*sin(a+.17))],3)
+                continue
             for j in range(3):
                 h=.624+.121*sin(4*a+j*3.)
                 q=(p[0]+length*(.388-j*.07)*cos(a+.19*j),p[1]+h,p[2]+length*(.38-j*.056)*sin(a+.19*j))
@@ -203,7 +209,7 @@ def props(S):
         return s
     return {'parasol':umbrella('278b87','fff1cc'),'saffron':umbrella('ed9140','ffdd86'),'ginkgo':mulch(True),'petals':mulch(False),'bicycle':cycle('348479'),'bicycleOchre':cycle(RED),'rack':rack(),'bins':booth('bins'),
             'vending':booth('vending'),'parcel':booth('parcel'),'posters':booth('posters'),
-            'grass':grove(),'rushes':grove(True),'bare':twigs(),'farbare':twigs(True),
+            'grass':grove(),'rushes':grove(True),'bare':twigs(),'farbare':twigs(True),'ridgebare':twigs(True,True),
             'duck':duck(),'bird':wings(False),'butterfly':wings(True)}
 
 def arrange(add,layout,x,z):

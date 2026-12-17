@@ -38,6 +38,26 @@ var sight=null
 var touch33=Vector4(0.,0.,100.,0.)
 var shore_nodes=[]
 var retired=0
+var facade_details=[]
+var range_mode=-1
+
+# Godot applies these static ranges in its own frustum traversal. The
+# overhead camera sits 500 m away, so only use them with the walking lens.
+func register_detail(node):
+    var label=String(node.name).to_lower().replace("_"," ")
+    for band in s.data.get("detailBands",[]):
+        for phrase in band[1]:
+            if label.contains(phrase):
+                var radius=(node.global_basis.get_scale()*node.get_aabb().size).length()*.5
+                facade_details.append([node,radius,band[0]])
+                return
+
+func detail_range(tier):
+    if range_mode==tier:return
+    range_mode=tier
+    for entry in facade_details:
+        entry[0].visibility_range_end_margin=5. if tier else 0.
+        entry[0].visibility_range_end=entry[1]+entry[2]*(.76 if tier==2 else 1.) if tier else 0.
 
 # Import this optional layer separately. A failed import leaves the base
 # pavilion intact, including when the client is running an older pack.
@@ -99,6 +119,7 @@ func landscape(state):
         if mat in lookup and (key.ends_with("water") or key.ends_with("pool surface")):
             pools.append(lookup[mat])
     for n in stage.find_children("*","MeshInstance3D",true,false):
+        if not String(n.name).begins_with("instance_"):register_detail(n)
         for i in n.mesh.get_surface_count():
             var material=n.mesh.surface_get_material(i)
             if material and material.resource_name.to_lower().begins_with("canopy"):
@@ -316,7 +337,9 @@ func draw_world(dt,moving):
         camera.size=lens if snap or absf(camera.size-lens)<.002 else lerpf(camera.size,lens,1-exp(-dt*12))
         span=camera.size
     var visible_size=get_viewport().get_visible_rect().size
-    if not studio:flowers.scan(s,aim,span*.5*visible_size.x/visible_size.y,span*.5,angle,dt,mode,j.quiet or closeup,yaw,aim if sight else target,reach if third else 0.,air)
+    var quality=s.prefs.get("quality","dynamic")
+    detail_range((2 if quality=="low" else 1) if third and not sight and quality!="high" else 0)
+    if not studio:flowers.scan(s,aim,span*.5*visible_size.x/visible_size.y,span*.5,angle,dt,mode,j.quiet or closeup,yaw,aim if sight else target,reach if third else 0.,air,sight!=null)
     actor.walk_mode=s.stroll
     actor.run_mode=s.running
     camera.position=aim+Vector3(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle))*reach
@@ -376,6 +399,8 @@ func paving_overrides(state):
 
 var thresholds:MultiMeshInstance3D
 var openings={}
+var door_scene=""
+var panels=[]
 func draw_thresholds(dt):
     if thresholds==null:
         thresholds=MultiMeshInstance3D.new()
@@ -391,24 +416,37 @@ func draw_thresholds(dt):
         group.instance_count=s.data.doors.size()*2
         thresholds.multimesh=group
         add_child(thresholds)
-    var index=0
-    for id in s.data.scenes[s.scene].doors:
-        var door=s.doors[id]
-        var outside=s.scene=="campus"
-        var p=door.trigger if outside else door.inside
-        var center=s.world(p.x,p.y)
-        center.y=(actor.ground(center.x,center.z) if outside else 0)+.064
-        var distance=Vector2(s.x-p.x,s.y-p.y).length()
-        var opening=clampf((10-distance)/6,0,1)
-        var v=lerpf(openings.get(id,0.0),opening,1-exp(-dt*14))
-        openings[id]=v
-        var u=door.width/s.data.meterScale/2
-        for sign05 in [-1,1]:
-            var offset=Vector3(door.dy,0,-door.dx)*sign05*u*(.5+.94*v)
+    if sight:return
+    # Trigger coordinates are immutable. Regenerate the pairs only on a
+    # room change and when the opening animation actually moves a panel.
+    var rebuild=door_scene!=s.scene
+    if rebuild:
+        door_scene=s.scene
+        panels.clear()
+        for id in s.data.scenes[door_scene].doors:
+            var door=s.doors[id]
+            var outside=door_scene=="campus"
+            var p=door.trigger if outside else door.inside
+            var center=s.world(p.x,p.y)
+            center.y=(actor.ground(center.x,center.z) if outside else 0)+.064
+            var u=door.width/s.data.meterScale/2
             var rot=Basis(Vector3.UP,atan2(door.dx,door.dy))*Basis.from_scale(Vector3(u*.95,1,1))
-            thresholds.multimesh.set_instance_transform(index,Transform3D(rot,center+offset))
-            index+=1
-    thresholds.multimesh.visible_instance_count=index
+            panels.append([id,Vector2(p.x,p.y),center,Vector3(door.dy,0,-door.dx)*u,rot])
+        thresholds.multimesh.visible_instance_count=panels.size()*2
+    var player=Vector2(s.x,s.y)
+    var weight=1-exp(-dt*14)
+    for i in panels.size():
+        var row=panels[i]
+        var dist2=player.distance_squared_to(row[1])
+        var level=openings.get(row[0],0.)
+        if not rebuild and level==0. and dist2>=100.:continue
+        var target=0. if dist2>=100. else minf(1.,(10.-sqrt(dist2))/6.)
+        var v=target if absf(target-level)<.0001 else lerpf(level,target,weight)
+        if not rebuild and v==level:continue
+        openings[row[0]]=v
+        var offset=row[3]*(.5+.94*v)
+        thresholds.multimesh.set_instance_transform(2*i,Transform3D(row[4],row[2]-offset))
+        thresholds.multimesh.set_instance_transform(2*i+1,Transform3D(row[4],row[2]+offset))
 
 var trail:MultiMeshInstance3D
 func set_trail(points):

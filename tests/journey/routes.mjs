@@ -50,3 +50,22 @@ assert.equal(graph.plan({...d.doors[9].outside,scene:'campus'},'place:innovation
 assert.equal(graph.plan({...d.doors[14].inside,last:d.doors[14].id,scene:'library'},'place:library').inside,true);
 assert.deepEqual(bad,[]);assert.deepEqual(misses,[]);
 fs.writeFileSync('build/native/app/gold.json',JSON.stringify(gold));
+
+// Reuse one target across different origins, then reverse a portal and change
+// target. Check the nearest door against separate single-entrance searches.
+const dorm='place:undergraduate-student-residence-courtyard';
+const walk=[origin,...d.doors.filter(t=>t.active).filter((_,i)=>i%11===0).map(t=>({...t.outside,scene:'campus'}))];
+const costs=walk.map(here=>graph.plan(here,dorm));
+for(const [i,here] of walk.entries()){
+ const costsByDoor=d.targets[dorm].doors.map(k=>graph.plan(here,k)?.cost??Infinity);
+ assert(Math.abs(Math.min(...costsByDoor)-costs[i].cost)<1e-5);
+ assert(check(costs[i],'campus'));
+}
+for(const door of d.doors.filter(t=>t.active).filter((_,i)=>i%7===0)){
+ const here={...door.inside,scene:door.scene,last:door.id};
+ const a=graph.plan(here,'place:south-gate');
+ assert(check(a,here.scene)&&a.transfers.length>0);
+ assert.equal(graph.plan(here,door.id).inside,true);
+ assert(check(graph.plan(origin,'npc:library-it'),'campus'));
+}
+console.log('PASS route reuse, multi-entry minimum, room transfers and target changes');

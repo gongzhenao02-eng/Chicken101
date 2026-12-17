@@ -81,7 +81,6 @@ func walk(id):
     if g.s.scene!="campus" or g.lap.active or g.pond.room!="" or g.world.closeup or g.atelier.showing or g.s.travel.vertical!=0.:
         g.notice=g.text("shoreBusy")
         return
-    if not g.graph:g.graph=preload("res://route.gd").new(g.data)
     var plan=g.graph.plan(g.s,id)
     if not plan or not plan.points:
         g.notice=g.f("none")

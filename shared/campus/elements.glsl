@@ -271,17 +271,40 @@ vec3 window28(vec3 glass,vec3 point,vec3 side,vec2 bay,float seed,float closeUp,
     float opening=smoothstep(.012,.076,min(bay.x,1.-bay.x))*smoothstep(.021,.064,min(bay.y,1.-bay.y));
     // Some rooms stay lit while a few dim gradually at different times.
     float shift=.094*sin(era28.x*(.024+.018*seed)+41.*seed);
-    float lit=smoothstep(.433,.631,seed+shift)*max(night,.49*rim28.w);
+    float lit=smoothstep(.433,.631,seed+shift)*max(night,.26*rim28.w);
     vec3 refl=reflect(look,vec3(side.x,0.,side.z));
     float pane33=mix(point.x,point.z,step(side.z,side.x));
     float strip=.5+.5*sin(pane33*.122+3.74*refl.x+3.31*refl.z+point.y*.341);
     float skyline=smoothstep(.105,.17,refl.y+point.y*.025+.093*strip);
     float gloss=pow(1.-abs(dot(look,side)),2.);
     vec3 daylightGlass=mix(vec3(.084,.24,.268),vec3(.421,.689,.814),skyline);
-    vec3 sunsetGlass=mix(vec3(.158,.225,.33),vec3(.969,.517,.212),skyline);
+    // Only the portion of the curtain wall facing the sun catches copper.
+    float glint35=smoothstep(.66,.98,dot(refl,normalize(sun28.xyz)));
+    vec3 sunsetGlass=mix(vec3(.128,.239,.318),vec3(.429,.646,.795),skyline);
+    sunsetGlass=mix(sunsetGlass,vec3(.997,.745,.438),glint35*.72);
     vec3 film=mix(daylightGlass,sunsetGlass,rim28.w);
-    float veil=.35+.31*gloss+.104*seed;
+    float veil=.48+.255*gloss+.093*seed;
     glass=mix(glass,film*(.59+.41*strip),veil*(1.-.7*night));
+    // Sports halls and large teaching spaces reflect a continuous horizon.
+    // No bedside lamp or roller shade repeated across these glass spandrels.
+    bool sports35=point.x>222. && point.x<383. && point.z> -49. && point.z< -6.;
+    bool hall35=point.x> -201. && point.x< -55. && point.z> -57. && point.z<155.;
+    if(sports35 || hall35){
+        float canopy35=smoothstep(.23,.7,.5+.27*sin(pane33*.21+refl.x*3.5)+.21*cos(pane33*.47+refl.z*5.));
+        float tree35=1.-smoothstep(-.05,.04,refl.y+.021*point.y-.116*canopy35);
+        vec3 veil35=mix(vec3(.109,.198,.244),vec3(.425,.671,.818),.26+.68*skyline);
+        veil35=mix(veil35,vec3(.128,.24,.238),.57*tree35);
+        float warm35=rim28.w*smoothstep(.64,1.,dot(refl,normalize(sun28.xyz)));
+        veil35=mix(veil35,vec3(.955,.774,.544),warm35*.7);
+        float head35=1.-smoothstep(.012,.051,1.-bay.y);
+        float frame35=1.-smoothstep(.008,.036,min(bay.x,1.-bay.x));
+        vec3 wall35=mix(glass,veil35,sports35?.666:.412);
+        wall35*=1.-closeUp*(.185*head35+.185*frame35);
+        wall35+=vec3(.051,.064,.075)*strip*skyline;
+        float lum35=trim28(bay.y-.814,.017)*trim28(bay.x-.5,.355);
+        vec3 theatre35=vec3(.056,.117,.154)+wall35*.174+vec3(1.,.817,.546)*(.34*lum35+.105*lit);
+        return mix(wall35,theatre35,night);
+    }
     // Library book spines are parallax-shifted. Vary cases, shades and empty bays.
     if(point.x>39. && point.x<125. && point.z>25. && point.z<80. && seed>.26){
         vec2 book=uv*vec2(16.,6.);
@@ -292,14 +315,14 @@ vec3 window28(vec3 glass,vec3 point,vec3 side,vec2 bay,float seed,float closeUp,
         stack+=vec3(.276,.151,.051)*step(.898,fract(book.y));
         wall=mix(wall,stack,trim28(uv.y-.448,.335)*trim28(uv.x-.471,.404)*.95);
     }
-    float shine=smoothstep(.61,.99,strip)*(.046+.235*rim28.w);
+    float shine=smoothstep(.61,.99,strip)*(.035+.073*rim28.w*glint35);
     glass+=vec3(1.,.777,.427)*shine*(1.-night);
     vec3 interior=mix(vec3(1.,.806,.541),wall,.42+.534*closeUp);
-    float warm=max(.32*closeUp,lit*.96);
+    float warm=max(.22*closeUp,lit*.93);
     float slate33=smoothstep(.23,.82,skyline)*trim28(uv.x-.552,.416);
     glass+=vec3(.071,.089,.112)*slate33*strip*(1.-night);
     // A thin band of sun travels along the window heads at golden hour.
-    glass+=vec3(.28,.168,.048)*rim28.w*pow(max(0.,strip),7.)*skyline;
+    glass+=vec3(.23,.134,.066)*rim28.w*pow(max(0.,strip),7.)*skyline*(.11+.89*glint35);
     if(point.x>39. && point.x<125. && point.z>25. && point.z<80.){
         float brass33=trim28(uv.y-.883,.017);
         glass+=vec3(.255,.183,.071)*brass33*(.24+night*.68+rim28.w*.51);

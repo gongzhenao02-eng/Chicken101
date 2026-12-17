@@ -97,3 +97,33 @@ with ZipFile(release/'DKU-Web-26.zip') as web, ZipFile(release/'DKU-Godot-26-pro
         shared=Path('shared/campus/'+src+'.glsl').read_bytes()
         assert shared in web.read('native/'+ts+'.mjs') and shared in game.read(gd+'.gdshader')
 print('PASS 3D props, shared shaders and',len(flora['duck']),'waterfowl paths')
+
+# V35. Compare the baked field layer with authoritative geometry, not only
+# screenshots. In particular, disabled doors must never receive a threshold.
+survey={k:rows for k,rows in flora.items() if k.startswith('field')}
+assert sum(len(v) for k,v in survey.items() if k.startswith('fieldReveal'))==2634
+assert sum(len(v) for k,v in survey.items() if k.startswith('fieldCantilever'))==9
+assert len(survey['fieldSill'])==1619
+for key,rows in survey.items():
+    assert key in meshes and np.isfinite(rows).all() and min(row[3] for row in rows)>0,key
+    assert not any(abs(a-x)<3.76 and -28.96<b-z<5.96 for a,_,b,*_ in rows),key
+for i in range(4):
+    planted={(a,b,k,r) for a,_,b,k,r in flora['canopy'+str(i)]}
+    assert all((a,b,k,r) in planted for a,_,b,k,r in survey['fieldBrace'+str(i)])
+active=[q for q in d['doors'] if q['active']]
+for q,(a,_,b,_,r) in zip(active,survey['fieldThreshold'],strict=True):
+    dx,dz=q['normal']
+    assert np.allclose([a,b,np.sin(r),np.cos(r)],
+        [q['outside']['east']+.89*dx,-q['outside']['north']+.89*dz,dx,dz],atol=.0006),q['id']
+mask=np.asarray(Image.open(pack/'paving35.png'))
+assert mask.shape==(1920,2560) and mask.min()==0 and mask.max()==255
+start,end=d['scenes']['campus']['slice']
+cells=d['nav']['tiles'][start:end]
+stops={k for k,*_ in d['footways'] if k.startswith('path:')}
+assert len(stops)==15 and {'path:academic-quad','path:academic-avenue-west','path:academic-avenue-east'} <= stops
+for k in stops:
+    dest=d['targets'][k]
+    assert dest['scene']=='campus' and any(
+        a<=dest['x']<=b and c<=dest['y']<=e for a,c,b,e in cells),k
+print('PASS fieldwork',sum(map(len,survey.values())),'placements,',len(active),'landings,',
+      len(stops),'walkable destinations, tree alignment, gate clearance and paving')

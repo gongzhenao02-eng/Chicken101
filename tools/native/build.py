@@ -117,6 +117,13 @@ apply_journey(rules)
 from scenery import make
 make(rules)
 rules['copy']=read('shared/campus/copy.json')
+# Distances measured from the nearest edge of each authored detail's
+# enclosing sphere. Never range-cull walls, roof shells, doors or glazing.
+rules['detailBands']=[
+    [56,['compact book stacks','reading tables','oak benches','lit office hints','utility fixtures','door frame and pulls','connection plates']],
+    [78,['folded rooftop laps','flashing cover joints','panel joints','mortar joints','service louver fins','soffit planks','continuous floor drip trim','profiled sills','louver blades','panel seams']],
+    [112,['mullion','metal window frames','extruded frames','transoms','stone corner returns','roof detail','coping joints']]
+]
 from moments import compile_moments
 compile_moments(rules)
 from promenade import compile_walks, compile_lanes
@@ -156,13 +163,13 @@ sys.path.insert(0,str(Path('tools/cast').resolve()))
 from export05 import compile_cast
 rules['avatars']['legacy']='初代访客'
 rules['cast']=compile_cast(rules,pack)
+from ground import runs
+rules['cast']['ground']=runs(app/'campus.bin',rules,layer)
 from bloom import make
 rules['iris']=make(pack/'iris.bin',app/'campus.bin',rules)
 # Keep a legacy pole on the south bank of the Innovation basin.
 for post in rules['iris']['campus']['lantern']:
     if -145<post[0]<-74 and 93<post[2]<109.5:post[2]=110.3
-from ground import runs
-rules['cast']['ground']=runs(app/'campus.bin',rules,layer)
 import finish
 finish.build(app,pack,rules)
 from atmosphere import bake
@@ -171,6 +178,8 @@ from waterside import garden
 garden(pack,rules)
 from waterside import destinations
 destinations(pack,rules)
+from fieldwork import walking_stops
+walking_stops(rules)
 from atlas import plate
 plate(pack,rules)
 from travel import compile_travel

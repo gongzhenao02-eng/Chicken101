@@ -7,7 +7,7 @@ func _initialize():
     run.call_deferred()
 func run():
     if OS.get_cmdline_user_args().size()!=1:
-        push_error("Provide an empty output directory after --")
+        push_error("Provide a new output directory after --")
         quit(1)
         return
     var folder=OS.get_cmdline_user_args()[0]
@@ -34,16 +34,19 @@ func run():
     g.lookout.open()
     var lights=[1,1,2,1,1,3,1,2,1,2,1,1,2,2,1,3]
     g.lookout.toggle_clean()
-    for i in g.data.lookouts.size():
-        g.lookout.go(i)
-        g.lookout.light=lights[i]
+    for i in g.data.lookouts.size()+4:
+        var comparison=i>=g.data.lookouts.size()
+        g.lookout.go(12 if comparison else i)
+        g.lookout.season=i-g.data.lookouts.size() if comparison else -1
+        g.lookout.light=1 if comparison else lights[i]
         g.lookout.update_view(0.)
         g.world.draw_world(.03,false)
         await process_frame
         await RenderingServer.frame_post_draw
         var frame=root.get_texture().get_image()
-        var path=folder.path_join("%02d.png"%(i+1))
-        if FileAccess.file_exists(path) or frame.save_png(path)!=OK:
+        var name="court%d"%g.lookout.season if comparison else "%02d"%(i+1)
+        var path=folder.path_join(name+".webp")
+        if FileAccess.file_exists(path) or frame.save_webp(path,true,.91)!=OK:
             push_error(path)
             quit(1)
             return

@@ -25,7 +25,13 @@ func run():
     for t in data.lookouts:
         for q in t.title:assert(Finder.find(index,q))
         ids.append(t.to)
-    for t in data.footways:ids.append(t[0])
+    for t in data.footways:
+        ids.append(t[0])
+        for label in data.words['target.'+t[0]+'.title']:
+            var found=false
+            for match_row in Finder.find(index,label):
+                if match_row.id==t[0]:found=true
+            assert(found,label)
     ids.append_array(["place:library","place:innovation-building","place:community-center-e"])
     for i in [0,2,3,4,5,9,10,11,12,15]:
         var shot=data.lookouts[i]
@@ -46,6 +52,7 @@ func run():
     assert(v.orbit and not v.overview)
     v.leave()
     assert(before==[s.x,s.y,s.scene,g.j.marker,g.j.progress])
+    assert(ids.size()==34)
     for id in ids:
         s.x=data.spawn.x
         s.y=data.spawn.y
@@ -68,5 +75,5 @@ func run():
     assert(g.panel.visible)
     g.show_page("place:library")
     g.resume()
-    print("PASS Godot 22 assisted walks, four seasons, semantic taps, orbit, campus overview and interruption")
+    print("PASS Godot 34 assisted walks, four seasons, semantic taps, orbit, campus overview and interruption")
     quit()

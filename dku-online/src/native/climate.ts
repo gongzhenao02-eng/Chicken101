@@ -94,9 +94,30 @@ export function climate(s,j,music,dialog,{body,button,show,toast,sound}){
  return {menu,tick,apply};
 }
 
+// Budget elapsed time, not refreshes. One slow upload or a background tab
+// cannot repeatedly resize the framebuffer. Leave explicit presets untouched.
+export function frameBudget(){
+ let slow=0,fast=0,hold=0,level=3;
+ const scales=[.70,.79,.92,1,1.18];
+ return (dt,quality,active=true)=>{
+   if(quality!=='dynamic'||!active||dt<=0||dt>1000){
+     slow=fast=hold=0;
+     return quality==='high'?1.5:quality==='low'?.68:scales[level];
+   }
+   const elapsed=Math.min(dt,100);
+   if(hold>0){hold-=elapsed;return scales[level];}
+   slow=dt>24?slow+elapsed:Math.max(0,slow-elapsed*1.4);
+   fast=dt<19?fast+elapsed:Math.max(0,fast-elapsed*6);
+   if(level>0&&slow>=350){level--;slow=fast=0;hold=450;}
+   else if(level<4&&fast>=3500){level++;slow=fast=0;hold=450;}
+   return scales[level];
+ };
+}
+
 export function environment(T,model,s,j){
  const d=s.data.pond,windows=new Set();
- let last=0,slow=0,fast=0,level=2,clock=0;
+ const budget=frameBudget();
+ let last=0,clock=0;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  model.updateMatrixWorld(true);
  model.traverse(o=>{
@@ -105,16 +126,11 @@ export function environment(T,model,s,j){
      if(/glass [13]|pavilion glass|window/i.test(m.name)&&m.emissive)windows.add(m);
  });
  return (seconds)=>{
-   const now=performance.now(),dt=now-last;last=now;
+   const now=performance.now(),dt=last?now-last:0;
+   const active=seconds>0&&!document.hidden;
+   last=active?now:0;
    const p=s.prefs||d.prefs;
-   // Also downshift on sustained very slow frames. Previously a device
-   // missing 320 ms per frame stayed at full detail indefinitely.
-   if(dt>35&&!document.hidden){slow+=dt>120?3:1;fast=0;}
-   else if(dt>0&&dt<21){fast++;slow=Math.max(0,slow-1);}
-   else{slow=Math.max(0,slow-1);fast=Math.max(0,fast-3);}
-   if(slow>=10){level=Math.max(0,level-1);slow=0;}
-   if(fast>=160){level=Math.min(3,level+1);fast=0;}
-   const scale=p.quality==='high'?1.5:p.quality==='low'?.68:[.79,.92,1,1.18][level];
+   const scale=budget(dt,p.quality,active);
    const eco=scale<.8;
    const mode=s.sight?.light||(p.mode==='legacy'?d.legacy[j.sky]:p.mode==='auto'?d.hours[(new Date().getUTCHours()+8)%24]:p.mode);
    const still=j.quiet||reduce.matches;

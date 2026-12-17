@@ -261,7 +261,8 @@ async function start(){
     return p?{x:p[0],y:p[1]}:null;
   }
   function guide(){
-    ribbon.hidden=hidden||dialog.open||!j.marker;
+    const folded=hidden||dialog.open||!j.marker;
+    if(ribbon.hidden!==folded)ribbon.hidden=folded;
     if(ribbon.hidden)return;
     let text=F('none');
     if(trip){
@@ -285,15 +286,15 @@ async function start(){
   }
   let metaKey='';
   function context(){
-    sceneMeta.hidden=hidden||dialog.open;
+    if(sceneMeta.hidden!==(hidden||dialog.open))sceneMeta.hidden=hidden||dialog.open;
     if(sceneMeta.hidden)return;
     const task=currentTask(),done=task?taskDone(task):0;
-    const route=updateTrip(),meters=route?Math.ceil(route.cost/data.meterScale):0;
+    const meters=trip?Math.ceil(trip.cost/data.meterScale):0;
     const modes={neutral:['花庭日光','Garden daylight'],mist:['雾色清晨','Misty morning'],gold:['金色傍晚','Golden hour'],night:['星灯夜游','Lantern night'],noon:['晴朗正午','Bright noon']};
     const mode=(modes[s.prefs.mode]||modes.neutral)[j.lang==='zh'?0:1];
     const place=near?title(near):s.scene==='campus'?say('花庭中轴','Garden axis'):(data.targets[s.last]?title(s.last):tr('indoor'));
     const next=task?.steps.find(([key])=>!j.progress.includes(task.id+'/'+key));
-    const note=route?title(j.marker)+' · '+meters+' m':near?s.prefs.bind+' · '+title(near):next?.[j.lang==='zh'?1:2]||tr('done');
+    const note=trip?title(j.marker)+' · '+meters+' m':near?s.prefs.bind+' · '+title(near):next?.[j.lang==='zh'?1:2]||tr('done');
     const signature=[L.state.lang,s.prefs.mode,place,note,task?.id,done,feed?1:0].join('|');
     if(signature===metaKey)return;
     metaKey=signature;
@@ -1169,11 +1170,13 @@ async function start(){
     deck(active&&!hidden&&!s.closeup);
     hud.update((hidden||studio.active()||dialog.open?0:1)|(j.sky===2?2:0)|(near?4:0)|(j.lang==='en'?8:0)|(moving?16:0)|(j.quiet?32:0));
     updateTrip();guide();context();
-    const trace=pilot.route?pilot.route.points.slice(pilot.cursor):s.path;
-    dial(active&&!hidden&&!s.closeup&&s.scene==='campus',trace,!!pilot.route,steering.orbit.yaw,now);
+    dial(active&&!hidden&&!s.closeup&&s.scene==='campus',pilot.route?.points||s.path,
+      !!pilot.route,steering.orbit.yaw,now,pilot.route?pilot.cursor:0);
     const info=[link.active()?L.t('pond.play')+' · '+s.peers.size:'',recovered.blocked?tr('error'):'',paused?tr('gpu'):loading?'DKU ONLINE …':'',s.scene==='campus'?'':tr('indoor'),
       near?(s.prefs.bind+' · '+title(near)):'',lap.status(s,tr,now),ready&&!moving&&!near&&!lap.active?tr('offline'):''].filter(Boolean).join('\n');
-    head.hidden=hidden||studio.active()||!info;if(head.textContent!==info)head.textContent=info;
+    const hideInfo=hidden||studio.active()||!info;
+    if(head.hidden!==hideInfo)head.hidden=hideInfo;
+    if(head.textContent!==info)head.textContent=info;
     s.focus=dialog.open&&page===near?page:'';
     if(camera&&!paused&&!document.hidden&&(!moving||advanced>0))camera.draw(moving?advanced:dialog.open&&!s.focus?0:dt,moving,sitting);
     requestAnimationFrame(frame);

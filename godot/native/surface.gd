@@ -10,6 +10,7 @@ const PALETTE={
     "night":Vector4(.394,.519,.732,1.)
 }
 var vapour
+var paving
 var terrain
 var grain
 var shade
@@ -30,6 +31,7 @@ func material(kind,albedo,normals,fields):
     mat.set_shader_parameter("weave26",grain)
     mat.set_shader_parameter("sun26",shade)
     mat.set_shader_parameter("terrain28",terrain)
+    mat.set_shader_parameter("paving35",paving)
     mat.set_shader_parameter("vapour28",vapour)
     if albedo:mat.set_shader_parameter("painted26",albedo)
     if normals:mat.set_shader_parameter("aggregate26",normals)
@@ -40,7 +42,8 @@ func init(data,read,state):
     shade=texture_field(read.call("sunprint.png"))
     terrain=texture_field(read.call("estuary.png"))
     vapour=texture_field(read.call("vapour.png"))
-    if not grain or not shade or not terrain or not vapour:return false
+    paving=texture_field(read.call("paving35.png"))
+    if not grain or not paving or not shade or not terrain or not vapour:return false
     var sources=state.get_materials()
     if data.finishes.size()!=sources.size():return false
     for i in range(sources.size()):

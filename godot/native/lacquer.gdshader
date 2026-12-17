@@ -12,6 +12,9 @@ uniform vec2 breeze;
 uniform float bulb;
 uniform float evening;
 uniform bool botanical;
+uniform bool masonry;
+global uniform vec4 campus_eye26;
+varying vec4 focus35;
 uniform sampler2D botanical_grain : filter_linear_mipmap_anisotropic,repeat_enable;
 varying vec2 fibres;
 varying float radiance;
@@ -23,6 +26,11 @@ void vertex(){
     if(COLOR.r>COLOR.g)fibres=vec2(fibres.y*.074,fibres.x*.53);
     else fibres*=.093;
     vec3 pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    focus35=vec4(0.);
+    if(masonry){
+        vec3 rel=pos-campus_eye26.xyz;
+        focus35=vec4((VIEW_MATRIX*vec4(rel,0.)).xy,dot(rel.xz,vec2(-VIEW_MATRIX[2][0],VIEW_MATRIX[0][0]))+.35,rel.y);
+    }
     if(breeze.y>.5){
         float t=breeze.x*1.42+dot(pos.xz,vec2(.63,.31));
         VERTEX.x+=min(4.,max(0.,VERTEX.y-.12))*breeze.y*(.012*sin(t)+.005*sin(t*2.4+VERTEX.y));
@@ -39,6 +47,10 @@ void vertex(){
     if(OUTPUT_IS_SRGB) COLOR.rgb = pow(max(COLOR.rgb,vec3(0.)),vec3(.454545));
 }
 void fragment(){
+    if(masonry && campus_eye26.w>0. && focus35.w>=-.774 && focus35.z>-.035){
+        vec2 lens=focus35.xy*vec2(1.,.875);
+        if(dot(lens,lens)<campus_eye26.w*campus_eye26.w)discard;
+    }
     ALBEDO=mix(COLOR.rgb*season,OUTPUT_IS_SRGB?vec3(1.,.854,.603):vec3(1.,.709,.331),radiance);
     if(botanical){
         if(UV.x>.004){

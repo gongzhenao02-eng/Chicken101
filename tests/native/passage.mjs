@@ -23,6 +23,10 @@ for(const [i,t] of d.lookouts.entries()){
 }
 for(let i=0;i<4;i++)assert(statSync(root+'gallery/court'+i+'.webp').size>10000);
 const ids=[...d.lookouts.map(x=>x.to),...d.footways.map(x=>x[0]),'place:library','place:innovation-building','place:community-center-e'];
+assert.equal(ids.length,34);
+for(const [id] of d.footways){
+  for(const title of d.words['target.'+id+'.title'])assert(find(index,title).some(x=>x.id===id),title);
+}
 for(const id of ids){
   Object.assign(s,{x:d.spawn.x,y:d.spawn.y});
   const trip=nav.plan(s,id);
@@ -51,4 +55,4 @@ const downward={x:0,y:-1,z:0};
 assert(address(d,{x:372,y:25,z:0},downward).jet);
 assert(address(d,{x:-221,y:25,z:0},downward).water);
 assert.equal(address(d,{x:0,y:100,z:0},{x:0,y:1,z:0}),null);
-console.log('PASS 56 bilingual searches, two room codes, 22 walks without warps, tap targets, hold, 20 lightweight plates');
+console.log('PASS bilingual searches including all walking stops, two room codes, 34 walks without warps, tap targets, hold, 20 lightweight plates');

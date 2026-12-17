@@ -47,7 +47,7 @@ engine_test moments-godot --path "$root/app" -s moments_test.gd
 (tmp="$tmp/gallery"; mkdir -p "$tmp"; engine_test gallery --path "$root/app" -s lookouts_test.gd)
 grep -q "PASS Godot gallery" "$root/gallery.log"
 (tmp="$tmp/passage"; mkdir -p "$tmp"; engine_test passage-godot --path "$root/app" -s passage_test.gd)
-grep -q "PASS Godot 22 assisted" "$root/passage-godot.log"
+grep -q "PASS Godot 34 assisted" "$root/passage-godot.log"
 (tmp="$tmp/solo"; mkdir -p "$tmp"; engine_test solo --path "$root/app" -s solo.gd)
 grep -q "PASS 12 Godot route cards" "$root/solo.log"
 grep -q "PASS Godot lap directions" "$root/solo.log"

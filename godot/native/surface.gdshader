@@ -9,6 +9,7 @@ global uniform vec4 eye28;
 global uniform vec4 cap28;
 global uniform vec4 rim28;
 uniform sampler2D vapour28 : filter_linear_mipmap,repeat_enable;
+uniform sampler2D paving35 : filter_linear_mipmap,repeat_disable;
 uniform sampler2D terrain28 : filter_linear_mipmap,repeat_disable;
 global uniform vec4 campus_eye26;
 global uniform vec4 campus_light26;

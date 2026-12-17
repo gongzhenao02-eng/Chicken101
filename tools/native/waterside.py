@@ -43,9 +43,10 @@ def leaf_field(path):
         twig(510,740,-2.15+i*1.19,342+76*sin(1.1*i),8,1)
     art.resize((512,512),Image.Resampling.LANCZOS).save(path)
 
-def outline(mesh,x,y,z,r,h,angle,colors,band,seed,idx):
+def outline(mesh,x,y,z,r,h,angle,colors,band,seed,idx,ridge=False):
     # Use the same cluster centres as the full-detail crown. At long range
     # only the outline, upper light and dark underside span enough pixels.
+    if ridge:r,h=r*1.12,h*1.12
     outer=[(x,y-.7*h,z),(x,y+h*.76,z)]
     shades=[pigment(colors[0]),pigment(colors[band+2])]
     faces=[]
@@ -56,7 +57,9 @@ def outline(mesh,x,y,z,r,h,angle,colors,band,seed,idx):
         j,n=k+2,(k+1)%4+2
         faces.extend([(0,j,n),(1,n,j)])
     mesh.facet(outer,shades,faces)
-    fronds(mesh,x,y,z,r,h,angle,colors,band,True,seed,idx,True)
+    # All 13 clumps remain at the same heights. At the skyline the cutout
+    # fans are narrower than a pixel. Widen their solid core a little instead.
+    if not ridge:fronds(mesh,x,y,z,r,h,angle,colors,band,True,seed,idx,True)
 
 def fronds(mesh,x,y,z,r,h,angle,colors,band,low,seed,idx,skyline=False):
     """Cutout branch fans on a solid inner canopy. Identical outer rim at both LODs."""
@@ -205,8 +208,8 @@ def garden(pack,rules):
     for j,(x,z) in enumerate([(-211.7,-7.8),(-209.1,-7.8),(-207.6,-7.7),(-201.8,-7.8),(-199.4,-7.6),
                                (-195.1,-7.7),(-192.5,-7.7),(-189.4,-7.7),(-215.3,-12.1),(-215.7,-10.5),
                                (-218.6,-14.5),(-219.8,-15.5),(-213.2,-27.1),(-206.8,-26.6),(-197.4,-30.2),
-                               (-143.2,93.6),(-142.,93.64),(-139.87,93.57),(-134.95,93.61),(-126.,93.71),
-                               (-118.41,93.62),(-123.25,109.13),(-132.,109.19),(-143.2,109.02),(-151.2,109.22),
+                               (-143.2,93.6),(-142.,93.64),(-139.87,93.57),(-128.53,93.61),(-137.94,93.71),
+                               (-115.91,93.62),(-123.25,109.13),(-132.,109.19),(-143.2,109.02),(-151.2,109.22),
                                (-164.84,93.62),(-184.46,93.62),(-189.76,93.72),(-182.31,109.23)]):
         m['shoreIris'].append([x,0,z,.89+.26*sin(j*11),j*2.398])
     for k in range(3):m['waterRose'+str(k)]=[]

@@ -2,10 +2,53 @@ extends Node3D
 # Immutable positions and shared prototypes. Refill only the visible portion
 # of each buffer when changing lens, room or crossing a half-metre cell.
 var groups={}
+var patches={}
+var written={}
+
+class Patch:
+    var center:Vector3
+    var radius:float
+    var items:Array=[]
+    var extent:AABB
+    var padding:=0.0
+
+# Prepare immutable transforms once. A sphere encloses both the tile's
+# centres and the largest per-object culling margin (including bird flight).
+func prepare(rooms):
+    for scene in rooms:
+        var room={}
+        patches[scene]=room
+        for kind in rooms[scene]:
+            var grid={}
+            var bound:Vector2=bounds[kind]
+            var shadow=not kind.begins_with("field") and kind not in ["teaHall","atriumTrim","shoreIris","seal","cord","grass","bird","butterfly","duck","rushes","petals","ginkgo"] and not kind.begins_with("waterRose")
+            var width=2.61 if kind.begins_with("canopy") else (1.62 if kind.begins_with("bed") else 1.06)
+            for p in rooms[scene][kind]:
+                var pos=Vector3(p[0],p[1],p[2])
+                var cell=Vector2i(floori(pos.x/44.),floori(pos.z/44.))
+                if not grid.has(cell):grid[cell]=Patch.new()
+                var patch:Patch=grid[cell]
+                var k:float=p[3]
+                var r=bound.y*k+(16. if kind=="bird" else 1.8)
+                var center=pos+Vector3.UP*bound.x*k
+                patch.extent=AABB(center,Vector3.ZERO) if patch.items.is_empty() else patch.extent.expand(center)
+                patch.padding=maxf(patch.padding,r)
+                var pose=Transform3D(Basis(Vector3.UP,p[4]).scaled(Vector3.ONE*k),pos)
+                var shade=null
+                if shadow:
+                    var w=width*k
+                    shade=Transform3D(Basis.from_scale(Vector3(w,1,w*.84)),pos+Vector3(.19*w,.031,.11*w))
+                patch.items.append([pos,k,r,pose,shade])
+            room[kind]=grid.values()
+            for patch:Patch in room[kind]:
+                patch.center=patch.extent.get_center()
+                patch.radius=patch.extent.size.length()*.5+patch.padding+.002
+
 var bounds={}
 var count={}
 var dye=ShaderMaterial.new()
 var blades=ShaderMaterial.new()
+var stone=ShaderMaterial.new()
 var lights=ShaderMaterial.new()
 var drops
 var rain
@@ -34,6 +77,8 @@ func batch(key,mesh,capacity):
     add_child(node)
     groups[key]=mm
     count[key]=0
+    written[key]=[]
+    written[key].resize(capacity)
 
 func init(data,bytes,grain,branches):
     var doc=GLTFDocument.new()
@@ -50,6 +95,8 @@ func init(data,bytes,grain,branches):
     capacity.blossom=capacity.canopy2
     capacity.bare=capacity.canopy1+capacity.canopy2+capacity.canopy3
     dye.shader=preload("res://lacquer.gdshader")
+    stone.shader=dye.shader
+    stone.set_shader_parameter("masonry",true)
     blades.shader=dye.shader
     blades.set_shader_parameter("branch_field",branches)
     blades.set_shader_parameter("botanical",true)
@@ -64,13 +111,20 @@ func init(data,bytes,grain,branches):
     for node in source.find_children("*","MeshInstance3D",true,false):
         var key=String(node.name)
         var mesh=node.mesh
-        var foliage=key.begins_with("canopy") or key.begins_with("distant") or key.begins_with("horizon") or key in ["skyblossom","farshoreIris"] or key.trim_prefix("far").begins_with("bed") or key in ["grass","rushes","shoreIris","blossom","farblossom"]
+        var foliage=key.begins_with("canopy") or key.begins_with("distant") or key.begins_with("horizon") or (key.begins_with("ridge") and key!="ridgebare") or key in ["skyblossom","farshoreIris"] or key.trim_prefix("far").begins_with("bed") or key in ["grass","rushes","shoreIris","blossom","farblossom"]
         var lit=key.ends_with("lantern") or key=="cord"
-        mesh.surface_set_material(0,pets.get(key,blades if foliage else (lights if lit or key=="teaHall" else dye)))
+        var finish=pets.get(key,blades if foliage else (lights if lit or key=="teaHall" else dye))
+        if key.trim_prefix("far").begins_with("field"):finish=stone
+        mesh.surface_set_material(0,finish)
         var box=mesh.get_aabb()
         bounds[key]=Vector2(box.get_center().y,box.size.length()*.5)
-        batch(key,mesh,capacity.get(key.replace("horizon","canopy").replace("distant","canopy").trim_prefix("far").trim_prefix("sky"),1))
+        var source_key=key.replace("horizon","canopy").replace("distant","canopy").trim_prefix("far").trim_prefix("sky")
+        if key.begins_with("ridge"):
+            var tail=key.trim_prefix("ridge")
+            source_key=tail if tail in ["bare","blossom"] else "canopy"+tail
+        batch(key,mesh,capacity.get(source_key,1))
     source.free()
+    prepare(data.iris)
     var curtain=QuadMesh.new()
     curtain.material=ShaderMaterial.new()
     curtain.material.shader=preload("res://rain.gdshader")
@@ -116,10 +170,14 @@ func init(data,bytes,grain,branches):
     return true
 
 func put(key,at):
-    groups[key].set_instance_transform(count[key],at)
-    count[key]+=1
+    var i:int=count[key]
+    var slots:Array=written[key]
+    if slots[i]!=at:
+        slots[i]=at
+        groups[key].set_instance_transform(i,at)
+    count[key]=i+1
 
-func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
+func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null,lookout=false):
     if player==null:player=aim
     var foliage_index=air.season if air else 0
     var rainfall=air.sky.y if air else 0.
@@ -135,6 +193,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
     if mode!=season:
         for mat in pets.values():mat.set_shader_parameter("season",Color(tints[mode]))
         dye.set_shader_parameter("season",Color(tints[mode]))
+        stone.set_shader_parameter("season",Color("fff0dd" if mode=="gold" else tints[mode]))
         blades.set_shader_parameter("season",Color(tints[mode]))
         lights.set_shader_parameter("season",Color(tints[mode]))
         lights.set_shader_parameter("evening",1. if mode=="night" else (.48 if mode=="gold" else .0))
@@ -155,7 +214,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
             drops.multimesh.set_instance_transform(i,Transform3D(basis,pos))
     blades.set_shader_parameter("breeze",Vector2(phase,breeze if ry<35 else 0.))
     var full=s.prefs.get("quality","dynamic")=="high"
-    var key=[full,s.scene,(aim*2).round(),rx,ry,angle,yaw,(player*2).round(),reach,eco,mode,current_leaves,rainfall>.24]
+    var key=[full,lookout,s.scene,(aim*2).round(),rx,ry,angle,yaw,(player*2).round(),reach,eco,mode,current_leaves,rainfall>.24]
     if key==mark:return
     mark=key
     for k in count:count[k]=0
@@ -163,7 +222,7 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
     var cs=cos(yaw)
     var a=sin(angle)
     var b=cos(angle)
-    var room=s.data.iris.get(s.scene,{})
+    var room=patches.get(s.scene,{})
     for kind in room:
         if (kind.begins_with("waterRose") or kind=="shoreIris") and current_leaves==3:continue
         if kind=="ginkgo" and current_leaves!=2:continue
@@ -173,43 +232,60 @@ func scan(s,aim,rx,ry,angle,dt,mode,quiet,yaw=0.,player=null,reach=0.,air=null):
         var bound=bounds[kind]
         var tree=kind.begins_with("canopy")
         var shore=kind.begins_with("waterRose") or kind=="shoreIris"
+        var braced=kind.begins_with("fieldBrace")
         var alt=kind.replace("canopy","distant") if tree else "far"+kind
         var alternate=groups.has(alt)
-        for p in room[kind]:
-            var dx=p[0]-aim.x
-            var dz=p[2]-aim.z
-            var k=p[3]
-            var r=bound.y*k+(16. if kind=="bird" else 1.8)
-            var depth=dx*sn+dz*cs
-            var dy=p[1]+bound.x*k-aim.y
-            var ahead=reach-dy*a-depth*b
-            if reach and (ahead< -r or ahead>210+r):continue
-            var spread=maxf(0.,(ahead+r)/reach) if reach else 1.
-            if absf(dx*cs-dz*sn)>rx*spread+r:continue
-            if absf(dy*b-depth*a)>ry*spread+r:continue
-            var x=(p[0]-player.x)*cs-(p[2]-player.z)*sn
-            var z=(p[0]-player.x)*sn+(p[2]-player.z)*cs
-            if tree and absf(x)<2.46*k+.48 and z>0 and z*a<b*(5.75*k-player.y)+1.9*k:continue
-            if z>-.38 and WIDTHS.has(kind) and absf(x)<WIDTHS[kind]*k+.85 and z*a<(bound.x+bound.y)*k*b+.5:continue
-            if kind=="cord" and z>0 and (4.08*k-2.93)*b<z*a:continue
-            var far=ry>(15 if eco else 21) or x*x+z*z>(184 if eco else 286)
-            if tree:far=ry>(17 if eco else 29) or x*x+z*z>(200 if eco else (824 if full else 441))
-            if kind in ["grass","butterfly","petals","ginkgo"] and (far or eco):continue
-            var pos=Vector3(p[0],p[1],p[2])
-            if shore and (ry>44 or x*x+z*z>4096.):continue
-            var depth_lod=0.
-            if (tree or shore) and not full:depth_lod=ahead if reach else sqrt(dx*dx+dz*dz)
-            var skyline=tree and not full and (ry>(33 if eco else 52) or depth_lod>(39 if eco else 66))
-            if shore:far=not full and (ry>14 or depth_lod>(9 if eco else 16))
-            var kind_id=alt if far and alternate else kind
-            if skyline:kind_id=kind.replace("canopy","horizon")
-            if current_leaves==0 and kind=="canopy2":kind_id="skyblossom" if skyline else ("farblossom" if far else "blossom")
-            if current_leaves==3 and tree and kind!="canopy0":kind_id="farbare" if far else "bare"
-            put(kind_id,Transform3D(Basis(Vector3.UP,p[4]).scaled(Vector3.ONE*k),pos))
-            if kind=="lantern" and mode in ["gold","night"]:
-                var bulb=pos+Vector3(.275*k*sn,3.02*k,.275*k*cs)
-                put("glow",Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,-angle).scaled(Vector3.ONE*(1.16*k)),bulb))
-            if kind not in ["teaHall","atriumTrim","shoreIris"] and not kind.begins_with("waterRose") and kind not in ["seal","cord","grass","bird","butterfly","duck","rushes","petals","ginkgo"]:
-                var w=k*(2.61 if tree else 1.62 if kind.begins_with("bed") else 1.06)
-                put("shade",Transform3D(Basis.from_scale(Vector3(w,1,w*.84)),pos+Vector3(.19*w,.031,.11*w)))
-    for k in count:groups[k].visible_instance_count=count[k]
+        var sky=kind.replace("canopy","horizon") if tree else ""
+        var distant=kind.replace("canopy","ridge") if tree else ""
+        var small=kind in ["grass","butterfly","petals","ginkgo"]
+        var narrow=WIDTHS.has(kind)
+        if small and (eco or ry>21):continue
+        if shore and ry>44:continue
+        for patch:Patch in room[kind]:
+            var offset=patch.center-aim
+            var radius=patch.radius
+            var along=offset.x*sn+offset.z*cs
+            var depth_max=reach-offset.y*a-along*b
+            if reach and (depth_max< -radius or depth_max>210.+radius):continue
+            var span=maxf(0.,(depth_max+radius)/reach) if reach else 1.
+            if absf(offset.x*cs-offset.z*sn)>rx*span+radius or absf(offset.y*b-along*a)>ry*span+radius:continue
+            if small or shore:
+                var max_distance=64. if shore else 17.
+                if Vector2(patch.center.x-player.x,patch.center.z-player.z).length_squared()>(max_distance+radius)**2:continue
+            for item:Array in patch.items:
+                var pos:Vector3=item[0]
+                var k:float=item[1]
+                var r:float=item[2]
+                var dx=pos.x-aim.x
+                var dz=pos.z-aim.z
+                var depth=dx*sn+dz*cs
+                var dy=pos.y+bound.x*k-aim.y
+                var ahead=reach-dy*a-depth*b
+                if reach and (ahead< -r or ahead>210+r):continue
+                var spread=maxf(0.,(ahead+r)/reach) if reach else 1.
+                if absf(dx*cs-dz*sn)>rx*spread+r or absf(dy*b-depth*a)>ry*spread+r:continue
+                var side=absf((pos.x-player.x)*cs-(pos.z-player.z)*sn)
+                var forward=(pos.x-player.x)*sn+(pos.z-player.z)*cs
+                if (tree or braced) and side<2.46*k+.48 and forward>0 and forward*a<b*(5.75*k-player.y)+1.9*k:continue
+                if narrow and forward>-.38 and side<WIDTHS[kind]*k+.85 and forward*a<(bound.x+bound.y)*k*b+.5:continue
+                if kind=="cord" and forward>0 and (4.08*k-2.93)*b<forward*a:continue
+                var dist2=side*side+forward*forward
+                var far=ry>(15 if eco else 21) or dist2>(184 if eco else 286)
+                if tree:far=ry>(17 if eco else 29) or dist2>(200 if eco else (824 if full else 441))
+                if small and far or shore and dist2>4096.:continue
+                var depth_lod=ahead if reach else sqrt(dx*dx+dz*dz)
+                if kind.begins_with("field"):far=ry>(29 if eco else 52) or depth_lod>(28 if eco else (69 if full else 48))
+                var skyline=tree and not full and (ry>(33 if eco else 52) or depth_lod>(39 if eco else 66))
+                if shore:far=not full and (ry>14 or depth_lod>(9 if eco else 16))
+                var kind_id=alt if far and alternate else kind
+                var ridge=skyline and not lookout and reach>0. and depth_lod>(68 if eco else 105)
+                if skyline:kind_id=distant if ridge else sky
+                if current_leaves==0 and kind=="canopy2":kind_id=("ridgeblossom" if ridge else "skyblossom") if skyline else ("farblossom" if far else "blossom")
+                if current_leaves==3 and tree and kind!="canopy0":kind_id="ridgebare" if ridge else ("farbare" if far else "bare")
+                put(kind_id,item[3])
+                if kind=="lantern" and mode in ["gold","night"]:
+                    var bulb=pos+Vector3(.275*k*sn,3.02*k,.275*k*cs)
+                    put("glow",Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,-angle).scaled(Vector3.ONE*(1.16*k)),bulb))
+                if item[4]!=null:put("shade",item[4])
+    for k in count:
+        if groups[k].visible_instance_count!=count[k]:groups[k].visible_instance_count=count[k]

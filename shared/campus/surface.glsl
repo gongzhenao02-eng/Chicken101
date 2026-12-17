@@ -191,6 +191,29 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
         // Preserve the saturated painted courts and athletics track.
         float painted=smoothstep(.085,.195,max(dye.r,dye.b)-min(dye.r,dye.b))*(1.0-lawn);
         result=mix(result,dye*(1.0+.103*seed),painted*.81);
+        if(exterior && level && kind==1. && span<.34){
+            // Survey paving keyed to the actual street raster. Two reveals
+            // and a pale kerb follow bends, including the garden paths.
+            vec2 fieldUV=point.xz*vec2(3./2560.,3./1920.)+.5;
+            float margin=texture(paving35,fieldUV).r;
+            float coverage=(1.-smoothstep(.125,.34,span))*(1.-painted)*(1.-.68*lawn);
+            float chamfer=traceJade(margin-.551,.091,span*.5);
+            float gutter=traceJade(margin-.398,.029,span*.5);
+            float line=traceJade(margin-.708,.021,span*.5);
+            result=mix(result,vec3(.814,.807,.746)*(1.+.23*seed),.87*chamfer*coverage);
+            result*=1.-(.248*gutter+.148*line)*coverage;
+            // Contrasting stone bands at the red projecting bays (IMG_3818).
+            vec2 c35=point.xz;
+            bool west35=c35.x>83. && c35.x<108. && ((c35.y> -107. && c35.y< -96.) || (c35.y> -187. && c35.y< -174.));
+            bool east35=c35.x>182. && c35.x<208. && ((c35.y> -112. && c35.y< -101.) || (c35.y> -197. && c35.y< -185.));
+            if(west35 || east35){
+                float lane35=mod(c35.x+.31,4.8);
+                float stripe=max(traceJade(lane35-.776,.372,span),traceJade(lane35-2.213,.124,span));
+                vec3 tile=mix(vec3(.842,.841,.809),vec3(.313,.361,.394),stripe);
+                tile*=bond26(c35.yx*vec2(.916,2.5),.008,.5)*(1.+seed*.31+grit*.11);
+                result=mix(result,tile,coverage*margin*(1.-lawn));
+            }
+        }
         if(exterior && level && abs(point.x-317.09)<49. && abs(point.z+140.)<87.){
             result=stadium31(result,point.xz,span,mixin,fleck);
         }
@@ -279,7 +302,7 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
             result*=1.-.124*reveal*fade;
             result+=vec3(.035,.057,.056)*seam26(pane-vec2(.011,.003),.001);
             if(exterior){
-                vec3 room=window28(result*tint,point,side,bay,variation,fade,night);
+                vec3 room=window28(result*mix(tint,vec3(.85,.943,1.),.77*rim28.w*(1.-night)),point,side,bay,variation,fade,night);
                 return mist28(room,depthJade);
             }
         }else if(kind==10.0){
@@ -362,10 +385,10 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
     // Haze uses perspective depth. Map and detail lenses are orthographic.
     float air=.224*smoothstep(33.,167.,depthJade);
     if(exterior){
-        float facing=abs(dot(face,sun));
+        float facing=max(.0,dot(face,sun));
         if(side.y<.67 && kind!=10.){
             result*=mix(vec3(.79,.876,.99),vec3(1.105,1.049,.961),facing);
-            result+=vec3(.105,.048,.007)*facing*rim28.w;
+            result+=vec3(.092,.049,.013)*facing*rim28.w;
         }
         if(era28.y==3. && side.y>.7 && kind!=14. && kind!=12.){
             float sift=texture(vapour28,coord*.077).g;
@@ -375,7 +398,9 @@ vec3 finish26(vec3 dye,vec3 point,vec3 face,vec3 sight,vec4 profile,vec4 atmosph
         }
         if(era28.y==2.&&kind==2.)result*=vec3(1.152,1.,.85);
     }
-    result=mix(result,vec3(.713,.827,.905),air)*tint;
+    vec3 light35=tint;
+    if(exterior)light35=mix(tint,vec3(.926,.945,1.),rim28.w*(1.-bright)*.77*(1.-night));
+    result=mix(result,vec3(.713,.827,.905),air)*light35;
     float sunset=1.-smoothstep(.0,.12,abs(tint.g-.822));
     result+=vec3(.399,.251,.103)*litStone*(night+.36*sunset);
     if(exterior){

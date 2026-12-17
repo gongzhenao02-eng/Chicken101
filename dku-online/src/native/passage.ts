@@ -78,24 +78,32 @@ export function compass(s,j,open,pilot){
   map.append(paper);map.onclick=open;stop.onclick=()=>pilot.cancel();stop.hidden=true;
   pilot.changed=active=>{stop.hidden=!active;};
   tray.append(map,toggle,stop);document.body.append(tray);
-  let prev=0;
-  toggle.onclick=()=>{map.hidden=!map.hidden;prev=0;};
-  return (visible,route,active,yaw,now)=>{
-    tray.hidden=!visible;
-    stop.hidden=!active;
+  let prev=-Infinity,language='',lastRoute,lastCursor=-1,px=NaN,pz=NaN,heading=NaN;
+  toggle.onclick=()=>{map.hidden=!map.hidden;prev=-Infinity;language='';};
+  return (visible,route,active,yaw,now,cursor=0)=>{
+    if(tray.hidden===visible)tray.hidden=!visible;
+    if(stop.hidden===active)stop.hidden=!active;
     if(!visible||now-prev<90)return;
-    prev=now;const text=window.CampusLocale.text;
-    stop.textContent=text('Stop walk');
-    toggle.textContent=map.hidden?(text('Mini map')):'−';
-    toggle.ariaLabel=map.hidden?toggle.textContent:text('Fold map');
-    map.ariaLabel=text('Open campus map');
+    prev=now;
+    const locale=window.CampusLocale;
+    if(language!==locale.state.lang){
+      language=locale.state.lang;
+      const text=locale.text;
+      stop.textContent=text('Stop walk');
+      toggle.textContent=map.hidden?text('Mini map'):'−';
+      toggle.ariaLabel=map.hidden?toggle.textContent:text('Fold map');
+      map.ariaLabel=text('Open campus map');
+    }
     if(map.hidden||!image.naturalWidth)return;
     const [x,z]=s.world(s.x,s.y);
+    if(x===px&&z===pz&&yaw===heading&&lastRoute===route&&lastCursor===cursor)return;
+    px=x;pz=z;heading=yaw;lastRoute=route;lastCursor=cursor;
     ctx.fillStyle='#0f4146';ctx.fillRect(0,0,256,256);
     ctx.drawImage(image,-722-2*x,-432-2*z);
     if(route?.length){
       ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(128,128);
-      for(const [a,b] of route){
+      for(let i=cursor;i<route.length;i++){
+        const [a,b]=route[i];
         const [m,n]=s.world(a,b);
         ctx.lineTo(128+2*(m-x),128+2*(n-z));
       }

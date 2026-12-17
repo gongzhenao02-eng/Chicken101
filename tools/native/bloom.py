@@ -118,7 +118,7 @@ GROVES=[
     ('243e3c','345746','49765b','67965d','95b46d','bdd68b'),
     ('3d503c','516b40','738944','94a74c','b6bd5f','dbd175')]
 
-def crown(seed,low,flowers=False,skyline=False):
+def crown(seed,low,flowers=False,skyline=False,ridge=False):
     s=Sculpture()
     form=random.Random(81+seed)
     rnd=random.Random(73+seed)
@@ -127,7 +127,7 @@ def crown(seed,low,flowers=False,skyline=False):
     wood=['685343','615244','705543','716044'][seed]
     trunk=[(-.09,.38,.35,0,0),(.21,.237,.227,0,0),(1.48,.161,.18,lean,-.03),
            (2.21,.132,.146,lean*.46,.076),(3.33,.082,.096,-lean,.18),(4.41,.021,.04,.04,0)]
-    s.skin('a',wood,trunk,5 if low else 10)
+    s.skin('a',wood,[trunk[0],trunk[2],trunk[4]] if ridge else trunk,3 if ridge else (5 if low else 10))
     if not low:
         for i in range(9):
             a=i*TAU/9
@@ -160,7 +160,7 @@ def crown(seed,low,flowers=False,skyline=False):
         y=2.68+1.97*h+.33*form.random()+(.59*h if seed==3 else .0)
         r=form.uniform(.97,1.243)*broad
         depth=r*(.747 if seed!=1 else .683)
-        if i<(4 if skyline else 7) or not low:
+        if not ridge and (i<(4 if skyline else 7) or not low):
             s.skin('a',wood,[(1.47+h*1.29,.106,.115,lean*.76,.02),
                     (y-.42,.067,.063,x*.53-.08*sin(u),z*.56+.08*cos(u)),
                     (y,.031,.028,x,z)],3 if low else 5)
@@ -168,7 +168,7 @@ def crown(seed,low,flowers=False,skyline=False):
                 s.reed('826047',(x*.49,y-.55,z*.49),(x+.42*cos(u+.79),y+.04,z+.42*sin(u+.79)),.032,4)
         j=1+int(h*2.16)
         if skyline:
-            waterside.outline(s,x,y,z,r,depth,u,colors,j,seed,i)
+            waterside.outline(s,x,y,z,r,depth,u,colors,j,seed,i,ridge)
             continue
         waterside.fronds(s,x,y,z,r,depth,u,colors,j,low,seed,i)
         s.bough((x,y,z),r*.43,depth*.461,colors[0],colors[j],colors[j+2],u,low)
@@ -578,10 +578,15 @@ def make(path,source,data):
     # All use the same model-space origins as the master meshes.
     for i in range(4):
         objects['horizon'+str(i)]=crown(i,True,skyline=True)
+        objects['ridge'+str(i)]=crown(i,True,skyline=True,ridge=True)
+    objects['ridgeblossom']=crown(2,True,flowers=True,skyline=True,ridge=True)
     objects['skyblossom']=crown(2,True,True,True)
     objects['farshoreIris']=waterside.iris_bank(Sculpture,True)
     for i in range(3):
         objects['farwaterRose'+str(i)]=waterside.lotus(Sculpture,i,True)
+    from fieldwork import survey
+    body=memoryview(raw)[28+struct.unpack_from('<I',raw,12)[0]:]
+    survey(Sculpture,objects,add,data,layout['campus'],g,body,path.parent)
     # GLB palettes. No image uploads, no per-frame tessellation.
     doc=dict(asset={'version':'2.0'},scene=0,scenes=[dict(nodes=[])],meshes=[],nodes=[],accessors=[],bufferViews=[])
     blob=bytearray()

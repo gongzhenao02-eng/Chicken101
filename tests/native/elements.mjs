@@ -74,3 +74,34 @@ for(const args of [[false,false,true],[false,true,false],[true,false,false]]){
 }
 set('spring','clear');assert.equal(rain.visible,false);
 console.log('PASS Three.js seasonal batches, rain density, weather sequence, UTC+8 boundary and motion preferences');
+
+const {frameBudget}=await import('../../dku-online/native/climate.mjs');
+const budget=frameBudget();
+for(let i=0;i<20;i++)assert.equal(budget(60,'dynamic',false),1);
+assert.equal(budget(300,'dynamic'),1);
+for(let i=0;i<60;i++)assert.equal(budget(16,'dynamic'),1);
+for(let i=0;i<90;i++)budget(40,'dynamic');
+assert.equal(budget(40,'dynamic'),.70);
+for(let i=0;i<80;i++)assert.equal(budget(16,'dynamic'),.70);
+for(let i=0;i<240;i++)budget(16,'dynamic');
+assert(budget(16,'dynamic')>.70);
+assert.equal(budget(250,'high'),1.5);
+assert.equal(budget(10,'low'),.68);
+
+const {thresholds}=await import('../../dku-online/native/doors.mjs');
+const stage=new T.Scene(),door=data.doors.find(d=>d.active);
+const actor={scene:'campus',x:-500,y:-500,data,doors:Object.fromEntries(data.doors.map(d=>[d.id,d])),world:(x,y)=>[x,y]};
+const animate=thresholds(stage,actor,{ground:()=>0});
+animate(1/60);
+const strip=stage.children[0],baseline=strip.instanceMatrix.version;
+for(let i=0;i<30;i++)animate(1/60);
+assert.equal(strip.instanceMatrix.version,baseline);
+assert.equal(strip.count,2*data.scenes.campus.doors.length);
+Object.assign(actor,{x:door.trigger.x,y:door.trigger.y});
+animate(1/60);
+assert(strip.instanceMatrix.version>baseline);
+actor.scene=door.scene;animate(1/60);
+assert.equal(strip.count,2*data.scenes[door.scene].doors.length);
+actor.scene='campus';animate(1/60);
+assert.equal(strip.count,2*data.scenes.campus.doors.length);
+console.log('PASS fixed presets, recovery after sustained load, static thresholds and door transitions');

@@ -6,9 +6,11 @@ const BEDS=["water","indoor","grass","path","sports","pages","court","rain"]
 var zone=""
 var game
 var elapsed=0.0
-var slow=0
-var fast=0
-var level=2
+var slow:=0.
+var fast:=0.
+var hold:=0.
+var level:=3
+const SCALES=[.70,.79,.92,1.,1.18]
 var quiet_time=0.0
 func init(g):
     game=g
@@ -45,31 +47,37 @@ func effect(k,vol,rate=1.0):
     a.pitch_scale=rate
     a.volume_db=linear_to_db(clampf(vol,.0001,1))
     a.play()
+# Mirror frameBudget() in climate.ts. This runs independently of the audio
+# tick; a hidden window and modal UI cannot promote an idle scene to 1.18x.
+func budget(dt:float,quality:String,active:bool):
+    if quality!="dynamic" or not active or dt<=0. or dt>1.:
+        slow=0.
+        fast=0.
+        hold=0.
+        return 1.5 if quality=="high" else (.68 if quality=="low" else SCALES[level])
+    var ms=minf(dt*1000.,100.)
+    if hold>0.:
+        hold-=ms
+        return SCALES[level]
+    slow=slow+ms if ms>24. else maxf(0.,slow-ms*1.4)
+    fast=fast+ms if ms<19. else maxf(0.,fast-ms*6.)
+    if (level>0 and slow>=350.) or (level<4 and fast>=3500.):
+        level+=-1 if slow>=350. else 1
+        slow=0.
+        fast=0.
+        hold=450.
+    return SCALES[level]
+
 func mix(dt):
     if p.is_empty():return
-    if dt>.035:
-        slow+=3 if dt>.12 else 1
-        fast=0
-    elif dt>0 and dt<.021:
-        fast+=1
-        slow=maxi(0,slow-1)
-    else:
-        slow=maxi(0,slow-1)
-        fast=maxi(0,fast-3)
-    if slow>=10:
-        level=maxi(0,level-1)
-        slow=0
-    if fast>=160:
-        level=mini(3,level+1)
-        fast=0
+    var scale=budget(dt,p.quality,game.active and not game.panel.visible)
     elapsed+=dt
     if elapsed<.1 and dt>0:return
     elapsed=0
     var vp=game.get_viewport()
-    var scale=.68 if p.quality=="low" else (1.5 if p.quality=="high" else [.79,.92,1.,1.18][level])
     # The canvas is stretched. Cap samples against the physical render target.
     var area=game.get_window().size
-    var next=minf(scale,sqrt((8294400.0 if p.quality=="high" else 5760000.0)/maxf(1.,area.x*area.y)))
+    var next=minf(scale,sqrt((8294400.0 if p.quality=="high" else 5760000.0*minf(1.,scale*scale))/maxf(1.,area.x*area.y)))
     if not is_equal_approx(vp.scaling_3d_scale,next):vp.scaling_3d_scale=next
     # Reserve multisampling for explicit high quality at modest physical sizes.
     var samples=Viewport.MSAA_2X if p.quality=="high" and area.x*area.y*next*next<=4800000. else Viewport.MSAA_DISABLED

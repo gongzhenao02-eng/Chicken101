@@ -21,9 +21,20 @@ func run():
     g.world.draw_world(.05,false)
     assert(g.world.actor.people.has("ambient/0"))
     assert(g.world.actor.people["ambient/0"].extra.visible)
+    var rider=g.world.actor.people["ambient/0"].rig
     g.s.prefs.crowds=false
     g.world.draw_world(.05,false)
     assert(not g.world.actor.people.has("ambient/0"))
+    assert(not rider.is_visible_in_tree())
+    g.s.prefs.crowds=true
+    g.world.draw_world(.05,false)
+    assert(g.world.actor.people["ambient/0"].rig==rider and rider.is_visible_in_tree())
+    assert(g.world.facade_details.size()>0 and g.world.range_mode==1)
+    g.s.prefs.quality="high"
+    g.world.draw_world(.05,false)
+    assert(g.world.range_mode==0 and g.world.facade_details[0][0].visibility_range_end==0.)
+    g.s.prefs.quality="dynamic"
+    g.s.prefs.crowds=false
     g.show_page("resources")
     var search=g.list.find_children("*","LineEdit",true,false)[0]
     g.reuse(search,"LIB 1001")

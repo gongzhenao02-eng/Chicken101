@@ -91,6 +91,8 @@ func select_language(choice,remember=true):
             return
         grids[id]=FileAccess.get_file_as_bytes(path)
     s=Motion.new(data,grids)
+    # Build the graph during scene setup, before the first tap-to-walk.
+    graph=preload("res://route.gd").new(data)
     s.stroll=true
     j=store.restore(s)
     j.lang=language.lang
@@ -365,7 +367,6 @@ func follow_route():
     trip_key=key
     renew=now+450
     foot=pos
-    if j.marker and not graph:graph=preload("res://route.gd").new(data)
     trip=graph.plan(s,j.marker) if j.marker else {}
     world.set_trail(trip.get("points",[]))
 
@@ -556,7 +557,6 @@ func detail(t):
         if t.id=="place:library":button(text("study"),show_page.bind("study"))
         break
     if s.scene=="campus" and t.get("scene","")=="campus" and t.has("x") and not t.get("retired") and t.kind in ["LANDMARK","PLACE","POINT","GATE"] and pond.room=="" and not lap.active:
-        if not graph:graph=preload("res://route.gd").new(data)
         var plan=graph.plan(s,t.id)
         if plan and plan.points:
             var dest=title(plan.goal if plan.goal else t.id)

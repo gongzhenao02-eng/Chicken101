@@ -59,6 +59,29 @@ export async function company(world,s,j){
       joints:Object.fromEntries(bones.map(b=>[b.name,b])),rest:Object.fromEntries(bones.map(b=>[b.name,b.position.clone()]))};
     people.set(key,obj);return obj;
   }
+  // Keep at most one extra screen of ambient walkers, detached from the
+  // scene. Only a lane with the same identity may reclaim its old skeleton.
+  const parked=new Map();
+  function clearParked(){
+    for(const o of parked.values())o.rig.dispose();
+    parked.clear();
+  }
+  function retire(key){
+    if(!key.startsWith('ambient/')){drop(key);return;}
+    const o=people.get(key);
+    world.remove(o.pivot);people.delete(key);parked.set(key,o);
+    if(parked.size>10){
+      const oldest=parked.keys().next().value;
+      parked.get(oldest).rig.dispose();parked.delete(oldest);
+    }
+  }
+  function laneActor(key,look){
+    if(people.has(key))return people.get(key);
+    if(!parked.has(key))return spawn(key,look);
+    const o=parked.get(key);
+    parked.delete(key);people.set(key,o);world.add(o.pivot);o.last='';
+    return o;
+  }
   function drop(id){
     const o=people.get(id);o.tag?.remove();o.halo?.geometry.dispose();o.halo?.material.dispose();world.remove(o.pivot);o.rig.dispose();people.delete(id);
   }
@@ -218,7 +241,7 @@ export async function company(world,s,j){
         if(projection.z>1||projection.z< -1||Math.abs(projection.x)>1.36||Math.abs(projection.y)>1.6)continue;
         if(d<5&&Math.abs(projection.x)<.25&&Math.abs(projection.y)<.64&&cam.position.distanceToSquared(projection.set(a,h+1,b))<cam.position.distanceToSquared(projection.set(px,1,pz)))continue;
       }
-      const key='ambient/'+i,o=people.get(key)||spawn(key,lane.look);
+      const key='ambient/'+i,o=laneActor(key,lane.look);
       keep.add(key);
       o.pivot.position.set(a,h,b);
       o.pivot.rotation.y=yaw;
@@ -241,6 +264,7 @@ export async function company(world,s,j){
   function update(x,z,dt,moving,sitting,pixels,weather=null,props=null,cam=null){
     const changed=scene!==s.scene||id!==j.avatar;
     if(changed){
+      clearParked();
       for(const k of people.keys())drop(k);
       if(scene&&scene!==s.scene)stride.play('door');
       id=j.avatar;scene=s.scene;px=x;pz=z;stride.phase=0;stride.wasMoving=false;
@@ -350,9 +374,10 @@ export async function company(world,s,j){
       paint(o,act,t/clip.seconds%1,dt,pixels);
     }
     promenade(keep,dt,pixels,weather,props,cam);
-    for(const k of people.keys())if(!keep.has(k))drop(k);
+    for(const k of people.keys())if(!keep.has(k))retire(k);
   }
   return {update,stride,people,ground,fill,dispose(){
+    clearParked();
     for(const k of people.keys())drop(k);
     for(const node of Object.values(lib)){node.geometry.dispose();node.material.dispose();}
     fabric.dispose();shadow.dispose();shade.dispose();dye.dispose();localDye.dispose();

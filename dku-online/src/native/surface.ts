@@ -39,7 +39,7 @@ const vertexShader=`
 const fragmentShader=`
   uniform vec4 touch33;
   uniform vec4 sun28,cloud28,era28,walk28,eye28,cap28,rim28;
-  uniform sampler2D terrain28,vapour28;
+  uniform sampler2D terrain28,vapour28,paving35;
   uniform sampler2D weave26,sun26,painted26,aggregate26;
   uniform vec4 profile26,campus_eye26,campus_light26;
   uniform vec3 pigment26;
@@ -60,22 +60,22 @@ const fragmentShader=`
   }
 `;
 
-export async function surfaces(world,asset,data,renderer,outdoor){
+export async function surfaces(world,asset,data,renderer,outdoor,eye={value:new T.Vector4()}){
   const loader=new T.TextureLoader();
-  const [weave,sun,terrain,vapour]=await Promise.all(['weave','sunprint','estuary','vapour'].map(name=>loader.loadAsync('pack/'+name+'.png')));
+  const [weave,sun,terrain,vapour,paving]=await Promise.all(['weave','sunprint','estuary','vapour','paving35'].map(name=>loader.loadAsync('pack/'+name+'.png')));
   const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  for(const map of [weave,sun,terrain,vapour]){
+  for(const map of [weave,sun,terrain,vapour,paving]){
     map.flipY=false;
     map.minFilter=T.LinearMipmapLinearFilter;
   }
   vapour.wrapS=vapour.wrapT=T.RepeatWrapping;
   weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.anisotropy=anisotropy;
-  const eye={value:new T.Vector4()},light={value:new T.Vector4(1,1,1,0)};
-  const materials=new Map(),textures=new Set([weave,sun,terrain,vapour]);
+  const light={value:new T.Vector4(1,1,1,0)};
+  const materials=new Map(),textures=new Set([weave,sun,terrain,vapour,paving]);
   function material(row,paint=null,normal=null){
     const mat=new T.ShaderMaterial({name:row[0],side:T.DoubleSide,toneMapped:false,vertexShader,fragmentShader,
       uniforms:{
-        ...outdoor,terrain28:{value:terrain},vapour28:{value:vapour},
+        ...outdoor,terrain28:{value:terrain},paving35:{value:paving},vapour28:{value:vapour},
         weave26:{value:weave},sun26:{value:sun},painted26:{value:paint},aggregate26:{value:normal},
         campus_eye26:eye,campus_light26:light,
         profile26:{value:new T.Vector4().fromArray(row,1)},pigment26:{value:new T.Vector3().fromArray(row,5)}

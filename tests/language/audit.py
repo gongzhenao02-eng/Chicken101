@@ -13,6 +13,8 @@ for fn in [lambda:unique([('k',1),('k',2)]),lambda:check('k',['zh','']),lambda:c
 assert d['assets']['watercourt.png']['bytes']<=3200000
 legacy=read('shared/language/targets.json')
 paths={'path:academic-quad','path:academic-avenue-west','path:academic-avenue-east'}
+paths.update('path:'+k for k in ('gate-mirror','book-walk','blue-terrace','ib-rill','lotus-walk','arch-walk',
+                                 'athletics-rail','team-bench','red-court','cycle-walk','staff-garden','moon-walk'))
 assert len(legacy)==282 and len(d['doors'])==72
 assert set(d['targets'])==set(legacy)|paths and set(x[0] for x in d['footways'])==paths
 for route in paths:

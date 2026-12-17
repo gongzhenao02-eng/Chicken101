@@ -76,9 +76,9 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
   const upgrade=shoreline(T,loader,world,model,s.data,outdoor.fields).catch(e=>{
     console.warn('Retaining original exterior',e);return ()=>{};
   });
-  const botanicalGrain={value:null};
-  const [cast,flowers,finishes]=await Promise.all([company(world,s,j),court(world,s.data,botanicalGrain,outdoor.fields),surfaces(world,asset,s.data,r,outdoor.fields)]);
-  const shore=await upgrade,cull=architecture(model);
+  const botanicalGrain={value:null},focus35={value:new T.Vector4()};
+  const [cast,flowers,finishes]=await Promise.all([company(world,s,j),court(world,s.data,botanicalGrain,outdoor.fields,focus35),surfaces(world,asset,s.data,r,outdoor.fields,focus35)]);
+  const shore=await upgrade,cull=architecture(model,s.data.detailBands);
   if(shore.pool)shore.pool.material=finishes.basin();
   botanicalGrain.value=finishes.weave;air.vapour28.value=finishes.vapour;
   const doors=thresholds(world,s,cast);
@@ -155,8 +155,9 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
       w=innerWidth;h=innerHeight;dpr=devicePixelRatio;
       scale=weather.scale;
       const px=Math.max(1,Math.min(2.5,dpr))*scale;
-      r.setPixelRatio(Math.min(px,Math.sqrt((scale>1.3?8294400:5760000)/(w*h))));
-      r.setSize(w,h,false);
+      // A single resize. setPixelRatio followed by setSize reallocates twice.
+      const limit=scale>1.3?8294400:5760000*Math.min(1,scale*scale);
+      r.setDrawingBufferSize(w,h,Math.min(px,Math.sqrt(limit/Math.max(1,w*h))));
     }
     const portraitSession=s.closeup&&s.portraitBackdrop&&imageRatio>0;
     const mode=portraitSession?'neutral':weather.mode;
@@ -237,7 +238,8 @@ export async function view(canvas:HTMLCanvasElement,s:Motion,j:Journal,orbit){
       garden.quaternion.copy(cam.quaternion);
       garden.position.set(0,span-half,-3).applyQuaternion(cam.quaternion).add(aim);
     }else{
-      if(model.visible)cull(aim.x,aim.y,aim.z,half*w/h,half,Math.sin(angle),Math.cos(angle),sin,cos,third?frustum:null);
+      if(model.visible)cull(aim.x,aim.y,aim.z,half*w/h,half,Math.sin(angle),Math.cos(angle),sin,cos,third?frustum:null,cam.position,
+        sight||s.prefs?.quality==='high'?0:s.prefs?.quality==='low'?.76:1);
       flowers(s,j,aim,half*w/h,half,angle,dt,weather,yaw,sight?aim:follow,third?reach:0);
     }
     cast.update(x,z,dt,moving,sitting,h*1.92*Math.max(.4,Math.cos(angle))/(2*half),weather,flowers.props,cam);

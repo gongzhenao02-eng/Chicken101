@@ -1,4 +1,4 @@
-DKU Online  ·  水岸十六景 33  /  Sixteen Views
+DKU Online  ·  校园采景 35  /  Campus Field Notes
 独立网页体验  /  Local Web edition
 
 O  打开水岸十六景。M 看取景点和步行路线，T 切换鸟瞰，空格自动导览，P 保存纯景。
@@ -45,5 +45,7 @@ multiplayer require the separate server edition. Locations and directions are fo
 若 4173 被占用，可先设置 DKU_PORT 为 1024–65535 之间的空闲端口；启动器会打印实际地址。
 If 4173 is occupied, set DKU_PORT to a free port from 1024 to 65535; the launcher prints the URL.
 
-在「今日 → 校园设置 → 时光与声音」切换天气和季节。H 隐藏界面，F2 拍照。
-Choose weather and season in Light and sound. H toggles the HUD. F2 takes a snapshot.
+在「时光与声音」调整天气、季节和画质。走动时建议选「自动调节画质」，持续掉帧时可改选「轻量绘制」。
+按 O 找到实拍机位，按 H 隐藏界面。取景时点「高清」保存大图，无须一直开着高清绘制。
+Open Light and sound for weather, seasons and graphics. Use Adaptive quality while walking.
+For a larger still, press O, select a viewpoint and choose HD. H toggles the controls.

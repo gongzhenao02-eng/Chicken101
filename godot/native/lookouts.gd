@@ -333,7 +333,6 @@ func layout():
     control(pane,tr2("回到镜头","Close atlas") if sheet else tr2("十六景图","Atlas"),Vector2(w-mx-250,my),120,atlas)
     control(pane,tr2("返回校园","Return"),Vector2(w-mx-120,my),120,leave)
     if not itineraries.has(index):
-        if not g.graph:g.graph=preload("res://route.gd").new(g.data)
         itineraries[index]=g.graph.plan(g.s,views[index].to)
     var trip=itineraries[index]
     var meters=str(ceili(trip.cost/g.data.meterScale))+" m" if trip else ""
