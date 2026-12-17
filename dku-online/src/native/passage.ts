@@ -84,11 +84,11 @@ export function compass(s,j,open,pilot){
     tray.hidden=!visible;
     stop.hidden=!active;
     if(!visible||now-prev<90)return;
-    prev=now;const cn=j.lang==='zh';
-    stop.textContent=cn?'停止步行':'Stop walk';
-    toggle.textContent=map.hidden?(cn?'小地图':'Mini map'):'−';
-    toggle.ariaLabel=map.hidden?toggle.textContent:cn?'收起小地图':'Fold map';
-    map.ariaLabel=cn?'打开地点地图':'Open campus map';
+    prev=now;const text=window.CampusLocale.text;
+    stop.textContent=text('Stop walk');
+    toggle.textContent=map.hidden?(text('Mini map')):'−';
+    toggle.ariaLabel=map.hidden?toggle.textContent:text('Fold map');
+    map.ariaLabel=text('Open campus map');
     if(map.hidden||!image.naturalWidth)return;
     const [x,z]=s.world(s.x,s.y);
     ctx.fillStyle='#0f4146';ctx.fillRect(0,0,256,256);

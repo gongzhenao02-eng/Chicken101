@@ -9,7 +9,11 @@ export function atelier(s,j,L,stop,getStride,toast,localId){
   root.id='atelier29';bubble.className='reply29';bubble.hidden=true;
   document.body.append(root,bubble);
   s.bubble29=bubble;s.mood29=0;s.pair29=false;
-  const msg=k=>L.t('atelier.'+k),local=pair=>pair[j.lang==='en'?1:0].trim();
+  const msg=k=>L.inLanguage(L.contentLocale(),'atelier.'+k);
+  const local=pair=>{
+    const label=pair[j.lang==='en'?1:0].trim();
+    return L.script(({'水庭来信':'校园日常','Water Court':'Campus casual','水庭白鹭':'白鹭'})[label]||label);
+  };
   let scope='',draft=[],previous=[],saved,remaining=0,wheel=false,page=0,chosen=-1,yaw=0,lastX=null;
   function owner(){
     const path='dku.atelier29.'+localId();
@@ -40,6 +44,7 @@ export function atelier(s,j,L,stop,getStride,toast,localId){
     }
     remaining=0;s.mood29=0;bubble.hidden=true;
     root.className=wheel?'express':'fitting';
+    root.lang=L.contentLocale();root.dir='ltr';
     root.setAttribute('aria-label',msg(wheel?'wheel':'title'));
     root.showModal();render();
   }
@@ -207,7 +212,7 @@ export function postcard(canvas,s,j,L,camera){
     ctx.strokeStyle=gold;ctx.lineWidth=1.3;ctx.strokeRect(7,7,w-14,h-14);
     path([[8,h-56],[w-8,h-56]],gold,1.3);
     path([[40,14],[40,71],[124,86],[208,71],[208,14]],ink);
-    text(57,42,19,'D K U   /   2 9',paper);text(58,64,13,'W A T E R   C O U R T','#ffda97');
+    text(57,42,19,'D K U   /   2 9',paper);text(58,64,13,'D K U   O N L I N E','#ffda97');
     const stamp=new Date().toLocaleDateString('sv-SE').replaceAll('-','.');
     text(43,h-25,20,L.t('ui.avatar.'+j.avatar)+'    /    '+L.t(s.demo?'cast.'+s.demo:'atelier.note'),ink);
     text(w-358,h-25,15,'K U N S H A N      '+stamp,ink);

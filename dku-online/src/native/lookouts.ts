@@ -22,7 +22,7 @@ export function gallery(s,j,ui){
   let sheet=false,drag=null,clean=false,season=-1,orbit=false,menu=false,overview=false;
   const itineraries=new Map();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const lang=(zh,en)=>j.lang==='zh'?zh:en;
+  const lang=(zh,en)=>j.lang==='zh'?(Array.isArray(zh)?zh.map(window.CampusLocale.script):window.CampusLocale.script(zh)):en;
   const num=n=>String(n+1).padStart(2,'0');
   const local=pair=>lang(pair[0],pair[1]);
   const active=()=>!art.hidden;
@@ -37,7 +37,7 @@ export function gallery(s,j,ui){
     if(active())return;
     if(!ui.allowed())return;
     ui.pause();overview=false;orbit=rotate;season=-1;menu=false;itineraries.clear();index=i;air=playing=sheet=clean=false;light=0;art.hidden=false;
-    art.setAttribute('aria-label',lang('水岸十六景','Sixteen views'));
+    art.setAttribute('aria-label',lang('校园十六景','Sixteen views'));
     document.body.classList.add('inLookout');
     go(i);
   }
@@ -105,11 +105,12 @@ export function gallery(s,j,ui){
     create(board,'span','planLegend',lang('你在这里  ·  预计步行 ','You are here  ·  Walk ')+meters+' m');
   }
   function render(){
+    art.lang=window.CampusLocale.contentLocale();art.dir='ltr';
     art.replaceChildren();art.classList.toggle('quiet',clean);
     art.classList.toggle('sheet',sheet);art.classList.toggle('playing',playing);
     const shot=shots[index],hero=create(art,'div','shoreTitle');
-    create(hero,'b','',lang('水 庭 手 记','DKU ONLINE'));
-    create(hero,'span','','WATER COURT    /    16');
+    create(hero,'b','','DKU Online');
+    create(hero,'span','',lang('校园十六景','Campus views'));
     const tools=create(art,'div','shoreTools');
     if(!sheet)control(tools,'menu',menu?lang('收起','Close'):lang('镜头','Lens'),()=>{menu=!menu;render();},menu?'lit':'');
     control(tools,'map',sheet?lang('回到镜头','Close atlas'):lang('十六景图','Atlas'),atlas);
@@ -141,14 +142,13 @@ export function gallery(s,j,ui){
         control(tray,'reset',lang('复位','Reset'),()=>{menu=overview=orbit=air=false;go(index);});
         control(tray,'card',lang('地点详情','Details'),()=>ui.card(shot.place));
         control(tray,'pilot',lang('辅助步行','Auto walk'),()=>ui.walk(shot.to));
-        control(tray,'lang',lang('English','简体中文'),ui.lang);
+        control(tray,'lang',lang('语言','Language'),ui.lang);
         if(document.fullscreenEnabled)control(tray,'full',lang('全屏','Full screen'),()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});});
         if(ui.album)control(tray,'album',lang('图集','Album'),()=>ui.album(index,jump));
       }
       const view=create(art,'div','shoreText');view.setAttribute('aria-live','polite');
       const over=create(view,'div','shoreKicker');
       create(over,'b','',num(index)+'  /  16');
-      create(over,'span','',lang(shot.title[1].toUpperCase(),shot.title[0]));
       if(meters!==null)create(over,'span','meters','·  '+meters+' m');
       create(view,'h2','',overview?lang('全校鸟瞰','Campus overview'):local(shot.title));
       create(view,'p','',overview?lang('轻点建筑查入口。拖动画面旋转，滚轮缩放。','Pick a building for its entrances. Drag to turn and scroll to zoom.'):local(shot.note));

@@ -26,7 +26,8 @@ function journalOverlay(canvas,send,clear) {
     if(!(flags&16))started=0;
     else if(!started)started=performance.now();
     const compact=started&&performance.now()-started>=2000?64:0;
-    const next=flags|compact;
+    const locale=window.CampusLocale;
+    const next=(flags|compact)+':'+locale?.state?.lang;
     if(next===last)return;
     last=next;
     root.hidden=!(flags&1);
@@ -35,9 +36,9 @@ function journalOverlay(canvas,send,clear) {
     root.toggleAttribute('data-wj-night',!!(flags&2));
     buttons[7].hidden=!(flags&4);
     const lang=flags&8?'en':'zh';
-    root.lang=lang;
+    root.lang=locale?.state?.lang||lang;
     buttons.forEach((b,i)=>{
-      const label=JournalActions[i][lang];
+      const label=locale?.text?.(JournalActions[i][lang])??JournalActions[i][lang];
       b.lastChild.textContent=label;
       b.setAttribute('aria-label',label);
       b.title=label+(i===1?' · Tab':i===7?' · Q':'');

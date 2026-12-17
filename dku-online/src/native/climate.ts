@@ -79,7 +79,7 @@ export function climate(s,j,music,dialog,{body,button,show,toast,sound}){
    for(const k of ['dynamic','high','low'])choice(k,p.quality===k,()=>p.quality=k);
    const choice33=['auto','carefree','dream'];
    const id=choice33.indexOf(p.track);
-   button(tr('music')+' · '+[tr('auto'),'Carefree','Dream Culture'][id]+'  ›',()=>{
+   button(tr('music')+' · '+[window.CampusLocale.text('Automatic'),'Carefree','Dream Culture'][id]+'  ›',()=>{
      p.track=choice33[(id+1)%3];j.music=true;apply();sound();show('climate',true);
      body.querySelector('[data-pref=track]')?.focus();
    }).dataset.pref='track';

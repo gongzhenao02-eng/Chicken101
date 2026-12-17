@@ -15,6 +15,7 @@ import {progress} from './tasks.mjs';
 import {Motion} from './motion.mjs';
 import {recoverDoors,blank,restore,persist,valid} from './save.mjs';
 const L=window.CampusLocale;
+const contentLanguage=()=>L.contentLocale()==='en'?'en':'zh';
 const canvas=document.querySelector<HTMLCanvasElement>('#world')!;
 const dialog=document.querySelector<HTMLDialogElement>('dialog[aria-labelledby=heading]')!,body=document.querySelector('article')!,head=document.querySelector('#head')!;
 const output=document.querySelector('output')!;
@@ -47,7 +48,7 @@ async function start(){
   let recovered;
   try{recovered=restore(s,localStorage);}catch{recovered={j:blank(s),blocked:true};}
   const {j}=recovered;
-  j.lang=L.state.lang;
+  j.lang=contentLanguage();
   let lap:Lap;
   function apply(){
     lap=new Lap();
@@ -57,7 +58,7 @@ async function start(){
   }
   apply();
   const tr=(k:string)=>L.t((Object.hasOwn(data.copy,k)?'ui.copy.':'ui.action.')+k);
-  const local=(value:[string,string])=>value[j.lang==='zh'?0:1];
+  const local=(value:[string,string])=>L.script(value[j.lang==='zh'?0:1]);
   const title=(id:string)=>id==='track'?tr('track'):data.moments?.[id]?local(data.moments[id].title):L.t('target.'+id+'.title');
   const snapshot=new Map<string,any>();
   function capture(){
@@ -71,7 +72,7 @@ async function start(){
     const fields=Array.from(body.querySelectorAll('input'));
     for(const [i,field] of saved.fields.entries()){
       const input=fields[i];if(!input||field.input.type!==input.type)continue;
-      if(input.type==='file'){input.replaceWith(field.input);continue;}
+      if(input.type==='file')continue;
       input.value=field.value;
       input.dispatchEvent(new Event('input'));
       if(field.selection[0]!==null)input.setSelectionRange(...field.selection);
@@ -88,7 +89,7 @@ async function start(){
   function toast(str:string){output.textContent=str;clearTimeout(timer);timer=window.setTimeout(()=>output.textContent='',2800);}
   function activate(id){
     link.leave();snapshot.clear();stack.length=0;source=null;changed=null;tag='';near='';sitting=false;s.portal=false;
-    recovered=restore(s,notebook(id));Object.assign(j,recovered.j,{lang:L.state.lang});apply();
+    recovered=restore(s,notebook(id));Object.assign(j,recovered.j,{lang:contentLanguage()});apply();
     warning=recovered.blocked?'error':'';
   }
   const account=identity({body,s,j,save,activate,show,stop,toast,title,warning:()=>recovered.blocked});
@@ -126,7 +127,7 @@ async function start(){
       sheet.toBlob(blob=>{
         if(!blob)return;
         const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-        a.download='DKU-Water-Court-'+sheet.width+'x'+sheet.height+'-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+        a.download='DKU-Campus-'+sheet.width+'x'+sheet.height+'-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
       });
     }
   });
@@ -152,15 +153,15 @@ async function start(){
     j.zoom=1;steering.orbit.tilt=steering.orbit.pitch=0;
     camera?.center();canvas.focus({preventScroll:true});save();
   }
-  const deck=travelDeck(s,j,toggleLens);
+  const deck=travelDeck(s,j,toggleLens,L);
   function insignia(){
     if(shownBadge!==j.avatar){
       shownBadge=j.avatar;badge.src='pack/'+j.avatar+'.png';
     }
-    const key=j.lang+Number(s.stroll);
+    const key=L.state.lang+Number(s.stroll);
     if(shownPace!==key){
       shownPace=key;
-      pace.textContent=j.lang==='zh'?(s.stroll?'步行':'滑板'):(s.stroll?'Walk':'Board');
+      pace.textContent=j.lang==='zh'?L.script(s.stroll?'步行':'滑板'):L.text(s.stroll?'Walk':'Board');
       pace.title=tr(s.stroll?'commute':'stroll')+' · F';
       pace.setAttribute('aria-label',pace.title);
       pace.setAttribute('aria-pressed',String(!s.stroll));
@@ -180,12 +181,12 @@ async function start(){
   function line(value:string){const p=document.createElement('p');p.textContent=value;body.append(p);}
   function feature(label:string,note:string,fn:()=>void,tone:string){
     const b=button(label,fn);b.className='arrival-card '+tone;
-    const small=document.createElement('small');small.textContent=note;b.append(small);return b;
+    const small=document.createElement('small');small.textContent=L.text(note);b.append(small);return b;
   }
   function card(kind:string,label:string,note=''){
     const section=document.createElement('section');section.className='campus-card '+kind;
-    const h=document.createElement('h2');h.textContent=label;section.append(h);
-    if(note){const p=document.createElement('p');p.textContent=note;section.append(p);}
+    const h=document.createElement('h2');h.textContent=L.text(label);section.append(h);
+    if(note){const p=document.createElement('p');p.textContent=L.text(note);section.append(p);}
     body.append(section);return section;
   }
   function cardButton(parent:HTMLElement,label:string,fn:()=>void,primary=false){
@@ -270,7 +271,7 @@ async function start(){
       const dest=trip.via?title(trip.via):title(j.marker);
       text=(trip.inside?F('inside'):next?F(dir)+'  ·  '+Math.ceil(trip.cost/data.meterScale)+' m':F('arrive'))+'  /  '+dest;
     }
-    const signature=[j.lang,text,collapsed,changed?.revision,source?.id,j.marker].join('|');
+    const signature=[L.state.lang,text,collapsed,changed?.revision,source?.id,j.marker].join('|');
     if(ribbon.dataset.key===signature)return;
     ribbon.dataset.key=signature;ribbon.replaceChildren();
     function item(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;ribbon.append(b);}
@@ -290,22 +291,22 @@ async function start(){
     const route=updateTrip(),meters=route?Math.ceil(route.cost/data.meterScale):0;
     const modes={neutral:['花庭日光','Garden daylight'],mist:['雾色清晨','Misty morning'],gold:['金色傍晚','Golden hour'],night:['星灯夜游','Lantern night'],noon:['晴朗正午','Bright noon']};
     const mode=(modes[s.prefs.mode]||modes.neutral)[j.lang==='zh'?0:1];
-    const place=near?title(near):s.scene==='campus'?(j.lang==='zh'?'花庭中轴':'Garden axis'):(data.targets[s.last]?title(s.last):tr('indoor'));
+    const place=near?title(near):s.scene==='campus'?say('花庭中轴','Garden axis'):(data.targets[s.last]?title(s.last):tr('indoor'));
     const next=task?.steps.find(([key])=>!j.progress.includes(task.id+'/'+key));
-    const note=route?(j.lang==='zh'?'前往 ':'To ')+title(j.marker)+' · '+meters+' m':near?s.prefs.bind+' · '+title(near):next?.[j.lang==='zh'?1:2]||tr('done');
-    const signature=[j.lang,s.prefs.mode,place,note,task?.id,done,feed?1:0].join('|');
+    const note=route?title(j.marker)+' · '+meters+' m':near?s.prefs.bind+' · '+title(near):next?.[j.lang==='zh'?1:2]||tr('done');
+    const signature=[L.state.lang,s.prefs.mode,place,note,task?.id,done,feed?1:0].join('|');
     if(signature===metaKey)return;
     metaKey=signature;
-    sceneKicker.textContent=(feed?(j.lang==='zh'?'校园在线':'CAMPUS LIVE'):(j.lang==='zh'?'离线探索':'SOLO EXPLORATION'))+'  ·  '+mode;
-    sceneTitle.textContent=place;sceneNote.textContent=note;
-    missionLabel.textContent=task?task[j.lang]:(j.lang==='zh'?'探索完成':'Journey complete');
+    sceneKicker.textContent=(feed?(j.lang==='zh'?L.script('校园在线'):L.text('CAMPUS LIVE')):(j.lang==='zh'?L.script('离线探索'):L.text('SOLO EXPLORATION')))+'  ·  '+L.text(mode);
+    sceneTitle.textContent=place;sceneNote.textContent=L.text(note);
+    missionLabel.textContent=task?L.text(task[j.lang]):(j.lang==='zh'?L.script('探索完成'):L.text('Journey complete'));
     missionValue.textContent=task?done+' / '+task.steps.length:'✓';
-    contextMission.title=j.lang==='zh'?'打开任务手记':'Open missions';
+    contextMission.title=j.lang==='zh'?L.script('打开任务手记'):L.text('Open missions');
     contextMission.style.setProperty('--mission-progress',task?100*done/task.steps.length+'%':'100%');
   }
   function map(){
     updateTrip();
-    const summary=card('map-card',s.scene==='campus'?(j.lang==='zh'?'校园地图':'Campus map'):tr('indoor'),j.marker?(j.lang==='zh'?'当前目的地：':'Destination: ')+title(j.marker)+(trip?' · '+Math.ceil(trip.cost/data.meterScale)+' m':''):(j.lang==='zh'?'选择地点后会生成步行路线':'Choose a place to create a walking route'));
+    const summary=card('map-card',s.scene==='campus'?(j.lang==='zh'?'校园地图':'Campus map'):tr('indoor'),j.marker?say('目的地','Destination')+' · '+title(j.marker)+(trip?' · '+Math.ceil(trip.cost/data.meterScale)+' m':''):(j.lang==='zh'?'选择地点后会生成步行路线':'Choose a place to create a walking route'));
     if(j.marker)cardButton(summary,tr('remove'),()=>mark(''));
     const m=document.createElement('canvas'),info=data.scenes[s.scene];
     m.width=info.w;m.height=info.h;
@@ -337,7 +338,7 @@ async function start(){
     if(destination())dot(destination(),'#b1403d',5*a);
     dot(s,'#04215f',4*a);body.append(m);
     const legend=document.createElement('div');legend.className='map-legend';
-    for(const [color,label] of [['navy',j.lang==='zh'?'你的位置':'You'],['gold',j.lang==='zh'?'入口':'Entrance'],['coral',j.lang==='zh'?'目的地':'Destination'],['sage',j.lang==='zh'?'校园景点':'Campus view']]){const span=document.createElement('span');span.className=color;span.textContent=label;legend.append(span);}
+    for(const [color,label] of [['navy',j.lang==='zh'?'你的位置':'You'],['gold',j.lang==='zh'?'入口':'Entrance'],['coral',j.lang==='zh'?'目的地':'Destination'],['sage',j.lang==='zh'?'校园景点':'Campus view']]){const span=document.createElement('span');span.className=color;span.textContent=L.text(label);legend.append(span);}
     body.append(legend);
     if(s.scene==='campus'){
       const notes=foldout(say('校门说明','Campus entrances'));
@@ -356,7 +357,17 @@ async function start(){
     try{history=JSON.parse(localStorage.getItem(key)||'[]').filter(v=>typeof v==='string').slice(0,6);}catch{}
     const global=['map','boot','resources'].includes(page);
     if(global)input.placeholder+='   ·   AB1087 / IB1046';
+    function directoryRow(label:string,open:()=>void,id:string){
+      const row=button(label,open,true);
+      row.dataset.semantic=id;
+      row.lang=L.locale(L.contentLocale());
+      row.dir='ltr';
+      return row;
+    }
     function update(more=false){
+      return L.withEdition(L.contentLocale(),()=>renderResults(more));
+    }
+    function renderResults(more:boolean){
       while(input.nextSibling)input.nextSibling.remove();
       const q=input.value.trim();
       if(!q&&global&&history.length){
@@ -366,7 +377,7 @@ async function start(){
       if(!q&&page==='boot')return;
       if(!q){
         for(const t of targets)if((includeHistory||!t.retired&&t.duty!=='ambient')&&filter(t))
-          button(title(t.id),()=>show(t.id),true).dataset.semantic=t.id;
+          directoryRow(title(t.id),()=>show(t.id),t.id);
         return;
       }
       const code=global&&q.toUpperCase().match(/^([A-Z]{2,4})[ -]*([0-9]{3,4})$/);
@@ -382,6 +393,17 @@ async function start(){
         return;
       }
       const results=find([...data.finder,...data.footways],q).filter(r=>global||r.id!=='events'&&filter(data.targets[r.id]));
+      if(L.state.lang==='zh-Hant'&&/[一-鿿]/.test(q)){
+        const known=new Set(results.map(r=>r.id));
+        const exact=new Set<string>();
+        for(const t of targets){
+          if(t.retired||(!global&&!filter(t)))continue;
+          const name=title(t.id);
+          if(name===q)exact.add(t.id);
+          if(!known.has(t.id)&&name.includes(q))results.push({id:t.id,reason:'name'});
+        }
+        results.sort((a,b)=>Number(exact.has(b.id))-Number(exact.has(a.id)));
+      }
       if(global&&feed)for(const e of feed.events){
         if(fold(e.title+' '+e.organizer).includes(fold(q)))results.unshift({id:'events',event:e,reason:'event'});
       }
@@ -390,12 +412,12 @@ async function start(){
       for(const row of results.slice(0,more?undefined:2)){
         const {id,reason,event}=row,t=data.targets[id];
         const label=event?event.title+' · '+event.organizer:id==='events'?L.t('talk.today'):title(id);
-        const status=event?L.t('talk.online'):id==='events'?tr('events'):t.kind==='GATE'?F('door'):t.directory?tr('clubs'):F('catalog');
-        const b=button(label,()=>{
+        const status=event?L.t('talk.online'):id==='events'?tr('events'):t.kind==='GATE'?F('door'):t.directory?L.t('target.point:clubs.title'):F('catalog');
+        const b=directoryRow(label,()=>{
           try{localStorage.setItem(key,JSON.stringify([q,...history.filter(a=>a!==q)].slice(0,6)));}catch{}
           if(id==='events'){show(event?'events':'daily');refreshEvents();}else show(id);
-        },true);
-        b.dataset.semantic=id;
+        },id);
+        if(event)b.dir='auto';
         const note=document.createElement('small');note.textContent=F(row.photo?'photo':reason)+'   ·   '+status;b.append(note);
         if(reason==='fuzzy')b.title=F('fuzzy')+' '+label;
       }
@@ -466,46 +488,46 @@ async function start(){
   }
   function dashboard(){
     const task=currentTask(),done=task?taskDone(task):0,next=task?.steps.find(([key])=>!j.progress.includes(task.id+'/'+key));
-    const date=new Intl.DateTimeFormat(j.lang,{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Shanghai'}).format(new Date());
-    const hero=card('today-card',j.lang==='zh'?'今天，从校园里开始':'Start in the campus today',date);
-    const lead=document.createElement('strong');lead.textContent=task?task[j.lang]:(j.lang==='zh'?'所有探索任务已完成':'All journeys complete');hero.append(lead);
-    const sub=document.createElement('span');sub.textContent=next?.[j.lang==='zh'?1:2]||tr('done');hero.append(sub);
+    const date=new Intl.DateTimeFormat(L.state.lang,{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Shanghai'}).format(new Date());
+    const hero=card('today-card',j.lang==='zh'?'今日校园':'Today on campus',date);
+    const lead=document.createElement('strong');lead.textContent=task?L.text(task[j.lang]):(j.lang==='zh'?L.script('所有探索任务已完成'):L.text('All journeys complete'));hero.append(lead);
+    const sub=document.createElement('span');sub.textContent=L.text(next?.[j.lang==='zh'?1:2])||tr('done');hero.append(sub);
     const bar=document.createElement('i');bar.style.setProperty('--progress',task?100*done/task.steps.length+'%':'100%');hero.append(bar);
     cardButton(hero,tr('go'),()=>action('go'),true);cardButton(hero,tr('tasks'),()=>show('tasks'));
     const grid=document.createElement('section');grid.className='campus-grid';body.append(grid);
     const add=(label,note,key,tone)=>grid.append(feature(label,note,()=>key==='picture'?action(key):show(key),tone));
-    add(tr('news'),feed?(j.lang==='zh'?'校园公告与实时更新':'Notices and live updates'):(j.lang==='zh'?'离线校园指南可阅读':'Offline campus guides'),'news','sun');
-    add(tr('track'),bestTime(j)?tr('trackBest')+' · '+timeLabel(bestTime(j)):'Z  ·  '+title('place:soccer-field'),'track','water');
-    add(tr('map'),j.marker?(j.lang==='zh'?'继续前往 ':'Continue to ')+title(j.marker):(j.lang==='zh'?'寻找建筑与服务':'Find buildings and services'),'map','water');
+    add(tr('news'),feed?(j.lang==='zh'?'校园公告与实时更新':'Notices and live updates'):(j.lang==='zh'?'离线校园指南':'Offline campus guides'),'news','sun');
+    add(tr('track'),bestTime(j)?tr('trackBest')+' · '+timeLabel(bestTime(j)):'Z  ·  '+L.text('Soccer field'),'track','water');
+    add(tr('map'),j.marker?title(j.marker):(j.lang==='zh'?'寻找建筑与服务':'Find buildings and services'),'map','water');
     add(tr('community'),feed?(j.lang==='zh'?'活动服务在线':'Live events available'):(j.lang==='zh'?'浏览社团与本机内容':'Browse clubs and local content'),'community','violet');
     const views=Object.keys(data.moments).filter(id=>j.progress.includes('moment/'+id)).length;
-    add(tr('moments'),(j.lang==='zh'?'已收录 ':'Collected ')+views+' / 12','moments','sun');
+    add(tr('moments'),L.text('Collected')+' '+views+' / 12','moments','sun');
     add(tr('picture'),j.lang==='zh'?'保存当前校园画面':'Save the current campus view','picture','coral');
     const tools=document.createElement('div');tools.className='dashboard-tools';body.append(tools);
     for(const key of ['sky','scene','diary','studio','settings'])tools.append(button(tr(key),()=>action(key)));
   }
   function taskBoard(){
     const total=data.tasks.reduce((n,q)=>n+q.steps.length,0),complete=data.tasks.reduce((n,q)=>n+taskDone(q),0);
-    const overview=card('mission-overview',j.lang==='zh'?'探索进度':'Journey progress',(j.lang==='zh'?'完成 ':'Completed ')+complete+' / '+total);
+    const overview=card('mission-overview',j.lang==='zh'?'探索进度':'Journey progress',(j.lang==='zh'?'完成 ':L.text('Completed')+' ')+complete+' / '+total);
     const meter=document.createElement('i');meter.style.setProperty('--progress',100*complete/total+'%');overview.append(meter);
     for(const task of data.tasks){
       const done=taskDone(task),accepted=j.progress.includes(task.id),finished=j.stamps.includes(task.reward),pause='pause/'+task.id,paused=j.progress.includes(pause);
-      const panel=card('mission-card'+(finished?' complete':''),task[j.lang],finished?tr('done'):(j.lang==='zh'?'已完成 ':'Completed ')+done+' / '+task.steps.length);
+      const panel=card('mission-card'+(finished?' complete':''),task[j.lang],finished?tr('done'):(j.lang==='zh'?'已完成 ':L.text('Completed')+' ')+done+' / '+task.steps.length);
       const meter=document.createElement('i');meter.style.setProperty('--progress',100*done/task.steps.length+'%');panel.append(meter);
       const next=task.steps.find(([key])=>!j.progress.includes(task.id+'/'+key));
-      if(next){const p=document.createElement('strong');p.textContent=next[j.lang==='zh'?1:2];panel.append(p);}
+      if(next){const p=document.createElement('strong');p.textContent=L.text(next[j.lang==='zh'?1:2]);panel.append(p);}
       if(!accepted)cardButton(panel,tr('accept'),()=>{j.progress.push(task.id);progress(data,j,'accept');save();show('tasks',true);},true);
       else if(!finished)cardButton(panel,L.t(paused?'pond.continue':'pond.pause'),()=>{if(paused)j.progress.splice(j.progress.indexOf(pause),1);else j.progress.push(pause);progress(data,j,'accept');save();show('tasks',true);},!paused);
       const sites=foldout(say('任务地点','Stops')+' · '+task.ids.length);panel.append(sites);
-      const links=document.createElement('nav');links.className='mission-links';sites.append(links);
+      const links=document.createElement('nav');links.className='mission-links';links.lang=L.contentLocale();links.dir='ltr';sites.append(links);
       for(const id of task.ids)links.append(cardButton(links,title(id),()=>show(id)));
     }
   }
   function communityBoard(){
-    const hero=card('community-card',feed?(j.lang==='zh'?'校园脉搏已连接':'Campus pulse connected'):(j.lang==='zh'?'离线社区入口':'Community in solo mode'),feed?(j.lang==='zh'?'活动、社团值班与同行空间正在同步':'Events, club desks and co-presence are syncing'):(j.lang==='zh'?'仍可浏览社团资料、保存问题与打开本机旧帖':'Browse clubs, save questions and open local posts'));
-    if(feed)cardButton(hero,j.lang==='zh'?'打开在线校园':'Open live campus',()=>window.open('/#channels','_blank','noopener,noreferrer'),true);
+    const hero=card('community-card',feed?(j.lang==='zh'?'在线社区':'Online community'):(j.lang==='zh'?'离线社区':'Offline community'),feed?(j.lang==='zh'?'正在同步活动、社团和同行信息':'Events, club desks and co-presence are syncing'):(j.lang==='zh'?'查看社团资料、保存问题或浏览本地帖子':'Browse clubs, save questions and open local posts'));
+    if(feed)cardButton(hero,L.text('Open live campus'),()=>window.open('/#channels','_blank','noopener,noreferrer'),true);
     const grid=document.createElement('section');grid.className='campus-grid community-grid';body.append(grid);
-    for(const [key,tone,note] of [['events','sun',j.lang==='zh'?'今天发生什么':'What is happening today'],['clubs','water',j.lang==='zh'?'找到组织与负责人':'Find groups and organizers'],['channels','violet',j.lang==='zh'?'进入话题频道':'Enter topic channels'],['profile','coral',j.lang==='zh'?'管理个人身份':'Manage your identity']])grid.append(feature(tr(key),note,()=>action(key),tone));
+    for(const [key,tone,note] of [['events','sun',j.lang==='zh'?'今日活动':'Today’s events'],['clubs','water',j.lang==='zh'?'找到组织与负责人':'Find groups and organizers'],['channels','violet',j.lang==='zh'?'进入话题频道':'Enter topic channels'],['profile','coral',j.lang==='zh'?'编辑个人资料':'Edit your profile']])grid.append(feature(tr(key),note,()=>action(key),tone));
     const tools=document.createElement('div');tools.className='dashboard-tools';body.append(tools);for(const key of ['space','forum','ask'])tools.append(button(tr(key),()=>action(key)));
   }
   function detail(t,repaint){
@@ -527,8 +549,8 @@ async function start(){
     }
     if(t.guide){
       const g=t.guide;
-      line(g.purpose[j.lang==='en'?1:0]);
-      g.steps[j.lang==='en'?1:0].forEach((step,i)=>line((i+1)+' · '+step));
+      line(L.script(g.purpose[j.lang==='en'?1:0]));
+      g.steps[j.lang==='en'?1:0].forEach((step,i)=>line((i+1)+' · '+L.script(step)));
       line(L.t('life.sourceDate')+' '+g.checked+' · '+L.t('life.'+g.status)+' · '+new URL(g.url).hostname);
       line(L.t('life.unknown'));
       if(feed)button(L.t('life.visit'),()=>window.open('/#services/'+t.id,'_blank','noopener,noreferrer'));
@@ -697,7 +719,7 @@ async function start(){
     if(stack.at(-2)!=='moments')cardButton(right,tr('walks'),()=>show('moments',true));
   }
   // Campus window. Navigation and list actions share the existing page stack.
-  const say=(zh:string,en:string)=>j.lang==='zh'?zh:en;
+  const say=(zh:string,en:string)=>j.lang==='zh'?L.script(zh):L.text(en);
   const symbols={
     boot:['#218afa','M3 10 12 3l9 7v11h-6v-7H9v7H3Z'],
     today:['#ff9734','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'],
@@ -729,7 +751,7 @@ async function start(){
     return box;
   }
   function labelFor(key:string){
-    const labels={album:say('四季图集','Seasons'),boot:say('校园概览','Overview'),today:say('今日校园','Today'),map:say('校园地图','Campus map'),
+    const labels={album:say('四季图集','Seasonal gallery'),boot:say('校园概览','Overview'),today:say('今日校园','Today'),map:say('校园地图','Campus map'),
       community:say('校园社区','Community'),journal:say('我的手记','Journal'),resources:say('校园资源','Resources'),
       settings:say('通用设置','General'),climate:L.t('pond.scene'),studio:say('照相馆','Photo studio'),
       mine:L.t('mine.title'),help:say('操作指南','Controls'),pond:L.t('pond.play')};
@@ -737,13 +759,13 @@ async function start(){
   }
   function group(label:string){
     const box=document.createElement('section');box.className='pref-group';
-    const h=document.createElement('h3');h.textContent=label;body.append(h,box);return box;
+    const h=document.createElement('h3');h.textContent=L.text(label);body.append(h,box);return box;
   }
   function item(box:HTMLElement,key:string,note='',fn=()=>action(key)){
     const b=button('',fn);b.dataset.semantic=key;
     const label=document.createElement('span');label.textContent=labelFor(key);
     b.append(glyph(key),label);
-    if(note){const small=document.createElement('small');small.textContent=note;b.append(small);}
+    if(note){const small=document.createElement('small');small.textContent=L.text(note);b.append(small);}
     box.append(b);return b;
   }
   function foldout(title:string){
@@ -760,7 +782,7 @@ async function start(){
     const explore=group(say('探索校园','Explore campus'));
     item(explore,'map',say('查找建筑与教室','Buildings and classrooms'));
     item(explore,'lookouts',say('16 个取景点','16 viewpoints'));
-    item(explore,'album',say('轻量浏览 · 四季对比','Lite · Compare seasons'),()=>album.open());
+    item(explore,'album',say('对比四季','Compare seasons'),()=>album.open());
     item(explore,'moments',say('3 条路线 · 12 封来信','3 walks · 12 letters'));
     const personal=group(say('漫游选项','Visit options'));
     item(personal,'choose',L.t('ui.avatar.'+j.avatar));
@@ -771,10 +793,12 @@ async function start(){
     const user=group(say('个人与偏好','Personal'));
     item(user,'choose',L.t('ui.avatar.'+j.avatar));
     item(user,'climate','',()=>show('climate'));
-    item(user,'language',j.lang==='zh'?'简体中文':'English',()=>L.toggle());
+    item(user,'language',L.name(),()=>L.toggle());
     const controls=group(say('漫游','Exploration'));
     for(const id of ['sky','scene','music','quiet','reset']){
-      const b=button(id==='music'?say('背景音乐','Background music'):tr(id),()=>action(id));controls.append(b);
+      const actions={sky:'Change lighting',scene:'Switch camera view',reset:'Return to starting point'};
+      const label=actions[id]?L.text(actions[id]):id==='music'?say('背景音乐','Background music'):tr(id);
+      const b=button(label,()=>action(id));controls.append(b);
       if(id==='music'||id==='quiet'){
         b.className='pref-switch';b.setAttribute('aria-pressed',String(!!j[id]));
         b.onclick=()=>{j[id]=!j[id];if(id==='music')sound();save();b.setAttribute('aria-pressed',String(!!j[id]));};
@@ -830,7 +854,7 @@ async function start(){
     const sections=[['boot','today','map','resources','community'],['journal','tasks','studio'],['settings','climate']];
     const labels=[say('校园','Campus'),say('个人','Personal'),say('设置','Settings')];
     const active=k==='me'?'settings':k;
-    if(sections.flat().includes(active)||active==='help')header.querySelector('h1')!.textContent=labelFor(active);
+
     function navigate(id:string){
       if(id==='boot'){stack.length=0;}
       else if(stack[0]==='boot')stack.length=1;
@@ -888,16 +912,41 @@ async function start(){
     if(!stack.length||stack.length===1)close.title=tr('close');else close.title=tr('back');
     body.scrollTop=0;
   }
+  // Long-form pages share a single edition for the title, body and controls.
+  const bilingualPages=new Set([
+    'map','resources','study','clubs','saved','moments','track','pond',
+    'passport','events','daily','group','studio','news'
+  ]);
   function show(k:string,replace=false,repaint=false){
     if(dialog.open&&!replace&&page!==k)returns.set(page,[...body.querySelectorAll('button,input,a')].indexOf(document.activeElement));
     if(page==='mine')account.hide();
     if(!replace&&page!==k)capture();clear();page=k;if(!replace)stack.push(k);
-    document.documentElement.lang=L.locale(j.lang);
+    document.documentElement.lang=L.locale(L.state.lang);
     const target=data.targets[k];
     const moment=data.moments?.[k];
     const mail=k==='news'||k.startsWith('guide.');
     hosts();dialog.classList.toggle('wc-native',mail);dialog.dataset.page=k;
-    document.querySelector('h1')!.textContent=k==='help'?labelFor(k):mail?L.t('letters.title'):k==='mine'?L.t('mine.title'):target||moment?title(k):k==='climate'?L.t('pond.scene'):k==='pond'?L.t('pond.play'):k==='group'?L.t('talk.group'):k==='daily'?L.t('talk.today'):tr(k);
+    const fallback=!!(target||moment||mail||bilingualPages.has(k));
+    const language=fallback?L.contentLocale():L.state.lang;
+    body.lang=L.locale(language);body.dir=language==='ar'?'rtl':'ltr';
+    L.withEdition(language,()=>renderPanel(k,target,moment,mail,repaint));
+    windowLayout(k);
+    if(!dialog.open)dialog.showModal();
+    dialog.scrollTop=0;
+    if(k!=='climate')recover();
+    if(!repaint&&!body.contains(document.activeElement)){
+      const focus=body.querySelectorAll('button,input,a')[returns.get(k)]||body.querySelector('button,input,a')||document.querySelector('#close');
+      focus.focus({preventScroll:true});if(returns.has(k))focus.scrollIntoView({block:'nearest'});
+    }
+  }
+  function renderPanel(k:string,target:any,moment:any,mail:boolean,repaint:boolean){
+    const pageTitle=document.querySelector('h1')!;
+    pageTitle.lang=body.lang;
+    pageTitle.dir=body.dir;
+    if(target||moment)pageTitle.textContent=title(k);
+    else if(mail)pageTitle.textContent=L.t('letters.title');
+    else if(k==='group'||k==='daily')pageTitle.textContent=L.t(k==='group'?'talk.group':'talk.today');
+    else pageTitle.textContent=labelFor(k==='me'?'settings':k);
     document.querySelector('#close')!.textContent=stack.length>1?'‹ '+tr('back'):'×';
     document.querySelector('#close')!.setAttribute('aria-label',tr('close'));
     body.replaceChildren();
@@ -910,10 +959,13 @@ async function start(){
       case 'pond':link.menu();break;
       case 'boot':campusHome();break;
       case 'help':
-        line(tr('help'));
-        line(say('观景中可用 A 看全校、R 环绕、C 换季。点击建筑查看地点，双击可通行的地面开始辅助步行。','In a view, A shows campus, R orbits and C changes season. Tap a building for details or double-click walkable ground to start walking.'));
-        line(say('拖动转向，双指缩放，点击罗盘回正。摇杆推到底或按 Shift 奔跑。','Drag to look, pinch to zoom and tap the compass to reset. Push the stick to the edge or hold Shift to run.'));
-        line(say('空格跳跃，C 冲刺，T 切换视角，O 打开水岸十六景。','Space to jump, C to dash, T to switch views and O for the gallery.'));
+        for(const [keys,label] of [
+          ['WASD / ↑ ↓ ← →',L.text('Move')],['Shift',L.text('Run')],[s.prefs.bind,tr('interact')],
+          ['Tab',labelFor('map')],['N',L.text('Change lighting')],['F8 / T',L.text('Switch camera view')],
+          ['F2',L.text('Take a photo')],['␣',say('跳跃','Jump')],['C',say('冲刺','Dash')],['O',tr('lookouts')]
+        ])line(keys+' · '+label);
+        line(L.text('Drag to look around, pinch to zoom and tap the compass to reset your view. Push the stick to the edge to run.'));
+        line(L.text('In a view, A shows campus, R orbits and C changes season. Tap a building for details or double-click walkable ground to start walking.'));
         break;
       case 'today':dashboard();break;
       case 'daily':case 'events':activities();break;
@@ -974,7 +1026,7 @@ async function start(){
           const note=document.createElement('small');note.textContent=L.t('portrait.'+id);b.append(note);
           const image=new Image();image.alt='';image.src='pack/'+id+'.png';b.prepend(image);b.setAttribute('aria-pressed',String(j.avatar===id));
         }break;
-      case 'passport':menu('moments','tasks');for(const q of data.tasks)if(j.stamps.includes(q.reward))line('❧ '+q[j.lang]+' · '+q.steps.map(x=>x[j.lang==='zh'?1:2]).join(' → '));line(j.stamps.map(k=>data.stamps[k]?.[j.lang]||k).join('\n')||tr('empty'));break;
+      case 'passport':menu('moments','tasks');for(const q of data.tasks)if(j.stamps.includes(q.reward))line('❧ '+L.text(q[j.lang])+' · '+q.steps.map(x=>L.text(x[j.lang==='zh'?1:2])).join(' → '));line(j.stamps.map(k=>data.stamps[k]?.[j.lang]||k).join('\n')||tr('empty'));break;
       case 'tasks':taskBoard();break;
       case 'diary':{
         const note=document.createElement('input'),day=document.createElement('input');day.type='date';note.maxLength=240;
@@ -987,29 +1039,23 @@ async function start(){
       }
       case 'import':{
         if(account.id()!=='guest'){line(L.t('mine.private'));break;}
-        const input=document.createElement('input');input.type='file';input.accept='.json';body.append(input);
+        const input=document.createElement('input');input.type='file';input.accept='.json';input.hidden=true;body.append(input);
+        const browse=button(L.text('Choose a JSON save file'),()=>input.click());
         input.onchange=async()=>{
           try{
             const f=input.files![0];if(!f||f.size>2000000||recovered.blocked)throw Error();
             const v=recoverDoors(s,JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())));if(!valid(s,v))throw Error();
-            line(L.t('ui.import.preview',{scene:v.scene==='campus'?tr('map'):title(v.last),avatar:L.t('ui.avatar.'+v.avatar),saved:v.saved.length,plans:v.plans.length}));
-            button(tr('import'),()=>{Object.assign(j,v,{lang:L.state.lang});apply();stop();});
-            input.disabled=true;
+            const preview=document.createElement('p');
+            L.watch(preview,()=>preview.textContent=L.t('ui.import.preview',{scene:v.scene==='campus'?tr('map'):title(v.last),avatar:L.t('ui.avatar.'+v.avatar),saved:v.saved.length,plans:v.plans.length}));
+            body.append(preview);
+            button(tr('import'),()=>{Object.assign(j,v,{lang:contentLanguage()});apply();stop();});
+            input.disabled=true;browse.remove();
           }catch{line(tr('error'));}
         };break;
       }
       default:line(tr('locked'));
     }
     if(['today','community'].includes(k))button(L.t('pond.play'),()=>show('pond')).dataset.semantic='pond';
-    if(k==='pond')document.querySelector('#heading').textContent=L.t('pond.play');
-    windowLayout(k);
-    if(!dialog.open)dialog.showModal();
-    dialog.scrollTop=0;
-    if(k!=='climate')recover();
-    if(!repaint&&!body.contains(document.activeElement)){
-      const target=body.querySelectorAll('button,input,a')[returns.get(k)]||body.querySelector('button,input,a')||document.querySelector('#close');
-      target.focus({preventScroll:true});if(returns.has(k))target.scrollIntoView({block:'nearest'});
-    }
   }
   function action(k:string){
     if(k==='events'){show(k);refreshEvents();return;}
@@ -1098,7 +1144,7 @@ async function start(){
         acc-=1/60;advanced+=1/60;
         if(pilot.route){
           const result=pilot.tick();
-          if(result)toast(result==='arrived'?local(['已到达 · 自由探索','Arrived · explore freely']):local(['前方有阻挡，已停下','Path interrupted · stopped']));
+          if(result)toast(result==='arrived'?L.text('Arrived · explore freely'):L.text('Path interrupted · stopped'));
           continue;
         }
         const event=s.travel.step(s,x,y,running,s.travel.take(),s.stroll);
@@ -1135,8 +1181,9 @@ async function start(){
   const switcher=document.querySelector<HTMLButtonElement>('#language')!;
   switcher.onclick=L.toggle;
   L.on(lang=>{
-    j.lang=lang;document.title=L.t('ui.title');if(scenes.active())scenes.render();
-    switcher.textContent=lang==='zh'?'English':'简体中文';
+    j.lang=contentLanguage();document.title=L.t('ui.title');if(scenes.active())scenes.render();
+    if(album.active())album.draw();
+    switcher.textContent=L.name()+' ▾';
     switcher.title=tr('language');
     if(dialog.open){
       capture();
@@ -1158,7 +1205,7 @@ async function start(){
     reg.active?.postMessage('check',[channel.port2]);
   }).catch(()=>{});
   try{camera=await (await import('./view.mjs')).view(canvas,s,j,steering.orbit);}
-  catch(err){console.error(err);paused=true;line(tr('gpu'));button(local(['打开四季图集','Open gallery']),()=>album.open());menu('map','resources');}
+  catch(err){console.error(err);paused=true;line(tr('gpu'));button(L.text('Seasonal gallery'),()=>album.open());menu('map','resources');}
   loading=false;refreshEvents();
 }
 start().catch(e=>{console.error(e);head.textContent=L.t('ui.state.packError');});

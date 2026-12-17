@@ -100,13 +100,13 @@ Object.assign(globalThis,{
 });
 let local='guest';
 Object.assign(s,{portraitZoom:1,portraitYaw:0,closeup:false,demo:''});j.lang='en';
-const st=atelier(s,j,{t:k=>data.words[k][1]},()=>{},()=>null,msg=>assert.equal(msg,data.words["atelier.returnHint"][1]),()=>local);
+const st=atelier(s,j,{t:k=>data.words[k][1],contentLocale:()=>j.lang,inLanguage:(lang,k)=>data.words[k][lang==='zh'?0:1],script:label=>label},()=>{},()=>null,msg=>assert.equal(msg,data.words["atelier.returnHint"][1]),()=>local);
 const [dialog,bubble]=document.body.children;
 const tap=label=>{
   const item=dialog.querySelectorAll('button').find(n=>n.textContent.trim().endsWith(label));
   assert(item,'No control '+label);item.onclick();
 };
-st.open();tap('Looks');tap('Water Court');tap('Wear it');
+st.open();tap('Looks');tap('Campus casual');tap('Wear it');
 assert.deepEqual(s.looks29[j.avatar],d.sets[0].look);
 assert.equal(s.closeup,false);
 st.open();tap('Looks');tap('Dawn relay');tap('Cancel');

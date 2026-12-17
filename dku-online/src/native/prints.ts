@@ -4,7 +4,7 @@
 export function prints(shots,j,ui){
   const pane=document.createElement('dialog');
   pane.id='gardenPrints';document.body.append(pane);
-  const L=(zh,en)=>j.lang==='zh'?zh:en;
+  const L=(zh,en)=>j.lang==='zh'?(Array.isArray(zh)?zh.map(window.CampusLocale.script):window.CampusLocale.script(zh)):en;
   const title=q=>L(q[0],q[1]);
   let i=0,compare=false,split=52,side=[0,2],jump=null;
   const name=num=>String(num+1).padStart(2,'0');
@@ -19,6 +19,7 @@ export function prints(shots,j,ui){
   }
   function close(){pane.close();}
   function draw(){
+    pane.lang=window.CampusLocale.contentLocale();pane.dir='ltr';
     const seasons=L(['春樱','盛夏','金秋','初雪'],['Spring','Summer','Autumn','Winter']);
     const station=compare?12:i, shot=shots[station];
     const caption=compare?L('一庭四时','Seasons at the court'):title(shot.title);
@@ -28,7 +29,7 @@ export function prints(shots,j,ui){
     key(nav,L('上一景','Prev'),()=>shift(-1));
     key(nav,L('下一景','Next'),()=>shift(1));
     key(nav,compare?L('回到图集','Gallery'):L('对比四季','Seasons'),()=>{compare=!compare;draw();});
-    key(nav,L('English','中文'),()=>{ui.language();draw();});
+    key(nav,L('语言','Language'),ui.language);
     key(nav,L('返回','Back'),close);
     const frame=create(pane,'section');
     const image=(file,n)=>{
@@ -69,7 +70,7 @@ export function prints(shots,j,ui){
     if(e.key==='ArrowLeft')shift(-1);
     if(e.key==='ArrowRight')shift(1);
   });
-  return {active:()=>pane.open,open:(index=i,onJump=null)=>{
+  return {active:()=>pane.open,draw,open:(index=i,onJump=null)=>{
     jump=onJump;i=index;compare=false;pane.showModal();draw();
   }};
 }

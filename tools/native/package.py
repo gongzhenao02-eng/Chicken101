@@ -27,7 +27,7 @@ for key in [*files,'sw.js']:
     path=(web/'native'/key).resolve().relative_to(web.resolve())
     webpaths[path]=web/path
 redirect=r/'walk.html'
-redirect.write_text('<!doctype html><meta charset=utf-8><title>DKU Online</title><a href="./native/">Water Court</a><script>location.replace("./native/"+location.search+location.hash)</script>')
+redirect.write_text('<!doctype html><meta charset=utf-8><title>DKU Online</title><a href="./native/">DKU Online</a><script>location.replace("./native/"+location.search+location.hash)</script>')
 webpaths[Path('walk.html')]=redirect
 manifest=r/'campus-files.json'
 manifest.write_text(json.dumps(sorted(p.as_posix() for p in webpaths)))

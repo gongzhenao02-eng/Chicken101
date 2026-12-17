@@ -4,7 +4,6 @@
 }
 *{box-sizing:border-box}
 body{--wj-body:"PingFang SC","Noto Sans CJK SC","Campus UI SC",system-ui,sans-serif}
-body .wj-gate button[data-lang="zh"],body .wj-gate p{font-family:var(--wj-body)}
 
 body{margin:0;background:radial-gradient(ellipse at bottom,#3d8c86,#0d3440);font:16px/1.5 var(--wj-body);color:#fff9ed;overflow:hidden}
 #world{display:block;width:100vw;height:100dvh;touch-action:none;outline:none}
@@ -60,7 +59,7 @@ article .row small{display:block;margin-top:4px;color:#35665b;font-size:.8rem}
 #wayfinder button:first-child{background:#ffefc0;color:#16444a}
 @media(max-width:560px){#wayfinder{top:66px}#wayfinder button{font-size:13px;padding:.35rem .6rem}}
 .pondTag{position:fixed;z-index:4;pointer-events:none;background:#0b3d42ed;color:#cdfbd0;font-size:14px;border-radius:18px;padding:3px 10px;transform:translate(-50%,-100%)}
-:focus-visible{outline:3px solid #062438!important;outline-offset:2px;box-shadow:0 0 0 6px #fff4ae!important}
+:focus-visible:not(.wj-gate *){outline:3px solid #062438!important;outline-offset:2px;box-shadow:0 0 0 6px #fff4ae!important}
 .left #pad{left:auto;right:max(14px,env(safe-area-inset-right))}
 #pad{bottom:calc(92px + env(safe-area-inset-bottom))}
 dialog article>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
@@ -402,7 +401,7 @@ dialog:is([data-page="moments"],[data-page^="moment:"]){width:min(1100px,95vw);b
 .walk-index .card-action:hover,.walk-index .card-action:focus-visible{outline:2px solid #ad7337}
 @media(min-width:561px){.arrival-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.walk-index,.walk-index.spread{grid-template-columns:minmax(0,1fr)}.walk-index:not(.spread) p{min-height:0}}
-/* Water Court. The existing game canvas stays at native resolution behind the viewfinder. */
+/* The existing game canvas stays at native resolution behind the viewfinder. */
 body.inLookout > :not(#lookouts):not(#world){visibility:hidden!important;pointer-events:none!important}
 #lookouts[hidden]{display:none}
 #lookouts{
@@ -671,12 +670,6 @@ dialog[data-page]:not(.wc-native) article .row+.row{border-top-left-radius:0;bor
 dialog[data-page] .finder{position:sticky;top:0;z-index:2}
 dialog[data-page] article .row{scroll-margin-top:60px}
 dialog[data-page=boot]:not(.wc-native)::backdrop{background:linear-gradient(#1d395448,#19334777),url(pack/watercourt.png) center/cover}
-dialog.wj-gate:not(.wj-inline) .wj-bookmarks{width:min(92%,350px);grid-template-columns:1fr 1fr;gap:10px}
-dialog.wj-gate:not(.wj-inline) .wj-bookmarks button{border-radius:13px;padding:14px 10px;font:550 17px system-ui;color:#122337;background:#fffefcf2;box-shadow:0 3px 18px #091e3933;border:1px solid #ffffffbb}
-dialog.wj-gate:not(.wj-inline) .wj-bookmarks button:before{display:none}
-dialog.wj-gate:not(.wj-inline) .wj-bookmarks button:is(:hover,:focus){color:white;background:#007aff;outline:2px solid #fffb;outline-offset:2px;transform:none}
-dialog.wj-gate:not(.wj-inline) p{font:500 14px/1.5 system-ui}
-dialog.wj-gate:not(.wj-inline) .wj-bookmarks:before{content:"DKU Online";grid-column:1/-1;text-align:center;font:700 38px/1.25 system-ui;letter-spacing:-1px;color:white;text-shadow:0 2px 18px #08244288;margin-bottom:14px}
 #fieldbook div,#fieldbook>button,#fieldbook #pace,#travel-deck button,#sceneMeta,#head{
  background:#f7f9ffec;color:#182337;border:1px solid #ffffff9c;box-shadow:0 3px 15px #14243b22;backdrop-filter:blur(16px);border-radius:17px
 }
@@ -718,7 +711,12 @@ dialog[data-page] article .pref-group :is(button,label) {scroll-margin-top:8px}
  dialog[data-page]:not(.wc-native) .nav-toggle{min-width:36px;min-height:36px}
  dialog[data-page].drawer:not(.wc-native) header #close{visibility:hidden}
 }
-dialog.wj-gate:not(.wj-inline) p{flex:0 0 auto}
-dialog.wj-gate:not(.wj-inline) .wj-bookmarks{flex:none;margin-top:auto}
-dialog.wj-gate[open]:not(.wj-inline)::before{background:linear-gradient(transparent 37%,#0a24333d 57%,#081d35c7)}
 dialog[data-page] .myCampus p{flex:0 0 auto}
+
+dialog[data-page] .pref-group button :is(span,small){min-width:0;overflow-wrap:anywhere}
+html[dir=rtl] dialog[data-page] :is(article,.campus-nav) :is(button,h3,small){text-align:start}
+html[dir=rtl] dialog[data-page] .pref-group button small{margin-left:0;margin-right:auto}
+html[dir=rtl] :is(#fieldbook,.map-card canvas){direction:ltr}
+@media(max-width:560px){
+  dialog[data-page]:not(.wc-native) #language{font-size:13px;padding-inline:7px}
+}

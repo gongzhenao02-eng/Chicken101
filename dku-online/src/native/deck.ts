@@ -2,7 +2,7 @@ import {JUMP,DASH} from './travel.mjs';
 
 // The stick and the two action buttons own different pointers. In particular,
 // do not focus a HUD menu on pointerdown or release someone else's capture.
-export function travelDeck(s,j,toggle) {
+export function travelDeck(s,j,toggle,locale=globalThis.CampusLocale) {
   const deck=document.createElement('div');
   deck.id='travel-deck';
   deck.hidden=true;
@@ -37,6 +37,7 @@ export function travelDeck(s,j,toggle) {
   document.body.append(deck);
   let previous='',time=-1,flight=false;
   function label(el,text,key){
+    text=locale?.script(text)??text;
     el.lastChild.textContent=text;
     el.title=text+' · '+key;
     el.setAttribute('aria-label',el.title);
@@ -44,12 +45,13 @@ export function travelDeck(s,j,toggle) {
   return (show:boolean)=>{
     if(deck.hidden===show)deck.hidden=!show;
     if(!show)return;
-    const third=j.view===4,zh=j.lang==='zh',state=j.lang+third;
+    const third=j.view===4,zh=j.lang==='zh',state=(locale?.state.lang??j.lang)+third;
     if(previous!==state){
       previous=state;
-      label(jump,zh?'跳跃':'Jump','Space');
-      label(dash,zh?'冲刺':'Dash','C');
-      label(lens,zh?(third?'俯视':'跟随'):(third?'Above':'Follow'),'T');
+      const translate=locale?.text??(text=>text);
+      label(jump,zh?'跳跃':translate('Jump'),'Space');
+      label(dash,zh?'冲刺':translate('Dash'),'C');
+      label(lens,zh?(third?'俯视':'跟随'):translate(third?'Above':'Follow'),'T');
       deck.dataset.view=third?'chase':'overview';
     }
     const t=s.travel;

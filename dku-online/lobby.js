@@ -73,10 +73,11 @@ function renderSocial(){
  }
 }
 function renderProfile(){
+ const t=key=>safe(CampusLocale.text(key));
  const initials=profile.name.split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]).join('').toUpperCase();
  $('#monogram').textContent=initials||'DK';
- screen.innerHTML=frame('<h2>My profile</h2><form id="profile-form"><label for="profile-name">Display name</label><input id="profile-name" name="name" autocomplete="nickname" maxlength="35" value="'+safe(profile.name)+'" required><label for="profile-bio">About me</label><textarea id="profile-bio" name="bio" rows="3" maxlength="180" placeholder="What are you into?">'+safe(profile.bio)+'</textarea><fieldset><legend>My interests</legend><div class="interest-pick">'+interestOptions.map(i=>'<label><input type="checkbox" name="interests" value="'+i+'"'+(profile.interests.includes(i)?' checked':'')+'> '+i+'</label>').join('')+'</div></fieldset><button class="accent">Save profile</button></form>')
- +'<section class="stack">'+frame('<h2>My plans</h2>'+(state.joined.length?state.joined.filter(byId).map(id=>{const e=byId(id);return '<div class="line split"><div><strong>'+e.title+'</strong><p class="muted">'+e.time+' · '+e.place+'</p></div><button class="mini" data-join="'+id+'">Leave</button></div>'}).join(''):'<p class="muted">No plans yet. Join a demo group from Social.</p>')+'<a class="action" href="./social.html?tab=events">Browse activities →</a>')+frame('<h2>Campus tools</h2><div class="stack tools"><a class="action" href="./world.html">DKU World <span>↑</span></a><a class="action" href="./forum/">Campus Forum <span>→</span></a><a class="action" href="./social.html?tab=chats">My chats <span>↗</span></a><a class="action" href="./social.html?tab=people">Find people <span>←</span></a></div>')+'</section>';
+ screen.innerHTML=frame('<h2>'+t('My profile')+'</h2><form id="profile-form"><label for="profile-name">'+t('Display name')+'</label><input id="profile-name" name="name" autocomplete="nickname" maxlength="35" value="'+safe(profile.name)+'" required><label for="profile-bio">'+t('About me')+'</label><textarea id="profile-bio" name="bio" rows="3" maxlength="180" placeholder="'+t('What are you into?')+'">'+safe(profile.bio)+'</textarea><fieldset><legend>'+t('My interests')+'</legend><div class="interest-pick">'+interestOptions.map(i=>'<label><input type="checkbox" name="interests" value="'+i+'"'+(profile.interests.includes(i)?' checked':'')+'> '+t(i)+'</label>').join('')+'</div></fieldset><button class="accent">'+t('Save profile')+'</button></form>')
+ +'<section class="stack">'+frame('<h2>'+t('My plans')+'</h2>'+(state.joined.length?state.joined.filter(byId).map(id=>{const e=byId(id);return '<div class="line split"><div><strong>'+e.title+'</strong><p class="muted">'+e.time+' · '+e.place+'</p></div><button class="mini" data-join="'+id+'">'+t('Leave')+'</button></div>'}).join(''):'<p class="muted">'+t('No plans yet. Join a demo group from Social.')+'</p>')+'<a class="action" href="./social.html?tab=events">'+t('Browse activities →')+'</a>')+frame('<h2>'+t('Campus tools')+'</h2><div class="stack tools"><a class="action" href="./world.html">DKU World <span>↑</span></a><a class="action" href="./forum/">'+t('Campus Forum')+' <span>→</span></a><a class="action" href="./social.html?tab=chats">'+t('My chats')+' <span>↗</span></a><a class="action" href="./social.html?tab=people">'+t('Find people')+' <span>←</span></a></div>')+'</section>';
 }
 function showDialog(title,body){$('#dialog-title').textContent=title;$('#dialog-content').innerHTML=body;if(!modal.open)modal.showModal()}
 function openChat(id){
@@ -126,8 +127,30 @@ document.addEventListener('submit',e=>{
  }else{
    const name=data.get('name').trim();if(!name){notice('Enter a display name.');return}
    profile={name,bio:data.get('bio').trim(),interests:data.getAll('interests')};
-   notice(save('dku-profile-v1',profile)?'Profile saved on this device.':'Storage unavailable. Profile was not saved.');renderProfile();
+   notice(CampusLocale.text(save('dku-profile-v1',profile)?'Profile saved on this device.':'Storage unavailable. Profile was not saved.'));renderProfile();
  }
 });
-if(page==='profile'&&new URLSearchParams(location.search).get('from')==='world')$('#back-world').textContent='Back to World ↗';
-render();
+if(page==='profile'){
+ const description=$('.hero-copy > p:last-child').textContent;
+ const footer=$('footer').textContent;
+ CampusLocale.on(()=>{
+   const t=CampusLocale.text;
+   document.title=t('Profile and tools')+' · DKU Online';
+   $('#screen').setAttribute('aria-label',t('Profile and tools'));
+   $('.mast > span').textContent='04 / '+t('Your space');
+   $('#back-world').textContent='DKU World ↗';
+   $('.eyebrow').textContent='04 / '+t('My profile');
+   $('h1').textContent=t('Your space');
+   $('.hero-copy > p:last-child').textContent=t(description);
+   $('footer').textContent=t(footer);
+   // Rebuild only authored labels, carrying unsaved values across locale changes.
+   const form=$('#profile-form');
+   const draft=form&&new FormData(form);
+   renderProfile();
+   if(draft){
+     $('#profile-name').value=draft.get('name');
+     $('#profile-bio').value=draft.get('bio');
+     for(const box of document.querySelectorAll('[name=interests]'))box.checked=draft.getAll('interests').includes(box.value);
+   }
+ });
+}else render();

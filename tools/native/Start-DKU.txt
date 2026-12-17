@@ -32,7 +32,7 @@ R  查找楼栋。试试 AB1087 或 IB1046，进楼后核对楼层图。
    Space jumps, C dashes, T swaps follow and overhead views. Try the raised steps northwest of spawn.
    U 换装，Y 打开心情和动作轮盘，P 保存邮戳明信片。双人合拍使用本地搭档。穿搭按本机身份和角色保存。
    U opens the wardrobe, Y opens the expression wheel, P saves a postcard. Pair poses use a local partner.
-   F7 可切换水庭画幕或校园实景。选择动作后左右拖动查看造型，滚轮拉近，移动即可退出。
+   F7 可切换插画背景或校园实景。选择动作后左右拖动查看造型，滚轮拉近，移动即可退出。
    F7 offers a painted backdrop or campus scenery. Pick a pose, drag to turn and scroll to zoom in. Move to exit.
 4. Q 互动，M 地图，H 隐藏界面，N 切换时段。推荐保留动态画质。关闭本地服务按 Ctrl+C。
    Q interacts, M opens the map, H hides the HUD, N changes light. Ctrl+C stops the host.
