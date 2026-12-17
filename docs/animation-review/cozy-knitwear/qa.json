@@ -1,0 +1,22 @@
+{
+  "asset": "cozy-knitwear-animated.glb",
+  "sha256": "d51d0d639129be04d5718d99f5e5726b52bfe1f76a0e0d351d997a517247ba94",
+  "gitBlob": "8b912dc69238594732b686d602d0fea1b50e325d",
+  "totalClips": 10,
+  "originalRigAndAnimationDataPreserved": true,
+  "correctionClips": [
+    "Jump takeoff",
+    "Fall",
+    "Soft landing"
+  ],
+  "frames": 125,
+  "viewCountPerFrame": 8,
+  "maxLegAndFootJointDelta": 0,
+  "maxShoeMeshDelta": 0,
+  "browserErrors": [],
+  "diagnosticMaskPixels": {
+    "before": 15013,
+    "after": 160,
+    "largestCorrectedPatch": 9
+  }
+}
