@@ -16,15 +16,15 @@ def roster(d):
     result={}
     def entry(id,kind,style,role=''):
         result[id]=dict(code='C%03d'%len(result),kind=kind,style=style,role=role)
-    raw=Path('PlayableAvatar.java').read_text()
+    raw=Path('desktop/src/PlayableAvatar.java').read_text()
     for id in d['avatars']:
         if id!='legacy':entry(id,'player',recipe(raw.split('"'+id+'"')[1].split(')')[0]))
-    raw=Path('CharacterDesign.java').read_text()
+    raw=Path('desktop/src/CharacterDesign.java').read_text()
     entry('legacy','player',recipe(raw.split('AGNES = look(')[1].split(')')[0]))
     old={key:recipe(line) for key,line in re.findall(r'case "([^"]+)" -> look\((.*?)\);',raw,re.S)}
     indoor=[recipe(x) for x in re.findall(r'-> look\((.*?)\);',raw.split('if (id.startsWith')[1],re.S)[:5]]
     clubs={r['id']:r for r in csv.DictReader(open('data/clubs.tsv'),delimiter='\t')}
-    tables=Path('ClubRepresentative.java').read_text()
+    tables=Path('desktop/src/ClubRepresentative.java').read_text()
     themes={a.lower():(b,c,e) for a,b,c,e in re.findall(r'(\w+)\(0x(\w+), CharacterDesign.Outfit.(\w+), CharacterDesign.Prop.(\w+)\)',tables)}
     aliases={v:k for k,v in d['aliases'].items()}
     for id,t in d['targets'].items():

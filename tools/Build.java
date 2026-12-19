@@ -30,7 +30,8 @@ public class Build {
                     + "The prebuilt DKU-Online.jar only needs Java 17 or newer.");
         }
         Path root = Path.of("").toAbsolutePath();
-        if (!Files.isRegularFile(root.resolve("Main.java"))) {
+        Path desktopSrc = root.resolve("desktop/src");
+        if (!Files.isRegularFile(desktopSrc.resolve("Main.java"))) {
             throw new IOException("Run this command in the DKU-Online project folder.");
         }
         if (requireHd) {
@@ -56,7 +57,7 @@ public class Build {
             throw new IOException("Missing announcement emblem: images/dku-emblem.png");
         }
         var references = Pattern.compile("\"((?:assets/)?images/[^\"]+\\.png)\"")
-                .matcher(Files.readString(root.resolve("CampusWorld.java")));
+                .matcher(Files.readString(desktopSrc.resolve("CampusWorld.java")));
         while (references.find()) {
             Path asset = root.resolve(references.group(1));
             if (!Files.isRegularFile(asset)) throw new IOException("Missing image: " + asset);
@@ -81,7 +82,7 @@ public class Build {
         List<String> options = new ArrayList<>(List.of(
                 "-encoding", "UTF-8", "--release", "17",
                 "-d", classes.toString()));
-        try (var paths = Files.list(root)) {
+        try (var paths = Files.list(desktopSrc)) {
             options.addAll(paths.filter(path -> path.toString().endsWith(".java"))
                     .sorted().map(Path::toString).toList());
         }

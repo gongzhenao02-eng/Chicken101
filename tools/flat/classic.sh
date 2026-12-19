@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 build="$(mktemp -d)"
 mkdir -p "$build"/{src,classes} build/flat/online
-cp ./*.java "$build/src/"
+cp desktop/src/*.java "$build/src/"
 (cd "$build/src" && patch -s -f -E -p1 < "$OLDPWD/tools/flat/main.diff")
 cp build/flat/src/{CampusDepthMode,PlayerJournal}.java "$build/src/"
 javac -encoding UTF-8 --release 17 -d "$build/classes" "$build/src/"*.java tools/flat/{Desktop25,FrameHost}.java
